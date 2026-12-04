@@ -2,7 +2,7 @@
 
 ## Current task
 
-- **Task**: P1-01 项目初始化 + P1-02/P1-03 Phase 1 工程骨架。
+- **Task**: hopLink P1-01 项目初始化 + P1-02/P1-03 Phase 1 工程骨架；依赖升级到最新稳定组合。
 - **Status**: PENDING_CLOUD_BUILD
 - **Git branch**: `main`，已提交 `6d7c4a1` 并推送到 `https://cnb.cool/swiseus/hopLink.git`；cnb 构建已触发。
 - **Goal and acceptance criteria**:
@@ -46,8 +46,8 @@
 
 - cnb 流水线构建 mihomo AAR 需要 Go 工具链与 Android NDK，镜像与缓存策略待验证。
 - 本地 `~/.config/git/cnb-credentials` 存有 cnb.cool 凭据，但 `~/.config/cnb/token` 调用 OpenAPI 返回未登录（token 失效），无法通过 API 创建仓库。
-- 首次 cnb 构建失败：SDK 目录被缓存卷覆盖导致 `sdkmanager` 不存在；已移除挂载并推送修复 `ca7327a`。第二次构建在插件解析阶段失败：Kotlin 2.5.0 序列化插件标记无法从构建环境仓库解析，已将 Kotlin 固定为 2.4.21 并推送 `1ad6d1b`，第三次构建在依赖解析阶段失败：Maven Central 对构建出口返回 429，已加入腾讯云 Maven 镜像并推送 `2949ae0`，第四次构建进行中。
+- 首次 cnb 构建失败：SDK 目录被缓存卷覆盖导致 `sdkmanager` 不存在；已移除挂载并推送修复 `ca7327a`。第二次构建在插件解析阶段失败：Kotlin 2.5.0 序列化插件标记无法从构建环境仓库解析，已将 Kotlin 固定为 2.4.21 并推送 `1ad6d1b`，第三次构建在依赖解析阶段失败：Maven Central 对构建出口返回 429，已加入腾讯云 Maven 镜像并推送 `2949ae0`，第四次构建因 Hilt 2.61 要求 AGP 9 而失败；按用户要求将 AGP 升级到 9.5.3、Gradle 9.9.3、Kotlin 2.5.0、Hilt 2.61，并将产品与包名改为 hopLink（`5d0d66a` 后追加重命名），第五次构建待触发。
 
 ## Next step (handoff)
 
-- 等待第四次 cnb 构建完成；按日志修复错误，确认 APK 产物。
+- 推送最新稳定依赖与 hopLink 重命名后，触发并等待 cnb 构建，确认 APK 产物。

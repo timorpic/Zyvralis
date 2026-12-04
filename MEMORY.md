@@ -2,7 +2,7 @@
 
 ## 项目背景
 
-- 产品：Mihomo Proxy，基于 mihomo 内核的 Android 代理客户端。
+- 产品：hopLink，基于 mihomo 内核的 Android 代理客户端。
 - 定位：现代化、轻量化、专业的 Android 代理工具；参考 Clash for Android 的功能架构、Surge 的专业属性，界面不直接照搬。
 - 用户：需要真实可用的 mihomo 客户端，而非 UI Demo。
 - 关键约束：功能必须接入真实内核与 Android VpnService；禁止用假数据冒充真实功能。

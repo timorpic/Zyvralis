@@ -17,7 +17,7 @@ main:
               exit 1
             fi
             SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37" "build-tools;37.0.0"
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.2" "build-tools;37.0.0"
 
         - name: gradle unit tests
           script: |

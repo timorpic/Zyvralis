@@ -13,11 +13,12 @@ kotlin {
 }
 
 android {
-    namespace = "cool.swise.mihomoproxy"
+    namespace = "cool.swise.hoplink"
     compileSdk = 37
+    compileSdkMinor = "2"
 
     defaultConfig {
-        applicationId = "cool.swise.mihomoproxy"
+        applicationId = "cool.swise.hoplink"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

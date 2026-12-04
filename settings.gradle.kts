@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MihomoProxy"
+rootProject.name = "hopLink"
 include(":app")

@@ -1,4 +1,4 @@
-# Mihomo Proxy
+# hopLink
 
 基于 mihomo 内核的 Android 代理客户端，界面使用 Kotlin、Jetpack Compose、Material 3 与 MVVM 构建，代理能力由进程内的 mihomo 内核提供。
 
@@ -32,12 +32,12 @@
 | 依赖注入 | Hilt 2.61 |
 | 网络 | OkHttp 5.5.1（HTTP + WebSocket） |
 | 内核 | mihomo v1.19.34，gomobile AAR |
-| SDK | compileSdk / targetSdk 37，minSdk 26 |
+| SDK | compileSdk 37.2 / targetSdk 37，minSdk 26 |
 | 其他 | kotlinx-serialization、DataStore、SnakeYAML |
 
 ## 目录结构
 
-单 Gradle 模块 `app`，`app/src/main/java/cool/swise/mihomoproxy/` 下按包分层，依赖方向单向向下：
+单 Gradle 模块 `app`，`app/src/main/java/cool/swise/hoplink/` 下按包分层，依赖方向单向向下：
 
 - `ui/`：Compose 页面、导航、主题与通用组件；页面位于 `ui/feature/<name>/`（Screen + ViewModel）。
 - `data/`：代理、连接、日志、配置与设置的 Repository。
