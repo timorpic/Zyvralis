@@ -317,8 +317,7 @@ private fun ModeButton(
 @Composable
 private fun StrategyCard(snapshot: KernelSnapshot, onNavigateProxy: () -> Unit) {
     InfoCard(title = "当前策略组", onClick = onNavigateProxy) {
-        val strategy = snapshot.strategy
-        if (strategy == null) {
+        if (snapshot.strategies.isEmpty()) {
             Text(
                 text = if (snapshot.state == VpnState.Connected) {
                     "内核未返回策略组"
@@ -328,23 +327,33 @@ private fun StrategyCard(snapshot: KernelSnapshot, onNavigateProxy: () -> Unit) 
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        } else {
-            Text(
-                text = strategy.group,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = strategy.node,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = strategy.delay?.let { "$it ms" } ?: "延迟未测",
-                style = MaterialTheme.typography.labelMedium,
-                color = BabyBluePalette.Blue600
-            )
+            return@InfoCard
+        }
+
+        snapshot.strategies.forEach { strategy ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = strategy.group,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = strategy.node,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Text(
+                    text = strategy.delay?.let { "$it ms" } ?: "—",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = BabyBluePalette.Blue600
+                )
+            }
         }
     }
 }

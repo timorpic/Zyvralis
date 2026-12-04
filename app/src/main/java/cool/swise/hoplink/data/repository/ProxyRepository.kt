@@ -53,7 +53,7 @@ data class KernelSnapshot(
     val version: String = "",
     val mode: String = "rule",
     val profile: Profile? = null,
-    val strategy: ActiveStrategy? = null,
+    val strategies: List<ActiveStrategy> = emptyList(),
     val error: String? = null
 )
 
@@ -151,7 +151,7 @@ class ProxyRepository @Inject constructor(
                 version = api.version(),
                 mode = api.config().mode,
                 profile = profile,
-                strategy = findActiveStrategy(proxies),
+                strategies = findActiveStrategies(proxies),
                 error = error
             )
         } catch (e: Exception) {
@@ -250,19 +250,21 @@ class ProxyRepository @Inject constructor(
         settings.setSelectedProfile(profile.id)
     }
 
-    private fun findActiveStrategy(proxies: Map<String, cool.swise.hoplink.mihomo.ProxyEntry>): ActiveStrategy? {
-        val selector = proxies.entries.firstOrNull { (_, entry) ->
-            entry.isGroup && entry.type.equals("Selector", ignoreCase = true)
-        } ?: return null
-
-        val nodeName = selector.value.now ?: return null
-        val node = proxies[nodeName] ?: return ActiveStrategy(selector.key, nodeName, null)
-        return ActiveStrategy(selector.key, nodeName, node.latestDelay)
-    }
+    private fun findActiveStrategies(
+        proxies: Map<String, cool.swise.hoplink.mihomo.ProxyEntry>
+    ): List<ActiveStrategy> =
+        proxies.entries
+            .filter { (_, entry) -> entry.isGroup }
+            .mapNotNull { (groupName, entry) ->
+                val nodeName = entry.now ?: return@mapNotNull null
+                ActiveStrategy(groupName, nodeName, proxies[nodeName]?.latestDelay)
+            }
+            .take(MAX_STRATEGIES)
 
     private companion object {
         const val DELAY_TEST_URL = "http://www.gstatic.com/generate_204"
         const val DELAY_TIMEOUT_MS = 5000
+        const val MAX_STRATEGIES = 3
     }
 
 }
