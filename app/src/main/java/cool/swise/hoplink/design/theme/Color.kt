@@ -69,5 +69,11 @@ private val DarkColors = darkColorScheme(
     onErrorContainer = Color(0xFFF9DEDC)
 )
 
+/** Status colors that are not part of the Baby Blue scale but are used for state. */
+object SemanticColors {
+    val Warning = Color(0xFFB45309)
+    val Success = Color(0xFF15803D)
+}
+
 val LightColorScheme = LightColors
 val DarkColorScheme = DarkColors

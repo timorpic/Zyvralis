@@ -1,0 +1,296 @@
+package cool.swise.hoplink.ui.feature.logs
+
+import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.VerticalAlignBottom
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import cool.swise.hoplink.data.repository.LogEntry
+import cool.swise.hoplink.design.theme.BabyBluePalette
+import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.SemanticColors
+import cool.swise.hoplink.ui.common.formatClock
+import kotlinx.coroutines.launch
+
+private val Levels = listOf(
+    "debug" to "调试",
+    "info" to "信息",
+    "warning" to "警告",
+    "error" to "错误"
+)
+
+@Composable
+fun LogsScreen(
+    state: LogsUiState,
+    onLevelChange: (String) -> Unit,
+    onQueryChange: (String) -> Unit,
+    onToggleAutoScroll: () -> Unit,
+    onClear: () -> Unit,
+    onExport: suspend () -> Result<android.net.Uri>,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(state.entries.size, state.autoScroll) {
+        if (state.autoScroll && state.visibleEntries.isNotEmpty()) {
+            listState.animateScrollToItem(state.visibleEntries.lastIndex)
+        }
+    }
+
+    Scaffold(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = Dimens.ScreenPadding)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Dimens.ItemSpacing),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "返回",
+                        tint = BabyBluePalette.Blue600
+                    )
+                }
+                Text(
+                    text = "日志",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Row(
+                    modifier = Modifier.padding(start = Dimens.SmallSpacing),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .background(
+                                if (state.streaming) SemanticColors.Success else MaterialTheme.colorScheme.outline,
+                                CircleShape
+                            )
+                    )
+                    Text(
+                        text = if (state.streaming) "实时" else "未连接",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 4.dp)
+                    )
+                }
+                Box(modifier = Modifier.weight(1f))
+                IconButton(onClick = onToggleAutoScroll) {
+                    Icon(
+                        imageVector = Icons.Filled.VerticalAlignBottom,
+                        contentDescription = "自动滚动",
+                        tint = if (state.autoScroll) BabyBluePalette.Blue600 else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(
+                    onClick = {
+                        if (state.entries.isEmpty()) return@IconButton
+                        clipboard.setText(
+                            AnnotatedString(
+                                state.visibleEntries.joinToString("\n") {
+                                    "${formatClock(it.receivedAt)} [${it.level}] ${it.payload}"
+                                }
+                            )
+                        )
+                        scope.launch { snackbarHostState.showSnackbar("已复制当前日志") }
+                    }
+                ) {
+                    Icon(Icons.Filled.ContentCopy, contentDescription = "复制日志")
+                }
+                IconButton(
+                    onClick = {
+                        scope.launch {
+                            onExport()
+                                .onSuccess { uri ->
+                                    val intent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_STREAM, uri)
+                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                    context.startActivity(Intent.createChooser(intent, "导出日志"))
+                                }
+                                .onFailure { e ->
+                                    snackbarHostState.showSnackbar(e.message ?: "导出失败")
+                                }
+                        }
+                    }
+                ) {
+                    Icon(Icons.Filled.Share, contentDescription = "导出日志")
+                }
+                IconButton(onClick = onClear) {
+                    Icon(
+                        imageVector = Icons.Filled.DeleteSweep,
+                        contentDescription = "清空日志",
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(vertical = Dimens.SmallSpacing),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+            ) {
+                Levels.forEach { (value, label) ->
+                    FilterChip(
+                        selected = state.level == value,
+                        onClick = { onLevelChange(value) },
+                        label = { Text(label) }
+                    )
+                }
+            }
+
+            OutlinedTextField(
+                value = state.query,
+                onValueChange = onQueryChange,
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("搜索日志") },
+                singleLine = true,
+                shape = MaterialTheme.shapes.medium
+            )
+
+            when {
+                !state.connected -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = "连接 VPN 后显示内核日志",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                state.visibleEntries.isEmpty() -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = if (state.query.isBlank()) "暂无日志" else "没有匹配的日志",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                else -> {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                            top = Dimens.SmallSpacing,
+                            bottom = Dimens.SectionSpacing
+                        )
+                    ) {
+                        items(state.visibleEntries, key = { it.id }) { entry ->
+                            LogRow(entry)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LogRow(entry: LogEntry) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 3.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Text(
+            text = formatClock(entry.receivedAt),
+            style = MaterialTheme.typography.labelMedium,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = levelLabel(entry.level),
+            style = MaterialTheme.typography.labelMedium,
+            color = levelColor(entry.level),
+            modifier = Modifier
+                .padding(horizontal = 6.dp)
+                .background(levelColor(entry.level).copy(alpha = 0.12f), RoundedCornerShape(4.dp))
+                .padding(horizontal = 4.dp, vertical = 1.dp)
+        )
+        Text(
+            text = entry.payload,
+            style = MaterialTheme.typography.bodyMedium,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 6,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+private fun levelLabel(level: String): String = when (level.lowercase()) {
+    "debug" -> "DBG"
+    "warning" -> "WRN"
+    "error" -> "ERR"
+    else -> "INF"
+}
+
+@Composable
+private fun levelColor(level: String): Color = when (level.lowercase()) {
+    "warning" -> SemanticColors.Warning
+    "error" -> MaterialTheme.colorScheme.error
+    "info" -> BabyBluePalette.Blue600
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
+}

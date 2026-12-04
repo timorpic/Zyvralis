@@ -29,13 +29,18 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import cool.swise.hoplink.ui.feature.connections.ConnectionsScreen
+import cool.swise.hoplink.ui.feature.connections.ConnectionsViewModel
 import cool.swise.hoplink.ui.feature.home.HomeScreen
 import cool.swise.hoplink.ui.feature.home.HomeViewModel
+import cool.swise.hoplink.ui.feature.logs.LogsScreen
+import cool.swise.hoplink.ui.feature.logs.LogsViewModel
 import cool.swise.hoplink.ui.feature.profiles.ProfilesScreen
 import cool.swise.hoplink.ui.feature.profiles.ProfilesViewModel
 import cool.swise.hoplink.ui.feature.proxy.ProxyScreen
 import cool.swise.hoplink.ui.feature.proxy.ProxyViewModel
 import cool.swise.hoplink.ui.feature.settings.SettingsScreen
+
+private const val LOG_ROUTE = "logs"
 
 @Composable
 fun HopLinkNavHost(
@@ -136,6 +141,7 @@ fun HopLinkNavHost(
                             restoreState = true
                         }
                     },
+                    onNavigateLogs = { navController.navigate(LOG_ROUTE) },
                     onMessageShown = viewModel::consumeMessage
                 )
             }
@@ -170,7 +176,37 @@ fun HopLinkNavHost(
                     onMessageShown = viewModel::consumeMessage
                 )
             }
-            composable(RootDestination.Connections.route) { ConnectionsScreen() }
+            composable(RootDestination.Connections.route) {
+                val viewModel: ConnectionsViewModel = hiltViewModel()
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                ConnectionsScreen(
+                    state = state,
+                    onStartPolling = viewModel::startPolling,
+                    onStopPolling = viewModel::stopPolling,
+                    onQueryChange = viewModel::onQueryChange,
+                    onAppFilter = viewModel::setAppFilter,
+                    onRuleFilter = viewModel::setRuleFilter,
+                    onChainFilter = viewModel::setChainFilter,
+                    onShowDetail = viewModel::showDetail,
+                    onDismissDetail = viewModel::dismissDetail,
+                    onClose = viewModel::close,
+                    onCloseAll = viewModel::closeAll,
+                    onMessageShown = viewModel::consumeMessage
+                )
+            }
+            composable(LOG_ROUTE) {
+                val viewModel: LogsViewModel = hiltViewModel()
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                LogsScreen(
+                    state = state,
+                    onLevelChange = viewModel::setLevel,
+                    onQueryChange = viewModel::onQueryChange,
+                    onToggleAutoScroll = viewModel::toggleAutoScroll,
+                    onClear = viewModel::clear,
+                    onExport = viewModel::export,
+                    onBack = { navController.popBackStack() }
+                )
+            }
             composable(RootDestination.Settings.route) { SettingsScreen() }
         }
     }

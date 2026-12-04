@@ -1,0 +1,118 @@
+package cool.swise.hoplink.data.repository
+
+import cool.swise.hoplink.data.settings.SettingsStore
+import cool.swise.hoplink.mihomo.MihomoLogClient
+import java.util.concurrent.atomic.AtomicLong
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.WebSocket
+import kotlin.coroutines.resume
+
+data class LogEntry(
+    val id: Long,
+    val level: String,
+    val payload: String,
+    val receivedAt: Long
+)
+
+@Singleton
+class LogRepository @Inject constructor(
+    private val settings: SettingsStore
+) {
+
+    private val client = MihomoLogClient()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val sequence = AtomicLong(0)
+
+    private val _logs = MutableStateFlow<List<LogEntry>>(emptyList())
+    val logs: StateFlow<List<LogEntry>> = _logs.asStateFlow()
+
+    private val _connected = MutableStateFlow(false)
+    val connected: StateFlow<Boolean> = _connected.asStateFlow()
+
+    @Volatile
+    private var active = false
+
+    @Volatile
+    private var currentLevel = "info"
+
+    private var job: Job? = null
+    private var socket: WebSocket? = null
+
+    /** Starts streaming at [level]; a running stream at another level is restarted. */
+    fun start(level: String) {
+        if (active && currentLevel == level) return
+        stop()
+        active = true
+        currentLevel = level
+
+        job = scope.launch {
+            while (active) {
+                val port = settings.ensureControllerPort()
+                val secret = settings.ensureControllerSecret()
+                streamOnce(port, secret, level)
+                if (active) delay(RECONNECT_DELAY_MS)
+            }
+        }
+    }
+
+    fun stop() {
+        active = false
+        job?.cancel()
+        job = null
+        socket?.let { client.close(it) }
+        socket = null
+        _connected.value = false
+    }
+
+    fun clear() {
+        _logs.value = emptyList()
+    }
+
+    private suspend fun streamOnce(port: Int, secret: String, level: String) {
+        suspendCancellableCoroutine<Unit> { continuation ->
+            val ws = client.connect(
+                port = port,
+                secret = secret,
+                level = level,
+                onOpen = { _connected.value = true },
+                onFrame = { type, payload ->
+                    val entry = LogEntry(
+                        id = sequence.incrementAndGet(),
+                        level = type.ifBlank { "info" },
+                        payload = payload,
+                        receivedAt = System.currentTimeMillis()
+                    )
+                    _logs.update { current ->
+                        (current + entry).takeLast(MAX_ENTRIES)
+                    }
+                },
+                onClosed = {
+                    _connected.value = false
+                    if (continuation.isActive) continuation.resume(Unit)
+                }
+            )
+            socket = ws
+            continuation.invokeOnCancellation {
+                client.close(ws)
+                socket = null
+            }
+        }
+    }
+
+    private companion object {
+        const val MAX_ENTRIES = 2000
+        const val RECONNECT_DELAY_MS = 2000L
+    }
+}

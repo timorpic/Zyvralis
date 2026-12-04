@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
@@ -65,6 +66,7 @@ fun HomeScreen(
     onUpdateSubscription: () -> Unit,
     onNavigateSettings: () -> Unit,
     onNavigateProxy: () -> Unit,
+    onNavigateLogs: () -> Unit,
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -91,7 +93,12 @@ fun HomeScreen(
                 .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.ItemSpacing),
             verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)
         ) {
-            Header(onNavigateSettings = onNavigateSettings, onRefresh = onRefresh)
+            Header(
+                onNavigateSettings = onNavigateSettings,
+                onNavigateProxy = onNavigateProxy,
+                onNavigateLogs = onNavigateLogs,
+                onRefresh = onRefresh
+            )
             ConnectionCard(state = state, onToggle = onToggle)
             ProfileCard(snapshot = state.snapshot)
             ModeCard(
@@ -112,7 +119,12 @@ fun HomeScreen(
 }
 
 @Composable
-private fun Header(onNavigateSettings: () -> Unit, onRefresh: () -> Unit) {
+private fun Header(
+    onNavigateSettings: () -> Unit,
+    onNavigateProxy: () -> Unit,
+    onNavigateLogs: () -> Unit,
+    onRefresh: () -> Unit
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -133,6 +145,13 @@ private fun Header(onNavigateSettings: () -> Unit, onRefresh: () -> Unit) {
             Icon(
                 imageVector = Icons.Filled.Refresh,
                 contentDescription = "刷新",
+                tint = BabyBluePalette.Blue600
+            )
+        }
+        IconButton(onClick = onNavigateLogs) {
+            Icon(
+                imageVector = Icons.Filled.Article,
+                contentDescription = "日志",
                 tint = BabyBluePalette.Blue600
             )
         }

@@ -1,13 +1,373 @@
 package cool.swise.hoplink.ui.feature.connections
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import cool.swise.hoplink.design.component.ScreenScaffold
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import cool.swise.hoplink.data.repository.ConnectionUi
+import cool.swise.hoplink.design.theme.BabyBluePalette
+import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.ui.common.formatBytes
+import cool.swise.hoplink.ui.common.formatDateTime
+import cool.swise.hoplink.ui.common.formatDuration
 
 @Composable
-fun ConnectionsScreen(modifier: Modifier = Modifier) {
-    ScreenScaffold(title = "连接", modifier = modifier) {
-        Text("实时连接将在 Phase 5 接入 Mihomo Connections API")
+fun ConnectionsScreen(
+    state: ConnectionsUiState,
+    onStartPolling: () -> Unit,
+    onStopPolling: () -> Unit,
+    onQueryChange: (String) -> Unit,
+    onAppFilter: (String?) -> Unit,
+    onRuleFilter: (String?) -> Unit,
+    onChainFilter: (String?) -> Unit,
+    onShowDetail: (ConnectionUi) -> Unit,
+    onDismissDetail: () -> Unit,
+    onClose: (String) -> Unit,
+    onCloseAll: () -> Unit,
+    onMessageShown: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    var confirmCloseAll by remember { mutableStateOf(false) }
+
+    DisposableEffect(Unit) {
+        onStartPolling()
+        onDispose { onStopPolling() }
+    }
+
+    LaunchedEffect(state.message) {
+        val message = state.message
+        if (message != null) {
+            snackbarHostState.showSnackbar(message)
+            onMessageShown()
+        }
+    }
+
+    Scaffold(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = Dimens.ScreenPadding)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Dimens.ItemSpacing),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "连接",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = "${state.items.size} 条",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = Dimens.SmallSpacing)
+                )
+                Spacer(Modifier.weight(1f))
+                TextButton(
+                    onClick = { confirmCloseAll = true },
+                    enabled = state.connected && state.items.isNotEmpty()
+                ) {
+                    Text("全部断开", color = MaterialTheme.colorScheme.error)
+                }
+            }
+
+            if (!state.connected) {
+                EmptyCard("连接 VPN 后显示实时连接")
+            } else {
+                OutlinedTextField(
+                    value = state.query,
+                    onValueChange = onQueryChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = Dimens.SmallSpacing),
+                    placeholder = { Text("搜索域名、IP、应用或规则") },
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.medium
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(vertical = Dimens.SmallSpacing),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+                ) {
+                    FilterMenu("应用", state.apps, state.appFilter, onAppFilter)
+                    FilterMenu("规则", state.rules, state.ruleFilter, onRuleFilter)
+                    FilterMenu("代理", state.chains, state.chainFilter, onChainFilter)
+                }
+
+                when {
+                    state.loading && state.items.isEmpty() -> {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = BabyBluePalette.Blue500)
+                        }
+                    }
+                    state.visibleItems.isEmpty() -> {
+                        EmptyCard(if (state.items.isEmpty()) "暂无活动连接" else "没有匹配的连接")
+                    }
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                                bottom = Dimens.SectionSpacing
+                            )
+                        ) {
+                            items(state.visibleItems, key = { it.id }) { item ->
+                                ConnectionRow(item = item, now = state.now) { onShowDetail(item) }
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    state.detail?.let { detail ->
+        ConnectionDetailDialog(
+            detail = detail,
+            now = state.now,
+            onDismiss = onDismissDetail,
+            onClose = {
+                onClose(detail.id)
+                onDismissDetail()
+            }
+        )
+    }
+
+    if (confirmCloseAll) {
+        AlertDialog(
+            onDismissRequest = { confirmCloseAll = false },
+            title = { Text("断开全部连接") },
+            text = { Text("关闭当前所有由内核代理的连接？") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onCloseAll()
+                        confirmCloseAll = false
+                    }
+                ) { Text("全部断开", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmCloseAll = false }) { Text("取消") }
+            }
+        )
+    }
+}
+
+@Composable
+private fun FilterMenu(
+    label: String,
+    options: List<String>,
+    selected: String?,
+    onSelect: (String?) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { expanded = true }) {
+            Text(selected ?: label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text("全部") },
+                onClick = {
+                    onSelect(null)
+                    expanded = false
+                }
+            )
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    onClick = {
+                        onSelect(option)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConnectionRow(item: ConnectionUi, now: Long, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = Dimens.ItemSpacing)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = item.appName,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = formatDuration(item.startedAt, now),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = buildString {
+                append(item.target)
+                if (item.destinationPort > 0) append(":${item.destinationPort}")
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(Modifier.height(2.dp))
+        Row {
+            Text(
+                text = item.chainLabel,
+                style = MaterialTheme.typography.labelMedium,
+                color = BabyBluePalette.Blue700,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = item.ruleLabel,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = Dimens.SmallSpacing)
+            )
+        }
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = "↑ ${formatBytes(item.upload)}   ↓ ${formatBytes(item.download)}",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun ConnectionDetailDialog(
+    detail: ConnectionUi,
+    now: Long,
+    onDismiss: () -> Unit,
+    onClose: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(detail.target, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                DetailRow("应用", detail.appName)
+                DetailRow("目标", "${detail.target}:${detail.destinationPort}")
+                DetailRow("源 IP", detail.sourceIp.ifBlank { "—" })
+                DetailRow("网络", detail.network.ifBlank { "—" })
+                DetailRow("代理链", detail.chainLabel)
+                DetailRow("规则", detail.ruleLabel)
+                DetailRow("上行", formatBytes(detail.upload))
+                DetailRow("下行", formatBytes(detail.download))
+                DetailRow("持续时间", formatDuration(detail.startedAt, now))
+                DetailRow("建立时间", if (detail.startedAt > 0) formatDateTime(detail.startedAt) else "—")
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onClose) {
+                Text("关闭连接", color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("返回") }
+        }
+    )
+}
+
+@Composable
+private fun DetailRow(label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(72.dp)
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Normal
+        )
+    }
+}
+
+@Composable
+private fun EmptyCard(text: String) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = Dimens.SectionSpacing),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(Dimens.CardPadding)
+        )
     }
 }
