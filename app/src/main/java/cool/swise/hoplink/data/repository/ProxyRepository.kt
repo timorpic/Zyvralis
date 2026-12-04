@@ -141,7 +141,7 @@ class ProxyRepository @Inject constructor(
     }
 
     fun importProfile(name: String, content: String, source: ProfileSource): Result<Profile> =
-        configManager.importProfile(name, content, source, configManager.listProfiles())
+        configManager.importProfile(name, source, content, configManager.listProfiles())
 
     suspend fun selectProfile(profile: Profile) {
         settings.setSelectedProfile(profile.id)
