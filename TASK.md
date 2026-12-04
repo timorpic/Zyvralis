@@ -2,8 +2,8 @@
 
 ## Current task
 
-- **Task**: CMFA 功能对齐与首页实时速率已完成；真机验收待外部设备。
-- **Status**: COMPLETED（批次 1–7 与实时速率、按钮尺寸调整均已发布）。
+- **Task**: CMFA 功能对齐、首页实时速率、安装包体积优化已完成；真机验收待外部设备。
+- **Status**: COMPLETED。
 - **Git branch**: `main`，远端 `https://github.com/timorpic/hopLink.git`。
 - **Goal and acceptance criteria**:
   - GitHub Actions 用 gomobile 构建 mihomo AAR，并由 app 模块消费。
@@ -60,6 +60,7 @@
 - 功能对齐 CMFA 批次 6：动态通知（通知显示本次会话上下行总量，5 秒刷新，可关闭）；Release `v2026.12.12`，Actions `47345374266` 全绿。
 - 功能对齐 CMFA 批次 7：桌面快捷方式、帮助入口、GeoIP/GeoSite 文件导入；Release `v2026.12.13`，Actions `47349585656` 全绿。
 - 首页实时上下行速率（每秒采样累计总量差分，1 秒刷新；全量快照每 3 秒）、电源按钮缩小；快照补齐会话累计量与开始时间，恢复上次会话记录；Release `v2026.12.14`，Actions `47353272951` 全绿。
+- 安装包体积：release 启用 R8/资源压缩，gobind 类迁移到 `cool.swise.hoplink.bridge.core` 命名空间，按 ABI 拆分；`hoplink-arm64-v8a.apk` 84,376,717 字节、`hoplink-armeabi-v7a.apk` 79,687,403 字节；Release `v2026.12.16`，Actions `47366323696` 全绿（`v2026.12.15` 因 gobind 导入路径少一层构建失败，未发布）。
 - Tailscale 节点兼容性核查：内核 mihomo v1.19.34 在 `netgo,with_gvisor,cmfa` 标签下已编入 Tailscale outbound（`adapter/parser.go` 注册 `type: tailscale`，构造阶段不联网），代理页按内核返回类型通用渲染，无需改动产品代码；真机用例见 `docs/testing.md`。限制：缺 `auth-key` 需交互登录、默认 `state-dir` 在多节点/多配置间共享、无 `exit-node` 时公网测速超时、状态目录不参与备份。
 
 ## Pending
