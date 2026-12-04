@@ -25,7 +25,7 @@
 
 | 领域 | 选型 |
 | --- | --- |
-| 语言 | Kotlin 2.5.0，Coroutines + StateFlow |
+| 语言 | Kotlin 2.4.21，Coroutines + StateFlow |
 | 构建 | AGP 8.13.2（Gradle 8.14.8） |
 | UI | Jetpack Compose + Material 3（Compose BOM 2026.12.00） |
 | 导航 | Navigation Compose 2.10.2 |

@@ -12,7 +12,7 @@
 
 ## Completed
 
-- Gradle 工程骨架已建立：AGP 8.13.2 / Kotlin 2.5.0 / Gradle 8.14.8 / Compose BOM 2026.12.00，版本目录经 Maven POM 校验。
+- Gradle 工程骨架已建立：AGP 8.13.2 / Kotlin 2.4.21 / Gradle 8.14.8 / Compose BOM 2026.12.00，版本目录经 Maven POM 校验。
 - Baby Blue Design Tokens、深浅色主题、通用卡片/页面组件已建立。
 - 五 Tab 导航与页面骨架已建立，首页不放实时流量；Hilt 应用类、DataStore 模块、VpnService 类骨架已建立。
 - `.cnb.yml` 已配置 push 触发：SDK 检查、单元测试、assembleDebug、APK 收集。
@@ -21,7 +21,7 @@
 - 从 https://cnb.cool/swiseus/repository-template 拉取模板并放入项目根目录（不含模板 .git）。
 - 建立本地 git 仓库（未提交、未推送）。
 - 补全 MEMORY.md、DESIGN.md、ROADMAP.md、TODO.md、TASK.md。
-- 核对依赖版本：AGP 8.13.2、Kotlin 2.5.0、Compose BOM 2026.12.00、Navigation 2.10.2、Hilt 2.61、OkHttp 5.5.1、mihomo v1.19.34。
+- 核对依赖版本：AGP 8.13.2、Kotlin 2.4.21、Compose BOM 2026.12.00、Navigation 2.10.2、Hilt 2.61、OkHttp 5.5.1、mihomo v1.19.34。
 
 ## Pending
 
@@ -46,8 +46,8 @@
 
 - cnb 流水线构建 mihomo AAR 需要 Go 工具链与 Android NDK，镜像与缓存策略待验证。
 - 本地 `~/.config/git/cnb-credentials` 存有 cnb.cool 凭据，但 `~/.config/cnb/token` 调用 OpenAPI 返回未登录（token 失效），无法通过 API 创建仓库。
-- 首次 cnb 云端构建进行中，结果待日志确认。
+- 首次 cnb 构建失败：SDK 目录被缓存卷覆盖导致 `sdkmanager` 不存在；已移除挂载并推送修复 `ca7327a`，第二次构建进行中。
 
 ## Next step (handoff)
 
-- 等待首次 cnb 构建完成；按日志修复错误，确认 APK 产物。
+- 等待第二次 cnb 构建完成；按日志修复错误，确认 APK 产物。
