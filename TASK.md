@@ -20,7 +20,8 @@
 - Kotlin 侧：VpnService + 前台服务通知、TUN fd 交接、External Controller 客户端（HTTP）、配置运行时生成、首页真实内核状态。
 - Phase 3：代理页策略组折叠、节点切换、单组/全部测速、搜索、地区筛选、延迟排序；首页多策略组摘要；`RegionsTest` 覆盖地区识别。
 - 按 Phase 2 审阅修复：VpnService 的 `BIND_VPN_SERVICE` 声明与 intent-filter、回环明文网络安全配置、请求响应关闭、启动/停止竞态、控制器就绪检查、轮询堆叠、连接端口类型。
-- 构建 `cnb-m5p-1k8vitvpm`（commit `57e2608`）全绿：core AAR、`compileDebugKotlin`、`testDebugUnitTest`、`assembleDebug` 均成功，APK 157MB。
+- 构建 `cnb-68b-1k8vjqt5m`（commit `1c0d9ab`）全绿：core AAR、`compileDebugKotlin`、`testDebugUnitTest`、`assembleDebug` 均成功，APK 157MB。
+- 内核 home 指向 app 私有 runtime 目录，节点选择缓存与 Geo 数据可写入。
 
 ## Pending
 
