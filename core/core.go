@@ -12,6 +12,7 @@ import (
 	"errors"
 	"net"
 	"net/netip"
+	"path/filepath"
 	"strings"
 	"sync"
 	"syscall"
@@ -66,6 +67,8 @@ func StartTun(callbacks Callbacks, fd int, configPath, optionsJSON string) strin
 	if err := json.Unmarshal([]byte(optionsJSON), &options); err != nil {
 		return "invalid tun options: " + err.Error()
 	}
+
+	useConfigHome(configPath)
 
 	cfg, err := executor.ParseWithPath(configPath)
 	if err != nil {
@@ -143,6 +146,7 @@ func StartController(addr, secret string) string {
 
 // ReloadConfig replaces the running configuration without restarting the TUN.
 func ReloadConfig(configPath string) string {
+	useConfigHome(configPath)
 	cfg, err := executor.ParseWithPath(configPath)
 	if err != nil {
 		return "parse config: " + err.Error()
@@ -153,6 +157,7 @@ func ReloadConfig(configPath string) string {
 
 // ValidateConfig reports whether the file parses as a usable configuration.
 func ValidateConfig(configPath string) string {
+	useConfigHome(configPath)
 	if _, err := executor.ParseWithPath(configPath); err != nil {
 		return err.Error()
 	}
@@ -227,6 +232,12 @@ func Shutdown() {
 	// An empty controller config closes the previous listener and starts none.
 	route.ReCreateServer(&route.Config{})
 	executor.Shutdown()
+}
+
+// useConfigHome points mihomo's cache and Geo data at the app-private runtime
+// directory; the default Android home path is not writable.
+func useConfigHome(configPath string) {
+	constant.Path.SetHomeDir(filepath.Dir(configPath))
 }
 
 func buildTunOptions(fd int, options tunOptions) config.Tun {

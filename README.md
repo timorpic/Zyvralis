@@ -50,12 +50,14 @@
 
 ## 构建与运行
 
-本机不执行编译与构建。构建在 cnb 云原生构建完成：在 cnb 流水线中执行 `./gradlew :app:assembleDebug`。`.cnb.yml` 使用 `cimg/android:2026.11.4-ndk`，定义 push 触发的 SDK 检查、单元测试、Debug 构建与 APK 收集步骤。
+本机不执行编译与构建。构建在 cnb 云原生构建完成：`.cnb.yml` 使用 `cimg/android:2026.11.4-ndk`，按顺序安装 Go 1.27.4、用 gomobile 构建 `app/libs/hoplink-core.aar`，再执行 `:app:testDebugUnitTest` 与 `:app:assembleDebug`，最后收集 APK。
 
 ## 已知限制
 
 - 内核与 VPN 已接入并通过编译，尚未在真机验证启停与流量。
 - Debug APK 约 157MB，包含双 ABI 的 mihomo 内核；release 构建尚未启用混淆压缩。
+- 地区标识根据节点名称推断，仅在有明确关键词时显示；无法识别时不显示。
+- 真机 VPN 启停、流量与策略组切换验证尚未执行。
 - Debug APK 已由 cnb 构建产出（`artifacts/hoplink-debug.apk`）。
 - 设计稿 `desi.png` 中的首页实时流量卡片与产品需求冲突，不纳入实现。
 
