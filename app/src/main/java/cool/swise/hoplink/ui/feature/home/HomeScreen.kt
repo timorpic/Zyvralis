@@ -47,7 +47,9 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -58,9 +60,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.R
 import cool.swise.hoplink.data.repository.KernelSnapshot
+import cool.swise.hoplink.data.settings.SessionSummary
 import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.ui.common.formatBytes
+import cool.swise.hoplink.ui.common.formatDateTime
+import cool.swise.hoplink.ui.common.formatDuration
+import cool.swise.hoplink.ui.common.formatElapsed
 import cool.swise.hoplink.service.VpnState
+import kotlinx.coroutines.delay
 
 @Composable
 fun HomeScreen(
@@ -113,12 +121,13 @@ fun HomeScreen(
                 onRefresh = onRefresh
             )
             ConnectionCard(state = state, onToggle = onToggle)
-            ProfileCard(snapshot = state.snapshot)
             ModeCard(
                 mode = state.snapshot.mode,
                 connected = state.snapshot.state == VpnState.Connected,
                 onModeSelected = onModeSelected
             )
+            SessionCard(snapshot = state.snapshot, lastSession = state.lastSession)
+            ProfileCard(snapshot = state.snapshot)
             StrategyCard(snapshot = state.snapshot, onNavigateProxy = onNavigateProxy)
             QuickActions(
                 connected = state.snapshot.state == VpnState.Connected,
@@ -285,6 +294,60 @@ private fun ConnectionCard(state: HomeUiState, onToggle: () -> Unit) {
             if (vpnState == VpnState.Failed) {
                 Button(onClick = onToggle) { Text(t("重试")) }
             }
+        }
+    }
+}
+
+@Composable
+private fun SessionCard(snapshot: KernelSnapshot, lastSession: SessionSummary?) {
+    InfoCard(title = t("会话")) {
+        val startedAt = snapshot.sessionStartedAt
+        if (snapshot.state == VpnState.Connected && startedAt != null) {
+            var now by remember { mutableStateOf(System.currentTimeMillis()) }
+            LaunchedEffect(startedAt) {
+                while (true) {
+                    delay(1000)
+                    now = System.currentTimeMillis()
+                }
+            }
+            SessionRow(t("开始于"), formatDateTime(startedAt))
+            SessionRow(t("持续时间"), formatDuration(startedAt, now))
+            SessionRow(t("上行"), formatBytes(snapshot.uploadTotal))
+            SessionRow(t("下行"), formatBytes(snapshot.downloadTotal))
+        } else if (lastSession != null) {
+            SessionRow(t("上次会话 · %s", formatDateTime(lastSession.startedAt)), "")
+            SessionRow(t("持续时间"), formatElapsed(lastSession.durationMs))
+            SessionRow(t("上行"), formatBytes(lastSession.upload))
+            SessionRow(t("下行"), formatBytes(lastSession.download))
+        } else {
+            Text(
+                text = t("暂无会话记录"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun SessionRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 3.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (value.isNotEmpty()) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }

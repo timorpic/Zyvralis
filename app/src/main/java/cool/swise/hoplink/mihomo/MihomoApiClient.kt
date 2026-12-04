@@ -75,6 +75,8 @@ class MihomoApiClient {
 
     suspend fun config(): GeneralConfig = get("/configs", GeneralConfig.serializer())
 
+    suspend fun traffic(): TrafficResponse = get("/traffic", TrafficResponse.serializer())
+
     suspend fun proxies(): Map<String, ProxyEntry> {
         val response = get("/proxies", ProxiesResponse.serializer())
         return response.proxies
@@ -213,6 +215,14 @@ class MihomoApiClient {
         const val RETRY_DELAY_MS = 200L
     }
 }
+
+@Serializable
+data class TrafficResponse(
+    val up: Long = 0,
+    val down: Long = 0,
+    val upTotal: Long = 0,
+    val downTotal: Long = 0
+)
 
 @Serializable
 data class VersionResponse(val version: String = "", val meta: Boolean = false)

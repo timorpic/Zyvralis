@@ -5,6 +5,7 @@ import cool.swise.hoplink.i18n.t
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cool.swise.hoplink.data.repository.KernelSnapshot
+import cool.swise.hoplink.data.settings.SessionSummary
 import cool.swise.hoplink.data.repository.ProxyRepository
 import cool.swise.hoplink.service.VpnState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,6 +20,7 @@ import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val snapshot: KernelSnapshot = KernelSnapshot(),
+    val lastSession: SessionSummary? = null,
     val isRefreshing: Boolean = false,
     val pendingPermission: Boolean = false,
     val message: String? = null
@@ -40,8 +42,20 @@ class HomeViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             repository.state.collect { state ->
+                val previous = _uiState.value.snapshot.state
+                val last = _uiState.value.snapshot
+                if ((state == VpnState.Stopped || state == VpnState.Failed) &&
+                    previous == VpnState.Connected
+                ) {
+                    repository.recordLastSession(last)
+                }
                 refresh()
                 if (state == VpnState.Connected && visible) startPolling() else stopPolling()
+            }
+        }
+        viewModelScope.launch {
+            repository.lastSession.collect { summary ->
+                _uiState.update { it.copy(lastSession = summary) }
             }
         }
         viewModelScope.launch {

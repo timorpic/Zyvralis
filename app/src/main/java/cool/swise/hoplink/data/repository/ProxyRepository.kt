@@ -5,6 +5,7 @@ import cool.swise.hoplink.i18n.t
 import android.content.Context
 import android.content.Intent
 import android.net.VpnService
+import cool.swise.hoplink.data.settings.SessionSummary
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.mihomo.MihomoApiClient
 import cool.swise.hoplink.mihomo.GeoDataInstaller
@@ -57,6 +58,9 @@ data class KernelSnapshot(
     val mode: String = "rule",
     val profile: Profile? = null,
     val strategies: List<ActiveStrategy> = emptyList(),
+    val uploadTotal: Long = 0,
+    val downloadTotal: Long = 0,
+    val sessionStartedAt: Long? = null,
     val error: String? = null
 )
 
@@ -72,6 +76,7 @@ class ProxyRepository @Inject constructor(
     val state: Flow<VpnState> = ProxyVpnService.state
     val lastError: Flow<String?> = ProxyVpnService.lastError
     val mode: Flow<String> = settings.proxyMode
+    val lastSession: Flow<SessionSummary?> = settings.lastSession
 
     suspend fun activeProfile(): Profile? {
         val id = settings.selectedProfileId.first() ?: return null
@@ -133,6 +138,19 @@ class ProxyRepository @Inject constructor(
 
     fun stop() {
         context.startService(ProxyVpnService.stopIntent(context))
+    }
+
+    /** Persists the totals of the session that just ended. */
+    suspend fun recordLastSession(snapshot: KernelSnapshot) {
+        val started = snapshot.sessionStartedAt ?: return
+        settings.setLastSession(
+            SessionSummary(
+                startedAt = started,
+                durationMs = (System.currentTimeMillis() - started).coerceAtLeast(0),
+                upload = snapshot.uploadTotal,
+                download = snapshot.downloadTotal
+            )
+        )
     }
 
     /** Restarts the running core so settings written into the runtime config take effect. */

@@ -123,6 +123,7 @@ class ProxyVpnService : VpnService() {
                     return@thread
                 }
 
+                _sessionStartedAt.value = System.currentTimeMillis()
                 _state.value = VpnState.Connected
                 updateNotification()
             } catch (e: Exception) {
@@ -170,6 +171,7 @@ class ProxyVpnService : VpnService() {
         thread(name = "hoplink-core-stop") {
             MihomoCore.stop()
             closeTun()
+            _sessionStartedAt.value = null
             _state.value = VpnState.Stopped
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -183,6 +185,7 @@ class ProxyVpnService : VpnService() {
 
     private fun fail(message: String) {
         Log.e(TAG, "proxy failed: $message")
+        _sessionStartedAt.value = null
         _state.value = VpnState.Failed
         _lastError.value = message
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -198,6 +201,7 @@ class ProxyVpnService : VpnService() {
         if (instance === this) instance = null
         MihomoCore.stop()
         closeTun()
+        _sessionStartedAt.value = null
         _state.value = VpnState.Stopped
         super.onDestroy()
     }
@@ -289,6 +293,9 @@ class ProxyVpnService : VpnService() {
 
         private val _lastError = MutableStateFlow<String?>(null)
         val lastError: StateFlow<String?> = _lastError.asStateFlow()
+
+        private val _sessionStartedAt = MutableStateFlow<Long?>(null)
+        val sessionStartedAt: StateFlow<Long?> = _sessionStartedAt.asStateFlow()
 
         /** Supplies the parameters used by the next [ACTION_START] command. */
         fun startIntent(

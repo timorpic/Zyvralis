@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import javax.inject.Inject
@@ -27,6 +28,14 @@ object SplitTunnelMode {
     const val Bypass = "bypass"
 }
 
+/** Summary of the most recently finished VPN session. */
+data class SessionSummary(
+    val startedAt: Long,
+    val durationMs: Long,
+    val upload: Long,
+    val download: Long
+)
+
 @Singleton
 class SettingsStore @Inject constructor(
     private val dataStore: DataStore<Preferences>
@@ -39,6 +48,15 @@ class SettingsStore @Inject constructor(
     val proxyMode: Flow<String> = dataStore.data.map { it[KEY_MODE] ?: "rule" }
     val logLevel: Flow<String> = dataStore.data.map { it[KEY_LOG_LEVEL] ?: "info" }
     val language: Flow<String> = dataStore.data.map { it[KEY_LANGUAGE] ?: "system" }
+    val lastSession: Flow<SessionSummary?> = dataStore.data.map { prefs ->
+        val startedAt = prefs[KEY_LAST_SESSION_AT] ?: return@map null
+        SessionSummary(
+            startedAt = startedAt,
+            durationMs = prefs[KEY_LAST_SESSION_DURATION] ?: 0,
+            upload = prefs[KEY_LAST_SESSION_UPLOAD] ?: 0,
+            download = prefs[KEY_LAST_SESSION_DOWNLOAD] ?: 0
+        )
+    }
     val themeMode: Flow<String> = dataStore.data.map { it[KEY_THEME_MODE] ?: ThemeMode.System }
     val autoStart: Flow<Boolean> = dataStore.data.map { it[KEY_AUTO_START] ?: false }
     val splitTunnelMode: Flow<String> = dataStore.data.map { it[KEY_SPLIT_MODE] ?: SplitTunnelMode.Off }
@@ -61,6 +79,15 @@ class SettingsStore @Inject constructor(
 
     suspend fun setLanguage(tag: String) {
         dataStore.edit { it[KEY_LANGUAGE] = tag }
+    }
+
+    suspend fun setLastSession(summary: SessionSummary) {
+        dataStore.edit {
+            it[KEY_LAST_SESSION_AT] = summary.startedAt
+            it[KEY_LAST_SESSION_DURATION] = summary.durationMs
+            it[KEY_LAST_SESSION_UPLOAD] = summary.upload
+            it[KEY_LAST_SESSION_DOWNLOAD] = summary.download
+        }
     }
 
     suspend fun setAllowLan(enabled: Boolean) {
@@ -116,6 +143,10 @@ class SettingsStore @Inject constructor(
         val KEY_CONTROLLER_SECRET = stringPreferencesKey("controller_secret")
         val KEY_LOG_LEVEL = stringPreferencesKey("log_level")
         val KEY_LANGUAGE = stringPreferencesKey("language")
+        val KEY_LAST_SESSION_AT = longPreferencesKey("last_session_at")
+        val KEY_LAST_SESSION_DURATION = longPreferencesKey("last_session_duration")
+        val KEY_LAST_SESSION_UPLOAD = longPreferencesKey("last_session_upload")
+        val KEY_LAST_SESSION_DOWNLOAD = longPreferencesKey("last_session_download")
         val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         val KEY_AUTO_START = booleanPreferencesKey("auto_start")
         val KEY_SPLIT_MODE = stringPreferencesKey("split_tunnel_mode")

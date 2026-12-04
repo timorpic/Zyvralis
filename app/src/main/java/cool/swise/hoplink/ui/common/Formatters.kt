@@ -18,7 +18,11 @@ fun formatBytes(bytes: Long): String {
 
 fun formatDuration(startEpochMillis: Long, now: Long = System.currentTimeMillis()): String {
     if (startEpochMillis <= 0) return "—"
-    val total = ((now - startEpochMillis).coerceAtLeast(0)) / 1000
+    return formatElapsed((now - startEpochMillis).coerceAtLeast(0))
+}
+
+fun formatElapsed(millis: Long): String {
+    val total = (millis.coerceAtLeast(0)) / 1000
     val hours = total / 3600
     val minutes = (total % 3600) / 60
     val seconds = total % 60

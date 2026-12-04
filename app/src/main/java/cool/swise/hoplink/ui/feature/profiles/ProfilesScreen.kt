@@ -124,7 +124,7 @@ fun ProfilesScreen(
                     CircularProgressIndicator(
                         modifier = Modifier.size(18.dp),
                         strokeWidth = 2.dp,
-                        color = actionColor
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -413,7 +413,7 @@ private fun ProfileCard(
                     CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
                         strokeWidth = 2.dp,
-                        color = actionColor
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(Modifier.width(Dimens.SmallSpacing))
                 } else {
