@@ -77,6 +77,8 @@
 - 版本 2026.12.6：Release 构建启用正式签名（PKCS#12 密钥由仓库 Secrets 注入，Gradle 读取 `ANDROID_KEYSTORE_*` 环境变量）；流水线同时构建 debug 与 release，Release 页附带 `hoplink-release.apk`。
 - 版本 2026.12.6：配置导入（URL/文件）与切换统一经 mihomo `ValidateConfig` 解析校验，规则、策略组与代理引用错误在导入时即报出；校验使用独立 runtime 文件。
 - 版本 2026.12.6：首页按 Surge 6 分组卡片重排（状态徽章与主开关、会话、配置、策略、内核分区）。
+- Release `v2026.12.6` 已发布：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.6`，附件 `hoplink-release.apk`（166,427,559 字节，正式签名）与 `hoplink-debug.apk`（174,715,186 字节）。
+- Actions 运行 `47320022837`（tag `v2026.12.6`，13m9s）与 `47320011680`（main）均成功，release 构建执行 `validateSigningRelease`。
 
 ## Verification log
 
