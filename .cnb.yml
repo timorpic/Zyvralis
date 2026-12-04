@@ -69,3 +69,78 @@ main:
         - name: print attachment path
           script: |
             echo "APK attachment: $FILES"
+
+$:
+  tag_push:
+    - name: release-apk
+      runner:
+        tags: cnb:arch:amd64
+        cpus: 8
+      docker:
+        image: cimg/android:2026.11.4-ndk
+        volumes:
+          - /root/.gradle:copy-on-write
+      stages:
+        - name: configure sdk
+          script: |
+            set -e
+            if [ -z "$ANDROID_HOME" ] && [ -z "$ANDROID_SDK_ROOT" ]; then
+              echo "ANDROID_HOME or ANDROID_SDK_ROOT must be set in the build image"
+              exit 1
+            fi
+            SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.2" "build-tools;37.0.0"
+
+        - name: install go
+          script: |
+            set -e
+            if command -v go >/dev/null 2>&1; then
+              go version
+              exit 0
+            fi
+            curl -sSLo /tmp/go.tgz https://go.dev/dl/go1.27.4.linux-amd64.tar.gz
+            echo "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840  /tmp/go.tgz" | sha256sum -c -
+            tar -C /usr/local -xzf /tmp/go.tgz
+            /usr/local/go/bin/go version
+
+        - name: build core aar
+          script: |
+            set -e
+            export PATH="/usr/local/go/bin:$PATH"
+            export GOPATH="$HOME/go"
+            export PATH="$PATH:$GOPATH/bin"
+            cd core
+            ./build.sh ../app/libs
+            ls -lh ../app/libs
+
+        - name: gradle unit tests
+          script: |
+            chmod +x ./gradlew
+            ./gradlew :app:testDebugUnitTest --stacktrace
+
+        - name: assemble debug
+          script: |
+            ./gradlew :app:assembleDebug --stacktrace
+
+        - name: collect apk
+          script: |
+            mkdir -p "$CNB_BUILD_WORKSPACE/artifacts"
+            cp app/build/outputs/apk/debug/app-debug.apk "$CNB_BUILD_WORKSPACE/artifacts/hoplink-debug.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk hoplink-debug.apk
+            ls -lh hoplink-debug.apk
+
+        - name: publish release
+          type: git:release
+          options:
+            title: hopLink v2026.12.1
+            descriptionFromFile: docs/release-notes.md
+
+        - name: upload release attachment
+          image: cnbcool/attachments:latest
+          settings:
+            type: UPLOAD
+            tag: "$CNB_BRANCH"
+            attachments:
+              - "./hoplink-debug.apk"
+          exports:
+            FILES: FILES
