@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: Phase 7 测试与优化（生命周期轮询、键盘与系统栏适配、大屏布局、编辑器大文件降级、真机测试清单）。
-- **Status**: IN_PROGRESS（优化与构建完成，真机验证待完成）。
+- **Status**: COMPLETED（代码、测试与构建完成；真机验收待外部设备）。
 - **Git branch**: `main`，远端 `https://cnb.cool/swiseus/hopLink.git`。
 - **Goal and acceptance criteria**:
   - cnb 流水线用 gomobile 构建 mihomo AAR，并由 app 模块消费。
@@ -40,10 +40,12 @@
 - Phase 7 交付补齐：连接列表解析应用包名并显示应用图标（无法解析时字母占位）；YAML 编辑器支持查找上/下一处并滚动定位、多行缩进；只读 API 请求网络错误重试一次；备份编解码与 YAML 校验抽为可测试函数。
 - Phase 7 测试补齐：新增 YAML 校验、备份编解码、编辑器缩进、连接筛选、格式化、订阅地址 6 个测试类。
 - Phase 7 交付补齐审阅修复：运行配置开启 `find-process-mode: always`；连接应用映射移入 IO 线程并按进程名缓存；修正反向多行缩进偏移；恢复备份后重算查找状态；应用图标异步加载；查找滚动改用文本布局行坐标。
+- 构建 `cnb-a2u-1k8vt0738`（commit `8745041`）全绿：新增 6 个测试类全部通过。
+- 构建 `cnb-l1h-1k8vtqct7`（commit `4c1bd9c`）全绿：审阅修复后测试与 APK 构建通过。
 
 ## Pending
 
-- 真机验证 VPN、策略组、订阅、连接列表、日志、应用分流与开机自启（按 `docs/testing.md` 执行）。
+- 真机验收：VPN、策略组、订阅、连接列表与应用图标、日志、应用分流、开机自启（按 `docs/testing.md` 执行并填写记录）。
 
 ## Key files and uncommitted changes
 
@@ -51,7 +53,7 @@
 - `app/src/main/java/cool/swise/hoplink/service/ProxyVpnService.kt`：VpnService 与 TUN。
 - `app/src/main/java/cool/swise/hoplink/mihomo/`：内核控制、API 客户端、配置管理。
 - `app/src/main/java/cool/swise/hoplink/data/repository/ProxyRepository.kt`：状态聚合。
-- 工作区包含交付补齐审阅修复，待提交并触发 cnb 构建。
+- 工作区无未提交变更；Phase 7 已提交（`4c1bd9c`）。
 
 ## Verification log
 
@@ -63,6 +65,8 @@
 - `cnb-1b1-1k8vp8d83`（commit `f4a6178`）：Phase 6 全链路 BUILD SUCCESSFUL。
 - `cnb-hje-1k8vqsv8h`（commit `0507738`）：Phase 7 全链路 BUILD SUCCESSFUL。
 - `cnb-1q8-1k8vre0tm`（commit `db1733b`）：Phase 7 审阅修复全链路 BUILD SUCCESSFUL。
+- `cnb-a2u-1k8vt0738`（commit `8745041`）：交付补齐全链路 BUILD SUCCESSFUL。
+- `cnb-l1h-1k8vtqct7`（commit `4c1bd9c`）：交付补齐审阅修复全链路 BUILD SUCCESSFUL。
 
 ## Blockers and risks
 
