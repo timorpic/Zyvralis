@@ -32,6 +32,11 @@ type Callbacks interface {
 	Protect(fd int) bool
 }
 
+// LogSink receives core log lines while a subscription is active.
+type LogSink interface {
+	OnLog(level string, payload string)
+}
+
 type tunOptions struct {
 	Stack   string `json:"stack"`
 	Address string `json:"address"`
@@ -161,7 +166,7 @@ func Version() string {
 }
 
 // SubscribeLogs forwards core log lines to the Android side until StopLogs.
-func SubscribeLogs(sink func(level string, payload string)) {
+func SubscribeLogs(sink LogSink) {
 	mu.Lock()
 	if logStop != nil {
 		mu.Unlock()
@@ -183,7 +188,7 @@ func SubscribeLogs(sink func(level string, payload string)) {
 					return
 				}
 				if sink != nil {
-					sink(event.LogLevel.String(), event.Payload)
+					sink.OnLog(event.LogLevel.String(), event.Payload)
 				}
 			}
 		}

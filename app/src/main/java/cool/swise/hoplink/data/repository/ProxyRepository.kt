@@ -1,6 +1,7 @@
 package cool.swise.hoplink.data.repository
 
 import android.content.Context
+import android.content.Intent
 import android.net.VpnService
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.mihomo.MihomoApiClient
@@ -42,12 +43,12 @@ class ProxyRepository @Inject constructor(
     val lastError: Flow<String?> = ProxyVpnService.lastError
     val mode: Flow<String> = settings.proxyMode
 
-    val profiles: Flow<List<Profile>> = settings.selectedProfile.map {
+    val profiles: Flow<List<Profile>> = settings.selectedProfileId.map {
         configManager.listProfiles().sortedByDescending { profile -> profile.updatedAt }
     }
 
     suspend fun activeProfile(): Profile? {
-        val id = settings.selectedProfile.first() ?: return null
+        val id = settings.selectedProfileId.first() ?: return null
         return configManager.listProfiles().firstOrNull { it.id == id }
     }
 

@@ -1,8 +1,9 @@
 package cool.swise.hoplink.mihomo
 
 import android.util.Log
+import cool.swise.hoplink.core.Callbacks
 import cool.swise.hoplink.core.Core
-import cool.swise.hoplink.core.CoreCallbacks
+import cool.swise.hoplink.core.LogSink
 
 /**
  * Owns the in-process mihomo core.
@@ -36,8 +37,9 @@ object MihomoCore {
         controllerSecret: String,
         protect: (Int) -> Boolean
     ): String? {
-        val callbacks = object : CoreCallbacks {
-            override fun protect(fd: Int): Boolean = protect(fd)
+        val callbacks = object : Callbacks {
+            // gobind maps Go int to Java long.
+            override fun protect(fd: Long): Boolean = protect(fd.toInt())
         }
         val options = """
             {"stack":"gvisor","address":"172.19.0.1/30,fdfe:dcba:9876::1/126","dns":"172.19.0.2","mtu":9000}
@@ -72,6 +74,9 @@ object MihomoCore {
     fun setMode(mode: String): String? = Core.setMode(mode).ifEmpty { null }
 
     fun subscribeLogs(onLog: (level: String, payload: String) -> Unit) {
-        Core.subscribeLogs { level, payload -> onLog(level, payload) }
+        val sink = object : LogSink {
+            override fun onLog(level: String, payload: String) = onLog(level, payload)
+        }
+        Core.subscribeLogs(sink)
     }
 }
