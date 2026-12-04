@@ -305,6 +305,7 @@ fun HopLinkNavHost(
                 SettingsScreen(
                     state = state,
                     onThemeChange = viewModel::setThemeMode,
+                    onLanguageChange = viewModel::setLanguage,
                     onAutoStartChange = viewModel::setAutoStart,
                     onAllowLanChange = viewModel::setAllowLan,
                     onIpv6Change = viewModel::setIpv6,

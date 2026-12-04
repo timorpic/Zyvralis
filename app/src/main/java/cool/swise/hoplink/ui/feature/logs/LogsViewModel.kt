@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.logs
 
+import cool.swise.hoplink.i18n.t
+
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
@@ -109,7 +111,7 @@ class LogsViewModel @Inject constructor(
     suspend fun export(): Result<Uri> = withContext(Dispatchers.IO) {
         runCatching {
             val entries = _uiState.value.entries
-            if (entries.isEmpty()) error("暂无日志可导出")
+            if (entries.isEmpty()) error(t("暂无日志可导出"))
             val dir = File(context.filesDir, "exports").apply { mkdirs() }
             val file = File(dir, "hoplink-log-${System.currentTimeMillis()}.txt")
             file.writeText(

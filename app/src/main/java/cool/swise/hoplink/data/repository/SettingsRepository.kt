@@ -1,5 +1,7 @@
 package cool.swise.hoplink.data.repository
 
+import cool.swise.hoplink.i18n.t
+
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -43,6 +45,8 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setAutoStart(enabled: Boolean) = settings.setAutoStart(enabled)
 
+    suspend fun setLanguage(tag: String) = settings.setLanguage(tag)
+
     suspend fun setAllowLan(enabled: Boolean): Result<Unit> = runCatching {
         settings.setAllowLan(enabled)
         if (ProxyVpnService.state.value == VpnState.Connected) {
@@ -66,7 +70,7 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setSplitTunnel(mode: String, packages: Set<String>): Result<Unit> = runCatching {
         if (mode == SplitTunnelMode.Only && packages.isEmpty()) {
-            error("请至少选择一个要代理的应用")
+            error(t("请至少选择一个要代理的应用"))
         }
         settings.setSplitTunnel(mode, packages)
     }
@@ -136,7 +140,7 @@ class SettingsRepository @Inject constructor(
     suspend fun importBackup(text: String): Result<Int> = profileRepository.importBackup(text)
 
     private suspend fun ensureConnected() {
-        if (ProxyVpnService.state.value != VpnState.Connected) error("请先连接 VPN")
+        if (ProxyVpnService.state.value != VpnState.Connected) error(t("请先连接 VPN"))
         configureApi()
     }
 

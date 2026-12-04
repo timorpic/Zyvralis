@@ -1,5 +1,7 @@
 package cool.swise.hoplink.data.worker
 
+import cool.swise.hoplink.i18n.t
+
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -30,7 +32,7 @@ class SubscriptionUpdateWorker(
                 val content = SubscriptionDownloader.download(profile.source.location)
                 manager.updateProfile(profile, content).getOrThrow()
             } catch (e: Exception) {
-                manager.markProfileError(profile, e.message ?: "自动更新失败")
+                manager.markProfileError(profile, e.message ?: t("自动更新失败"))
             }
         }
         ProfileIndexEvents.bump()

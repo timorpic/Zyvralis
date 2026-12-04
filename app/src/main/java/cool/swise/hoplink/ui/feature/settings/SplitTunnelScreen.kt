@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.settings
 
+import cool.swise.hoplink.i18n.t
+
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -82,17 +84,17 @@ fun SplitTunnelScreen(
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "返回",
+                        contentDescription = t("返回"),
                         tint = BabyBluePalette.Blue600
                     )
                 }
                 Text(
-                    text = "应用分流",
+                    text = t("应用分流"),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "已选 ${state.selectedCount}",
+                    text = t("已选 %d", state.selectedCount),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = Dimens.SmallSpacing)
@@ -110,7 +112,7 @@ fun SplitTunnelScreen(
                     FilterChip(
                         selected = state.mode == value,
                         onClick = { onModeChange(value) },
-                        label = { Text(label) }
+                        label = { Text(t(label)) }
                     )
                 }
             }
@@ -119,7 +121,7 @@ fun SplitTunnelScreen(
                 value = state.query,
                 onValueChange = onQueryChange,
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("搜索应用") },
+                placeholder = { Text(t("搜索应用")) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium
             )
@@ -133,7 +135,7 @@ fun SplitTunnelScreen(
                 state.visibleApps.isEmpty() -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = "没有匹配的应用",
+                            text = t("没有匹配的应用"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.home
 
+import cool.swise.hoplink.i18n.t
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -147,7 +149,7 @@ private fun Header(
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "基于 mihomo 内核",
+                text = t("基于 mihomo 内核"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -155,28 +157,28 @@ private fun Header(
         IconButton(onClick = onRefresh) {
             Icon(
                 imageVector = Icons.Filled.Refresh,
-                contentDescription = "刷新",
+                contentDescription = t("刷新"),
                 tint = BabyBluePalette.Blue600
             )
         }
         IconButton(onClick = onNavigateRules) {
             Icon(
                 imageVector = Icons.Filled.Rule,
-                contentDescription = "规则",
+                contentDescription = t("规则"),
                 tint = BabyBluePalette.Blue600
             )
         }
         IconButton(onClick = onNavigateLogs) {
             Icon(
                 imageVector = Icons.Filled.Article,
-                contentDescription = "日志",
+                contentDescription = t("日志"),
                 tint = BabyBluePalette.Blue600
             )
         }
         IconButton(onClick = onNavigateSettings) {
             Icon(
                 imageVector = Icons.Filled.Settings,
-                contentDescription = stringResource(R.string.navigation_settings),
+                contentDescription = t("设置"),
                 tint = BabyBluePalette.Blue600
             )
         }
@@ -243,7 +245,7 @@ private fun ConnectionCard(state: HomeUiState, onToggle: () -> Unit) {
                     } else {
                         Icon(
                             imageVector = Icons.Filled.PowerSettingsNew,
-                            contentDescription = if (isConnected) "断开连接" else "建立连接",
+                            contentDescription = if (isConnected) t("断开连接") else t("建立连接"),
                             tint = Color.White,
                             modifier = Modifier.size(44.dp)
                         )
@@ -253,11 +255,11 @@ private fun ConnectionCard(state: HomeUiState, onToggle: () -> Unit) {
 
             Text(
                 text = when (vpnState) {
-                    VpnState.Stopped -> "未连接"
-                    VpnState.Starting -> "正在启动"
-                    VpnState.Connected -> "已连接"
-                    VpnState.Stopping -> "正在停止"
-                    VpnState.Failed -> "连接异常"
+                    VpnState.Stopped -> t("未连接")
+                    VpnState.Starting -> t("正在启动")
+                    VpnState.Connected -> t("已连接")
+                    VpnState.Stopping -> t("正在停止")
+                    VpnState.Failed -> t("连接异常")
                 },
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
@@ -265,10 +267,10 @@ private fun ConnectionCard(state: HomeUiState, onToggle: () -> Unit) {
 
             Text(
                 text = when {
-                    vpnState == VpnState.Connected -> "流量经 mihomo 内核转发"
-                    state.pendingPermission -> "等待 VPN 授权"
-                    vpnState == VpnState.Failed -> state.snapshot.error ?: "内核启动失败"
-                    else -> "点击开始代理"
+                    vpnState == VpnState.Connected -> t("流量经 mihomo 内核转发")
+                    state.pendingPermission -> t("等待 VPN 授权")
+                    vpnState == VpnState.Failed -> state.snapshot.error ?: t("内核启动失败")
+                    else -> t("点击开始代理")
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (vpnState == VpnState.Failed) {
@@ -280,7 +282,7 @@ private fun ConnectionCard(state: HomeUiState, onToggle: () -> Unit) {
             )
 
             if (vpnState == VpnState.Failed) {
-                Button(onClick = onToggle) { Text("重试") }
+                Button(onClick = onToggle) { Text(t("重试")) }
             }
         }
     }
@@ -288,11 +290,11 @@ private fun ConnectionCard(state: HomeUiState, onToggle: () -> Unit) {
 
 @Composable
 private fun ProfileCard(snapshot: KernelSnapshot) {
-    InfoCard(title = "当前配置") {
+    InfoCard(title = t("当前配置")) {
         val profile = snapshot.profile
         if (profile == null) {
             Text(
-                text = "尚未导入配置",
+                text = t("尚未导入配置"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -305,8 +307,8 @@ private fun ProfileCard(snapshot: KernelSnapshot) {
             )
             Text(
                 text = when (profile.source.type.name) {
-                    "Url" -> "远程订阅 · ${profile.source.location}"
-                    else -> "本地文件"
+                    "Url" -> t("远程订阅 · %s", profile.source.location)
+                    else -> t("本地文件")
                 },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -317,14 +319,14 @@ private fun ProfileCard(snapshot: KernelSnapshot) {
 
 @Composable
 private fun ModeCard(mode: String, connected: Boolean, onModeSelected: (String) -> Unit) {
-    InfoCard(title = "代理模式") {
+    InfoCard(title = t("代理模式")) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
         ) {
-            ModeButton("rule", "规则", mode, connected, onModeSelected, Modifier.weight(1f))
-            ModeButton("global", "全局", mode, connected, onModeSelected, Modifier.weight(1f))
-            ModeButton("direct", "直连", mode, connected, onModeSelected, Modifier.weight(1f))
+            ModeButton("rule", t("规则"), mode, connected, onModeSelected, Modifier.weight(1f))
+            ModeButton("global", t("全局"), mode, connected, onModeSelected, Modifier.weight(1f))
+            ModeButton("direct", t("直连"), mode, connected, onModeSelected, Modifier.weight(1f))
         }
     }
 }
@@ -354,13 +356,13 @@ private fun ModeButton(
 
 @Composable
 private fun StrategyCard(snapshot: KernelSnapshot, onNavigateProxy: () -> Unit) {
-    InfoCard(title = "当前策略组", onClick = onNavigateProxy) {
+    InfoCard(title = t("当前策略组"), onClick = onNavigateProxy) {
         if (snapshot.strategies.isEmpty()) {
             Text(
                 text = if (snapshot.state == VpnState.Connected) {
-                    "内核未返回策略组"
+                    t("内核未返回策略组")
                 } else {
-                    "连接后可查看策略组"
+                    t("连接后可查看策略组")
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -416,7 +418,7 @@ private fun QuickActions(
                     containerColor = BabyBluePalette.Blue100,
                     contentColor = BabyBluePalette.Blue800
                 )
-            ) { Text("重载配置") }
+            ) { Text(t("重载配置")) }
 
             FilledTonalButton(
                 onClick = onRefresh,
@@ -425,7 +427,7 @@ private fun QuickActions(
                     containerColor = BabyBluePalette.Blue100,
                     contentColor = BabyBluePalette.Blue800
                 )
-            ) { Text("刷新状态") }
+            ) { Text(t("刷新状态")) }
         }
 
         FilledTonalButton(
@@ -436,24 +438,24 @@ private fun QuickActions(
                 containerColor = BabyBluePalette.Blue100,
                 contentColor = BabyBluePalette.Blue800
             )
-        ) { Text("节点测速") }
+        ) { Text(t("节点测速")) }
     }
 }
 
 @Composable
 private fun KernelCard(snapshot: KernelSnapshot) {
-    InfoCard(title = "内核") {
+    InfoCard(title = t("内核")) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "mihomo 版本",
+                text = t("mihomo 版本"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = snapshot.version.ifEmpty { "未运行" },
+                text = snapshot.version.ifEmpty { t("未运行") },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -464,15 +466,15 @@ private fun KernelCard(snapshot: KernelSnapshot) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "运行状态",
+                text = t("运行状态"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = when (snapshot.state) {
-                    VpnState.Connected -> "运行中"
-                    VpnState.Stopped -> "已停止"
-                    else -> "切换中"
+                    VpnState.Connected -> t("运行中")
+                    VpnState.Stopped -> t("已停止")
+                    else -> t("切换中")
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface

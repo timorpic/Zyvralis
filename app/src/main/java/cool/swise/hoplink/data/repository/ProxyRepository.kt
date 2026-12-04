@@ -1,5 +1,7 @@
 package cool.swise.hoplink.data.repository
 
+import cool.swise.hoplink.i18n.t
+
 import android.content.Context
 import android.content.Intent
 import android.net.VpnService
@@ -92,7 +94,7 @@ class ProxyRepository @Inject constructor(
 
     suspend fun start(): Result<Unit> {
         val profile = activeProfile()
-            ?: return Result.failure(IllegalStateException("请先导入并选择配置"))
+            ?: return Result.failure(IllegalStateException(t("请先导入并选择配置")))
 
         val port = settings.ensureControllerPort()
         val secret = settings.ensureControllerSecret()
@@ -131,7 +133,7 @@ class ProxyRepository @Inject constructor(
 
     /** Restarts the running core so settings written into the runtime config take effect. */
     suspend fun restart(): Result<Unit> = runCatching {
-        if (ProxyVpnService.state.value != VpnState.Connected) error("内核未运行")
+        if (ProxyVpnService.state.value != VpnState.Connected) error(t("内核未运行"))
         stop()
         withTimeout(15_000) {
             ProxyVpnService.state.first { it == VpnState.Stopped || it == VpnState.Failed }
@@ -169,7 +171,7 @@ class ProxyRepository @Inject constructor(
             KernelSnapshot(
                 state = state,
                 profile = profile,
-                error = e.message ?: "读取内核状态失败"
+                error = e.message ?: t("读取内核状态失败")
             )
         }
     }
@@ -242,8 +244,8 @@ class ProxyRepository @Inject constructor(
 
     /** Re-applies the selected profile's runtime config to the running core. */
     suspend fun reloadProfile(): Result<Unit> = runCatching {
-        check(ProxyVpnService.state.value == VpnState.Connected) { "内核未运行" }
-        val profile = activeProfile() ?: error("未选择配置")
+        check(ProxyVpnService.state.value == VpnState.Connected) { t("内核未运行") }
+        val profile = activeProfile() ?: error(t("未选择配置"))
         val port = settings.ensureControllerPort()
         val runtime = configManager.prepareRuntimeConfig(
             profile = profile,

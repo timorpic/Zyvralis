@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.rules
 
+import cool.swise.hoplink.i18n.t
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cool.swise.hoplink.data.repository.RuleUi
@@ -78,7 +80,7 @@ class RulesViewModel @Inject constructor(
                 }
                 .onFailure { e ->
                     _uiState.update {
-                        it.copy(loading = false, message = e.message ?: "读取规则失败")
+                        it.copy(loading = false, message = e.message ?: t("读取规则失败"))
                     }
                 }
         }

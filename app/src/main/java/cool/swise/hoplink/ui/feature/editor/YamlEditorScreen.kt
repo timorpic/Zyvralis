@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.editor
 
+import cool.swise.hoplink.i18n.t
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -142,18 +144,18 @@ fun YamlEditorScreen(
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "返回",
+                        contentDescription = t("返回"),
                         tint = BabyBluePalette.Blue600
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = state.profileName.ifEmpty { "YAML 编辑器" },
+                        text = state.profileName.ifEmpty { t("YAML 编辑器") },
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = if (state.dirty) "有未保存的修改" else "已与文件同步",
+                        text = if (state.dirty) t("有未保存的修改") else t("已与文件同步"),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (state.dirty) {
                             SemanticColors.Warning
@@ -174,21 +176,21 @@ fun YamlEditorScreen(
                     IconButton(onClick = onValidate, enabled = !state.loading) {
                         Icon(
                             imageVector = Icons.Filled.CheckCircle,
-                            contentDescription = "校验配置",
+                            contentDescription = t("校验配置"),
                             tint = BabyBluePalette.Blue600
                         )
                     }
                     IconButton(onClick = onRestoreBackup, enabled = !state.loading) {
                         Icon(
                             imageVector = Icons.Filled.Restore,
-                            contentDescription = "恢复备份",
+                            contentDescription = t("恢复备份"),
                             tint = BabyBluePalette.Blue600
                         )
                     }
                     IconButton(onClick = onSave, enabled = !state.loading && state.dirty) {
                         Icon(
                             imageVector = Icons.Filled.Save,
-                            contentDescription = "保存",
+                            contentDescription = t("保存"),
                             tint = if (state.dirty) {
                                 BabyBluePalette.Blue600
                             } else {
@@ -201,7 +203,7 @@ fun YamlEditorScreen(
 
             if (state.isSubscription) {
                 Text(
-                    text = "该配置来自订阅，下次订阅更新会覆盖这里的修改。",
+                    text = t("该配置来自订阅，下次订阅更新会覆盖这里的修改。"),
                     style = MaterialTheme.typography.labelMedium,
                     color = SemanticColors.Warning,
                     modifier = Modifier.padding(horizontal = Dimens.ScreenPadding)
@@ -218,7 +220,7 @@ fun YamlEditorScreen(
                     value = state.query,
                     onValueChange = onQueryChange,
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("查找") },
+                    placeholder = { Text(t("查找")) },
                     singleLine = true,
                     shape = MaterialTheme.shapes.medium
                 )
@@ -235,14 +237,14 @@ fun YamlEditorScreen(
                 IconButton(onClick = onPreviousMatch, enabled = state.matchCount > 0) {
                     Icon(
                         imageVector = Icons.Filled.KeyboardArrowUp,
-                        contentDescription = "上一处",
+                        contentDescription = t("上一处"),
                         tint = BabyBluePalette.Blue600
                     )
                 }
                 IconButton(onClick = onNextMatch, enabled = state.matchCount > 0) {
                     Icon(
                         imageVector = Icons.Filled.KeyboardArrowDown,
-                        contentDescription = "下一处",
+                        contentDescription = t("下一处"),
                         tint = BabyBluePalette.Blue600
                     )
                 }
@@ -255,11 +257,11 @@ fun YamlEditorScreen(
                 TextButton(onClick = {
                     fieldValue = applyIndent(fieldValue)
                     onTextChange(fieldValue.text)
-                }) { Text("缩进") }
+                }) { Text(t("缩进")) }
                 TextButton(onClick = {
                     fieldValue = applyUnindent(fieldValue)
                     onTextChange(fieldValue.text)
-                }) { Text("取消缩进") }
+                }) { Text(t("取消缩进")) }
             }
 
             state.check?.let { check ->

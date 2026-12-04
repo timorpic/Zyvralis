@@ -1,5 +1,7 @@
 package cool.swise.hoplink.mihomo
 
+import cool.swise.hoplink.i18n.t
+
 import android.content.Context
 import java.io.File
 import java.util.UUID
@@ -53,7 +55,7 @@ class MihomoConfigManager(private val context: Context) {
             return try {
                 json.decodeFromString(ListSerializer, indexFile.readText())
             } catch (e: Exception) {
-                throw IllegalStateException("配置索引损坏，请重新导入配置", e)
+                throw IllegalStateException(t("配置索引损坏，请重新导入配置"), e)
             }
         }
     }
@@ -74,7 +76,7 @@ class MihomoConfigManager(private val context: Context) {
 
             val profile = Profile(
                 id = id,
-                name = "内置直连配置",
+                name = t("内置直连配置"),
                 source = ProfileSource(ProfileSourceType.File, file.absolutePath),
                 updatedAt = System.currentTimeMillis(),
                 filePath = file.absolutePath
@@ -113,7 +115,7 @@ class MihomoConfigManager(private val context: Context) {
 
             val profile = Profile(
                 id = id,
-                name = name.ifBlank { source.location.substringAfterLast('/').ifBlank { "配置" } },
+                name = name.ifBlank { source.location.substringAfterLast('/').ifBlank { t("配置项") } },
                 source = source,
                 updatedAt = System.currentTimeMillis(),
                 filePath = file.absolutePath
@@ -205,7 +207,7 @@ class MihomoConfigManager(private val context: Context) {
     ): Result<File> {
         val source = File(profile.filePath)
         if (!source.exists()) {
-            return Result.failure(IllegalStateException("配置文件不存在"))
+            return Result.failure(IllegalStateException(t("配置文件不存在")))
         }
         return prepareRuntimeConfigFromContent(
             content = source.readText(),
@@ -231,10 +233,10 @@ class MihomoConfigManager(private val context: Context) {
         val parsed = try {
             Yaml().load<Any?>(content)
         } catch (e: YAMLException) {
-            return Result.failure(IllegalArgumentException(e.message ?: "YAML 解析失败"))
+            return Result.failure(IllegalArgumentException(e.message ?: t("YAML 解析失败")))
         }
         if (parsed !is Map<*, *>) {
-            return Result.failure(IllegalArgumentException("配置根节点必须是映射"))
+            return Result.failure(IllegalArgumentException(t("配置根节点必须是映射")))
         }
 
         // The core must not create its own TUN device: the VpnService owns it.

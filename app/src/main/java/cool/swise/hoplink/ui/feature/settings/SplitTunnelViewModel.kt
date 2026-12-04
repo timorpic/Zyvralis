@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.settings
 
+import cool.swise.hoplink.i18n.t
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cool.swise.hoplink.data.repository.SettingsRepository
@@ -69,7 +71,7 @@ class SplitTunnelViewModel @Inject constructor(
     fun setMode(mode: String) {
         val state = _uiState.value
         if (mode == SplitTunnelMode.Only && state.selectedCount == 0) {
-            _uiState.update { it.copy(message = "请先选择要代理的应用") }
+            _uiState.update { it.copy(message = t("请先选择要代理的应用")) }
             return
         }
         _uiState.update { it.copy(mode = mode) }
@@ -100,7 +102,7 @@ class SplitTunnelViewModel @Inject constructor(
         val packages = state.apps.filter { it.selected }.map { it.packageName }.toSet()
         viewModelScope.launch {
             repository.setSplitTunnel(state.mode, packages)
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "保存失败") } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("保存失败")) } }
         }
     }
 }

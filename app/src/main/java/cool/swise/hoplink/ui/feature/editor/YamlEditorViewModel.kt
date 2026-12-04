@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.editor
 
+import cool.swise.hoplink.i18n.t
+
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -59,7 +61,7 @@ class YamlEditorViewModel @Inject constructor(
             val content = loaded.second
             if (target == null || content == null) {
                 _uiState.update {
-                    it.copy(loading = false, message = "配置文件不存在")
+                    it.copy(loading = false, message = t("配置文件不存在"))
                 }
                 return@launch
             }
@@ -135,8 +137,8 @@ class YamlEditorViewModel @Inject constructor(
                 it.copy(
                     validating = false,
                     check = result.fold(
-                        onSuccess = { EditorCheck(true, "配置有效，内核已通过校验") },
-                        onFailure = { e -> EditorCheck(false, e.message ?: "校验失败") }
+                        onSuccess = { EditorCheck(true, t("配置有效，内核已通过校验")) },
+                        onFailure = { e -> EditorCheck(false, e.message ?: t("校验失败")) }
                     )
                 )
             }
@@ -157,14 +159,14 @@ class YamlEditorViewModel @Inject constructor(
                         it.copy(
                             saving = false,
                             dirty = false,
-                            check = EditorCheck(true, "已保存"),
-                            message = "已保存"
+                            check = EditorCheck(true, t("已保存")),
+                            message = t("已保存")
                         )
                     }
                 }
                 .onFailure { e ->
                     _uiState.update {
-                        it.copy(saving = false, message = e.message ?: "保存失败")
+                        it.copy(saving = false, message = e.message ?: t("保存失败"))
                     }
                 }
         }
@@ -188,17 +190,17 @@ class YamlEditorViewModel @Inject constructor(
                                 matchOffsets = findMatches(content, it.query),
                                 currentMatch = 0,
                                 navigationTick = 0,
-                                check = EditorCheck(true, "已恢复上次保存前的版本"),
-                                message = "已恢复备份"
+                                check = EditorCheck(true, t("已恢复上次保存前的版本")),
+                                message = t("已恢复备份")
                             )
                         }
                     } else {
-                        _uiState.update { it.copy(saving = false, message = "读取配置失败") }
+                        _uiState.update { it.copy(saving = false, message = t("读取配置失败")) }
                     }
                 }
                 .onFailure { e ->
                     _uiState.update {
-                        it.copy(saving = false, message = e.message ?: "恢复失败")
+                        it.copy(saving = false, message = e.message ?: t("恢复失败"))
                     }
                 }
         }

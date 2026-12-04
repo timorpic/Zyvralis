@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.proxy
 
+import cool.swise.hoplink.i18n.t
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -95,7 +97,7 @@ fun ProxyScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "代理",
+                    text = t("代理"),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.weight(1f)
@@ -118,19 +120,19 @@ fun ProxyScreen(
                             modifier = Modifier.size(18.dp)
                         )
                     }
-                    Text("全部测速")
+                    Text(t("全部测速"))
                 }
                 IconButton(onClick = onRefresh, enabled = state.connected) {
                     Icon(
                         imageVector = Icons.Filled.Refresh,
-                        contentDescription = "刷新",
+                        contentDescription = t("刷新"),
                         tint = BabyBluePalette.Blue600
                     )
                 }
             }
 
             if (!state.connected) {
-                EmptyCard("连接 VPN 后加载策略组")
+                EmptyCard(t("连接 VPN 后加载策略组"))
             } else {
                 ConnectedContent(
                     state = state,
@@ -163,7 +165,7 @@ private fun ConnectedContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = Dimens.SmallSpacing),
-            placeholder = { Text("搜索策略组或节点") },
+            placeholder = { Text(t("搜索策略组或节点")) },
             leadingIcon = {
                 Icon(Icons.Filled.Search, contentDescription = null)
             },
@@ -178,14 +180,14 @@ private fun ConnectedContent(
                 .padding(vertical = Dimens.SmallSpacing),
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
         ) {
-            RegionChip("全部", state.region == null) { onRegionChange(null) }
+            RegionChip(t("全部"), state.region == null) { onRegionChange(null) }
             state.knownRegions.forEach { region ->
-                RegionChip(region, state.region == region) { onRegionChange(region) }
+                RegionChip(t(region), state.region == region) { onRegionChange(region) }
             }
             FilterChip(
                 selected = state.sortByDelay,
                 onClick = onSortToggle,
-                label = { Text("按延迟排序") }
+                label = { Text(t("按延迟排序")) }
             )
         }
 
@@ -199,7 +201,7 @@ private fun ConnectedContent(
                 }
             }
             state.visibleGroups.isEmpty() -> {
-                EmptyCard(if (state.query.isBlank()) "内核未返回策略组" else "没有匹配的节点")
+                EmptyCard(if (state.query.isBlank()) t("内核未返回策略组") else t("没有匹配的节点"))
             }
             else -> {
                 LazyColumn(
@@ -276,9 +278,9 @@ private fun GroupCard(
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = if (group.isAutomatic) {
-                            "自动选择 · ${group.current.ifEmpty { "待定" }}"
+                            t("自动选择 · %s", group.current.ifEmpty { t("待定") })
                         } else {
-                            group.current.ifEmpty { "未选择节点" }
+                            group.current.ifEmpty { t("未选择节点") }
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -299,7 +301,7 @@ private fun GroupCard(
                     } else {
                         Icon(
                             imageVector = Icons.Filled.Speed,
-                            contentDescription = "测速 ${group.name}",
+                            contentDescription = t("测速 %s", group.name),
                             tint = BabyBluePalette.Blue600
                         )
                     }
@@ -307,7 +309,7 @@ private fun GroupCard(
 
                 Icon(
                     imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = if (expanded) "收起" else "展开",
+                    contentDescription = if (expanded) t("收起") else t("展开"),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -323,7 +325,7 @@ private fun GroupCard(
                 }
                 if (!group.isSelector) {
                     Text(
-                        text = "该策略组由内核自动维护，不能手动选择",
+                        text = t("该策略组由内核自动维护，不能手动选择"),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(
@@ -361,7 +363,7 @@ private fun NodeRow(node: ProxyNodeUi, selectable: Boolean, onClick: () -> Unit)
         )
         if (!node.alive) {
             Text(
-                text = "不可用",
+                text = t("不可用"),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(horizontal = Dimens.SmallSpacing)
@@ -371,7 +373,7 @@ private fun NodeRow(node: ProxyNodeUi, selectable: Boolean, onClick: () -> Unit)
         if (node.selected) {
             Icon(
                 imageVector = Icons.Filled.Check,
-                contentDescription = "当前节点",
+                contentDescription = t("当前节点"),
                 tint = BabyBluePalette.Blue500,
                 modifier = Modifier
                     .padding(start = Dimens.SmallSpacing)
@@ -385,7 +387,7 @@ private fun NodeRow(node: ProxyNodeUi, selectable: Boolean, onClick: () -> Unit)
 private fun RegionLabel(region: String?) {
     if (region == null) return
     Text(
-        text = region,
+        text = t(region),
         style = MaterialTheme.typography.labelMedium,
         color = BabyBluePalette.Blue800,
         modifier = Modifier

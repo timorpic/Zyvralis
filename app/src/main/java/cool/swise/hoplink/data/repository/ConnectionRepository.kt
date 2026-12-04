@@ -1,5 +1,7 @@
 package cool.swise.hoplink.data.repository
 
+import cool.swise.hoplink.i18n.t
+
 import android.content.Context
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.mihomo.ConnectionEntry
@@ -97,7 +99,7 @@ class ConnectionRepository @Inject constructor(
      * label once per process name.
      */
     private fun resolveApp(processPath: String): AppIdentity {
-        if (processPath.isBlank()) return AppIdentity(null, "未知应用")
+        if (processPath.isBlank()) return AppIdentity(null, t("未知应用"))
         return appCache[processPath] ?: resolveUncached(processPath).also {
             appCache[processPath] = it
         }
@@ -108,7 +110,7 @@ class ConnectionRepository @Inject constructor(
         if (candidate.contains('/') || !candidate.contains('.')) {
             return AppIdentity(
                 null,
-                processPath.substringAfterLast('/').ifBlank { "未知应用" }
+                processPath.substringAfterLast('/').ifBlank { t("未知应用") }
             )
         }
         val pm = context.packageManager

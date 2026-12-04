@@ -1,5 +1,7 @@
 package cool.swise.hoplink.service
 
+import cool.swise.hoplink.i18n.t
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -59,19 +61,19 @@ class ProxyVpnService : VpnService() {
 
         val configPath = intent.getStringExtra(EXTRA_CONFIG_PATH)
         if (configPath == null) {
-            fail("缺少运行配置")
+            fail(t("缺少运行配置"))
             return
         }
         val controllerPort = intent.getIntExtra(EXTRA_CONTROLLER_PORT, 0)
         if (controllerPort <= 0) {
-            fail("控制器端口无效")
+            fail(t("控制器端口无效"))
             return
         }
 
         val generation = ++startGeneration
         controllerSecret = intent.getStringExtra(EXTRA_CONTROLLER_SECRET).orEmpty()
         if (controllerSecret.isEmpty()) {
-            fail("控制器密钥缺失")
+            fail(t("控制器密钥缺失"))
             return
         }
 
@@ -94,7 +96,7 @@ class ProxyVpnService : VpnService() {
 
                 val tun = builder.establish()
                 if (tun == null) {
-                    fail("VPN 未获授权")
+                    fail(t("VPN 未获授权"))
                     return@thread
                 }
                 tunInterface = tun
@@ -125,7 +127,7 @@ class ProxyVpnService : VpnService() {
             } catch (e: Exception) {
                 Log.e(TAG, "start proxy failed", e)
                 closeTun()
-                fail(e.message ?: "启动失败")
+                fail(e.message ?: t("启动失败"))
             }
         }
     }
@@ -142,13 +144,13 @@ class ProxyVpnService : VpnService() {
             return
         }
         if (mode == SplitTunnelMode.Only) {
-            if (packages.isEmpty()) error("未选择要代理的应用")
+            if (packages.isEmpty()) error(t("未选择要代理的应用"))
             var added = 0
             packages.forEach { pkg ->
                 if (runCatching { builder.addAllowedApplication(pkg) }.isSuccess) added++
             }
             // An empty allow-list would make the Builder proxy every app.
-            if (added == 0) error("所选应用均未安装，已取消连接")
+            if (added == 0) error(t("所选应用均未安装，已取消连接"))
             return
         }
         builder.addDisallowedApplication(packageName)
@@ -202,10 +204,10 @@ class ProxyVpnService : VpnService() {
         val manager = getSystemService(NotificationManager::class.java)
         val channel = NotificationChannel(
             CHANNEL_ID,
-            getString(R.string.notification_channel_proxy),
+            t("代理服务"),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = getString(R.string.notification_channel_proxy_description)
+            description = t("Mihomo 内核运行状态")
             setShowBadge(false)
         }
         manager.createNotificationChannel(channel)
@@ -239,12 +241,12 @@ class ProxyVpnService : VpnService() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle(getString(R.string.vpn_service_notification_title))
-            .setContentText(getString(R.string.vpn_service_notification_text))
+            .setContentTitle(t("hopLink 正在运行"))
+            .setContentText(t("点击打开应用"))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .addAction(0, getString(R.string.vpn_service_stop), stopIntent)
+            .addAction(0, t("停止"), stopIntent)
             .build()
     }
 

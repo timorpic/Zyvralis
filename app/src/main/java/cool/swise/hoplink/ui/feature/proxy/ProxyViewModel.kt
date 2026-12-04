@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.proxy
 
+import cool.swise.hoplink.i18n.t
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cool.swise.hoplink.data.repository.ProxyGroupUi
@@ -98,7 +100,7 @@ class ProxyViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             loading = false,
-                            message = error.message ?: "读取策略组失败"
+                            message = error.message ?: t("读取策略组失败")
                         )
                     }
                 }
@@ -129,7 +131,7 @@ class ProxyViewModel @Inject constructor(
         viewModelScope.launch {
             repository.selectNode(group, node)
                 .onFailure { error ->
-                    _uiState.update { it.copy(message = error.message ?: "切换节点失败") }
+                    _uiState.update { it.copy(message = error.message ?: t("切换节点失败")) }
                 }
             load()
         }
@@ -140,7 +142,7 @@ class ProxyViewModel @Inject constructor(
             _uiState.update { it.copy(testingGroups = it.testingGroups + name) }
             repository.testGroup(name)
                 .onFailure { error ->
-                    _uiState.update { it.copy(message = error.message ?: "测速失败") }
+                    _uiState.update { it.copy(message = error.message ?: t("测速失败")) }
                 }
             _uiState.update { it.copy(testingGroups = it.testingGroups - name) }
             load()
@@ -153,7 +155,7 @@ class ProxyViewModel @Inject constructor(
             _uiState.update { it.copy(testingAll = true) }
             repository.testAllGroups()
                 .onFailure { error ->
-                    _uiState.update { it.copy(message = error.message ?: "测速失败") }
+                    _uiState.update { it.copy(message = error.message ?: t("测速失败")) }
                 }
             _uiState.update { it.copy(testingAll = false) }
             load()

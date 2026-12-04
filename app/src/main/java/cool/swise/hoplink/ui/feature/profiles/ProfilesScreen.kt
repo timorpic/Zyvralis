@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.profiles
 
+import cool.swise.hoplink.i18n.t
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -112,7 +114,7 @@ fun ProfilesScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "配置文件",
+                    text = t("配置文件"),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.weight(1f)
@@ -139,7 +141,7 @@ fun ProfilesScreen(
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("从 URL 导入")
+                    Text(t("从 URL 导入"))
                 }
                 Button(
                     onClick = {
@@ -155,7 +157,7 @@ fun ProfilesScreen(
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("从文件导入")
+                    Text(t("从文件导入"))
                 }
             }
 
@@ -172,7 +174,7 @@ fun ProfilesScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Text(
-                        text = "还没有配置，从 URL 或本地文件导入一份 YAML。",
+                        text = t("还没有配置，从 URL 或本地文件导入一份 YAML。"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(Dimens.CardPadding)
@@ -215,19 +217,19 @@ fun ProfilesScreen(
     if (showUrlDialog) {
         AlertDialog(
             onDismissRequest = { showUrlDialog = false },
-            title = { Text("从 URL 导入") },
+            title = { Text(t("从 URL 导入")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
                     OutlinedTextField(
                         value = urlName,
                         onValueChange = { urlName = it },
-                        label = { Text("名称（可选）") },
+                        label = { Text(t("名称（可选）")) },
                         singleLine = true
                     )
                     OutlinedTextField(
                         value = urlValue,
                         onValueChange = { urlValue = it },
-                        label = { Text("订阅地址") },
+                        label = { Text(t("订阅地址")) },
                         placeholder = { Text("https://example.com/sub.yaml") },
                         singleLine = true
                     )
@@ -242,10 +244,10 @@ fun ProfilesScreen(
                         urlValue = ""
                     },
                     enabled = urlValue.isNotBlank()
-                ) { Text("导入") }
+                ) { Text(t("导入")) }
             },
             dismissButton = {
-                TextButton(onClick = { showUrlDialog = false }) { Text("取消") }
+                TextButton(onClick = { showUrlDialog = false }) { Text(t("取消")) }
             }
         )
     }
@@ -253,12 +255,12 @@ fun ProfilesScreen(
     renameTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { renameTarget = null },
-            title = { Text("重命名") },
+            title = { Text(t("重命名")) },
             text = {
                 OutlinedTextField(
                     value = renameValue,
                     onValueChange = { renameValue = it },
-                    label = { Text("名称") },
+                    label = { Text(t("名称")) },
                     singleLine = true
                 )
             },
@@ -269,10 +271,10 @@ fun ProfilesScreen(
                         renameTarget = null
                     },
                     enabled = renameValue.isNotBlank()
-                ) { Text("保存") }
+                ) { Text(t("保存")) }
             },
             dismissButton = {
-                TextButton(onClick = { renameTarget = null }) { Text("取消") }
+                TextButton(onClick = { renameTarget = null }) { Text(t("取消")) }
             }
         )
     }
@@ -280,18 +282,18 @@ fun ProfilesScreen(
     deleteTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("删除配置") },
-            text = { Text("确定删除「${target.name}」？原始文件会一并删除。") },
+            title = { Text(t("删除配置")) },
+            text = { Text(t("确定删除「%s」？原始文件会一并删除。", target.name)) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         onDelete(target)
                         deleteTarget = null
                     }
-                ) { Text("删除", color = MaterialTheme.colorScheme.error) }
+                ) { Text(t("删除"), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteTarget = null }) { Text("取消") }
+                TextButton(onClick = { deleteTarget = null }) { Text(t("取消")) }
             }
         )
     }
@@ -299,18 +301,18 @@ fun ProfilesScreen(
     switchTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { switchTarget = null },
-            title = { Text("切换配置") },
-            text = { Text("VPN 正在运行，切换到「${target.name}」会重新加载内核配置。") },
+            title = { Text(t("切换配置")) },
+            text = { Text(t("VPN 正在运行，切换到「%s」会重新加载内核配置。", target.name)) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         onSelect(target)
                         switchTarget = null
                     }
-                ) { Text("切换") }
+                ) { Text(t("切换")) }
             },
             dismissButton = {
-                TextButton(onClick = { switchTarget = null }) { Text("取消") }
+                TextButton(onClick = { switchTarget = null }) { Text(t("取消")) }
             }
         )
     }
@@ -350,7 +352,7 @@ private fun ProfileCard(
                 )
                 if (item.selected) {
                     Text(
-                        text = "使用中",
+                        text = t("使用中"),
                         style = MaterialTheme.typography.labelMedium,
                         color = BabyBluePalette.Blue900,
                         modifier = Modifier
@@ -363,9 +365,9 @@ private fun ProfileCard(
             Spacer(Modifier.height(4.dp))
             Text(
                 text = if (profile.source.type == ProfileSourceType.Url) {
-                    "远程订阅 · ${profile.source.location}"
+                    t("远程订阅 · %s", profile.source.location)
                 } else {
-                    "本地文件"
+                    t("本地文件")
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -373,7 +375,7 @@ private fun ProfileCard(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "更新于 ${formatTime(profile.updatedAt)}",
+                text = t("更新于 %s", formatTime(profile.updatedAt)),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -402,7 +404,7 @@ private fun ProfileCard(
                         IconButton(onClick = onUpdate) {
                             Icon(
                                 imageVector = Icons.Filled.Refresh,
-                                contentDescription = "更新订阅",
+                                contentDescription = t("更新订阅"),
                                 tint = BabyBluePalette.Blue600
                             )
                         }
@@ -410,28 +412,28 @@ private fun ProfileCard(
                     IconButton(onClick = onEdit) {
                         Icon(
                             imageVector = Icons.Filled.EditNote,
-                            contentDescription = "编辑配置",
+                            contentDescription = t("编辑配置"),
                             tint = BabyBluePalette.Blue600
                         )
                     }
                     IconButton(onClick = onValidate) {
                         Icon(
                             imageVector = Icons.Filled.CheckCircle,
-                            contentDescription = "校验配置",
+                            contentDescription = t("校验配置"),
                             tint = BabyBluePalette.Blue600
                         )
                     }
                     IconButton(onClick = onRename) {
                         Icon(
                             imageVector = Icons.Filled.Edit,
-                            contentDescription = "重命名",
+                            contentDescription = t("重命名"),
                             tint = BabyBluePalette.Blue600
                         )
                     }
                     IconButton(onClick = onDelete) {
                         Icon(
                             imageVector = Icons.Filled.Delete,
-                            contentDescription = "删除",
+                            contentDescription = t("删除"),
                             tint = MaterialTheme.colorScheme.error
                         )
                     }
@@ -442,6 +444,6 @@ private fun ProfileCard(
 }
 
 private fun formatTime(timestamp: Long): String {
-    if (timestamp <= 0) return "未知"
+    if (timestamp <= 0) return t("未知")
     return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(timestamp))
 }

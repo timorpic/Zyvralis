@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.logs
 
+import cool.swise.hoplink.i18n.t
+
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -110,12 +112,12 @@ fun LogsScreen(
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "返回",
+                        contentDescription = t("返回"),
                         tint = BabyBluePalette.Blue600
                     )
                 }
                 Text(
-                    text = "日志",
+                    text = t("日志"),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -132,7 +134,7 @@ fun LogsScreen(
                             )
                     )
                     Text(
-                        text = if (state.streaming) "实时" else "未连接",
+                        text = if (state.streaming) t("实时") else t("未连接"),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 4.dp)
@@ -142,7 +144,7 @@ fun LogsScreen(
                 IconButton(onClick = onToggleAutoScroll) {
                     Icon(
                         imageVector = Icons.Filled.VerticalAlignBottom,
-                        contentDescription = "自动滚动",
+                        contentDescription = t("自动滚动"),
                         tint = if (state.autoScroll) BabyBluePalette.Blue600 else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -156,10 +158,10 @@ fun LogsScreen(
                                 }
                             )
                         )
-                        scope.launch { snackbarHostState.showSnackbar("已复制当前日志") }
+                        scope.launch { snackbarHostState.showSnackbar(t("已复制当前日志")) }
                     }
                 ) {
-                    Icon(Icons.Filled.ContentCopy, contentDescription = "复制日志")
+                    Icon(Icons.Filled.ContentCopy, contentDescription = t("复制日志"))
                 }
                 IconButton(
                     onClick = {
@@ -171,20 +173,20 @@ fun LogsScreen(
                                         putExtra(Intent.EXTRA_STREAM, uri)
                                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                     }
-                                    context.startActivity(Intent.createChooser(intent, "导出日志"))
+                                    context.startActivity(Intent.createChooser(intent, t("导出日志")))
                                 }
                                 .onFailure { e ->
-                                    snackbarHostState.showSnackbar(e.message ?: "导出失败")
+                                    snackbarHostState.showSnackbar(e.message ?: t("导出失败"))
                                 }
                         }
                     }
                 ) {
-                    Icon(Icons.Filled.Share, contentDescription = "导出日志")
+                    Icon(Icons.Filled.Share, contentDescription = t("导出日志"))
                 }
                 IconButton(onClick = onClear) {
                     Icon(
                         imageVector = Icons.Filled.DeleteSweep,
-                        contentDescription = "清空日志",
+                        contentDescription = t("清空日志"),
                         tint = MaterialTheme.colorScheme.error
                     )
                 }
@@ -201,7 +203,7 @@ fun LogsScreen(
                     FilterChip(
                         selected = state.level == value,
                         onClick = { onLevelChange(value) },
-                        label = { Text(label) }
+                        label = { Text(t(label)) }
                     )
                 }
             }
@@ -210,7 +212,7 @@ fun LogsScreen(
                 value = state.query,
                 onValueChange = onQueryChange,
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("搜索日志") },
+                placeholder = { Text(t("搜索日志")) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium
             )
@@ -219,7 +221,7 @@ fun LogsScreen(
                 state.visibleEntries.isEmpty() && !state.connected -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = "连接 VPN 后显示内核日志",
+                            text = t("连接 VPN 后显示内核日志"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -228,7 +230,7 @@ fun LogsScreen(
                 state.visibleEntries.isEmpty() -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = if (state.query.isBlank()) "暂无日志" else "没有匹配的日志",
+                            text = if (state.query.isBlank()) t("暂无日志") else t("没有匹配的日志"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

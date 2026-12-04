@@ -1,5 +1,7 @@
 package cool.swise.hoplink.mihomo
 
+import cool.swise.hoplink.i18n.t
+
 import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.error.MarkedYAMLException
 import org.yaml.snakeyaml.error.YAMLException
@@ -13,18 +15,18 @@ internal fun validateYamlDocument(content: String): String? {
         val parsed = Yaml().load<Any?>(content)
         when (parsed) {
             is Map<*, *> -> null
-            null -> "配置为空"
-            else -> "配置根节点必须是映射"
+            null -> t("配置为空")
+            else -> t("配置根节点必须是映射")
         }
     } catch (e: MarkedYAMLException) {
         val mark = e.problemMark
-        val detail = e.problem ?: "YAML 语法错误"
+        val detail = e.problem ?: t("YAML 语法错误")
         if (mark == null) {
             detail
         } else {
-            "第 ${mark.line + 1} 行，第 ${mark.column + 1} 列：$detail"
+            t("第 %d 行，第 %d 列：%s", mark.line + 1, mark.column + 1, detail)
         }
     } catch (e: YAMLException) {
-        e.message ?: "YAML 解析失败"
+        e.message ?: t("YAML 解析失败")
     }
 }

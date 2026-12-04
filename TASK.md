@@ -40,6 +40,8 @@
 - Phase 7 交付补齐：连接列表解析应用包名并显示应用图标（无法解析时字母占位）；YAML 编辑器支持查找上/下一处并滚动定位、多行缩进；只读 API 请求网络错误重试一次；备份编解码与 YAML 校验抽为可测试函数。
 - Phase 7 测试补齐：新增 YAML 校验、备份编解码、编辑器缩进、连接筛选、格式化、订阅地址 6 个测试类。
 - Phase 7 交付补齐审阅修复：运行配置开启 `find-process-mode: always`；连接应用映射移入 IO 线程并按进程名缓存；修正反向多行缩进偏移；恢复备份后重算查找状态；应用图标异步加载；查找滚动改用文本布局行坐标。
+- Phase 7 多语言：设置页新增语言（跟随系统/简体中文/English）；全部界面、错误文案、通知与地区标签通过中文源键翻译为英文；语言变更后整棵界面重组，服务在开机时恢复语言。
+
 - 构建 `cnb-a2u-1k8vt0738`（commit `8745041`）全绿：新增 6 个测试类全部通过。
 - 构建 `cnb-l1h-1k8vtqct7`（commit `4c1bd9c`）全绿：审阅修复后测试与 APK 构建通过。
 
@@ -53,7 +55,7 @@
 - `app/src/main/java/cool/swise/hoplink/service/ProxyVpnService.kt`：VpnService 与 TUN。
 - `app/src/main/java/cool/swise/hoplink/mihomo/`：内核控制、API 客户端、配置管理。
 - `app/src/main/java/cool/swise/hoplink/data/repository/ProxyRepository.kt`：状态聚合。
-- 工作区无未提交变更；Phase 7 已提交（`4c1bd9c`）。
+- 工作区包含多语言变更，待提交并触发 cnb 构建。
 
 ## Verification log
 
@@ -76,7 +78,7 @@
 - 应用分流列表只包含带启动入口的应用；系统组件不出现在列表中。
 - 开机自启依赖此前授予的 VPN 授权；未授权时不会自动连接。
 - GeoIP/GeoSite 更新需要内核联网下载，失败时返回内核错误。
-- 界面仅提供简体中文；配置覆写通过 YAML 编辑器完成，无独立覆写表单。
+- 配置覆写通过 YAML 编辑器完成，无独立覆写表单。
 
 ## Next step (handoff)
 

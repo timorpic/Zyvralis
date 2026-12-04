@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.connections
 
+import cool.swise.hoplink.i18n.t
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -102,12 +104,12 @@ fun ConnectionsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "连接",
+                    text = t("连接"),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "${state.items.size} 条",
+                    text = t("%d 条", state.items.size),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = Dimens.SmallSpacing)
@@ -117,12 +119,12 @@ fun ConnectionsScreen(
                     onClick = { confirmCloseAll = true },
                     enabled = state.connected && state.items.isNotEmpty()
                 ) {
-                    Text("全部断开", color = MaterialTheme.colorScheme.error)
+                    Text(t("全部断开"), color = MaterialTheme.colorScheme.error)
                 }
             }
 
             if (!state.connected) {
-                EmptyCard("连接 VPN 后显示实时连接")
+                EmptyCard(t("连接 VPN 后显示实时连接"))
             } else {
                 OutlinedTextField(
                     value = state.query,
@@ -130,7 +132,7 @@ fun ConnectionsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = Dimens.SmallSpacing),
-                    placeholder = { Text("搜索域名、IP、应用或规则") },
+                    placeholder = { Text(t("搜索域名、IP、应用或规则")) },
                     singleLine = true,
                     shape = MaterialTheme.shapes.medium
                 )
@@ -142,9 +144,9 @@ fun ConnectionsScreen(
                         .padding(vertical = Dimens.SmallSpacing),
                     horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
                 ) {
-                    FilterMenu("应用", state.apps, state.appFilter, onAppFilter)
-                    FilterMenu("规则", state.rules, state.ruleFilter, onRuleFilter)
-                    FilterMenu("代理", state.chains, state.chainFilter, onChainFilter)
+                    FilterMenu(t("应用"), state.apps, state.appFilter, onAppFilter)
+                    FilterMenu(t("规则"), state.rules, state.ruleFilter, onRuleFilter)
+                    FilterMenu(t("代理"), state.chains, state.chainFilter, onChainFilter)
                 }
 
                 when {
@@ -154,7 +156,7 @@ fun ConnectionsScreen(
                         }
                     }
                     state.visibleItems.isEmpty() -> {
-                        EmptyCard(if (state.items.isEmpty()) "暂无活动连接" else "没有匹配的连接")
+                        EmptyCard(if (state.items.isEmpty()) t("暂无活动连接") else t("没有匹配的连接"))
                     }
                     else -> {
                         LazyColumn(
@@ -189,18 +191,18 @@ fun ConnectionsScreen(
     if (confirmCloseAll) {
         AlertDialog(
             onDismissRequest = { confirmCloseAll = false },
-            title = { Text("断开全部连接") },
-            text = { Text("关闭当前所有由内核代理的连接？") },
+            title = { Text(t("断开全部连接")) },
+            text = { Text(t("关闭当前所有由内核代理的连接？")) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         onCloseAll()
                         confirmCloseAll = false
                     }
-                ) { Text("全部断开", color = MaterialTheme.colorScheme.error) }
+                ) { Text(t("全部断开"), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmCloseAll = false }) { Text("取消") }
+                TextButton(onClick = { confirmCloseAll = false }) { Text(t("取消")) }
             }
         )
     }
@@ -221,7 +223,7 @@ private fun FilterMenu(
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text("全部") },
+                text = { Text(t("全部")) },
                 onClick = {
                     onSelect(null)
                     expanded = false
@@ -317,25 +319,25 @@ private fun ConnectionDetailDialog(
         title = { Text(detail.target, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                DetailRow("应用", detail.appName)
-                DetailRow("目标", "${detail.target}:${detail.destinationPort}")
-                DetailRow("源 IP", detail.sourceIp.ifBlank { "—" })
-                DetailRow("网络", detail.network.ifBlank { "—" })
-                DetailRow("代理链", detail.chainLabel)
-                DetailRow("规则", detail.ruleLabel)
-                DetailRow("上行", formatBytes(detail.upload))
-                DetailRow("下行", formatBytes(detail.download))
-                DetailRow("持续时间", formatDuration(detail.startedAt, now))
-                DetailRow("建立时间", if (detail.startedAt > 0) formatDateTime(detail.startedAt) else "—")
+                DetailRow(t("应用"), detail.appName)
+                DetailRow(t("目标"), "${detail.target}:${detail.destinationPort}")
+                DetailRow(t("源 IP"), detail.sourceIp.ifBlank { "—" })
+                DetailRow(t("网络"), detail.network.ifBlank { "—" })
+                DetailRow(t("代理链"), detail.chainLabel)
+                DetailRow(t("规则"), detail.ruleLabel)
+                DetailRow(t("上行"), formatBytes(detail.upload))
+                DetailRow(t("下行"), formatBytes(detail.download))
+                DetailRow(t("持续时间"), formatDuration(detail.startedAt, now))
+                DetailRow(t("建立时间"), if (detail.startedAt > 0) formatDateTime(detail.startedAt) else "—")
             }
         },
         confirmButton = {
             TextButton(onClick = onClose) {
-                Text("关闭连接", color = MaterialTheme.colorScheme.error)
+                Text(t("关闭连接"), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("返回") }
+            TextButton(onClick = onDismiss) { Text(t("返回")) }
         }
     )
 }

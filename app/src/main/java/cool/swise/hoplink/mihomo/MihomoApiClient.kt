@@ -1,5 +1,7 @@
 package cool.swise.hoplink.mihomo
 
+import cool.swise.hoplink.i18n.t
+
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -19,11 +21,11 @@ import okhttp3.Response
 
 /** Failure modes the UI has to tell apart. */
 sealed class MihomoApiError(message: String, cause: Throwable? = null) : Exception(message, cause) {
-    class Unauthorized : MihomoApiError("内核鉴权失败")
-    class NotRunning : MihomoApiError("内核未运行")
-    class Timeout : MihomoApiError("请求内核超时")
-    class BadResponse(val status: Int, val body: String) : MihomoApiError("内核返回 $status")
-    class Network(cause: Throwable) : MihomoApiError("无法连接内核", cause)
+    class Unauthorized : MihomoApiError(t("内核鉴权失败"))
+    class NotRunning : MihomoApiError(t("内核未运行"))
+    class Timeout : MihomoApiError(t("请求内核超时"))
+    class BadResponse(val status: Int, val body: String) : MihomoApiError(t("内核返回 %d", status))
+    class Network(cause: Throwable) : MihomoApiError(t("无法连接内核"), cause)
 }
 
 /**

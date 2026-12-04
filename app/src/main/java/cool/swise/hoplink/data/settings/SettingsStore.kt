@@ -38,6 +38,7 @@ class SettingsStore @Inject constructor(
     val ipv6Enabled: Flow<Boolean> = dataStore.data.map { it[KEY_IPV6] ?: true }
     val proxyMode: Flow<String> = dataStore.data.map { it[KEY_MODE] ?: "rule" }
     val logLevel: Flow<String> = dataStore.data.map { it[KEY_LOG_LEVEL] ?: "info" }
+    val language: Flow<String> = dataStore.data.map { it[KEY_LANGUAGE] ?: "system" }
     val themeMode: Flow<String> = dataStore.data.map { it[KEY_THEME_MODE] ?: ThemeMode.System }
     val autoStart: Flow<Boolean> = dataStore.data.map { it[KEY_AUTO_START] ?: false }
     val splitTunnelMode: Flow<String> = dataStore.data.map { it[KEY_SPLIT_MODE] ?: SplitTunnelMode.Off }
@@ -56,6 +57,10 @@ class SettingsStore @Inject constructor(
 
     suspend fun setLogLevel(level: String) {
         dataStore.edit { it[KEY_LOG_LEVEL] = level }
+    }
+
+    suspend fun setLanguage(tag: String) {
+        dataStore.edit { it[KEY_LANGUAGE] = tag }
     }
 
     suspend fun setAllowLan(enabled: Boolean) {
@@ -110,6 +115,7 @@ class SettingsStore @Inject constructor(
         val KEY_MODE = stringPreferencesKey("proxy_mode")
         val KEY_CONTROLLER_SECRET = stringPreferencesKey("controller_secret")
         val KEY_LOG_LEVEL = stringPreferencesKey("log_level")
+        val KEY_LANGUAGE = stringPreferencesKey("language")
         val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         val KEY_AUTO_START = booleanPreferencesKey("auto_start")
         val KEY_SPLIT_MODE = stringPreferencesKey("split_tunnel_mode")

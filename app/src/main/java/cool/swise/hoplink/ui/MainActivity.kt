@@ -12,12 +12,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.design.theme.HopLinkTheme
+import cool.swise.hoplink.i18n.AppLanguage
+import cool.swise.hoplink.i18n.LanguageState
+import cool.swise.hoplink.i18n.resolveLanguage
 import cool.swise.hoplink.ui.navigation.HopLinkNavHost
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -41,12 +45,20 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.Dark -> true
                 else -> isSystemInDarkTheme()
             }
+            val languageMode by settings.language.collectAsStateWithLifecycle(
+                initialValue = LanguageState.current.tag
+            )
+            val language = resolveLanguage(languageMode)
+            LanguageState.current = language
+            val navController = rememberNavController()
             HopLinkTheme(darkTheme = darkTheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    HopLinkNavHost(navController = rememberNavController())
+                    key(language) {
+                        HopLinkNavHost(navController = navController)
+                    }
                 }
             }
         }

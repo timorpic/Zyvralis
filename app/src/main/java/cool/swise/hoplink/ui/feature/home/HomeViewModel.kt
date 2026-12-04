@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.home
 
+import cool.swise.hoplink.i18n.t
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cool.swise.hoplink.data.repository.KernelSnapshot
@@ -50,7 +52,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { repository.ensureBootstrapProfile() }
                 .onFailure { e ->
-                    _uiState.update { it.copy(message = e.message ?: "读取配置失败") }
+                    _uiState.update { it.copy(message = e.message ?: t("读取配置失败")) }
                 }
             refreshNow()
         }
@@ -100,7 +102,7 @@ class HomeViewModel @Inject constructor(
         if (granted) {
             startNow()
         } else {
-            _uiState.update { it.copy(message = "未授予 VPN 权限") }
+            _uiState.update { it.copy(message = t("未授予 VPN 权限")) }
         }
     }
 
@@ -108,7 +110,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             repository.start()
                 .onFailure { e ->
-                    _uiState.update { it.copy(message = e.message ?: "启动失败") }
+                    _uiState.update { it.copy(message = e.message ?: t("启动失败")) }
                 }
             refresh()
         }
@@ -117,7 +119,7 @@ class HomeViewModel @Inject constructor(
     fun onModeSelected(mode: String) {
         viewModelScope.launch {
             repository.setMode(mode)
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "切换模式失败") } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("切换模式失败")) } }
             refresh()
         }
     }
@@ -125,8 +127,8 @@ class HomeViewModel @Inject constructor(
     fun onUpdateSubscription() {
         viewModelScope.launch {
             repository.reloadProfile()
-                .onSuccess { _uiState.update { it.copy(message = "配置已重新加载") } }
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "重载失败") } }
+                .onSuccess { _uiState.update { it.copy(message = t("配置已重新加载")) } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("重载失败")) } }
             refresh()
         }
     }

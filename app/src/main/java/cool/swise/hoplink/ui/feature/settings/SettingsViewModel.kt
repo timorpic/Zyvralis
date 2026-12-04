@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.settings
 
+import cool.swise.hoplink.i18n.t
+
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -9,6 +11,7 @@ import cool.swise.hoplink.data.repository.SettingsRepository
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.data.settings.SplitTunnelMode
 import cool.swise.hoplink.data.settings.ThemeMode
+import cool.swise.hoplink.i18n.AppLanguage
 import cool.swise.hoplink.service.ProxyVpnService
 import cool.swise.hoplink.service.VpnState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 
 data class SettingsUiState(
     val themeMode: String = ThemeMode.System,
+    val language: String = AppLanguage.System.tag,
     val autoStart: Boolean = false,
     val allowLan: Boolean = false,
     val ipv6: Boolean = true,
@@ -84,6 +88,11 @@ class SettingsViewModel @Inject constructor(
                 }
         }
         viewModelScope.launch {
+            settings.language.collect { tag ->
+                _uiState.update { it.copy(language = tag) }
+            }
+        }
+        viewModelScope.launch {
             settings.selectedProfileId.collect { id ->
                 _uiState.update { it.copy(profileId = id) }
                 loadProfileInfo()
@@ -120,6 +129,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { repository.setAutoStart(enabled) }
     }
 
+    fun setLanguage(tag: String) {
+        viewModelScope.launch { repository.setLanguage(tag) }
+    }
+
     fun setAllowLan(enabled: Boolean) = applyToggle {
         repository.setAllowLan(enabled)
     }
@@ -131,17 +144,17 @@ class SettingsViewModel @Inject constructor(
     fun setLogLevel(level: String) {
         viewModelScope.launch {
             repository.setLogLevel(level)
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "设置失败") } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("设置失败")) } }
         }
     }
 
-    fun restartKernel() = runTask("内核已重启") { repository.restartKernel() }
+    fun restartKernel() = runTask(t("内核已重启")) { repository.restartKernel() }
 
-    fun updateGeo() = runTask("GeoIP/GeoSite 已更新") { repository.updateGeo() }
+    fun updateGeo() = runTask(t("GeoIP/GeoSite 已更新")) { repository.updateGeo() }
 
-    fun flushFakeIp() = runTask("Fake-IP 缓存已清空") { repository.flushFakeIp() }
+    fun flushFakeIp() = runTask(t("Fake-IP 缓存已清空")) { repository.flushFakeIp() }
 
-    fun flushDns() = runTask("DNS 缓存已清空") { repository.flushDns() }
+    fun flushDns() = runTask(t("DNS 缓存已清空")) { repository.flushDns() }
 
     fun exportBackup(uri: Uri) {
         viewModelScope.launch {
@@ -150,14 +163,14 @@ class SettingsViewModel @Inject constructor(
                     val text = repository.exportBackup().getOrThrow()
                     context.contentResolver.openOutputStream(uri)?.use { stream ->
                         stream.write(text.toByteArray(Charsets.UTF_8))
-                    } ?: error("无法写入文件")
+                    } ?: error(t("无法写入文件"))
                 }
             }
             _uiState.update {
                 it.copy(
                     message = result.fold(
-                        onSuccess = { "备份已导出" },
-                        onFailure = { e -> e.message ?: "导出失败" }
+                        onSuccess = { t("备份已导出") },
+                        onFailure = { e -> e.message ?: t("导出失败") }
                     )
                 )
             }
@@ -171,7 +184,7 @@ class SettingsViewModel @Inject constructor(
                 val text = withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)?.use { stream ->
                         stream.readBytes().toString(Charsets.UTF_8)
-                    } ?: error("无法读取文件")
+                    } ?: error(t("无法读取文件"))
                 }
                 withContext(Dispatchers.IO) { repository.importBackup(text).getOrThrow() }
             }
@@ -179,8 +192,8 @@ class SettingsViewModel @Inject constructor(
                 it.copy(
                     busy = false,
                     message = result.fold(
-                        onSuccess = { count -> "已恢复 $count 个配置" },
-                        onFailure = { e -> e.message ?: "恢复失败" }
+                        onSuccess = { count -> t("已恢复 %d 个配置", count) },
+                        onFailure = { e -> e.message ?: t("恢复失败") }
                     )
                 )
             }
@@ -195,7 +208,7 @@ class SettingsViewModel @Inject constructor(
     private fun applyToggle(block: suspend () -> Result<Unit>) {
         viewModelScope.launch {
             block().onFailure { e ->
-                _uiState.update { it.copy(message = e.message ?: "设置失败") }
+                _uiState.update { it.copy(message = e.message ?: t("设置失败")) }
             }
         }
     }
@@ -206,7 +219,7 @@ class SettingsViewModel @Inject constructor(
             _uiState.update { it.copy(busy = true) }
             block()
                 .onSuccess { _uiState.update { it.copy(message = success) } }
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "操作失败") } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("操作失败")) } }
             _uiState.update { it.copy(busy = false) }
         }
     }

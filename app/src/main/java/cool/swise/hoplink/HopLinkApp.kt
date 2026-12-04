@@ -6,15 +6,33 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.data.worker.SubscriptionUpdateWorker
+import cool.swise.hoplink.i18n.LanguageState
+import cool.swise.hoplink.i18n.resolveLanguage
 import dagger.hilt.android.HiltAndroidApp
 import java.util.concurrent.TimeUnit
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 
 @HiltAndroidApp
 class HopLinkApp : Application() {
 
+    @Inject
+    lateinit var settings: SettingsStore
+
     override fun onCreate() {
         super.onCreate()
+        // The service can start without an Activity (boot), so the language must
+        // be restored before any notification is built.
+        LanguageState.current = resolveLanguage(
+            runBlocking {
+                withContext(Dispatchers.IO) { settings.language.first() }
+            }
+        )
         scheduleSubscriptionUpdates()
     }
 

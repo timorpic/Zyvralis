@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.navigation
 
+import cool.swise.hoplink.i18n.t
+
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.outlined.List
@@ -15,38 +17,41 @@ import androidx.compose.ui.graphics.vector.ImageVector
 
 enum class RootDestination(
     val route: String,
-    val label: String,
+    private val labelKey: String,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 ) {
     Home(
         route = "home",
-        label = "首页",
+        labelKey = "首页",
         selectedIcon = Icons.Filled.Home,
         unselectedIcon = Icons.Outlined.Home
     ),
     Proxy(
         route = "proxy",
-        label = "代理",
+        labelKey = "代理",
         selectedIcon = Icons.Filled.Link,
         unselectedIcon = Icons.Outlined.Link
     ),
     Profiles(
         route = "profiles",
-        label = "配置",
+        labelKey = "配置",
         selectedIcon = Icons.Filled.Description,
         unselectedIcon = Icons.Outlined.Description
     ),
     Connections(
         route = "connections",
-        label = "连接",
+        labelKey = "连接",
         selectedIcon = Icons.AutoMirrored.Filled.List,
         unselectedIcon = Icons.AutoMirrored.Outlined.List
     ),
     Settings(
         route = "settings",
-        label = "设置",
+        labelKey = "设置",
         selectedIcon = Icons.Filled.Settings,
         unselectedIcon = Icons.Outlined.Settings
-    )
+    );
+
+    val label: String
+        get() = t(labelKey)
 }

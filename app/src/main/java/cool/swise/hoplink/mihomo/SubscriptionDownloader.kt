@@ -1,5 +1,7 @@
 package cool.swise.hoplink.mihomo
 
+import cool.swise.hoplink.i18n.t
+
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -19,13 +21,13 @@ object SubscriptionDownloader {
         .build()
 
     fun normalize(rawUrl: String): String {
-        val url = rawUrl.trim().toHttpUrlOrNull() ?: error("订阅地址无效")
-        if (url.host.isBlank()) error("订阅地址无效")
+        val url = rawUrl.trim().toHttpUrlOrNull() ?: error(t("订阅地址无效"))
+        if (url.host.isBlank()) error(t("订阅地址无效"))
         return url.toString()
     }
 
     suspend fun download(rawUrl: String): String = withContext(Dispatchers.IO) {
-        val url = normalize(rawUrl).toHttpUrlOrNull() ?: error("订阅地址无效")
+        val url = normalize(rawUrl).toHttpUrlOrNull() ?: error(t("订阅地址无效"))
 
         val request = Request.Builder()
             .url(url)
@@ -33,8 +35,8 @@ object SubscriptionDownloader {
             .build()
 
         client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) error("订阅返回 ${response.code}")
-            val body = response.body ?: error("订阅内容为空")
+            if (!response.isSuccessful) error(t("订阅返回 %d", response.code))
+            val body = response.body ?: error(t("订阅内容为空"))
             val stream = body.byteStream()
             val out = java.io.ByteArrayOutputStream()
             val buffer = ByteArray(8 * 1024)
@@ -43,11 +45,11 @@ object SubscriptionDownloader {
                 val read = stream.read(buffer)
                 if (read == -1) break
                 total += read
-                if (total > MAX_BYTES) error("订阅文件超过 5 MB")
+                if (total > MAX_BYTES) error(t("订阅文件超过 5 MB"))
                 out.write(buffer, 0, read)
             }
             val text = out.toString(Charsets.UTF_8.name())
-            if (text.isBlank()) error("订阅内容为空")
+            if (text.isBlank()) error(t("订阅内容为空"))
             text
         }
     }

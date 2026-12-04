@@ -1,5 +1,7 @@
 package cool.swise.hoplink.data.repository
 
+import cool.swise.hoplink.i18n.t
+
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -59,10 +61,10 @@ class ProfileRepository @Inject constructor(
             val displayName = queryDisplayName(uri)
             val content = resolver.openInputStream(uri)?.use { stream ->
                 stream.readBytes().toString(Charsets.UTF_8)
-            } ?: error("无法读取文件")
+            } ?: error(t("无法读取文件"))
 
             importFile(
-                name = displayName.substringBeforeLast('.').ifBlank { "本地配置" },
+                name = displayName.substringBeforeLast('.').ifBlank { t("本地配置") },
                 content = content,
                 location = uri.toString()
             ).getOrThrow()
@@ -84,7 +86,7 @@ class ProfileRepository @Inject constructor(
     /** Switches the active profile, reloading the core when it is running. */
     suspend fun select(profile: Profile): Result<Unit> = runCatching {
         val content = configManager.readProfileContent(profile)
-            ?: error("配置文件不存在")
+            ?: error(t("配置文件不存在"))
         configManager.validateYaml(content)?.let { error(it) }
 
         val previous = settings.selectedProfileId.first()
@@ -95,7 +97,7 @@ class ProfileRepository @Inject constructor(
             if (reload.isFailure) {
                 settings.setSelectedProfile(previous)
                 proxyRepository.reloadProfile()
-                error(reload.exceptionOrNull()?.message ?: "切换配置失败")
+                error(reload.exceptionOrNull()?.message ?: t("切换配置失败"))
             }
         }
         bump()
@@ -104,12 +106,12 @@ class ProfileRepository @Inject constructor(
     /** Re-downloads a URL profile; a failed update never replaces the old file. */
     suspend fun update(profile: Profile): Result<Unit> = runCatching {
         if (profile.source.type != ProfileSourceType.Url) {
-            error("本地配置不支持在线更新")
+            error(t("本地配置不支持在线更新"))
         }
         val content = try {
             SubscriptionDownloader.download(profile.source.location)
         } catch (e: Exception) {
-            configManager.markProfileError(profile, e.message ?: "下载失败")
+            configManager.markProfileError(profile, e.message ?: t("下载失败"))
             bump()
             throw e
         }
@@ -127,9 +129,9 @@ class ProfileRepository @Inject constructor(
             val reload = proxyRepository.reloadProfile()
             if (reload.isFailure) {
                 configManager.restoreBackup(updated)
-                configManager.markProfileError(updated, "新配置无法应用，已恢复备份")
+                configManager.markProfileError(updated, t("新配置无法应用，已恢复备份"))
                 bump()
-                error(reload.exceptionOrNull()?.message ?: "新配置无法应用")
+                error(reload.exceptionOrNull()?.message ?: t("新配置无法应用"))
             }
         }
         bump()
@@ -138,7 +140,7 @@ class ProfileRepository @Inject constructor(
     suspend fun delete(profile: Profile): Result<Unit> = runCatching {
         val selected = profile.id == settings.selectedProfileId.first()
         if (selected && ProxyVpnService.state.value == VpnState.Connected) {
-            error("请先断开连接再删除当前配置")
+            error(t("请先断开连接再删除当前配置"))
         }
         configManager.deleteProfile(profile)
         if (selected) settings.setSelectedProfile(null)
@@ -147,7 +149,7 @@ class ProfileRepository @Inject constructor(
 
     suspend fun rename(profile: Profile, name: String): Result<Unit> = runCatching {
         val trimmed = name.trim()
-        if (trimmed.isEmpty()) error("名称不能为空")
+        if (trimmed.isEmpty()) error(t("名称不能为空"))
         configManager.renameProfile(profile, trimmed)
         bump()
     }
@@ -167,9 +169,9 @@ class ProfileRepository @Inject constructor(
                 if (reload.isFailure) {
                     val restored = configManager.restoreBackup(updated)
                     val detail = if (restored) {
-                        "新配置无法应用，已恢复备份"
+                        t("新配置无法应用，已恢复备份")
                     } else {
-                        "新配置无法应用，且没有可恢复的备份"
+                        t("新配置无法应用，且没有可恢复的备份")
                     }
                     configManager.markProfileError(updated, detail)
                     bump()
@@ -200,12 +202,12 @@ class ProfileRepository @Inject constructor(
     /** Restores the file saved before the last write. */
     suspend fun restorePrevious(profile: Profile): Result<Unit> = runCatching {
         withContext(Dispatchers.IO) {
-            if (!configManager.restoreBackup(profile)) error("没有可恢复的备份")
+            if (!configManager.restoreBackup(profile)) error(t("没有可恢复的备份"))
             val reloadFailed = profile.id == settings.selectedProfileId.first() &&
                 ProxyVpnService.state.value == VpnState.Connected &&
                 proxyRepository.reloadProfile().isFailure
             bump()
-            if (reloadFailed) error("文件已恢复，请重启内核使其生效")
+            if (reloadFailed) error(t("文件已恢复，请重启内核使其生效"))
         }
     }
 
@@ -228,7 +230,7 @@ class ProfileRepository @Inject constructor(
     /** Imports profiles from an exported backup file. */
     suspend fun importBackup(text: String): Result<Int> = runCatching {
         val entries = decodeProfileBackup(text)
-        if (entries.isEmpty()) error("备份中没有配置")
+        if (entries.isEmpty()) error(t("备份中没有配置"))
         val created = mutableListOf<Profile>()
         entries.forEach { entry ->
             val type = runCatching { ProfileSourceType.valueOf(entry.type) }
@@ -240,7 +242,7 @@ class ProfileRepository @Inject constructor(
                 existing = configManager.listProfiles()
             ).onSuccess { created += it }
         }
-        if (created.isEmpty()) error("备份中的配置都无法导入")
+        if (created.isEmpty()) error(t("备份中的配置都无法导入"))
         if (settings.selectedProfileId.first() == null) {
             settings.setSelectedProfile(created.first().id)
         }
@@ -251,7 +253,7 @@ class ProfileRepository @Inject constructor(
     /** Parses the runtime configuration with the core, catching invalid YAML early. */
     suspend fun validate(profile: Profile): Result<Unit> = runCatching {
         withContext(Dispatchers.IO) {
-            val content = configManager.readProfileContent(profile) ?: error("配置文件不存在")
+            val content = configManager.readProfileContent(profile) ?: error(t("配置文件不存在"))
             configManager.validateYaml(content)?.let { error(it) }
 
             val runtime = configManager.prepareRuntimeConfig(
@@ -278,7 +280,7 @@ class ProfileRepository @Inject constructor(
                 }
             }
         }
-        return "本地配置"
+        return t("本地配置")
     }
 
     private suspend fun selectIfNone(profile: Profile) {

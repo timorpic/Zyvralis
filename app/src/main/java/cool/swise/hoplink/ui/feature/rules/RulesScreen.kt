@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.rules
 
+import cool.swise.hoplink.i18n.t
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -79,12 +81,12 @@ fun RulesScreen(
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "返回",
+                        contentDescription = t("返回"),
                         tint = BabyBluePalette.Blue600
                     )
                 }
                 Text(
-                    text = "规则",
+                    text = t("规则"),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -98,7 +100,7 @@ fun RulesScreen(
                 IconButton(onClick = onRefresh, enabled = state.connected) {
                     Icon(
                         imageVector = Icons.Filled.Refresh,
-                        contentDescription = "刷新规则",
+                        contentDescription = t("刷新规则"),
                         tint = if (state.connected) {
                             BabyBluePalette.Blue600
                         } else {
@@ -112,7 +114,7 @@ fun RulesScreen(
                 value = state.query,
                 onValueChange = onQueryChange,
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("搜索规则、目标或策略") },
+                placeholder = { Text(t("搜索规则、目标或策略")) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium
             )
@@ -128,7 +130,7 @@ fun RulesScreen(
                     FilterChip(
                         selected = state.type == null,
                         onClick = { onTypeChange(null) },
-                        label = { Text("全部") }
+                        label = { Text(t("全部")) }
                     )
                     state.types.forEach { type ->
                         FilterChip(
@@ -142,7 +144,7 @@ fun RulesScreen(
 
             when {
                 !state.connected -> {
-                    CenteredHint("连接 VPN 后显示当前规则")
+                    CenteredHint(t("连接 VPN 后显示当前规则"))
                 }
                 state.loading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -150,7 +152,7 @@ fun RulesScreen(
                     }
                 }
                 state.visibleRules.isEmpty() -> {
-                    CenteredHint(if (state.rules.isEmpty()) "当前配置没有规则" else "没有匹配的规则")
+                    CenteredHint(if (state.rules.isEmpty()) t("当前配置没有规则") else t("没有匹配的规则"))
                 }
                 else -> {
                     LazyColumn(
@@ -231,14 +233,14 @@ private fun RuleRow(rule: RuleUi) {
             )
             if (rule.hitCount > 0) {
                 Text(
-                    text = "命中 ${rule.hitCount}",
+                    text = t("命中 %d", rule.hitCount),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             if (rule.disabled) {
                 Text(
-                    text = "已禁用",
+                    text = t("已禁用"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(start = Dimens.SmallSpacing)

@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.settings
 
+import cool.swise.hoplink.i18n.t
+
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -39,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.hoplink.data.repository.DnsSummary
 import cool.swise.hoplink.data.settings.SplitTunnelMode
+import cool.swise.hoplink.i18n.AppLanguage
 import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.design.component.ScreenScaffold
 import cool.swise.hoplink.design.component.SectionCard
@@ -52,6 +55,12 @@ private val ThemeOptions = listOf(
     ThemeMode.Dark to "深色"
 )
 
+private val LanguageOptions = listOf(
+    AppLanguage.System.tag to "跟随系统",
+    AppLanguage.Chinese.tag to "简体中文",
+    AppLanguage.English.tag to "English"
+)
+
 private val LogLevels = listOf(
     "debug" to "调试",
     "info" to "信息",
@@ -63,6 +72,7 @@ private val LogLevels = listOf(
 fun SettingsScreen(
     state: SettingsUiState,
     onThemeChange: (String) -> Unit,
+    onLanguageChange: (String) -> Unit,
     onAutoStartChange: (Boolean) -> Unit,
     onAllowLanChange: (Boolean) -> Unit,
     onIpv6Change: (Boolean) -> Unit,
@@ -110,12 +120,12 @@ fun SettingsScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         ScreenScaffold(
-            title = "设置",
+            title = t("设置"),
             modifier = Modifier.padding(padding)
         ) {
             Spacer(Modifier.height(Dimens.ItemSpacing))
 
-            SectionCard(title = "外观") {
+            SectionCard(title = t("外观")) {
                 Spacer(Modifier.height(Dimens.SmallSpacing))
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -125,14 +135,32 @@ fun SettingsScreen(
                         FilterChip(
                             selected = state.themeMode == value,
                             onClick = { onThemeChange(value) },
-                            label = { Text(label) }
+                            label = { Text(t(label)) }
+                        )
+                    }
+                }
+                Spacer(Modifier.height(Dimens.SmallSpacing))
+                Text(
+                    text = t("语言"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+                ) {
+                    LanguageOptions.forEach { (value, label) ->
+                        FilterChip(
+                            selected = state.language == value,
+                            onClick = { onLanguageChange(value) },
+                            label = { Text(t(label)) }
                         )
                     }
                 }
                 Spacer(Modifier.height(Dimens.SmallSpacing))
                 StatusRow(
-                    title = "通知",
-                    value = if (state.notificationsGranted) "已授权" else "未授权",
+                    title = t("通知"),
+                    value = if (state.notificationsGranted) t("已授权") else t("未授权"),
                     valueColor = if (state.notificationsGranted) {
                         BabyBluePalette.Blue600
                     } else {
@@ -148,14 +176,14 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(Dimens.ItemSpacing))
 
-            SectionCard(title = "启动") {
+            SectionCard(title = t("启动")) {
                 Spacer(Modifier.height(Dimens.SmallSpacing))
                 SwitchRow(
-                    title = "开机自动连接",
+                    title = t("开机自动连接"),
                     subtitle = if (state.vpnPermissionPending) {
-                        "尚未授予 VPN 权限，开机后不会连接"
+                        t("尚未授予 VPN 权限，开机后不会连接")
                     } else {
-                        "设备启动后自动恢复上次的配置"
+                        t("设备启动后自动恢复上次的配置")
                     },
                     checked = state.autoStart,
                     onChange = onAutoStartChange
@@ -167,30 +195,30 @@ fun SettingsScreen(
             SectionCard(title = "VPN") {
                 Spacer(Modifier.height(Dimens.SmallSpacing))
                 SwitchRow(
-                    title = "允许局域网连接",
-                    subtitle = "允许同一网络内的设备使用本机代理端口",
+                    title = t("允许局域网连接"),
+                    subtitle = t("允许同一网络内的设备使用本机代理端口"),
                     checked = state.allowLan,
                     onChange = onAllowLanChange
                 )
                 SwitchRow(
-                    title = "启用 IPv6",
-                    subtitle = "为 TUN 分配 IPv6 地址并接管 IPv6 流量；地址变更在下次连接时生效",
+                    title = t("启用 IPv6"),
+                    subtitle = t("为 TUN 分配 IPv6 地址并接管 IPv6 流量；地址变更在下次连接时生效"),
                     checked = state.ipv6,
                     onChange = onIpv6Change
                 )
                 StatusRow(
-                    title = "应用分流",
+                    title = t("应用分流"),
                     value = splitTunnelLabel(state),
                     onClick = onSplitTunnelClick
                 )
                 Text(
-                    text = "应用分流在下次连接时生效。",
+                    text = t("应用分流在下次连接时生效。"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 StatusRow(
-                    title = "VPN 授权",
-                    value = if (state.vpnPermissionPending) "未授权" else "已授权",
+                    title = t("VPN 授权"),
+                    value = if (state.vpnPermissionPending) t("未授权") else t("已授权"),
                     valueColor = if (state.vpnPermissionPending) {
                         MaterialTheme.colorScheme.error
                     } else {
@@ -206,7 +234,7 @@ fun SettingsScreen(
                 val dns = state.dns
                 if (dns == null) {
                     Text(
-                        text = "当前配置未定义 dns 段，内核使用直连解析",
+                        text = t("当前配置未定义 dns 段，内核使用直连解析"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -219,19 +247,19 @@ fun SettingsScreen(
                     },
                     enabled = state.profileId != null
                 ) {
-                    Text("在 YAML 编辑器中修改 DNS")
+                    Text(t("在 YAML 编辑器中修改 DNS"))
                 }
             }
 
             Spacer(Modifier.height(Dimens.ItemSpacing))
 
-            SectionCard(title = "内核") {
+            SectionCard(title = t("内核")) {
                 Spacer(Modifier.height(Dimens.SmallSpacing))
-                StatusRow(title = "运行状态", value = kernelStateLabel(state.kernelState))
-                StatusRow(title = "mihomo 版本", value = state.kernelVersion.ifEmpty { "未运行" })
-                StatusRow(title = "当前配置", value = state.profileName ?: "未选择")
+                StatusRow(title = t("运行状态"), value = kernelStateLabel(state.kernelState))
+                StatusRow(title = t("mihomo 版本"), value = state.kernelVersion.ifEmpty { t("未运行") })
+                StatusRow(title = t("当前配置"), value = state.profileName ?: t("未选择"))
                 Text(
-                    text = "日志级别",
+                    text = t("日志级别"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(top = Dimens.SmallSpacing)
@@ -244,18 +272,18 @@ fun SettingsScreen(
                         FilterChip(
                             selected = state.logLevel == value,
                             onClick = { onLogLevelChange(value) },
-                            label = { Text(label) }
+                            label = { Text(t(label)) }
                         )
                     }
                 }
                 Text(
-                    text = "内核随应用版本发布，更新应用即更新内核。",
+                    text = t("内核随应用版本发布，更新应用即更新内核。"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(Dimens.SmallSpacing))
                 ActionRow(
-                    title = "重启内核",
+                    title = t("重启内核"),
                     enabled = state.kernelState == VpnState.Connected && !state.busy,
                     busy = state.busy,
                     onClick = onRestartKernel
@@ -264,23 +292,23 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(Dimens.ItemSpacing))
 
-            SectionCard(title = "高级") {
+            SectionCard(title = t("高级")) {
                 Spacer(Modifier.height(Dimens.SmallSpacing))
-                StatusRow(title = "规则列表", value = "查看", onClick = onNavigateRules)
+                StatusRow(title = t("规则列表"), value = t("查看"), onClick = onNavigateRules)
                 ActionRow(
-                    title = "更新 GeoIP / GeoSite",
+                    title = t("更新 GeoIP / GeoSite"),
                     enabled = state.kernelState == VpnState.Connected && !state.busy,
                     busy = state.busy,
                     onClick = onUpdateGeo
                 )
                 ActionRow(
-                    title = "清空 Fake-IP 缓存",
+                    title = t("清空 Fake-IP 缓存"),
                     enabled = state.kernelState == VpnState.Connected && !state.busy,
                     busy = false,
                     onClick = onFlushFakeIp
                 )
                 ActionRow(
-                    title = "清空 DNS 缓存",
+                    title = t("清空 DNS 缓存"),
                     enabled = state.kernelState == VpnState.Connected && !state.busy,
                     busy = false,
                     onClick = onFlushDns
@@ -294,7 +322,7 @@ fun SettingsScreen(
                             containerColor = BabyBluePalette.Blue100,
                             contentColor = BabyBluePalette.Blue800
                         )
-                    ) { Text("导出备份") }
+                    ) { Text(t("导出备份")) }
                     FilledTonalButton(
                         onClick = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
                         modifier = Modifier.weight(1f),
@@ -302,7 +330,7 @@ fun SettingsScreen(
                             containerColor = BabyBluePalette.Blue100,
                             contentColor = BabyBluePalette.Blue800
                         )
-                    ) { Text("恢复备份") }
+                    ) { Text(t("恢复备份")) }
                 }
             }
 
@@ -314,13 +342,13 @@ fun SettingsScreen(
 @Composable
 private fun DnsRows(dns: DnsSummary) {
     dns.enhancedMode?.let { mode ->
-        StatusRow(title = "解析模式", value = mode)
+        StatusRow(title = t("解析模式"), value = mode)
     }
     if (dns.nameservers.isNotEmpty()) {
-        StatusRow(title = "主 DNS", value = dns.nameservers.joinToString(", "))
+        StatusRow(title = t("主 DNS"), value = dns.nameservers.joinToString(", "))
     }
     if (dns.fallback.isNotEmpty()) {
-        StatusRow(title = "备用 DNS", value = dns.fallback.joinToString(", "))
+        StatusRow(title = t("备用 DNS"), value = dns.fallback.joinToString(", "))
     }
 }
 
@@ -408,21 +436,21 @@ private fun ActionRow(
                 color = BabyBluePalette.Blue500
             )
         } else {
-            TextButton(onClick = onClick, enabled = enabled) { Text("执行") }
+            TextButton(onClick = onClick, enabled = enabled) { Text(t("执行")) }
         }
     }
 }
 
 private fun splitTunnelLabel(state: SettingsUiState): String = when (state.splitMode) {
-    SplitTunnelMode.Only -> "仅代理 ${state.splitApps.size} 个应用"
-    SplitTunnelMode.Bypass -> "绕过 ${state.splitApps.size} 个应用"
-    else -> "全部应用"
+    SplitTunnelMode.Only -> t("仅代理 %d 个应用", state.splitApps.size)
+    SplitTunnelMode.Bypass -> t("绕过 %d 个应用", state.splitApps.size)
+    else -> t("全部应用")
 }
 
 private fun kernelStateLabel(state: VpnState): String = when (state) {
-    VpnState.Connected -> "运行中"
-    VpnState.Starting -> "启动中"
-    VpnState.Stopping -> "停止中"
-    VpnState.Failed -> "启动失败"
-    VpnState.Stopped -> "已停止"
+    VpnState.Connected -> t("运行中")
+    VpnState.Starting -> t("启动中")
+    VpnState.Stopping -> t("停止中")
+    VpnState.Failed -> t("启动失败")
+    VpnState.Stopped -> t("已停止")
 }

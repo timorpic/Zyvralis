@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.connections
 
+import cool.swise.hoplink.i18n.t
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cool.swise.hoplink.data.repository.ConnectionRepository
@@ -113,7 +115,7 @@ class ConnectionsViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         loading = false,
-                        message = error.message ?: "读取连接失败"
+                        message = error.message ?: t("读取连接失败")
                     )
                 }
             }
@@ -146,7 +148,7 @@ class ConnectionsViewModel @Inject constructor(
     fun close(id: String) {
         viewModelScope.launch {
             repository.close(id)
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "关闭连接失败") } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("关闭连接失败")) } }
             refresh()
         }
     }
@@ -154,8 +156,8 @@ class ConnectionsViewModel @Inject constructor(
     fun closeAll() {
         viewModelScope.launch {
             repository.closeAll()
-                .onSuccess { _uiState.update { it.copy(message = "已关闭全部连接") } }
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "关闭连接失败") } }
+                .onSuccess { _uiState.update { it.copy(message = t("已关闭全部连接")) } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("关闭连接失败")) } }
             refresh()
         }
     }

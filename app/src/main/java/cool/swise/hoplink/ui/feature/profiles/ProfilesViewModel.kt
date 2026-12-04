@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.feature.profiles
 
+import cool.swise.hoplink.i18n.t
+
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -51,8 +53,8 @@ class ProfilesViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(importing = true) }
             repository.importUrl(name, url)
-                .onSuccess { _uiState.update { state -> state.copy(message = "已导入 ${it.name}") } }
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "导入失败") } }
+                .onSuccess { _uiState.update { state -> state.copy(message = t("已导入 %s", it.name)) } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("导入失败")) } }
             _uiState.update { it.copy(importing = false) }
         }
     }
@@ -62,8 +64,8 @@ class ProfilesViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(importing = true) }
             repository.importFile(uri)
-                .onSuccess { _uiState.update { state -> state.copy(message = "已导入 ${it.name}") } }
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "导入失败") } }
+                .onSuccess { _uiState.update { state -> state.copy(message = t("已导入 %s", it.name)) } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("导入失败")) } }
             _uiState.update { it.copy(importing = false) }
         }
     }
@@ -73,8 +75,8 @@ class ProfilesViewModel @Inject constructor(
         viewModelScope.launch {
             markBusy(profile.id, true)
             repository.select(profile)
-                .onSuccess { _uiState.update { it.copy(message = "已切换到 ${profile.name}") } }
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "切换失败") } }
+                .onSuccess { _uiState.update { it.copy(message = t("已切换到 %s", profile.name)) } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("切换失败")) } }
             markBusy(profile.id, false)
         }
     }
@@ -83,8 +85,8 @@ class ProfilesViewModel @Inject constructor(
         viewModelScope.launch {
             markBusy(profile.id, true)
             repository.update(profile)
-                .onSuccess { _uiState.update { it.copy(message = "已更新 ${profile.name}") } }
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "更新失败") } }
+                .onSuccess { _uiState.update { it.copy(message = t("已更新 %s", profile.name)) } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("更新失败")) } }
             markBusy(profile.id, false)
         }
     }
@@ -93,8 +95,8 @@ class ProfilesViewModel @Inject constructor(
         viewModelScope.launch {
             markBusy(profile.id, true)
             repository.delete(profile)
-                .onSuccess { _uiState.update { it.copy(message = "已删除 ${profile.name}") } }
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "删除失败") } }
+                .onSuccess { _uiState.update { it.copy(message = t("已删除 %s", profile.name)) } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("删除失败")) } }
             markBusy(profile.id, false)
         }
     }
@@ -103,7 +105,7 @@ class ProfilesViewModel @Inject constructor(
         viewModelScope.launch {
             markBusy(profile.id, true)
             repository.rename(profile, name)
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "重命名失败") } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("重命名失败")) } }
             markBusy(profile.id, false)
         }
     }
@@ -112,8 +114,8 @@ class ProfilesViewModel @Inject constructor(
         viewModelScope.launch {
             markBusy(profile.id, true)
             repository.validate(profile)
-                .onSuccess { _uiState.update { it.copy(message = "${profile.name} 校验通过") } }
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "校验失败") } }
+                .onSuccess { _uiState.update { it.copy(message = t("%s 校验通过", profile.name)) } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("校验失败")) } }
             markBusy(profile.id, false)
         }
     }
