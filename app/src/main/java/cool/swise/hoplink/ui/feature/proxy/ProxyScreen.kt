@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Speed
@@ -66,6 +67,7 @@ fun ProxyScreen(
     onTestGroup: (String) -> Unit,
     onTestAll: () -> Unit,
     onRefresh: () -> Unit,
+    onProvidersClick: () -> Unit,
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -121,6 +123,13 @@ fun ProxyScreen(
                         )
                     }
                     Text(t("全部测速"))
+                }
+                IconButton(onClick = onProvidersClick) {
+                    Icon(
+                        imageVector = Icons.Filled.Layers,
+                        contentDescription = t("提供者"),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
                 IconButton(onClick = onRefresh, enabled = state.connected) {
                     Icon(

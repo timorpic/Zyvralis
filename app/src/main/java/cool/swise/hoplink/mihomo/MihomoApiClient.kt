@@ -86,6 +86,30 @@ class MihomoApiClient {
 
     suspend fun rules(): List<RuleEntry> = get("/rules", RulesResponse.serializer()).rules
 
+    suspend fun proxyProviders(): Map<String, ProviderEntry> =
+        get("/providers/proxies", ProvidersResponse.serializer()).providers
+
+    suspend fun ruleProviders(): Map<String, ProviderEntry> =
+        get("/providers/rules", ProvidersResponse.serializer()).providers
+
+    /** Re-fetches a provider's source file and reloads it into the core. */
+    suspend fun updateProvider(name: String, rule: Boolean) {
+        val kind = if (rule) "rules" else "proxies"
+        // The core downloads the whole provider before answering.
+        request(
+            Request.Builder().url(url("/providers/$kind/${name.encodePath()}")).put(EMPTY_BODY),
+            httpClient = longClient
+        ).use { }
+    }
+
+    /** Runs a health check over every proxy in the provider. */
+    suspend fun healthCheckProvider(name: String) {
+        request(
+            Request.Builder().url(url("/providers/proxies/${name.encodePath()}/healthcheck")).get(),
+            httpClient = longClient
+        ).use { }
+    }
+
     /** Updates a subset of the live general config (mode, log level, ipv6, allow-lan...). */
     suspend fun patchConfig(patchJson: String) {
         request(
@@ -277,6 +301,19 @@ data class RuleEntry(
 data class RuleExtra(
     val disabled: Boolean = false,
     @SerialName("hitCount") val hitCount: Long = 0
+)
+
+@Serializable
+data class ProvidersResponse(val providers: Map<String, ProviderEntry> = emptyMap())
+
+@Serializable
+data class ProviderEntry(
+    val name: String = "",
+    val type: String = "",
+    val vehicleType: String = "",
+    val updatedAt: String = "",
+    val ruleCount: Int = 0,
+    val proxies: List<kotlinx.serialization.json.JsonElement> = emptyList()
 )
 
 @Serializable

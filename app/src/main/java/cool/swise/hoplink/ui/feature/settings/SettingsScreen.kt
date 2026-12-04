@@ -112,6 +112,7 @@ fun SettingsScreen(
     onAllowBypassChange: (Boolean) -> Unit,
     onTunStackChange: (String) -> Unit,
     onUpdateIntervalChange: (Int) -> Unit,
+    onSystemProxyChange: (Boolean) -> Unit,
     onLogLevelChange: (String) -> Unit,
     onSplitTunnelClick: () -> Unit,
     onRestartKernel: () -> Unit,
@@ -168,6 +169,7 @@ fun SettingsScreen(
                 onAllowBypassChange = onAllowBypassChange,
                 onTunStackChange = onTunStackChange,
                 onUpdateIntervalChange = onUpdateIntervalChange,
+                onSystemProxyChange = onSystemProxyChange,
                 onLogLevelChange = onLogLevelChange,
                 onSplitTunnelClick = onSplitTunnelClick,
                 onRestartKernel = onRestartKernel,
@@ -253,6 +255,7 @@ private fun SettingsDetail(
     onAllowBypassChange: (Boolean) -> Unit,
     onTunStackChange: (String) -> Unit,
     onUpdateIntervalChange: (Int) -> Unit,
+    onSystemProxyChange: (Boolean) -> Unit,
     onLogLevelChange: (String) -> Unit,
     onSplitTunnelClick: () -> Unit,
     onRestartKernel: () -> Unit,
@@ -294,6 +297,7 @@ private fun SettingsDetail(
                 onDnsHijackChange = onDnsHijackChange,
                 onAllowBypassChange = onAllowBypassChange,
                 onTunStackChange = onTunStackChange,
+                onSystemProxyChange = onSystemProxyChange,
                 onSplitTunnelClick = onSplitTunnelClick
             )
             SettingsSection.Subscriptions -> SubscriptionSection(
@@ -387,6 +391,7 @@ private fun NetworkSection(
     onDnsHijackChange: (Boolean) -> Unit,
     onAllowBypassChange: (Boolean) -> Unit,
     onTunStackChange: (String) -> Unit,
+    onSystemProxyChange: (Boolean) -> Unit,
     onSplitTunnelClick: () -> Unit
 ) {
     SectionCard(title = t("启动")) {
@@ -437,6 +442,20 @@ private fun NetworkSection(
             checked = state.allowBypass,
             onChange = onAllowBypassChange
         )
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            SwitchRow(
+                title = t("系统代理"),
+                subtitle = t("把核心的 HTTP 代理写入 VPN 的系统代理设置；下次连接生效"),
+                checked = state.systemProxy,
+                onChange = onSystemProxyChange
+            )
+        } else {
+            Text(
+                text = t("系统代理需要 Android 10 及以上"),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         Text(
             text = t("TUN 栈"),
             style = MaterialTheme.typography.bodyMedium,

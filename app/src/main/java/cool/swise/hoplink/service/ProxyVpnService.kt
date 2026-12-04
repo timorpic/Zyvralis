@@ -8,6 +8,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.net.ProxyInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
@@ -86,6 +87,7 @@ class ProxyVpnService : VpnService() {
                 val dnsHijacking = intent.getBooleanExtra(EXTRA_DNS_HIJACK, true)
                 val allowBypass = intent.getBooleanExtra(EXTRA_ALLOW_BYPASS, true)
                 val stack = intent.getStringExtra(EXTRA_TUN_STACK) ?: "gvisor"
+                val httpProxyPort = intent.getIntExtra(EXTRA_HTTP_PROXY_PORT, 0)
 
                 val builder = Builder()
                     .setSession("hopLink")
@@ -119,6 +121,17 @@ class ProxyVpnService : VpnService() {
                 }
 
                 if (allowBypass) builder.allowBypass()
+
+                // Point the system HTTP proxy at the core's loopback listener.
+                if (httpProxyPort > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    builder.setHttpProxy(
+                        ProxyInfo.buildDirectProxy(
+                            "127.0.0.1",
+                            httpProxyPort,
+                            HTTP_PROXY_BYPASS
+                        )
+                    )
+                }
 
                 applySplitTunnel(builder, intent)
 
@@ -314,11 +327,27 @@ class ProxyVpnService : VpnService() {
         const val EXTRA_BYPASS_PRIVATE = "bypass_private"
         const val EXTRA_DNS_HIJACK = "dns_hijack"
         const val EXTRA_ALLOW_BYPASS = "allow_bypass"
+        const val EXTRA_HTTP_PROXY_PORT = "http_proxy_port"
 
         private const val TUN_IPV4 = "172.19.0.1"
         private const val TUN_IPV6 = "fdfe:dcba:9876::1"
         private const val TUN_DNS = "172.19.0.2"
         private const val TUN_DNS6 = "fdfe:dcba:9876::2"
+
+        private val HTTP_PROXY_BYPASS = listOf(
+            "localhost",
+            "*.local",
+            "127.*",
+            "10.*",
+            "172.16.*",
+            "172.17.*",
+            "172.18.*",
+            "172.19.*",
+            "172.2*",
+            "172.30.*",
+            "172.31.*",
+            "192.168.*"
+        )
 
         @Volatile
         private var instance: ProxyVpnService? = null
@@ -348,7 +377,8 @@ class ProxyVpnService : VpnService() {
             tunStack: String,
             bypassPrivateNetwork: Boolean,
             dnsHijacking: Boolean,
-            allowBypass: Boolean
+            allowBypass: Boolean,
+            httpProxyPort: Int
         ): Intent = Intent(context, ProxyVpnService::class.java)
             .setAction(ACTION_START)
             .putExtra(EXTRA_CONFIG_PATH, configPath)
@@ -361,6 +391,7 @@ class ProxyVpnService : VpnService() {
             .putExtra(EXTRA_BYPASS_PRIVATE, bypassPrivateNetwork)
             .putExtra(EXTRA_DNS_HIJACK, dnsHijacking)
             .putExtra(EXTRA_ALLOW_BYPASS, allowBypass)
+            .putExtra(EXTRA_HTTP_PROXY_PORT, httpProxyPort)
 
         fun stopIntent(context: android.content.Context): Intent =
             Intent(context, ProxyVpnService::class.java).setAction(ACTION_STOP)

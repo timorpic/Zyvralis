@@ -75,6 +75,7 @@ class SettingsStore @Inject constructor(
     val allowBypass: Flow<Boolean> = dataStore.data.map { it[KEY_ALLOW_BYPASS] ?: true }
     val tunStack: Flow<String> = dataStore.data.map { it[KEY_TUN_STACK] ?: TunStack.Gvisor }
     val updateIntervalHours: Flow<Int> = dataStore.data.map { it[KEY_UPDATE_INTERVAL] ?: 6 }
+    val systemProxy: Flow<Boolean> = dataStore.data.map { it[KEY_SYSTEM_PROXY] ?: true }
 
     suspend fun setSelectedProfile(id: String?) {
         dataStore.edit { prefs ->
@@ -146,6 +147,10 @@ class SettingsStore @Inject constructor(
         dataStore.edit { it[KEY_UPDATE_INTERVAL] = hours }
     }
 
+    suspend fun setSystemProxy(enabled: Boolean) {
+        dataStore.edit { it[KEY_SYSTEM_PROXY] = enabled }
+    }
+
     /** Returns the controller secret, generating and persisting one on first use. */
     suspend fun ensureControllerSecret(): String {
         val existing = dataStore.data.first()[KEY_CONTROLLER_SECRET]
@@ -155,6 +160,20 @@ class SettingsStore @Inject constructor(
         val secret = bytes.joinToString("") { "%02x".format(it) }
         dataStore.edit { it[KEY_CONTROLLER_SECRET] = secret }
         return secret
+    }
+
+    /** Loopback port the core exposes to the system HTTP proxy setting. */
+    suspend fun ensureSystemProxyPort(): Int {
+        val prefs = dataStore.data.first()
+        val controller = prefs[KEY_CONTROLLER_PORT] ?: 0
+        val existing = prefs[KEY_SYSTEM_PROXY_PORT] ?: 0
+        if (existing in 1024..65535 && existing != controller) return existing
+        var port: Int
+        do {
+            port = (20000..40000).random()
+        } while (port == controller)
+        dataStore.edit { it[KEY_SYSTEM_PROXY_PORT] = port }
+        return port
     }
 
     suspend fun ensureControllerPort(): Int {
@@ -189,5 +208,7 @@ class SettingsStore @Inject constructor(
         val KEY_ALLOW_BYPASS = booleanPreferencesKey("allow_bypass")
         val KEY_TUN_STACK = stringPreferencesKey("tun_stack")
         val KEY_UPDATE_INTERVAL = intPreferencesKey("update_interval_hours")
+        val KEY_SYSTEM_PROXY = booleanPreferencesKey("system_proxy")
+        val KEY_SYSTEM_PROXY_PORT = intPreferencesKey("system_proxy_port")
     }
 }

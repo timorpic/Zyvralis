@@ -51,6 +51,8 @@ import cool.swise.hoplink.ui.feature.profiles.ProfilesScreen
 import cool.swise.hoplink.ui.feature.profiles.ProfilesViewModel
 import cool.swise.hoplink.ui.feature.proxy.ProxyScreen
 import cool.swise.hoplink.ui.feature.proxy.ProxyViewModel
+import cool.swise.hoplink.ui.feature.providers.ProvidersScreen
+import cool.swise.hoplink.ui.feature.providers.ProvidersViewModel
 import cool.swise.hoplink.ui.feature.editor.YamlEditorScreen
 import cool.swise.hoplink.ui.feature.editor.YamlEditorViewModel
 import cool.swise.hoplink.ui.feature.rules.RulesScreen
@@ -64,6 +66,7 @@ import cool.swise.hoplink.ui.feature.settings.SplitTunnelViewModel
 private const val LOG_ROUTE = "logs"
 private const val RULES_ROUTE = "rules"
 private const val SPLIT_TUNNEL_ROUTE = "split-tunnel"
+private const val PROVIDERS_ROUTE = "providers"
 private const val EDITOR_ROUTE = "editor"
 private const val EDITOR_ARG = "profileId"
 private const val SETTINGS_SECTION_ROUTE = "settings-section"
@@ -222,7 +225,22 @@ fun HopLinkNavHost(
                     onTestGroup = viewModel::onTestGroup,
                     onTestAll = viewModel::onTestAll,
                     onRefresh = viewModel::load,
+                    onProvidersClick = {
+                        navController.navigate(PROVIDERS_ROUTE) { launchSingleTop = true }
+                    },
                     onMessageShown = viewModel::consumeMessage
+                )
+            }
+            composable(PROVIDERS_ROUTE) {
+                val viewModel: ProvidersViewModel = hiltViewModel()
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                ProvidersScreen(
+                    state = state,
+                    onUpdate = viewModel::update,
+                    onHealthCheck = viewModel::healthCheck,
+                    onRefresh = viewModel::refresh,
+                    onMessageShown = viewModel::consumeMessage,
+                    onBack = { navController.popBackStack() }
                 )
             }
             composable(RootDestination.Profiles.route) {
@@ -366,6 +384,7 @@ private fun SettingsDestination(navController: NavHostController, section: Setti
         onAllowBypassChange = viewModel::setAllowBypass,
         onTunStackChange = viewModel::setTunStack,
         onUpdateIntervalChange = viewModel::setUpdateInterval,
+        onSystemProxyChange = viewModel::setSystemProxy,
         onLogLevelChange = viewModel::setLogLevel,
         onSplitTunnelClick = { navController.navigate(SPLIT_TUNNEL_ROUTE) },
         onRestartKernel = viewModel::restartKernel,

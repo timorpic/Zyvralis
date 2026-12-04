@@ -40,6 +40,7 @@ data class SettingsUiState(
     val allowBypass: Boolean = true,
     val tunStack: String = "gvisor",
     val updateIntervalHours: Int = 6,
+    val systemProxy: Boolean = true,
     val vpnPermissionPending: Boolean = true,
     val notificationsGranted: Boolean = false,
     val kernelState: VpnState = VpnState.Stopped,
@@ -93,6 +94,9 @@ class SettingsViewModel @Inject constructor(
                 .combine(settings.updateIntervalHours) { values, hours ->
                     values.copy(updateIntervalHours = hours)
                 }
+                .combine(settings.systemProxy) { values, enabled ->
+                    values.copy(systemProxy = enabled)
+                }
                 .collect { values ->
                     _uiState.update {
                         it.copy(
@@ -107,7 +111,8 @@ class SettingsViewModel @Inject constructor(
                             dnsHijacking = values.dnsHijacking,
                             allowBypass = values.allowBypass,
                             tunStack = values.tunStack,
-                            updateIntervalHours = values.updateIntervalHours
+                            updateIntervalHours = values.updateIntervalHours,
+                            systemProxy = values.systemProxy
                         )
                     }
                 }
@@ -184,6 +189,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setUpdateInterval(hours: Int) {
         viewModelScope.launch { repository.setUpdateInterval(hours) }
+    }
+
+    fun setSystemProxy(enabled: Boolean) {
+        viewModelScope.launch { repository.setSystemProxy(enabled) }
     }
 
     fun setLogLevel(level: String) {
@@ -301,6 +310,7 @@ class SettingsViewModel @Inject constructor(
         val dnsHijacking: Boolean = true,
         val allowBypass: Boolean = true,
         val tunStack: String = "gvisor",
-        val updateIntervalHours: Int = 6
+        val updateIntervalHours: Int = 6,
+        val systemProxy: Boolean = true
     )
 }

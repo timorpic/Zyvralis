@@ -99,6 +99,10 @@ class ProxyRepository @Inject constructor(
     /** Non-null when the app still has to ask the user for VPN consent. */
     fun vpnPermissionIntent(): Intent? = VpnService.prepare(context)
 
+    /** Port the running tunnel exposed to the system proxy, 0 when none. */
+    @Volatile
+    private var activeHttpProxyPort: Int = 0
+
     suspend fun start(): Result<Unit> {
         val profile = activeProfile()
             ?: return Result.failure(IllegalStateException(t("请先导入并选择配置")))
@@ -115,6 +119,9 @@ class ProxyRepository @Inject constructor(
         val bypassPrivateNetwork = settings.bypassPrivateNetwork.first()
         val dnsHijacking = settings.dnsHijacking.first()
         val allowBypass = settings.allowBypass.first()
+        val systemProxy = settings.systemProxy.first() &&
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q
+        val httpProxyPort = if (systemProxy) settings.ensureSystemProxyPort() else null
 
         val runtime = configManager.prepareRuntimeConfig(
             profile = profile,
@@ -122,7 +129,8 @@ class ProxyRepository @Inject constructor(
             controllerSecret = secret,
             allowLan = allowLan,
             ipv6 = ipv6,
-            logLevel = settings.logLevel.first()
+            logLevel = settings.logLevel.first(),
+            httpProxyPort = httpProxyPort
         ).getOrElse { return Result.failure(it) }
 
         api.configure(port, secret)
@@ -138,13 +146,16 @@ class ProxyRepository @Inject constructor(
                 tunStack = tunStack,
                 bypassPrivateNetwork = bypassPrivateNetwork,
                 dnsHijacking = dnsHijacking,
-                allowBypass = allowBypass
+                allowBypass = allowBypass,
+                httpProxyPort = httpProxyPort ?: 0
             )
         )
+        activeHttpProxyPort = httpProxyPort ?: 0
         return Result.success(Unit)
     }
 
     fun stop() {
+        activeHttpProxyPort = 0
         context.startService(ProxyVpnService.stopIntent(context))
     }
 
@@ -277,13 +288,17 @@ class ProxyRepository @Inject constructor(
         check(ProxyVpnService.state.value == VpnState.Connected) { t("内核未运行") }
         val profile = activeProfile() ?: error(t("未选择配置"))
         val port = settings.ensureControllerPort()
+        // Reuse the port the tunnel was established with: the VpnService system
+        // proxy is fixed at connect time, so reloading must not unbind it.
+        val httpProxyPort = activeHttpProxyPort.takeIf { it > 0 }
         val runtime = configManager.prepareRuntimeConfig(
             profile = profile,
             controllerPort = port,
             controllerSecret = settings.ensureControllerSecret(),
             allowLan = settings.allowLan.first(),
             ipv6 = settings.ipv6Enabled.first(),
-            logLevel = settings.logLevel.first()
+            logLevel = settings.logLevel.first(),
+            httpProxyPort = httpProxyPort
         ).getOrThrow()
 
         MihomoCore.reloadConfig(runtime.absolutePath)?.let { error(it) }

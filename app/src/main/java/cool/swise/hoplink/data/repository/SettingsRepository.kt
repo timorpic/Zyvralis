@@ -78,6 +78,10 @@ class SettingsRepository @Inject constructor(
         settings.setTunStack(stack)
     }
 
+    suspend fun setSystemProxy(enabled: Boolean) {
+        settings.setSystemProxy(enabled)
+    }
+
     /** Reschedules the periodic subscription refresh; 0 disables it. */
     suspend fun setUpdateInterval(hours: Int) {
         settings.setUpdateInterval(hours)

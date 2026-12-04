@@ -279,6 +279,7 @@ class MihomoConfigManager(private val context: Context) {
         allowLan: Boolean,
         ipv6: Boolean,
         logLevel: String,
+        httpProxyPort: Int? = null,
         runtimeFile: File = runtimeDir.resolve("runtime.yaml")
     ): Result<File> {
         val source = File(profile.filePath)
@@ -293,6 +294,7 @@ class MihomoConfigManager(private val context: Context) {
             ipv6 = ipv6,
             logLevel = logLevel,
             runtimeFile = runtimeFile,
+            httpProxyPort = httpProxyPort,
             override = overrideMap(profile)
         )
     }
@@ -306,6 +308,7 @@ class MihomoConfigManager(private val context: Context) {
         ipv6: Boolean,
         logLevel: String,
         runtimeFile: File,
+        httpProxyPort: Int? = null,
         override: Map<*, *>? = null
     ): Result<File> {
         val parsed = try {
@@ -332,6 +335,12 @@ class MihomoConfigManager(private val context: Context) {
         runtimeConfig["allow-lan"] = allowLan
         runtimeConfig["ipv6"] = ipv6
         runtimeConfig["log-level"] = logLevel
+        if (httpProxyPort != null) {
+            runtimeConfig["mixed-port"] = httpProxyPort
+            // The VpnService points the system proxy at loopback; with LAN
+            // access off there is no reason to bind the port anywhere else.
+            if (!allowLan) runtimeConfig["bind-address"] = "127.0.0.1"
+        }
         // App names, icons and PROCESS-NAME rules need the core to resolve the
         // owning process for every connection, not only when a rule asks for it.
         runtimeConfig["find-process-mode"] = "always"
