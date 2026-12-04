@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import cool.swise.hoplink.data.repository.KernelSnapshot
 import cool.swise.hoplink.data.settings.SessionSummary
 import cool.swise.hoplink.data.repository.ProxyRepository
+import cool.swise.hoplink.service.ProxyVpnService
 import cool.swise.hoplink.service.VpnState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -21,6 +22,8 @@ import kotlinx.coroutines.launch
 data class HomeUiState(
     val snapshot: KernelSnapshot = KernelSnapshot(),
     val lastSession: SessionSummary? = null,
+    val uploadRate: Long = 0,
+    val downloadRate: Long = 0,
     val isRefreshing: Boolean = false,
     val pendingPermission: Boolean = false,
     val message: String? = null
@@ -35,6 +38,10 @@ class HomeViewModel @Inject constructor(
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private var pollJob: Job? = null
+
+    /** Previous cumulative totals and their timestamp, for rate calculation. */
+    private var lastTotals: Pair<Long, Long>? = null
+    private var lastTotalsAt = 0L
 
     /** Polling runs only while the screen is resumed. */
     private var visible = false
@@ -90,7 +97,34 @@ class HomeViewModel @Inject constructor(
     private suspend fun refreshNow() {
         _uiState.update { it.copy(isRefreshing = true) }
         val snapshot = repository.snapshot()
-        _uiState.update { it.copy(snapshot = snapshot, isRefreshing = false) }
+        val now = System.currentTimeMillis()
+        val connected = snapshot.state == VpnState.Connected
+        var uploadRate = 0L
+        var downloadRate = 0L
+        val previous = lastTotals
+        if (connected && previous != null) {
+            val elapsed = now - lastTotalsAt
+            if (elapsed > 0) {
+                uploadRate = (snapshot.uploadTotal - previous.first).coerceAtLeast(0) * 1000 / elapsed
+                downloadRate =
+                    (snapshot.downloadTotal - previous.second).coerceAtLeast(0) * 1000 / elapsed
+            }
+        }
+        if (connected) {
+            lastTotals = snapshot.uploadTotal to snapshot.downloadTotal
+            lastTotalsAt = now
+        } else {
+            lastTotals = null
+            lastTotalsAt = 0
+        }
+        _uiState.update {
+            it.copy(
+                snapshot = snapshot,
+                uploadRate = uploadRate,
+                downloadRate = downloadRate,
+                isRefreshing = false
+            )
+        }
     }
 
     fun onToggle() {
@@ -154,17 +188,53 @@ class HomeViewModel @Inject constructor(
     private fun startPolling() {
         if (pollJob?.isActive == true) return
         pollJob = viewModelScope.launch {
+            var tick = 0
             while (true) {
-                refreshNow()
+                // Rates only need the cumulative totals; the full snapshot is
+                // heavier, so it runs every third second.
+                if (tick % FULL_REFRESH_TICKS == 0) refreshNow() else refreshTraffic()
+                tick++
                 if (_uiState.value.snapshot.state != VpnState.Connected) break
                 delay(POLL_INTERVAL_MS)
             }
         }
     }
 
+    /** Samples totals only, keeping the rate rows fresh without re-reading everything. */
+    private suspend fun refreshTraffic() {
+        val totals = repository.trafficTotals() ?: return
+        val now = System.currentTimeMillis()
+        val previous = lastTotals
+        var uploadRate = 0L
+        var downloadRate = 0L
+        if (previous != null) {
+            val elapsed = now - lastTotalsAt
+            if (elapsed > 0) {
+                uploadRate = (totals.first - previous.first).coerceAtLeast(0) * 1000 / elapsed
+                downloadRate = (totals.second - previous.second).coerceAtLeast(0) * 1000 / elapsed
+            }
+        }
+        lastTotals = totals
+        lastTotalsAt = now
+        _uiState.update {
+            it.copy(
+                snapshot = it.snapshot.copy(
+                    uploadTotal = totals.first,
+                    downloadTotal = totals.second,
+                    sessionStartedAt = ProxyVpnService.sessionStartedAt.value
+                ),
+                uploadRate = uploadRate,
+                downloadRate = downloadRate
+            )
+        }
+    }
+
     private fun stopPolling() {
         pollJob?.cancel()
         pollJob = null
+        // Paused sampling must not count as elapsed time on resume.
+        lastTotals = null
+        lastTotalsAt = 0
     }
 
     override fun onCleared() {
@@ -173,6 +243,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private companion object {
-        const val POLL_INTERVAL_MS = 3_000L
+        const val POLL_INTERVAL_MS = 1_000L
+        const val FULL_REFRESH_TICKS = 3
     }
 }

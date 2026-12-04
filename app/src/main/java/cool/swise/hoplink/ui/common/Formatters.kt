@@ -16,6 +16,9 @@ fun formatBytes(bytes: Long): String {
     return String.format(Locale.US, "%.1f %s", value, units[index])
 }
 
+/** Transfers per second, for live rates. */
+fun formatRate(bytesPerSecond: Long): String = "${formatBytes(bytesPerSecond)}/s"
+
 fun formatDuration(startEpochMillis: Long, now: Long = System.currentTimeMillis()): String {
     if (startEpochMillis <= 0) return "—"
     return formatElapsed((now - startEpochMillis).coerceAtLeast(0))

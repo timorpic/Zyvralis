@@ -201,12 +201,16 @@ class ProxyRepository @Inject constructor(
 
         return try {
             val proxies = api.proxies()
+            val connections = api.connections()
             KernelSnapshot(
                 state = state,
                 version = api.version(),
                 mode = api.config().mode,
                 profile = profile,
                 strategies = findActiveStrategies(proxies),
+                uploadTotal = connections.uploadTotal,
+                downloadTotal = connections.downloadTotal,
+                sessionStartedAt = ProxyVpnService.sessionStartedAt.value,
                 error = error
             )
         } catch (e: Exception) {
@@ -217,6 +221,14 @@ class ProxyRepository @Inject constructor(
             )
         }
     }
+
+    /** Cumulative totals only, so the home screen can sample rates every second. */
+    suspend fun trafficTotals(): Pair<Long, Long>? = runCatching {
+        if (ProxyVpnService.state.value != VpnState.Connected) return@runCatching null
+        configureApi()
+        val connections = api.connections()
+        connections.uploadTotal to connections.downloadTotal
+    }.getOrNull()
 
     suspend fun setMode(mode: String): Result<Unit> = runCatching {
         configureApi()

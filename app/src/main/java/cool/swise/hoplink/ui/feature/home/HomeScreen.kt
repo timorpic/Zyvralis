@@ -71,6 +71,7 @@ import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.successColor
 import cool.swise.hoplink.ui.common.formatBytes
+import cool.swise.hoplink.ui.common.formatRate
 import cool.swise.hoplink.ui.common.formatDateTime
 import cool.swise.hoplink.ui.common.formatDuration
 import cool.swise.hoplink.ui.common.formatElapsed
@@ -128,7 +129,12 @@ fun HomeScreen(
                 onRefresh = onRefresh
             )
             StatusHero(state = state, onToggle = onToggle)
-            SessionSection(snapshot = state.snapshot, lastSession = state.lastSession)
+            SessionSection(
+                snapshot = state.snapshot,
+                lastSession = state.lastSession,
+                uploadRate = state.uploadRate,
+                downloadRate = state.downloadRate
+            )
             ConfigSection(
                 snapshot = state.snapshot,
                 onModeSelected = onModeSelected
@@ -247,19 +253,19 @@ private fun StatusHero(state: HomeUiState, onToggle: () -> Unit) {
 
         Box(
             modifier = Modifier
-                .size(200.dp)
+                .size(132.dp)
                 .background(accent.copy(alpha = 0.10f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Box(
                 modifier = Modifier
-                    .size(156.dp)
+                    .size(104.dp)
                     .background(accent.copy(alpha = 0.16f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
-                        .size(122.dp)
+                        .size(80.dp)
                         .graphicsLayer { scaleX = scale; scaleY = scale }
                         .shadow(elevation = 14.dp, shape = CircleShape)
                         .background(
@@ -273,7 +279,7 @@ private fun StatusHero(state: HomeUiState, onToggle: () -> Unit) {
                 ) {
                     if (isBusy) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(28.dp),
                             color = onAccent,
                             strokeWidth = 3.dp
                         )
@@ -282,7 +288,7 @@ private fun StatusHero(state: HomeUiState, onToggle: () -> Unit) {
                             imageVector = Icons.Filled.PowerSettingsNew,
                             contentDescription = if (isConnected) t("断开连接") else t("建立连接"),
                             tint = onAccent,
-                            modifier = Modifier.size(46.dp)
+                            modifier = Modifier.size(32.dp)
                         )
                     }
                 }
@@ -340,7 +346,12 @@ private fun StatusPill(label: String, color: Color) {
 }
 
 @Composable
-private fun SessionSection(snapshot: KernelSnapshot, lastSession: SessionSummary?) {
+private fun SessionSection(
+    snapshot: KernelSnapshot,
+    lastSession: SessionSummary?,
+    uploadRate: Long,
+    downloadRate: Long
+) {
     SectionTitle(t("会话"))
     SectionCard {
         val startedAt = snapshot.sessionStartedAt
@@ -356,9 +367,13 @@ private fun SessionSection(snapshot: KernelSnapshot, lastSession: SessionSummary
             DividerLine()
             SettingRow(icon = null, title = t("持续时间"), value = formatDuration(startedAt, now))
             DividerLine()
-            SettingRow(icon = null, title = t("上行"), value = formatBytes(snapshot.uploadTotal))
+            SettingRow(icon = null, title = t("实时上行"), value = formatRate(uploadRate))
             DividerLine()
-            SettingRow(icon = null, title = t("下行"), value = formatBytes(snapshot.downloadTotal))
+            SettingRow(icon = null, title = t("实时下行"), value = formatRate(downloadRate))
+            DividerLine()
+            SettingRow(icon = null, title = t("累计上行"), value = formatBytes(snapshot.uploadTotal))
+            DividerLine()
+            SettingRow(icon = null, title = t("累计下行"), value = formatBytes(snapshot.downloadTotal))
         } else if (lastSession != null) {
             SettingRow(
                 icon = null,

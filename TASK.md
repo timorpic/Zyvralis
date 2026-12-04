@@ -2,8 +2,8 @@
 
 ## Current task
 
-- **Task**: CMFA 功能对齐已完成；真机验收待外部设备。
-- **Status**: COMPLETED（批次 1–7 的代码、审阅、构建与 Release 均已完成）。
+- **Task**: 首页实时上下行速率。
+- **Status**: 代码完成，等待审阅与 Actions 构建验证（真机验收待外部设备）。
 - **Git branch**: `main`，远端 `https://github.com/timorpic/hopLink.git`。
 - **Goal and acceptance criteria**:
   - GitHub Actions 用 gomobile 构建 mihomo AAR，并由 app 模块消费。
