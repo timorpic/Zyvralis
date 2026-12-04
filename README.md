@@ -55,10 +55,10 @@
 
 ## 安装
 
-构建产物为 `hoplink-release.apk`（正式签名）与 `hoplink-debug.apk`（调试签名），均为双 ABI，可从 [Releases](https://github.com/timorpic/hopLink/releases) 页面或 Actions 的 `hoplink-apks` artifact 下载。连接设备后安装：
+构建产物按 ABI 拆分，正式签名的 `hoplink-arm64-v8a.apk`（绝大多数设备）与 `hoplink-armeabi-v7a.apk`（32 位设备），以及调试签名的通用包 `hoplink-debug.apk`，可从 [Releases](https://github.com/timorpic/hopLink/releases) 页面或 Actions 的 `hoplink-apks` artifact 下载。不确定架构时执行 `adb shell getprop ro.product.cpu.abi`，arm64 设备安装 arm64 包：
 
 ```bash
-adb install -r hoplink-release.apk
+adb install -r hoplink-arm64-v8a.apk
 ```
 
 首次连接需在系统弹窗中授予 VPN 权限；应用只把 External Controller 暴露在 `127.0.0.1` 的随机端口，密钥在首次运行时生成并保存在应用私有 DataStore。
@@ -66,7 +66,7 @@ adb install -r hoplink-release.apk
 ## 已知限制
 
 - 内核与 VPN 已接入并通过编译，尚未在真机验证启停与流量。
-- APK 约 175MB，包含双 ABI 的 mihomo 内核；release 构建尚未启用混淆压缩。
+- Release 按 ABI 拆分（arm64-v8a / armeabi-v7a），单包包含一套 mihomo 内核与内置 Geo 数据；release 构建已启用 R8 与资源压缩。
 - 旧版 Debug 签名与正式签名不兼容，从旧版升级需先卸载。
 - 外部控制 Intent（START/STOP/TOGGLE）与 `clash://` 安装链接对任何调用方开放，链接会直接导入其中的配置；只应在可信来源使用。
 - 地区标识根据节点名称推断，仅在有明确关键词时显示；无法识别时不显示。

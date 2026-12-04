@@ -21,8 +21,8 @@ android {
         applicationId = "cool.swise.hoplink"
         minSdk = 26
         targetSdk = 37
-        versionCode = 20261214
-        versionName = "2026.12.14"
+        versionCode = 20261215
+        versionName = "2026.12.15"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -45,9 +45,22 @@ android {
         }
     }
 
+    // Each architecture gets its own APK; a universal one stays for debug builds.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = true
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Shrinks Compose/icons and resource tables; the debug build keeps
+            // everything for readable stack traces.
+            isMinifyEnabled = true
+            isShrinkResources = true
             // Only bind when the keystore is available; otherwise the release
             // stays unsigned instead of failing the build.
             signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }

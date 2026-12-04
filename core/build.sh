@@ -31,6 +31,6 @@ gomobile bind \
   -androidapi 26 \
   -tags netgo,with_gvisor,cmfa \
   -ldflags="-s -w" \
-  -javapkg=cool.swise.hoplink \
+  -javapkg=cool.swise.hoplink.bridge \
   -o "$OUT_DIR/hoplink-core.aar" \
   .

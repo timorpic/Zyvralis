@@ -12,6 +12,7 @@
 - 代理页新增“提供者”页面：查看代理/规则提供者，单独更新提供者，代理提供者可一键测速。
 - VPN 新增系统代理开关：把内核的回环 HTTP 代理写入系统代理设置，未声明端口的配置也能使用。
 - 首页会话卡新增实时上行/下行速率（每秒刷新），断开后保留上次会话总量。
+- Release 启用 R8 与资源压缩，并按 ABI 拆分为 `hoplink-arm64-v8a.apk` 与 `hoplink-armeabi-v7a.apk` 两个安装包。
 - 通知可显示本次会话的上下行总量（每 5 秒刷新），可在外观设置中关闭。
 - 新增桌面快捷方式：切换连接、停止代理。
 - 设置 → 高级可导入 GeoIP（`.mmdb`/`.metadb`）与 GeoSite 数据库文件，并提供帮助文档入口。
@@ -40,8 +41,10 @@
 ## 安装
 
 ```bash
-adb install -r hoplink-release.apk
+adb install -r hoplink-arm64-v8a.apk
 ```
+
+32 位设备请安装 `hoplink-armeabi-v7a.apk`；架构可用 `adb shell getprop ro.product.cpu.abi` 确认。
 
 ## 已知限制
 
