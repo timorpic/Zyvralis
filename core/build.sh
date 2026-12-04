@@ -7,8 +7,6 @@ OUT_DIR=${1:-../app/libs}
 mkdir -p "$OUT_DIR"
 
 export GO111MODULE=on
-export CGO_ENABLED=1
-export GOOS=android
 
 export GOPROXY="${GOPROXY:-https://goproxy.cn,https://proxy.golang.org,direct}"
 
