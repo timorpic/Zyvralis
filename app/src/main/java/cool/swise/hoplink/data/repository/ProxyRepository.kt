@@ -259,4 +259,10 @@ class ProxyRepository @Inject constructor(
         val node = proxies[nodeName] ?: return ActiveStrategy(selector.key, nodeName, null)
         return ActiveStrategy(selector.key, nodeName, node.latestDelay)
     }
+
+    private companion object {
+        const val DELAY_TEST_URL = "http://www.gstatic.com/generate_204"
+        const val DELAY_TIMEOUT_MS = 5000
+    }
+
 }
