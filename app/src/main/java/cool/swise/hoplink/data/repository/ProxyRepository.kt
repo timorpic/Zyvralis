@@ -230,6 +230,7 @@ class ProxyRepository @Inject constructor(
 
     /** Re-applies the selected profile's runtime config to the running core. */
     suspend fun reloadProfile(): Result<Unit> = runCatching {
+        check(ProxyVpnService.state.value == VpnState.Connected) { "内核未运行" }
         val profile = activeProfile() ?: error("未选择配置")
         val port = settings.ensureControllerPort()
         val runtime = configManager.prepareRuntimeConfig(

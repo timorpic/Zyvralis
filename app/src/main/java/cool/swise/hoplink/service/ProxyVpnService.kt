@@ -34,6 +34,10 @@ class ProxyVpnService : VpnService() {
     @Volatile
     private var controllerSecret: String = ""
 
+    /** Invalidates an in-flight start when the user stops during Starting. */
+    @Volatile
+    private var startGeneration: Int = 0
+
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
@@ -63,6 +67,7 @@ class ProxyVpnService : VpnService() {
             return
         }
 
+        val generation = ++startGeneration
         controllerSecret = intent.getStringExtra(EXTRA_CONTROLLER_SECRET).orEmpty()
         if (controllerSecret.isEmpty()) {
             fail("控制器密钥缺失")
@@ -107,6 +112,13 @@ class ProxyVpnService : VpnService() {
                     return@thread
                 }
 
+                if (generation != startGeneration) {
+                    // A stop request arrived while the core was starting.
+                    MihomoCore.stop()
+                    closeTun()
+                    return@thread
+                }
+
                 _state.value = VpnState.Connected
                 updateNotification()
             } catch (e: Exception) {
@@ -118,6 +130,7 @@ class ProxyVpnService : VpnService() {
     }
 
     private fun stopProxy() {
+        startGeneration++
         if (state.value == VpnState.Stopped) {
             stopSelf()
             return

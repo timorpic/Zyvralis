@@ -46,16 +46,18 @@ class HomeViewModel @Inject constructor(
         }
         viewModelScope.launch {
             repository.ensureBootstrapProfile()
-            refresh()
+            refreshNow()
         }
     }
 
     fun refresh() {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isRefreshing = true) }
-            val snapshot = repository.snapshot()
-            _uiState.update { it.copy(snapshot = snapshot, isRefreshing = false) }
-        }
+        viewModelScope.launch { refreshNow() }
+    }
+
+    private suspend fun refreshNow() {
+        _uiState.update { it.copy(isRefreshing = true) }
+        val snapshot = repository.snapshot()
+        _uiState.update { it.copy(snapshot = snapshot, isRefreshing = false) }
     }
 
     fun onToggle() {
@@ -120,7 +122,7 @@ class HomeViewModel @Inject constructor(
         if (pollJob?.isActive == true) return
         pollJob = viewModelScope.launch {
             while (true) {
-                refresh()
+                refreshNow()
                 delay(POLL_INTERVAL_MS)
             }
         }

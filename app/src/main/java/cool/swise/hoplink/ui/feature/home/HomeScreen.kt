@@ -101,6 +101,7 @@ fun HomeScreen(
             )
             StrategyCard(snapshot = state.snapshot, onNavigateProxy = onNavigateProxy)
             QuickActions(
+                connected = state.snapshot.state == VpnState.Connected,
                 onUpdateSubscription = onUpdateSubscription,
                 onRefresh = onRefresh,
                 onNavigateProxy = onNavigateProxy
@@ -360,6 +361,7 @@ private fun StrategyCard(snapshot: KernelSnapshot, onNavigateProxy: () -> Unit) 
 
 @Composable
 private fun QuickActions(
+    connected: Boolean,
     onUpdateSubscription: () -> Unit,
     onRefresh: () -> Unit,
     onNavigateProxy: () -> Unit
@@ -371,6 +373,7 @@ private fun QuickActions(
         ) {
             FilledTonalButton(
                 onClick = onUpdateSubscription,
+                enabled = connected,
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = BabyBluePalette.Blue100,
@@ -390,6 +393,7 @@ private fun QuickActions(
 
         FilledTonalButton(
             onClick = onNavigateProxy,
+            enabled = connected,
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.filledTonalButtonColors(
                 containerColor = BabyBluePalette.Blue100,

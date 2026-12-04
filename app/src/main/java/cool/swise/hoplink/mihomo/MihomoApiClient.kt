@@ -79,12 +79,12 @@ class MihomoApiClient {
 
     suspend fun setMode(mode: String) {
         val body = """{"mode":"$mode"}""".toRequestBody(JSON_MEDIA_TYPE)
-        request(Request.Builder().url(url("/configs")).patch(body))
+        request(Request.Builder().url(url("/configs")).patch(body)).use { }
     }
 
     suspend fun selectProxy(group: String, name: String) {
         val body = """{"name":"$name"}""".toRequestBody(JSON_MEDIA_TYPE)
-        request(Request.Builder().url(url("/proxies/${group.encodePath()}")).put(body))
+        request(Request.Builder().url(url("/proxies/${group.encodePath()}")).put(body)).use { }
     }
 
     suspend fun testGroupDelay(group: String, url: String, timeoutMs: Int): Map<String, Long> {
@@ -114,7 +114,7 @@ class MihomoApiClient {
     }
 
     private suspend fun delete(path: String) {
-        request(Request.Builder().url(url(path)).delete())
+        request(Request.Builder().url(url(path)).delete()).use { }
     }
 
     private suspend fun request(builder: Request.Builder): Response {
@@ -127,6 +127,12 @@ class MihomoApiClient {
                 if (response.code == 401) {
                     response.close()
                     throw MihomoApiError.Unauthorized()
+                }
+                if (!response.isSuccessful) {
+                    val code = response.code
+                    val body = response.body?.string().orEmpty()
+                    response.close()
+                    throw MihomoApiError.BadResponse(code, body)
                 }
                 response
             } catch (e: IOException) {
@@ -226,7 +232,7 @@ data class ConnectionMetadata(
     val network: String = "",
     @SerialName("host") val host: String = "",
     @SerialName("destinationIP") val destinationIp: String = "",
-    @SerialName("destinationPort") val destinationPort: String = "",
+    @SerialName("destinationPort") val destinationPort: Int = 0,
     @SerialName("sourceIP") val sourceIp: String = "",
     @SerialName("processPath") val processPath: String = ""
 )

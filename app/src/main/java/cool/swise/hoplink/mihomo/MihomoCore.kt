@@ -46,17 +46,27 @@ object MihomoCore {
         """.trimIndent()
 
         val error = Core.startTun(callbacks, fd.toLong(), configPath, options)
-        if (error.isNullOrEmpty()) {
-            Core.startController(controllerAddress, controllerSecret)
-            started = true
-            return null
+        if (!error.isNullOrEmpty()) {
+            Log.e(TAG, "start core failed: $error")
+            runCatching {
+                Core.stopTun()
+                Core.shutdown()
+            }
+            return error
         }
-        Log.e(TAG, "start core failed: $error")
-        runCatching {
-            Core.stopTun()
-            Core.shutdown()
+
+        val controllerError = Core.startController(controllerAddress, controllerSecret)
+        if (!controllerError.isNullOrEmpty()) {
+            Log.e(TAG, "start controller failed: $controllerError")
+            runCatching {
+                Core.stopTun()
+                Core.shutdown()
+            }
+            return controllerError
         }
-        return error
+
+        started = true
+        return null
     }
 
     fun stop() {

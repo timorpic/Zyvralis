@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 	"syscall"
+	"time"
 
 	"github.com/metacubex/mihomo/component/dialer"
 	"github.com/metacubex/mihomo/constant"
@@ -92,9 +93,10 @@ func StartTun(callbacks Callbacks, fd int, configPath, optionsJSON string) strin
 		return "dup tun fd: " + err.Error()
 	}
 
+	// sing_tun takes ownership of dupFd once it reaches creation; on error it
+	// closes it itself, so this must not close it again.
 	tunListener, err := sing_tun.New(buildTunOptions(dupFd, options), tunnel.Tunnel)
 	if err != nil {
-		_ = syscall.Close(dupFd)
 		dialer.DefaultSocketHook = nil
 		return "start tun: " + err.Error()
 	}
@@ -118,13 +120,25 @@ func closeTunLocked() {
 	dialer.DefaultSocketHook = nil
 }
 
-// StartController starts the External Controller on addr with the given secret.
-// The listener binds to loopback only; callers pass 127.0.0.1:<port>.
-func StartController(addr, secret string) {
+// StartController starts the External Controller on addr with the given secret
+// and waits until it accepts connections. It returns an empty string on
+// success or a message describing the failure.
+func StartController(addr, secret string) string {
 	route.ReCreateServer(&route.Config{
 		Addr:   addr,
 		Secret: secret,
 	})
+
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		conn, err := net.DialTimeout("tcp", addr, 150*time.Millisecond)
+		if err == nil {
+			_ = conn.Close()
+			return ""
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	return "external controller did not start on " + addr
 }
 
 // ReloadConfig replaces the running configuration without restarting the TUN.
@@ -210,6 +224,8 @@ func Shutdown() {
 	mu.Lock()
 	defer mu.Unlock()
 	closeTunLocked()
+	// An empty controller config closes the previous listener and starts none.
+	route.ReCreateServer(&route.Config{})
 	executor.Shutdown()
 }
 
