@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: Phase 6 设置、规则与 YAML 编辑器（主题、开机自启、VPN 选项、应用分流、DNS 展示与编辑、内核管理、Geo/缓存、备份恢复、规则浏览、YAML 编辑器）。
-- **Status**: IN_PROGRESS（实现完成，等待 cnb 构建与真机验证）。
+- **Status**: COMPLETED（cnb 构建通过，真机验证待完成）。
 - **Git branch**: `main`，远端 `https://cnb.cool/swiseus/hopLink.git`。
 - **Goal and acceptance criteria**:
   - cnb 流水线用 gomobile 构建 mihomo AAR，并由 app 模块消费。
@@ -30,10 +30,10 @@
 - Phase 6：规则页读取 `/rules`，支持搜索与类型筛选；设置页接入主题（跟随系统/浅色/深色）、开机自启（BootReceiver + VPN 授权检查）、允许局域网、IPv6、应用分流（仅代理/绕过所选应用）、内核版本与日志级别、重启内核、GeoIP/GeoSite 更新、Fake-IP/DNS 缓存清理、配置备份导出与恢复。
 - Phase 6：YAML 编辑器支持行号、语法高亮、查找匹配计数、缩进、YAML 与内核双层校验、保存前备份与恢复上次备份；保存后若运行中的内核拒绝新配置则自动回滚。
 - Phase 6：DNS 设置以当前配置的 `dns` 段为源，在设置页展示解析模式与服务器，修改通过 YAML 编辑器完成；内核更新随应用版本发布。
+- 构建 `cnb-1b1-1k8vp8d83`（commit `f4a6178`）全绿：core AAR、`compileDebugKotlin`、`testDebugUnitTest`、`assembleDebug` 与 APK 收集均成功。
 
 ## Pending
 
-- cnb 构建 Phase 6 变更并修复失败项。
 - 真机验证 VPN、策略组、订阅、连接列表、日志、应用分流与开机自启。
 
 ## Key files and uncommitted changes
@@ -42,7 +42,7 @@
 - `app/src/main/java/cool/swise/hoplink/service/ProxyVpnService.kt`：VpnService 与 TUN。
 - `app/src/main/java/cool/swise/hoplink/mihomo/`：内核控制、API 客户端、配置管理。
 - `app/src/main/java/cool/swise/hoplink/data/repository/ProxyRepository.kt`：状态聚合。
-- 工作区包含 Phase 6 变更，待提交并触发 cnb 构建。
+- 工作区无未提交变更；Phase 6 已提交（`f4a6178`）。
 
 ## Verification log
 
@@ -51,6 +51,7 @@
 - 构建产物：`artifacts/hoplink-debug.apk` 157MB，core AAR 50MB（arm64-v8a/armeabi-v7a，已剥离符号）。
 - 依赖版本经 Maven/Google 仓库 POM 校验；Gradle wrapper jar SHA-256 与官方 9.9.3 校验值一致。
 - 未执行真机测试；VPN 启停与流量仍需在设备上验证。
+- `cnb-1b1-1k8vp8d83`（commit `f4a6178`）：Phase 6 全链路 BUILD SUCCESSFUL。
 
 ## Blockers and risks
 
