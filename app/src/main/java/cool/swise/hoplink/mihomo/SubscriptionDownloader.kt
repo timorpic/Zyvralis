@@ -35,7 +35,7 @@ object SubscriptionDownloader {
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) error("订阅返回 ${response.code}")
             val body = response.body ?: error("订阅内容为空")
-            val bytes = body.bytes()
+            val bytes = body.source().readByteArray(MAX_BYTES + 1L)
             if (bytes.size > MAX_BYTES) error("订阅文件超过 5 MB")
             val text = bytes.toString(Charsets.UTF_8)
             if (text.isBlank()) error("订阅内容为空")

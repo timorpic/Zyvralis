@@ -119,8 +119,13 @@ class MihomoConfigManager(private val context: Context) {
 
         val file = File(profile.filePath)
         val backup = file.resolveSibling("${file.name}.bak")
+        val temp = file.resolveSibling("${file.name}.tmp")
+        temp.writeText(content)
         if (file.exists()) file.copyTo(backup, overwrite = true)
-        file.writeText(content)
+        if (!temp.renameTo(file)) {
+            temp.copyTo(file, overwrite = true)
+            temp.delete()
+        }
 
         val updated = profile.copy(updatedAt = System.currentTimeMillis(), lastError = null)
         saveProfiles(listProfiles().map { if (it.id == profile.id) updated else it })
