@@ -8,7 +8,6 @@ import cool.swise.hoplink.mihomo.MihomoApiClient
 import cool.swise.hoplink.mihomo.MihomoConfigManager
 import cool.swise.hoplink.mihomo.MihomoCore
 import cool.swise.hoplink.mihomo.Profile
-import cool.swise.hoplink.mihomo.ProfileSource
 import cool.swise.hoplink.service.ProxyVpnService
 import cool.swise.hoplink.service.VpnState
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -19,7 +18,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 
 /** The selected strategy group and its current node, as reported by the core. */
 data class ActiveStrategy(val group: String, val node: String, val delay: Int?)
@@ -69,10 +67,6 @@ class ProxyRepository @Inject constructor(
     val state: Flow<VpnState> = ProxyVpnService.state
     val lastError: Flow<String?> = ProxyVpnService.lastError
     val mode: Flow<String> = settings.proxyMode
-
-    val profiles: Flow<List<Profile>> = settings.selectedProfileId.map {
-        configManager.listProfiles().sortedByDescending { profile -> profile.updatedAt }
-    }
 
     suspend fun activeProfile(): Profile? {
         val id = settings.selectedProfileId.first() ?: return null
@@ -244,13 +238,6 @@ class ProxyRepository @Inject constructor(
         ).getOrThrow()
 
         MihomoCore.reloadConfig(runtime.absolutePath)?.let { error(it) }
-    }
-
-    fun importProfile(name: String, content: String, source: ProfileSource): Result<Profile> =
-        configManager.importProfile(name, source, content, configManager.listProfiles())
-
-    suspend fun selectProfile(profile: Profile) {
-        settings.setSelectedProfile(profile.id)
     }
 
     private fun findActiveStrategies(
