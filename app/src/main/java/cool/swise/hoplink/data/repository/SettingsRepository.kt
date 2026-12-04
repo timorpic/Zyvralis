@@ -85,6 +85,9 @@ class SettingsRepository @Inject constructor(
         settings.setTunStack(stack)
     }
 
+    /** Switches rule/global/direct and mirrors the choice for the UI. */
+    suspend fun setProxyMode(mode: String): Result<Unit> = proxyRepository.setMode(mode)
+
     suspend fun setSystemProxy(enabled: Boolean) {
         settings.setSystemProxy(enabled)
     }

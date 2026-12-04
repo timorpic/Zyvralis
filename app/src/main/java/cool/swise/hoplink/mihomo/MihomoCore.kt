@@ -19,6 +19,16 @@ object MihomoCore {
     @Volatile
     private var started = false
 
+    /** The cmfa build has no system resolver; the app must supply Android's. */
+    fun setSystemDns(servers: List<String>) {
+        val json = servers.joinToString(prefix = "[", postfix = "]") { "\"$it\"" }
+        runCatching { Core.setSystemDNS(json) }
+            .onSuccess { error ->
+                if (!error.isNullOrEmpty()) Log.w(TAG, "set system dns failed: $error")
+            }
+            .onFailure { Log.w(TAG, "set system dns failed", it) }
+    }
+
     fun version(): String = runCatching { Core.version() }
         .getOrElse {
             Log.w(TAG, "read core version failed", it)

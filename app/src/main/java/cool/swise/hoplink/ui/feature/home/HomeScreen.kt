@@ -1,6 +1,5 @@
 package cool.swise.hoplink.ui.feature.home
 
-import cool.swise.hoplink.mihomo.displayName
 import cool.swise.hoplink.i18n.t
 
 import androidx.compose.animation.AnimatedContent
@@ -8,10 +7,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -36,8 +32,6 @@ import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -61,10 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
@@ -74,7 +65,6 @@ import cool.swise.hoplink.data.settings.SessionSummary
 import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.Motion
-import cool.swise.hoplink.design.theme.fluidClickable
 import cool.swise.hoplink.design.theme.successColor
 import cool.swise.hoplink.ui.common.formatBytes
 import cool.swise.hoplink.ui.common.formatRate
@@ -89,7 +79,6 @@ fun HomeScreen(
     state: HomeUiState,
     onToggle: () -> Unit,
     onRefresh: () -> Unit,
-    onModeSelected: (String) -> Unit,
     onUpdateSubscription: () -> Unit,
     onNavigateSettings: () -> Unit,
     onNavigateProxy: () -> Unit,
@@ -141,11 +130,6 @@ fun HomeScreen(
                 uploadRate = state.uploadRate,
                 downloadRate = state.downloadRate
             )
-            ConfigSection(
-                snapshot = state.snapshot,
-                onModeSelected = onModeSelected
-            )
-            StrategySection(snapshot = state.snapshot, onNavigateProxy = onNavigateProxy)
             QuickActions(
                 connected = state.snapshot.state == VpnState.Connected,
                 onUpdateSubscription = onUpdateSubscription,
@@ -217,28 +201,18 @@ private fun StatusHero(state: HomeUiState, onToggle: () -> Unit) {
     val vpnState = state.snapshot.state
     val isConnected = vpnState == VpnState.Connected
     val isBusy = vpnState == VpnState.Starting || vpnState == VpnState.Stopping
-    val success = successColor()
 
     val accent by animateColorAsState(
         targetValue = when (vpnState) {
-            VpnState.Connected -> success
+            VpnState.Connected -> successColor()
             VpnState.Starting, VpnState.Stopping -> BabyBluePalette.Blue400
             VpnState.Failed -> MaterialTheme.colorScheme.error
-            VpnState.Stopped -> BabyBluePalette.Blue300
+            VpnState.Stopped -> MaterialTheme.colorScheme.primary
         },
         label = "accent"
     )
-
     // Light accents need dark glyphs to stay readable in dark mode.
     val onAccent = if (accent.luminance() > 0.5f) Color(0xFF0B1220) else Color.White
-
-    val pulse = rememberInfiniteTransition(label = "pulse")
-    val scale by pulse.animateFloat(
-        initialValue = 1f,
-        targetValue = if (isBusy) 1.06f else 1f,
-        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
-        label = "scale"
-    )
 
     val statusLabel = when (vpnState) {
         VpnState.Stopped -> t("未连接")
@@ -247,59 +221,22 @@ private fun StatusHero(state: HomeUiState, onToggle: () -> Unit) {
         VpnState.Stopping -> t("正在停止")
         VpnState.Failed -> t("连接异常")
     }
+    val actionLabel = when (vpnState) {
+        VpnState.Stopped -> t("启动")
+        VpnState.Starting -> t("正在启动")
+        VpnState.Connected -> t("停止")
+        VpnState.Stopping -> t("正在停止")
+        VpnState.Failed -> t("重试")
+    }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = Dimens.SmallSpacing),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)
+        verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
     ) {
         StatusPill(label = statusLabel, color = accent)
-
-        Box(
-            modifier = Modifier
-                .size(132.dp)
-                .background(accent.copy(alpha = 0.10f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(104.dp)
-                    .background(accent.copy(alpha = 0.16f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(80.dp)
-                        .graphicsLayer { scaleX = scale; scaleY = scale }
-                        .shadow(elevation = 14.dp, shape = CircleShape)
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(accent, accent.copy(alpha = 0.78f))
-                            ),
-                            CircleShape
-                        )
-                        .fluidClickable(enabled = !isBusy, onClick = onToggle),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (isBusy) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(28.dp),
-                            color = onAccent,
-                            strokeWidth = 3.dp
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Filled.PowerSettingsNew,
-                            contentDescription = if (isConnected) t("断开连接") else t("建立连接"),
-                            tint = onAccent,
-                            modifier = Modifier.size(32.dp)
-                        )
-                    }
-                }
-            }
-        }
 
         AnimatedContent(
             targetState = statusLabel,
@@ -310,7 +247,7 @@ private fun StatusHero(state: HomeUiState, onToggle: () -> Unit) {
         ) { label ->
             Text(
                 text = label,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onBackground
             )
         }
@@ -320,7 +257,7 @@ private fun StatusHero(state: HomeUiState, onToggle: () -> Unit) {
                 vpnState == VpnState.Connected -> t("流量经 mihomo 内核转发")
                 state.pendingPermission -> t("等待 VPN 授权")
                 vpnState == VpnState.Failed -> state.snapshot.error ?: t("内核启动失败")
-                else -> t("点击开始代理")
+                else -> t("点击启动开始代理")
             },
             style = MaterialTheme.typography.bodyMedium,
             color = if (vpnState == VpnState.Failed) {
@@ -331,8 +268,38 @@ private fun StatusHero(state: HomeUiState, onToggle: () -> Unit) {
             textAlign = TextAlign.Center
         )
 
-        if (vpnState == VpnState.Failed) {
-            Button(onClick = onToggle) { Text(t("重试")) }
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+
+        Button(
+            onClick = onToggle,
+            enabled = !isBusy,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(54.dp),
+            shape = MaterialTheme.shapes.medium,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (isConnected) accent else MaterialTheme.colorScheme.primary,
+                contentColor = if (isConnected) onAccent else MaterialTheme.colorScheme.onPrimary,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        ) {
+            if (isBusy) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    strokeWidth = 2.dp
+                )
+                Spacer(Modifier.width(Dimens.SmallSpacing))
+            } else {
+                Icon(
+                    imageVector = Icons.Filled.PowerSettingsNew,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(Modifier.width(Dimens.SmallSpacing))
+            }
+            Text(text = actionLabel, style = MaterialTheme.typography.titleMedium)
         }
     }
 }
@@ -407,118 +374,6 @@ private fun SessionSection(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
-    }
-}
-
-@Composable
-private fun ConfigSection(snapshot: KernelSnapshot, onModeSelected: (String) -> Unit) {
-    val connected = snapshot.state == VpnState.Connected
-
-    SectionTitle(t("配置项"))
-    SectionCard {
-        val profile = snapshot.profile
-        SettingRow(
-            icon = Icons.Filled.Tune,
-            title = t("当前配置"),
-            value = profile?.displayName() ?: t("尚未导入配置"),
-            detail = profile?.let {
-                when (it.source.type.name) {
-                    "Url" -> t("远程订阅")
-                    else -> t("本地文件")
-                }
-            }
-        )
-        DividerLine()
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Dimens.CardPadding, vertical = Dimens.ItemSpacing),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Filled.SwapHoriz,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(Modifier.width(Dimens.ItemSpacing))
-            Text(
-                text = t("代理模式"),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = Dimens.CardPadding, end = Dimens.CardPadding, bottom = Dimens.CardPadding),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
-        ) {
-            ModeButton("rule", t("规则"), snapshot.mode, connected, onModeSelected, Modifier.weight(1f))
-            ModeButton("global", t("全局"), snapshot.mode, connected, onModeSelected, Modifier.weight(1f))
-            ModeButton("direct", t("直连"), snapshot.mode, connected, onModeSelected, Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun ModeButton(
-    value: String,
-    label: String,
-    current: String,
-    enabled: Boolean,
-    onSelected: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val selected = current.equals(value, ignoreCase = true)
-    FilledTonalButton(
-        onClick = { onSelected(value) },
-        enabled = enabled,
-        modifier = modifier,
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = if (selected) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.secondaryContainer
-            },
-            contentColor = if (selected) {
-                MaterialTheme.colorScheme.onPrimary
-            } else {
-                MaterialTheme.colorScheme.onSecondaryContainer
-            }
-        )
-    ) {
-        Text(text = label, style = MaterialTheme.typography.labelLarge)
-    }
-}
-
-@Composable
-private fun StrategySection(snapshot: KernelSnapshot, onNavigateProxy: () -> Unit) {
-    SectionTitle(t("策略"))
-    SectionCard {
-        if (snapshot.strategies.isEmpty()) {
-            Text(
-                text = if (snapshot.state == VpnState.Connected) {
-                    t("内核未返回策略组")
-                } else {
-                    t("连接后可查看策略组")
-                },
-                modifier = Modifier.padding(Dimens.CardPadding),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        } else {
-            snapshot.strategies.forEachIndexed { index, strategy ->
-                if (index > 0) DividerLine()
-                SettingRow(
-                    icon = null,
-                    title = strategy.group,
-                    value = strategy.delay?.let { "$it ms" } ?: "",
-                    detail = strategy.node,
-                    onClick = onNavigateProxy
-                )
-            }
         }
     }
 }

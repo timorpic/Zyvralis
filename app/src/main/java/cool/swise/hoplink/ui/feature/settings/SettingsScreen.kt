@@ -91,6 +91,12 @@ private val TunStackOptions = listOf(
 
 private val UpdateIntervalOptions = listOf(0, 3, 6, 12, 24)
 
+private val ModeOptions = listOf(
+    "rule" to "规则",
+    "global" to "全局",
+    "direct" to "直连"
+)
+
 private val LogLevels = listOf(
     "debug" to "调试",
     "info" to "信息",
@@ -117,6 +123,7 @@ fun SettingsScreen(
     onSystemProxyChange: (Boolean) -> Unit,
     onDynamicNotificationChange: (Boolean) -> Unit,
     onLogLevelChange: (String) -> Unit,
+    onModeChange: (String) -> Unit,
     onSplitTunnelClick: () -> Unit,
     onRestartKernel: () -> Unit,
     onUpdateGeo: () -> Unit,
@@ -176,6 +183,7 @@ fun SettingsScreen(
                 onSystemProxyChange = onSystemProxyChange,
                 onDynamicNotificationChange = onDynamicNotificationChange,
                 onLogLevelChange = onLogLevelChange,
+                onModeChange = onModeChange,
                 onSplitTunnelClick = onSplitTunnelClick,
                 onRestartKernel = onRestartKernel,
                 onUpdateGeo = onUpdateGeo,
@@ -264,6 +272,7 @@ private fun SettingsDetail(
     onSystemProxyChange: (Boolean) -> Unit,
     onDynamicNotificationChange: (Boolean) -> Unit,
     onLogLevelChange: (String) -> Unit,
+    onModeChange: (String) -> Unit,
     onSplitTunnelClick: () -> Unit,
     onRestartKernel: () -> Unit,
     onUpdateGeo: () -> Unit,
@@ -317,6 +326,7 @@ private fun SettingsDetail(
             SettingsSection.Kernel -> KernelSection(
                 state = state,
                 onLogLevelChange = onLogLevelChange,
+                onModeChange = onModeChange,
                 onRestartKernel = onRestartKernel
             )
             SettingsSection.Advanced -> AdvancedSection(
@@ -577,6 +587,7 @@ private fun DnsSection(state: SettingsUiState, onOpenEditor: (String) -> Unit) {
 private fun KernelSection(
     state: SettingsUiState,
     onLogLevelChange: (String) -> Unit,
+    onModeChange: (String) -> Unit,
     onRestartKernel: () -> Unit
 ) {
     SectionCard(title = t("内核")) {
@@ -584,6 +595,24 @@ private fun KernelSection(
         StatusRow(title = t("运行状态"), value = kernelStateLabel(state.kernelState))
         StatusRow(title = t("mihomo 版本"), value = state.kernelVersion.ifEmpty { t("未运行") })
         StatusRow(title = t("当前配置"), value = state.profileName ?: t("未选择"))
+        Text(
+            text = t("代理模式"),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = Dimens.SmallSpacing)
+        )
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+        ) {
+            ModeOptions.forEach { (value, label) ->
+                FilterChip(
+                    selected = state.mode == value,
+                    onClick = { if (state.mode != value) onModeChange(value) },
+                    label = { Text(t(label)) }
+                )
+            }
+        }
         Text(
             text = t("日志级别"),
             style = MaterialTheme.typography.bodyMedium,

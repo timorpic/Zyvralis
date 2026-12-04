@@ -203,7 +203,6 @@ fun HopLinkNavHost(
                     state = state,
                     onToggle = viewModel::onToggle,
                     onRefresh = viewModel::refresh,
-                    onModeSelected = viewModel::onModeSelected,
                     onUpdateSubscription = viewModel::onUpdateSubscription,
                     onNavigateSettings = {
                         navController.navigate(RootDestination.Settings.route) {
@@ -404,6 +403,7 @@ private fun SettingsDestination(navController: NavHostController, section: Setti
         onSystemProxyChange = viewModel::setSystemProxy,
         onDynamicNotificationChange = viewModel::setDynamicNotification,
         onLogLevelChange = viewModel::setLogLevel,
+        onModeChange = viewModel::setMode,
         onSplitTunnelClick = { navController.navigate(SPLIT_TUNNEL_ROUTE) },
         onRestartKernel = viewModel::restartKernel,
         onUpdateGeo = viewModel::updateGeo,

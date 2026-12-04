@@ -33,6 +33,7 @@ data class SettingsUiState(
     val allowLan: Boolean = false,
     val ipv6: Boolean = true,
     val logLevel: String = "info",
+    val mode: String = "rule",
     val splitMode: String = SplitTunnelMode.Off,
     val splitApps: Set<String> = emptySet(),
     val bypassPrivateNetwork: Boolean = true,
@@ -98,6 +99,9 @@ class SettingsViewModel @Inject constructor(
                 .combine(settings.systemProxy) { values, enabled ->
                     values.copy(systemProxy = enabled)
                 }
+                .combine(settings.proxyMode) { values, mode ->
+                    values.copy(mode = mode)
+                }
                 .combine(settings.dynamicNotification) { values, enabled ->
                     values.copy(dynamicNotification = enabled)
                 }
@@ -117,6 +121,7 @@ class SettingsViewModel @Inject constructor(
                             tunStack = values.tunStack,
                             updateIntervalHours = values.updateIntervalHours,
                             systemProxy = values.systemProxy,
+                            mode = values.mode,
                             dynamicNotification = values.dynamicNotification
                         )
                     }
@@ -198,6 +203,15 @@ class SettingsViewModel @Inject constructor(
 
     fun setSystemProxy(enabled: Boolean) {
         viewModelScope.launch { repository.setSystemProxy(enabled) }
+    }
+
+    fun setMode(mode: String) {
+        viewModelScope.launch {
+            repository.setProxyMode(mode)
+                .onFailure { e ->
+                    _uiState.update { it.copy(message = e.message ?: t("切换模式失败")) }
+                }
+        }
     }
 
     fun setDynamicNotification(enabled: Boolean) {
@@ -335,6 +349,7 @@ class SettingsViewModel @Inject constructor(
         val tunStack: String = "gvisor",
         val updateIntervalHours: Int = 6,
         val systemProxy: Boolean = true,
+        val mode: String = "rule",
         val dynamicNotification: Boolean = true
     )
 }

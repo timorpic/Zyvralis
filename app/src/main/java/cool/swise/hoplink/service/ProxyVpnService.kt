@@ -157,6 +157,8 @@ class ProxyVpnService : VpnService() {
                 }
                 tunInterface = tun
 
+                MihomoCore.setSystemDns(systemDnsServers())
+
                 val dnsTargets = if (dnsHijacking) {
                     "0.0.0.0"
                 } else {
@@ -307,6 +309,16 @@ class ProxyVpnService : VpnService() {
     private fun updateNotification() {
         getSystemService(NotificationManager::class.java)
             .notify(NOTIFICATION_ID, buildNotification())
+    }
+
+    /** DNS servers of the active network, used by the cmfa core as its fallback. */
+    private fun systemDnsServers(): List<String> {
+        val manager = getSystemService(android.net.ConnectivityManager::class.java)
+            ?: return emptyList()
+        val network = manager.activeNetwork ?: return emptyList()
+        return manager.getLinkProperties(network)?.dnsServers
+            ?.mapNotNull { it.hostAddress }
+            .orEmpty()
     }
 
     private fun startTrafficUpdates() {

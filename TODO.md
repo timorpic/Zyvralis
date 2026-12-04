@@ -10,6 +10,8 @@
 
 ## IN_PROGRESS
 
+- P7-28 首页精简与整行启停按钮、历史 Intent 防重放、cmfa 系统 DNS 注入。
+
 - P7-26 真机闪退修复：release 关闭 R8、日志 WebSocket 地址与重连、go.** JNI keep；Release `v2026.12.19`。
 - P7-27 ColorOS 风格动效：按压回弹、页面转场、状态文字切换；Release `v2026.12.19`，Actions `47380770476` 全绿。
 

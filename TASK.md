@@ -2,8 +2,8 @@
 
 ## Current task
 
-- **Task**: 真机闪退修复与 ColorOS 风格动效已发布；等待设备复验。
-- **Status**: COMPLETED（构建验证通过；真机复验待用户确认）。
+- **Task**: 首页精简与启动按钮改版、历史 Intent 防重放、cmfa 内核系统 DNS 注入（Tailscale 连接修复）。
+- **Status**: 代码完成，等待审阅与构建；真机复验待用户。
 - **Git branch**: `main`，远端 `https://github.com/timorpic/hopLink.git`。
 - **Goal and acceptance criteria**:
   - GitHub Actions 用 gomobile 构建 mihomo AAR，并由 app 模块消费。

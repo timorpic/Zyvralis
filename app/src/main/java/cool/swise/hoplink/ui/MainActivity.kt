@@ -69,8 +69,14 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         requestNotificationPermission()
         pendingStart = savedInstanceState?.getBoolean(KEY_PENDING_START) ?: false
-        // The launch intent must only run once; it survives configuration changes.
-        if (savedInstanceState == null) handleIntent(intent)
+        // Only a fresh launch intent may act. A task restored from history replays
+        // the original intent, which must not start or stop the tunnel.
+        val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromHistory) {
+            handleIntent(intent)
+            // Consume the action so a later recreation cannot run it again.
+            setIntent(Intent(this, MainActivity::class.java))
+        }
         setContent {
             val themeMode by settings.themeMode.collectAsStateWithLifecycle(
                 initialValue = ThemeMode.System

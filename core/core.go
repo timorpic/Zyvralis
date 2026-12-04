@@ -20,6 +20,7 @@ import (
 
 	"github.com/metacubex/mihomo/component/dialer"
 	"github.com/metacubex/mihomo/constant"
+	"github.com/metacubex/mihomo/dns"
 	"github.com/metacubex/mihomo/hub/executor"
 	"github.com/metacubex/mihomo/hub/route"
 	"github.com/metacubex/mihomo/listener/config"
@@ -167,6 +168,26 @@ func ValidateConfig(configPath string) string {
 	if _, err := executor.ParseWithPath(configPath); err != nil {
 		return err.Error()
 	}
+	return ""
+}
+
+// SetSystemDNS feeds the device's resolver list to the cmfa build, which has no
+// platform DNS lookup of its own. Call it before starting the tunnel.
+func SetSystemDNS(serversJSON string) string {
+	var servers []string
+	if err := json.Unmarshal([]byte(serversJSON), &servers); err != nil {
+		return "invalid dns list: " + err.Error()
+	}
+	// mihomo expects host:port entries; Android hands us bare addresses.
+	hosts := make([]string, 0, len(servers))
+	for _, server := range servers {
+		server = strings.TrimSpace(server)
+		if server == "" {
+			continue
+		}
+		hosts = append(hosts, net.JoinHostPort(server, "53"))
+	}
+	dns.UpdateSystemDNS(hosts)
 	return ""
 }
 
