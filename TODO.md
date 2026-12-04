@@ -10,6 +10,8 @@
 
 ## IN_PROGRESS
 
+- P7-13 CMFA 功能对齐批次 1：TUN 栈、旁路私有网络、DNS 劫持、允许绕过 VPN；后续批次见 TASK.md。
+
 - P7-01 真机测试：VPN 启停、流量、策略组切换与测速。
 
 ## BLOCKED

@@ -35,15 +35,22 @@ object MihomoCore {
         configPath: String,
         controllerAddress: String,
         controllerSecret: String,
+        stack: String,
+        dnsTargets: String,
         protect: (Int) -> Boolean
     ): String? {
         val callbacks = object : Callbacks {
             // gobind maps Go int to Java long.
             override fun protect(fd: Long): Boolean = protect(fd.toInt())
         }
-        val options = """
-            {"stack":"gvisor","address":"172.19.0.1/30,fdfe:dcba:9876::1/126","dns":"172.19.0.2","mtu":9000}
-        """.trimIndent()
+        val options = buildString {
+            append('{')
+            append("\"stack\":\"").append(stack).append("\",")
+            append("\"address\":\"172.19.0.1/30,fdfe:dcba:9876::1/126\",")
+            append("\"dns\":\"").append(dnsTargets).append("\",")
+            append("\"mtu\":9000")
+            append('}')
+        }
 
         val error = Core.startTun(callbacks, fd.toLong(), configPath, options)
         if (!error.isNullOrEmpty()) {

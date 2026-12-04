@@ -2,8 +2,8 @@
 
 ## Current task
 
-- **Task**: Phase 7 测试与优化（生命周期轮询、键盘与系统栏适配、大屏布局、编辑器大文件降级、真机测试清单）。
-- **Status**: COMPLETED（代码、测试与构建完成；真机验收待外部设备）。
+- **Task**: CMFA 功能对齐批次 1：TUN 栈、旁路私有网络、DNS 劫持、允许绕过 VPN。
+- **Status**: 代码与审阅完成，等待 Actions 构建验证（真机验收待外部设备）。
 - **Git branch**: `main`，远端 `https://github.com/timorpic/hopLink.git`。
 - **Goal and acceptance criteria**:
   - cnb 流水线用 gomobile 构建 mihomo AAR，并由 app 模块消费。
@@ -51,6 +51,8 @@
 
 - 构建 `cnb-a2u-1k8vt0738`（commit `8745041`）全绿：新增 6 个测试类全部通过。
 - 构建 `cnb-l1h-1k8vtqct7`（commit `4c1bd9c`）全绿：审阅修复后测试与 APK 构建通过。
+
+- 功能对齐 CMFA（进行中）：批次 1 完成 TUN 栈、旁路私有网络、DNS 劫持、允许绕过 VPN 四项网络选项（CMFA 同名能力）；后续批次：每配置覆写、订阅操作与自动更新周期、代理提供者页、URL Scheme 导入与外部控制 Intents、通知操作。
 
 ## Pending
 

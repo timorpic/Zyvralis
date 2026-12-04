@@ -80,18 +80,45 @@ class ProxyVpnService : VpnService() {
 
         thread(name = "hoplink-core-start") {
             try {
+                val ipv6 = intent.getBooleanExtra(EXTRA_IPV6, true)
+                val bypassPrivate =
+                    intent.getBooleanExtra(EXTRA_BYPASS_PRIVATE, true)
+                val dnsHijacking = intent.getBooleanExtra(EXTRA_DNS_HIJACK, true)
+                val allowBypass = intent.getBooleanExtra(EXTRA_ALLOW_BYPASS, true)
+                val stack = intent.getStringExtra(EXTRA_TUN_STACK) ?: "gvisor"
+
                 val builder = Builder()
                     .setSession("hopLink")
                     .setMtu(9000)
                     .addAddress(TUN_IPV4, 30)
-                    .addRoute("0.0.0.0", 0)
                     .addDnsServer(TUN_DNS)
                     .setBlocking(true)
 
-                if (intent.getBooleanExtra(EXTRA_IPV6, true)) {
+                if (ipv6) {
                     builder.addAddress(TUN_IPV6, 126)
-                    builder.addRoute("::", 0)
+                    builder.addDnsServer(TUN_DNS6)
                 }
+
+                if (bypassPrivate) {
+                    BypassRoutes.ipv4().forEach { route ->
+                        val (address, prefix) = route.split("/")
+                        builder.addRoute(address, prefix.toInt())
+                    }
+                    if (ipv6) {
+                        BypassRoutes.ipv6().forEach { route ->
+                            val (address, prefix) = route.split("/")
+                            builder.addRoute(address, prefix.toInt())
+                        }
+                    }
+                    // Virtual DNS is inside the bypassed ranges, so route it explicitly.
+                    builder.addRoute(TUN_DNS, 32)
+                    if (ipv6) builder.addRoute(TUN_DNS6, 128)
+                } else {
+                    builder.addRoute("0.0.0.0", 0)
+                    if (ipv6) builder.addRoute("::", 0)
+                }
+
+                if (allowBypass) builder.allowBypass()
 
                 applySplitTunnel(builder, intent)
 
@@ -102,11 +129,18 @@ class ProxyVpnService : VpnService() {
                 }
                 tunInterface = tun
 
+                val dnsTargets = if (dnsHijacking) {
+                    "0.0.0.0"
+                } else {
+                    listOf(TUN_DNS, TUN_DNS6).joinToString(",")
+                }
                 val error = MihomoCore.start(
                     fd = tun.fd,
                     configPath = configPath,
                     controllerAddress = "127.0.0.1:$controllerPort",
                     controllerSecret = controllerSecret,
+                    stack = stack,
+                    dnsTargets = dnsTargets,
                     protect = { socketFd -> protect(socketFd) }
                 )
 
@@ -276,10 +310,15 @@ class ProxyVpnService : VpnService() {
         const val EXTRA_IPV6 = "ipv6"
         const val EXTRA_SPLIT_MODE = "split_mode"
         const val EXTRA_SPLIT_PACKAGES = "split_packages"
+        const val EXTRA_TUN_STACK = "tun_stack"
+        const val EXTRA_BYPASS_PRIVATE = "bypass_private"
+        const val EXTRA_DNS_HIJACK = "dns_hijack"
+        const val EXTRA_ALLOW_BYPASS = "allow_bypass"
 
         private const val TUN_IPV4 = "172.19.0.1"
         private const val TUN_IPV6 = "fdfe:dcba:9876::1"
         private const val TUN_DNS = "172.19.0.2"
+        private const val TUN_DNS6 = "fdfe:dcba:9876::2"
 
         @Volatile
         private var instance: ProxyVpnService? = null
@@ -305,7 +344,11 @@ class ProxyVpnService : VpnService() {
             controllerSecret: String,
             ipv6: Boolean,
             splitTunnelMode: String,
-            splitTunnelPackages: Set<String>
+            splitTunnelPackages: Set<String>,
+            tunStack: String,
+            bypassPrivateNetwork: Boolean,
+            dnsHijacking: Boolean,
+            allowBypass: Boolean
         ): Intent = Intent(context, ProxyVpnService::class.java)
             .setAction(ACTION_START)
             .putExtra(EXTRA_CONFIG_PATH, configPath)
@@ -314,6 +357,10 @@ class ProxyVpnService : VpnService() {
             .putExtra(EXTRA_IPV6, ipv6)
             .putExtra(EXTRA_SPLIT_MODE, splitTunnelMode)
             .putStringArrayListExtra(EXTRA_SPLIT_PACKAGES, ArrayList(splitTunnelPackages))
+            .putExtra(EXTRA_TUN_STACK, tunStack)
+            .putExtra(EXTRA_BYPASS_PRIVATE, bypassPrivateNetwork)
+            .putExtra(EXTRA_DNS_HIJACK, dnsHijacking)
+            .putExtra(EXTRA_ALLOW_BYPASS, allowBypass)
 
         fun stopIntent(context: android.content.Context): Intent =
             Intent(context, ProxyVpnService::class.java).setAction(ACTION_STOP)

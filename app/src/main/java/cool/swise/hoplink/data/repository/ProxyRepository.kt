@@ -111,6 +111,10 @@ class ProxyRepository @Inject constructor(
         val ipv6 = settings.ipv6Enabled.first()
         val splitMode = settings.splitTunnelMode.first()
         val splitPackages = settings.splitTunnelApps.first()
+        val tunStack = settings.tunStack.first()
+        val bypassPrivateNetwork = settings.bypassPrivateNetwork.first()
+        val dnsHijacking = settings.dnsHijacking.first()
+        val allowBypass = settings.allowBypass.first()
 
         val runtime = configManager.prepareRuntimeConfig(
             profile = profile,
@@ -130,7 +134,11 @@ class ProxyRepository @Inject constructor(
                 controllerSecret = secret,
                 ipv6 = ipv6,
                 splitTunnelMode = splitMode,
-                splitTunnelPackages = splitPackages
+                splitTunnelPackages = splitPackages,
+                tunStack = tunStack,
+                bypassPrivateNetwork = bypassPrivateNetwork,
+                dnsHijacking = dnsHijacking,
+                allowBypass = allowBypass
             )
         )
         return Result.success(Unit)

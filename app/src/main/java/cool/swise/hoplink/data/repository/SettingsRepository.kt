@@ -60,6 +60,23 @@ class SettingsRepository @Inject constructor(
         settings.setIpv6(enabled)
     }
 
+    /** TUN routes are built when the tunnel is established. */
+    suspend fun setBypassPrivateNetwork(enabled: Boolean) {
+        settings.setBypassPrivateNetwork(enabled)
+    }
+
+    suspend fun setDnsHijacking(enabled: Boolean) {
+        settings.setDnsHijacking(enabled)
+    }
+
+    suspend fun setAllowBypass(enabled: Boolean) {
+        settings.setAllowBypass(enabled)
+    }
+
+    suspend fun setTunStack(stack: String) {
+        settings.setTunStack(stack)
+    }
+
     suspend fun setLogLevel(level: String): Result<Unit> = runCatching {
         settings.setLogLevel(level)
         if (ProxyVpnService.state.value == VpnState.Connected) {

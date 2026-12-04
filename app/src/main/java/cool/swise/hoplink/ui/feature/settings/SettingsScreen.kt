@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.hoplink.data.repository.DnsSummary
 import cool.swise.hoplink.data.settings.SplitTunnelMode
+import cool.swise.hoplink.data.settings.TunStack
 import cool.swise.hoplink.i18n.AppLanguage
 import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.design.component.ScreenScaffold
@@ -61,6 +62,12 @@ private val LanguageOptions = listOf(
     AppLanguage.English.tag to "English"
 )
 
+private val TunStackOptions = listOf(
+    TunStack.System to "系统",
+    TunStack.Gvisor to "gVisor",
+    TunStack.Mixed to "混合"
+)
+
 private val LogLevels = listOf(
     "debug" to "调试",
     "info" to "信息",
@@ -76,6 +83,10 @@ fun SettingsScreen(
     onAutoStartChange: (Boolean) -> Unit,
     onAllowLanChange: (Boolean) -> Unit,
     onIpv6Change: (Boolean) -> Unit,
+    onBypassPrivateChange: (Boolean) -> Unit,
+    onDnsHijackChange: (Boolean) -> Unit,
+    onAllowBypassChange: (Boolean) -> Unit,
+    onTunStackChange: (String) -> Unit,
     onLogLevelChange: (String) -> Unit,
     onSplitTunnelClick: () -> Unit,
     onRestartKernel: () -> Unit,
@@ -205,6 +216,46 @@ fun SettingsScreen(
                     subtitle = t("为 TUN 分配 IPv6 地址并接管 IPv6 流量；地址变更在下次连接时生效"),
                     checked = state.ipv6,
                     onChange = onIpv6Change
+                )
+                SwitchRow(
+                    title = t("旁路私有网络"),
+                    subtitle = t("局域网、回环与链路本地地址不经过 VPN"),
+                    checked = state.bypassPrivateNetwork,
+                    onChange = onBypassPrivateChange
+                )
+                SwitchRow(
+                    title = t("DNS 劫持"),
+                    subtitle = t("把发往任意服务器的 DNS 查询重定向到 mihomo；关闭后仅虚拟 DNS 地址生效"),
+                    checked = state.dnsHijacking,
+                    onChange = onDnsHijackChange
+                )
+                SwitchRow(
+                    title = t("允许绕过 VPN"),
+                    subtitle = t("允许其他应用不使用 VPN 直接联网"),
+                    checked = state.allowBypass,
+                    onChange = onAllowBypassChange
+                )
+                Text(
+                    text = t("TUN 栈"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+                ) {
+                    TunStackOptions.forEach { (value, label) ->
+                        FilterChip(
+                            selected = state.tunStack == value,
+                            onClick = { onTunStackChange(value) },
+                            label = { Text(t(label)) }
+                        )
+                    }
+                }
+                Text(
+                    text = t("旁路私有网络、DNS 劫持、允许绕过 VPN、TUN 栈与 IPv6 在下次连接时生效。"),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 StatusRow(
                     title = t("应用分流"),

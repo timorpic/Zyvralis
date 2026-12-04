@@ -35,6 +35,10 @@ data class SettingsUiState(
     val logLevel: String = "info",
     val splitMode: String = SplitTunnelMode.Off,
     val splitApps: Set<String> = emptySet(),
+    val bypassPrivateNetwork: Boolean = true,
+    val dnsHijacking: Boolean = true,
+    val allowBypass: Boolean = true,
+    val tunStack: String = "gvisor",
     val vpnPermissionPending: Boolean = true,
     val notificationsGranted: Boolean = false,
     val kernelState: VpnState = VpnState.Stopped,
@@ -73,6 +77,18 @@ class SettingsViewModel @Inject constructor(
                 .combine(settings.splitTunnelApps) { values, apps ->
                     values.copy(splitApps = apps)
                 }
+                .combine(settings.bypassPrivateNetwork) { values, enabled ->
+                    values.copy(bypassPrivateNetwork = enabled)
+                }
+                .combine(settings.dnsHijacking) { values, enabled ->
+                    values.copy(dnsHijacking = enabled)
+                }
+                .combine(settings.allowBypass) { values, enabled ->
+                    values.copy(allowBypass = enabled)
+                }
+                .combine(settings.tunStack) { values, stack ->
+                    values.copy(tunStack = stack)
+                }
                 .collect { values ->
                     _uiState.update {
                         it.copy(
@@ -82,7 +98,11 @@ class SettingsViewModel @Inject constructor(
                             ipv6 = values.ipv6,
                             logLevel = values.logLevel,
                             splitMode = values.splitMode,
-                            splitApps = values.splitApps
+                            splitApps = values.splitApps,
+                            bypassPrivateNetwork = values.bypassPrivateNetwork,
+                            dnsHijacking = values.dnsHijacking,
+                            allowBypass = values.allowBypass,
+                            tunStack = values.tunStack
                         )
                     }
                 }
@@ -139,6 +159,22 @@ class SettingsViewModel @Inject constructor(
 
     fun setIpv6(enabled: Boolean) {
         viewModelScope.launch { repository.setIpv6(enabled) }
+    }
+
+    fun setBypassPrivateNetwork(enabled: Boolean) {
+        viewModelScope.launch { repository.setBypassPrivateNetwork(enabled) }
+    }
+
+    fun setDnsHijacking(enabled: Boolean) {
+        viewModelScope.launch { repository.setDnsHijacking(enabled) }
+    }
+
+    fun setAllowBypass(enabled: Boolean) {
+        viewModelScope.launch { repository.setAllowBypass(enabled) }
+    }
+
+    fun setTunStack(stack: String) {
+        viewModelScope.launch { repository.setTunStack(stack) }
     }
 
     fun setLogLevel(level: String) {
@@ -251,6 +287,10 @@ class SettingsViewModel @Inject constructor(
         val ipv6: Boolean,
         val logLevel: String,
         val splitMode: String = SplitTunnelMode.Off,
-        val splitApps: Set<String> = emptySet()
+        val splitApps: Set<String> = emptySet(),
+        val bypassPrivateNetwork: Boolean = true,
+        val dnsHijacking: Boolean = true,
+        val allowBypass: Boolean = true,
+        val tunStack: String = "gvisor"
     )
 }

@@ -21,6 +21,13 @@ object ThemeMode {
     const val Dark = "dark"
 }
 
+/** TUN stack passed to the core. */
+object TunStack {
+    const val System = "system"
+    const val Gvisor = "gvisor"
+    const val Mixed = "mixed"
+}
+
 /** How the VpnService decides which apps traverse the tunnel. */
 object SplitTunnelMode {
     const val Off = "off"
@@ -62,6 +69,11 @@ class SettingsStore @Inject constructor(
     val splitTunnelMode: Flow<String> = dataStore.data.map { it[KEY_SPLIT_MODE] ?: SplitTunnelMode.Off }
     val splitTunnelApps: Flow<Set<String>> =
         dataStore.data.map { it[KEY_SPLIT_APPS] ?: emptySet() }
+    val bypassPrivateNetwork: Flow<Boolean> =
+        dataStore.data.map { it[KEY_BYPASS_PRIVATE] ?: true }
+    val dnsHijacking: Flow<Boolean> = dataStore.data.map { it[KEY_DNS_HIJACK] ?: true }
+    val allowBypass: Flow<Boolean> = dataStore.data.map { it[KEY_ALLOW_BYPASS] ?: true }
+    val tunStack: Flow<String> = dataStore.data.map { it[KEY_TUN_STACK] ?: TunStack.Gvisor }
 
     suspend fun setSelectedProfile(id: String?) {
         dataStore.edit { prefs ->
@@ -113,6 +125,22 @@ class SettingsStore @Inject constructor(
         }
     }
 
+    suspend fun setBypassPrivateNetwork(enabled: Boolean) {
+        dataStore.edit { it[KEY_BYPASS_PRIVATE] = enabled }
+    }
+
+    suspend fun setDnsHijacking(enabled: Boolean) {
+        dataStore.edit { it[KEY_DNS_HIJACK] = enabled }
+    }
+
+    suspend fun setAllowBypass(enabled: Boolean) {
+        dataStore.edit { it[KEY_ALLOW_BYPASS] = enabled }
+    }
+
+    suspend fun setTunStack(stack: String) {
+        dataStore.edit { it[KEY_TUN_STACK] = stack }
+    }
+
     /** Returns the controller secret, generating and persisting one on first use. */
     suspend fun ensureControllerSecret(): String {
         val existing = dataStore.data.first()[KEY_CONTROLLER_SECRET]
@@ -151,5 +179,9 @@ class SettingsStore @Inject constructor(
         val KEY_AUTO_START = booleanPreferencesKey("auto_start")
         val KEY_SPLIT_MODE = stringPreferencesKey("split_tunnel_mode")
         val KEY_SPLIT_APPS = stringSetPreferencesKey("split_tunnel_apps")
+        val KEY_BYPASS_PRIVATE = booleanPreferencesKey("bypass_private_network")
+        val KEY_DNS_HIJACK = booleanPreferencesKey("dns_hijacking")
+        val KEY_ALLOW_BYPASS = booleanPreferencesKey("allow_bypass")
+        val KEY_TUN_STACK = stringPreferencesKey("tun_stack")
     }
 }
