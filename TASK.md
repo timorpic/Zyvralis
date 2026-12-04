@@ -12,7 +12,7 @@
 
 ## Completed
 
-- Gradle 工程骨架已建立：AGP 8.13.2 / Kotlin 2.4.21 / Gradle 8.14.8 / Compose BOM 2026.12.00，版本目录经 Maven POM 校验。
+- Gradle 工程骨架已建立：AGP 9.5.3 / Kotlin 2.5.0 / Gradle 9.9.3 / Compose BOM 2026.12.00，版本目录经 Maven POM 校验。
 - Baby Blue Design Tokens、深浅色主题、通用卡片/页面组件已建立。
 - 五 Tab 导航与页面骨架已建立，首页不放实时流量；Hilt 应用类、DataStore 模块、VpnService 类骨架已建立。
 - `.cnb.yml` 已配置 push 触发：SDK 检查、单元测试、assembleDebug、APK 收集。
@@ -21,7 +21,7 @@
 - 从 https://cnb.cool/swiseus/repository-template 拉取模板并放入项目根目录（不含模板 .git）。
 - 建立本地 git 仓库（未提交、未推送）。
 - 补全 MEMORY.md、DESIGN.md、ROADMAP.md、TODO.md、TASK.md。
-- 核对依赖版本：AGP 8.13.2、Kotlin 2.4.21、Compose BOM 2026.12.00、Navigation 2.10.2、Hilt 2.58、OkHttp 5.5.1、mihomo v1.19.34。
+- 核对依赖版本：AGP 9.5.3、Kotlin 2.5.0、Compose BOM 2026.12.00、Navigation 2.10.2、Hilt 2.61、OkHttp 5.5.1、mihomo v1.19.34。
 
 ## Pending
 
@@ -36,7 +36,7 @@
 ## Verification log
 
 - 本机无 JDK/Android SDK；按全局规则不在本机构建。
-- 静态检查：所有 Android 资源 XML 解析通过；`.cnb.yml` YAML 解析通过；`libs.versions.toml` TOML 解析通过，全部 `libs.*` 别名可解析；Kotlin 文件括号配对通过；Gradle wrapper jar SHA-1 与官方 v8.14.8 标签一致。
+- 静态检查：所有 Android 资源 XML 解析通过；`.cnb.yml` YAML 解析通过；`libs.versions.toml` TOML 解析通过，全部 `libs.*` 别名可解析；Kotlin 文件括号配对通过；Gradle wrapper jar SHA-256 与官方 9.9.3 校验值一致。
 - critic 审阅发现并已修复 3 个流水线阻断问题；构建镜像 tag 通过 Docker Hub/Registry 元数据核实存在，Java 21/Gradle/SDK 环境变量已确认。
 - 依赖 POM 存在性已通过 Maven/Google 仓库 HTTP 校验。
 - 依赖版本来自 Maven 元数据实查（2026-12-04）。
