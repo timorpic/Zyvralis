@@ -247,6 +247,9 @@ class MihomoConfigManager(private val context: Context) {
         runtimeConfig["allow-lan"] = allowLan
         runtimeConfig["ipv6"] = ipv6
         runtimeConfig["log-level"] = logLevel
+        // App names, icons and PROCESS-NAME rules need the core to resolve the
+        // owning process for every connection, not only when a rule asks for it.
+        runtimeConfig["find-process-mode"] = "always"
         val tun = linkedMapOf<String, Any?>()
         (runtimeConfig["tun"] as? Map<*, *>)?.forEach { (key, value) -> tun[key.toString()] = value }
         tun["enable"] = false

@@ -23,6 +23,14 @@ class YamlEditingTest {
     }
 
     @Test
+    fun indentsReverseSelection() {
+        val edit = indentLines("a\nb", 3, 0)
+        assertEquals("  a\n  b", edit.text)
+        assertEquals(7, edit.selectionStart)
+        assertEquals(2, edit.selectionEnd)
+    }
+
+    @Test
     fun unindentsEverySelectedLine() {
         val text = "  a: 1\n  b: 2"
         val edit = unindentLines(text, 0, text.length)

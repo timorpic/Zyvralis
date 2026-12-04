@@ -6,8 +6,11 @@ import cool.swise.hoplink.mihomo.ConnectionEntry
 import cool.swise.hoplink.mihomo.MihomoApiClient
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 data class ConnectionUi(
     val id: String,
@@ -42,9 +45,13 @@ class ConnectionRepository @Inject constructor(
     private val api: MihomoApiClient
 ) {
 
+    private val appCache = ConcurrentHashMap<String, AppIdentity>()
+
     suspend fun load(): Result<List<ConnectionUi>> = runCatching {
         configure()
-        api.connections().connections.map { it.toUi() }
+        withContext(Dispatchers.IO) {
+            api.connections().connections.map { it.toUi() }
+        }
     }
 
     suspend fun close(id: String): Result<Unit> = runCatching {
@@ -62,12 +69,12 @@ class ConnectionRepository @Inject constructor(
     }
 
     private fun ConnectionEntry.toUi(): ConnectionUi {
-        val (packageName, appName) = resolveApp(metadata.processPath)
+        val app = resolveApp(metadata.processPath)
         val started = runCatching { Instant.parse(start).toEpochMilli() }.getOrDefault(0L)
         return ConnectionUi(
             id = id,
-            appName = appName,
-            packageName = packageName,
+            appName = app.label,
+            packageName = app.packageName,
             host = metadata.host,
             destinationIp = metadata.destinationIp,
             destinationPort = metadata.destinationPort,
@@ -82,21 +89,39 @@ class ConnectionRepository @Inject constructor(
         )
     }
 
+    private data class AppIdentity(val packageName: String?, val label: String)
+
     /**
-     * Android reports the process cmdline (usually the package name) for app
-     * traffic; resolve it to a user-facing label when the package is installed.
+     * Android reports the process cmdline (usually the package name, possibly
+     * with a `:process` suffix) for app traffic; resolve it to a user-facing
+     * label once per process name.
      */
-    private fun resolveApp(processPath: String): Pair<String?, String> {
-        val candidate = processPath.substringBefore(':')
-        if (candidate.contains('.') && !candidate.contains('/') && candidate.isNotBlank()) {
-            val pm = context.packageManager
+    private fun resolveApp(processPath: String): AppIdentity {
+        if (processPath.isBlank()) return AppIdentity(null, "未知应用")
+        return appCache[processPath] ?: resolveUncached(processPath).also {
+            appCache[processPath] = it
+        }
+    }
+
+    private fun resolveUncached(processPath: String): AppIdentity {
+        var candidate = processPath.substringBefore(':')
+        if (candidate.contains('/') || !candidate.contains('.')) {
+            return AppIdentity(
+                null,
+                processPath.substringAfterLast('/').ifBlank { "未知应用" }
+            )
+        }
+        val pm = context.packageManager
+        while (true) {
             val info = runCatching { pm.getApplicationInfo(candidate, 0) }.getOrNull()
             if (info != null) {
                 val label = runCatching { pm.getApplicationLabel(info).toString() }.getOrNull()
-                return candidate to (label ?: candidate)
+                return AppIdentity(candidate, label ?: candidate)
             }
-            return null to candidate
+            val dot = candidate.lastIndexOf('.')
+            if (dot <= 0) break
+            candidate = candidate.substring(0, dot)
         }
-        return null to processPath.substringAfterLast('/').ifBlank { "未知应用" }
+        return AppIdentity(null, processPath)
     }
 }

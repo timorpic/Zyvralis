@@ -185,6 +185,9 @@ class YamlEditorViewModel @Inject constructor(
                                 saving = false,
                                 text = content,
                                 dirty = false,
+                                matchOffsets = findMatches(content, it.query),
+                                currentMatch = 0,
+                                navigationTick = 0,
                                 check = EditorCheck(true, "已恢复上次保存前的版本"),
                                 message = "已恢复备份"
                             )

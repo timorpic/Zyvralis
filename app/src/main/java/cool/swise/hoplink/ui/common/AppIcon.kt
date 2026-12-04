@@ -10,7 +10,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,22 +21,30 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import cool.swise.hoplink.design.theme.BabyBluePalette
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val ICON_SIZE_DP = 32
 
 private val iconCache = LruCache<String, ImageBitmap>(64)
-private val missingIcons = mutableSetOf<String>()
 
-/** App icon resolved from the package manager, with a letter fallback. */
+/** App icon resolved off the main thread, with a letter fallback. */
 @Composable
 fun AppIcon(packageName: String?, appName: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val bitmap = remember(packageName) { packageName?.let { loadIcon(context, it) } }
+    val bitmap by produceState<ImageBitmap?>(
+        initialValue = packageName?.let { iconCache.get(it) },
+        key1 = packageName
+    ) {
+        if (value == null && packageName != null) {
+            value = withContext(Dispatchers.IO) { loadIcon(context, packageName) }
+        }
+    }
     val shape = RoundedCornerShape(8.dp)
 
     if (bitmap != null) {
         Image(
-            bitmap = bitmap,
+            bitmap = bitmap!!,
             contentDescription = null,
             modifier = modifier
                 .size(ICON_SIZE_DP.dp)
@@ -60,18 +69,13 @@ fun AppIcon(packageName: String?, appName: String, modifier: Modifier = Modifier
 
 private fun loadIcon(context: Context, packageName: String): ImageBitmap? {
     iconCache.get(packageName)?.let { return it }
-    synchronized(missingIcons) { if (packageName in missingIcons) return null }
-
     val bitmap = runCatching {
         context.packageManager.getApplicationIcon(packageName)
             .toBitmap(ICON_SIZE_DP * 3, ICON_SIZE_DP * 3)
             .asImageBitmap()
     }.getOrNull()
-
     if (bitmap != null) {
         iconCache.put(packageName, bitmap)
-    } else {
-        synchronized(missingIcons) { missingIcons.add(packageName) }
     }
     return bitmap
 }

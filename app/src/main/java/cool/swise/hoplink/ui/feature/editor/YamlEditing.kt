@@ -23,9 +23,9 @@ internal fun indentLines(
 
     val builder = StringBuilder(text)
     starts.asReversed().forEach { builder.insert(it, indent) }
-    val newStart = start + indent.length
-    val newEnd = if (start == end) newStart else end + indent.length * starts.size
-    return YamlEdit(builder.toString(), newStart, newEnd)
+    fun shift(position: Int): Int =
+        position + indent.length * starts.count { it <= position }
+    return YamlEdit(builder.toString(), shift(start), shift(end))
 }
 
 /**

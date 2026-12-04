@@ -48,8 +48,8 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cool.swise.hoplink.design.theme.BabyBluePalette
@@ -83,7 +83,7 @@ fun YamlEditorScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var fieldValue by remember { mutableStateOf(TextFieldValue(state.text)) }
     val scrollState = rememberScrollState()
-    val lineHeightPx = with(LocalDensity.current) { EditorTextStyle.lineHeight.toPx() }
+    var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
 
     LaunchedEffect(state.text) {
         if (fieldValue.text != state.text) {
@@ -93,12 +93,15 @@ fun YamlEditorScreen(
 
     LaunchedEffect(state.navigationTick) {
         if (state.navigationTick == 0) return@LaunchedEffect
-        val offset = state.matchOffsets.getOrNull(state.currentMatch) ?: return@LaunchedEffect
+        val rawOffset = state.matchOffsets.getOrNull(state.currentMatch) ?: return@LaunchedEffect
+        val offset = rawOffset.coerceAtMost(fieldValue.text.length)
         val length = state.query.trim().length
         val end = (offset + length).coerceAtMost(fieldValue.text.length)
         fieldValue = fieldValue.copy(selection = TextRange(offset, end))
-        val line = fieldValue.text.take(offset).count { it == '\n' }
-        scrollState.animateScrollTo((line * lineHeightPx).toInt())
+        layoutResult?.let { layout ->
+            val line = layout.getLineForOffset(offset)
+            scrollState.animateScrollTo(layout.getLineTop(line).toInt())
+        }
     }
 
     LaunchedEffect(state.message) {
@@ -304,7 +307,8 @@ fun YamlEditorScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         ),
                         cursorBrush = SolidColor(BabyBluePalette.Blue600),
-                        visualTransformation = highlighter
+                        visualTransformation = highlighter,
+                        onTextLayout = { layoutResult = it }
                     )
                 }
             }
