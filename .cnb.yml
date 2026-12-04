@@ -1,0 +1,36 @@
+main:
+  push:
+    - name: build-debug-apk
+      runner:
+        tags: cnb:arch:amd64
+        cpus: 8
+      docker:
+        image: cimg/android:2026.11.4-ndk
+        volumes:
+          - /root/.gradle:copy-on-write
+          - /home/circleci/android-sdk:copy-on-write
+      stages:
+        - name: configure sdk
+          script: |
+            set -e
+            if [ -z "$ANDROID_HOME" ] && [ -z "$ANDROID_SDK_ROOT" ]; then
+              echo "ANDROID_HOME or ANDROID_SDK_ROOT must be set in the build image"
+              exit 1
+            fi
+            SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+            "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;36.0.0"
+
+        - name: gradle unit tests
+          script: |
+            chmod +x ./gradlew
+            ./gradlew :app:testDebugUnitTest --stacktrace
+
+        - name: assemble debug
+          script: |
+            ./gradlew :app:assembleDebug --stacktrace
+
+        - name: collect apk
+          script: |
+            mkdir -p "$CNB_BUILD_WORKSPACE/artifacts"
+            cp app/build/outputs/apk/debug/app-debug.apk "$CNB_BUILD_WORKSPACE/artifacts/mihomo-proxy-debug.apk"
+            ls -lh "$CNB_BUILD_WORKSPACE/artifacts/mihomo-proxy-debug.apk"

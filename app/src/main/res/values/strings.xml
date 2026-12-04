@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mihomo Proxy</string>
+    <string name="notification_channel_proxy">代理服务</string>
+    <string name="notification_channel_proxy_description">Mihomo 内核运行状态</string>
+    <string name="vpn_service_notification_title">Mihomo Proxy 正在运行</string>
+    <string name="vpn_service_notification_text">点击打开应用</string>
+    <string name="vpn_service_stop">停止</string>
+    <string name="navigation_settings">设置</string>
+</resources>

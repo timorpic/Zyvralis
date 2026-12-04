@@ -1,0 +1,69 @@
+# Mihomo Proxy
+
+基于 mihomo 内核的 Android 代理客户端，界面使用 Kotlin、Jetpack Compose、Material 3 与 MVVM 构建，代理能力由进程内的 mihomo 内核提供。
+
+当前处于 Phase 1（工程骨架）阶段：设计系统、导航与五个 Tab 的页面骨架已落地，内核与 VPN 能力尚未接入，尚未产出 APK。代理、连接、日志与延迟数据均来自内核 API，内核不可用时展示真实错误与空状态。
+
+## 功能规划
+
+底部导航固定五个 Tab；日志、规则浏览、YAML 编辑器与内核管理为二级页面。
+
+- 首页：内核运行状态、当前配置与模式、策略组概览；不展示实时流量卡片、速率与曲线。规划中。
+- 代理：策略组与节点切换、延迟测试、搜索与筛选。规划中。
+- 配置：URL/文件导入、多配置切换、手动与定时更新；更新失败保留原配置。规划中。
+- 连接：实时连接列表与详情、关闭单条或全部连接。规划中。
+- 设置：DNS 设置、配置覆写、GeoIP/GeoSite 更新、缓存清理与备份恢复。规划中。
+- 二级页面：实时日志与筛选、规则浏览与搜索、YAML 编辑器、内核管理。规划中。
+
+内核能力（规划中）：
+
+- mihomo 以 gomobile 编译的 AAR 在进程内运行；VpnService 建立 TUN 后将 fd 交给内核。
+- External Controller 仅监听 `127.0.0.1` 随机端口，Secret 运行时生成；HTTP 获取状态、代理与连接，WebSocket 接收实时日志。
+- 规则 / 全局 / 直连模式切换、配置切换、代理节点选择与测速。
+
+## 技术栈
+
+| 领域 | 选型 |
+| --- | --- |
+| 语言 | Kotlin 2.5.0，Coroutines + StateFlow |
+| 构建 | AGP 8.13.2（Gradle 8.14.8） |
+| UI | Jetpack Compose + Material 3（Compose BOM 2026.12.00） |
+| 导航 | Navigation Compose 2.10.2 |
+| 依赖注入 | Hilt 2.61 |
+| 网络 | OkHttp 5.5.1（HTTP + WebSocket） |
+| 内核 | mihomo v1.19.34，gomobile AAR |
+| SDK | compileSdk / targetSdk 36，minSdk 26 |
+| 其他 | kotlinx-serialization、DataStore、SnakeYAML |
+
+## 目录结构
+
+单 Gradle 模块 `app`，`app/src/main/java/cool/swise/mihomoproxy/` 下按包分层，依赖方向单向向下：
+
+- `ui/`：Compose 页面、导航、主题与通用组件；页面位于 `ui/feature/<name>/`（Screen + ViewModel）。
+- `data/`：代理、连接、日志、配置与设置的 Repository。
+- `mihomo/`：内核接入层，包含 Controller 客户端、内核生命周期与配置文件管理。
+- `service/`：VpnService、前台服务与通知。
+- `di/`：Hilt 模块。
+- `design/`：Design Tokens（`Color.kt`、`Type.kt`、`Shape.kt`、`Dimens.kt`）与可复用组件。
+
+依赖方向为 `ui` → （`data`、`mihomo` 接口、`design`），`data` → `mihomo` + 存储，`service` → `mihomo`；UI 不直接构造 HTTP 请求。
+
+## 构建与运行
+
+本机不执行编译与构建。构建在 cnb 云原生构建完成：在 cnb 流水线中执行 `./gradlew :app:assembleDebug`。`.cnb.yml` 使用 `cimg/android:2026.11.4-ndk`，定义 push 触发的 SDK 检查、单元测试、Debug 构建与 APK 收集步骤。
+
+## 已知限制
+
+- Phase 1 仅包含工程骨架与占位页面；VPN、内核、配置、代理、连接、日志功能尚未接入。
+- 尚无 cnb 远程仓库与首次云端构建结果，APK 未产出。
+- 设计稿 `desi.png` 中的首页实时流量卡片与产品需求冲突，不纳入实现。
+
+## 文档索引
+
+- [AGENTS.md](AGENTS.md)：仓库协作的硬规则与文档索引。
+- [TASK.md](TASK.md)：当前任务的目标、验收、执行记录与交接。
+- [TODO.md](TODO.md)：已确认任务列表与统一状态。
+- [DESIGN.md](DESIGN.md)：分层架构、内核边界、技术选型与 UI 规范。
+- [MEMORY.md](MEMORY.md)：项目背景、已确认决策与长期约束。
+- [ROADMAP.md](ROADMAP.md)：阶段目标与里程碑。
+- `docs/workflow.md`、`docs/handoff.md`、`docs/release.md`：按需读取的执行、交接与发布流程。

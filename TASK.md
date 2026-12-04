@@ -1,0 +1,53 @@
+# TASK.md — 当前任务与交接
+
+## Current task
+
+- **Task**: P1-01 项目初始化 + P1-02/P1-03 Phase 1 工程骨架。
+- **Status**: PENDING_CLOUD_BUILD
+- **Git branch**: 未建立提交（`git init` 已完成，工作区未提交）。
+- **Goal and acceptance criteria**:
+  - 使用 cnb 模板初始化仓库文档，填入已确认事实。
+  - 建立可编译的 Gradle/Kotlin/Compose 工程：设计系统、五 Tab 导航、各页面真实骨架。
+  - 验收：cnb 流水线 `assembleDebug` 通过并产出 APK；无本机构建。
+
+## Completed
+
+- Gradle 工程骨架已建立：AGP 8.13.2 / Kotlin 2.5.0 / Gradle 8.14.8 / Compose BOM 2026.12.00，版本目录经 Maven POM 校验。
+- Baby Blue Design Tokens、深浅色主题、通用卡片/页面组件已建立。
+- 五 Tab 导航与页面骨架已建立，首页不放实时流量；Hilt 应用类、DataStore 模块、VpnService 类骨架已建立。
+- `.cnb.yml` 已配置 push 触发：SDK 检查、单元测试、assembleDebug、APK 收集。
+- 已按 critic 审阅修复：gradlew classpath 路径、AndroidX 属性、Compose Color 单元测试断言、滚动容器、缺失 ProGuard 文件、构建镜像改为已核实的 `cimg/android:2026.11.4-ndk`。
+- `DesignTokenTest` 已加入，校验 Baby Blue 十级色板。
+- 从 https://cnb.cool/swiseus/repository-template 拉取模板并放入项目根目录（不含模板 .git）。
+- 建立本地 git 仓库（未提交、未推送）。
+- 补全 MEMORY.md、DESIGN.md、ROADMAP.md、TODO.md、TASK.md。
+- 核对依赖版本：AGP 8.13.2、Kotlin 2.5.0、Compose BOM 2026.12.00、Navigation 2.10.2、Hilt 2.61、OkHttp 5.5.1、mihomo v1.19.34。
+
+## Pending
+
+- Phase 2 起的内核与 VPN 集成。
+
+## Key files and uncommitted changes
+
+- 模板文档：AGENTS.md、CLAUDE.md、docs/*、.claude/settings.json。
+- 项目文档：MEMORY.md、DESIGN.md、ROADMAP.md、TODO.md、TASK.md、README.md。
+- 设计参考：desi.png（仅参考，首页流量卡片不采用）。
+
+## Verification log
+
+- 本机无 JDK/Android SDK；按全局规则不在本机构建。
+- 静态检查：所有 Android 资源 XML 解析通过；`.cnb.yml` YAML 解析通过；`libs.versions.toml` TOML 解析通过，全部 `libs.*` 别名可解析；Kotlin 文件括号配对通过；Gradle wrapper jar SHA-1 与官方 v8.14.8 标签一致。
+- critic 审阅发现并已修复 3 个流水线阻断问题；构建镜像 tag 通过 Docker Hub/Registry 元数据核实存在，Java 21/Gradle/SDK 环境变量已确认。
+- 依赖 POM 存在性已通过 Maven/Google 仓库 HTTP 校验。
+- 依赖版本来自 Maven 元数据实查（2026-12-04）。
+- 构建验证待 cnb 流水线完成后补充实际结果。
+
+## Blockers and risks
+
+- cnb 流水线构建 mihomo AAR 需要 Go 工具链与 Android NDK，镜像与缓存策略待验证。
+- 本地 `~/.config/git/cnb-credentials` 存有 cnb.cool 凭据，但 `~/.config/cnb/token` 调用 OpenAPI 返回未登录（token 失效），无法通过 API 创建仓库。
+- 项目尚无 cnb 远程仓库地址，推送与云端构建需用户提供目标仓库或授权创建。
+
+## Next step (handoff)
+
+- 用户提供 cnb 仓库地址或授权创建后，推送工作区并在 cnb 平台执行首次构建；按构建日志修复错误。
