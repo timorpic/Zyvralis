@@ -52,6 +52,19 @@ class ProxyRepository @Inject constructor(
         return configManager.listProfiles().firstOrNull { it.id == id }
     }
 
+    /** Ensures at least one selectable profile exists before the first start. */
+    suspend fun ensureBootstrapProfile() {
+        val profiles = configManager.listProfiles()
+        if (profiles.isEmpty()) {
+            val created = configManager.ensureBootstrapProfile()
+            settings.setSelectedProfile(created.id)
+            return
+        }
+        if (settings.selectedProfileId.first() == null) {
+            settings.setSelectedProfile(profiles.first().id)
+        }
+    }
+
     /** Non-null when the app still has to ask the user for VPN consent. */
     fun vpnPermissionIntent(): Intent? = VpnService.prepare(context)
 
@@ -78,6 +91,7 @@ class ProxyRepository @Inject constructor(
                 context = context,
                 configPath = runtime.absolutePath,
                 controllerPort = port,
+                controllerSecret = secret,
                 ipv6 = ipv6
             )
         )

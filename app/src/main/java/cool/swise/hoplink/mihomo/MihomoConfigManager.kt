@@ -54,6 +54,30 @@ class MihomoConfigManager(private val context: Context) {
         }.getOrElse { emptyList() }
     }
 
+    /**
+     * Creates a real direct-mode profile when none exists, so the VPN can run
+     * before any subscription is imported. It is a normal profile and can be
+     * replaced or removed once imports land.
+     */
+    fun ensureBootstrapProfile(): Profile {
+        val existing = listProfiles()
+        if (existing.isNotEmpty()) return existing.first()
+
+        val id = "bootstrap-direct"
+        val file = profilesDir.resolve("$id.yaml")
+        if (!file.exists()) file.writeText(BOOTSTRAP_CONFIG)
+
+        val profile = Profile(
+            id = id,
+            name = "内置直连配置",
+            source = ProfileSource(ProfileSourceType.File, file.absolutePath),
+            updatedAt = System.currentTimeMillis(),
+            filePath = file.absolutePath
+        )
+        saveProfiles(listOf(profile))
+        return profile
+    }
+
     fun saveProfiles(profiles: List<Profile>) {
         indexFile.parentFile?.mkdirs()
         indexFile.writeText(json.encodeToString(ListSerializer, profiles))
@@ -131,20 +155,38 @@ class MihomoConfigManager(private val context: Context) {
         }
 
         val base = source.readText()
-        val error = validateYaml(base)
-        if (error != null) return Result.failure(IllegalArgumentException(error))
-
-        val overrides = buildString {
-            appendLine()
-            appendLine("# 由 hopLink 生成，不修改原始配置")
-            appendLine("external-controller: 127.0.0.1:$controllerPort")
-            appendLine("secret: \"$controllerSecret\"")
-            appendLine("allow-lan: $allowLan")
-            appendLine("ipv6: $ipv6")
+        val parsed = try {
+            Yaml().load<Any?>(base)
+        } catch (e: YAMLException) {
+            return Result.failure(IllegalArgumentException(e.message ?: "YAML 解析失败"))
+        }
+        if (parsed !is Map<*, *>) {
+            return Result.failure(IllegalArgumentException("配置根节点必须是映射"))
         }
 
+        // The core must not create its own TUN device: the VpnService owns it.
+        // Writing through the parsed map also avoids duplicate keys when the
+        // imported profile already defines these fields.
+        val runtimeConfig = linkedMapOf<String, Any?>()
+        parsed.forEach { (key, value) -> runtimeConfig[key.toString()] = value }
+        runtimeConfig["external-controller"] = "127.0.0.1:$controllerPort"
+        runtimeConfig["secret"] = controllerSecret
+        runtimeConfig["allow-lan"] = allowLan
+        runtimeConfig["ipv6"] = ipv6
+        val tun = linkedMapOf<String, Any?>()
+        (runtimeConfig["tun"] as? Map<*, *>)?.forEach { (key, value) -> tun[key.toString()] = value }
+        tun["enable"] = false
+        runtimeConfig["tun"] = tun
+
+        // The VpnService routes DNS into the TUN, so the core's resolver must
+        // answer hijacked queries even when the imported profile disabled DNS.
+        val dns = linkedMapOf<String, Any?>()
+        (runtimeConfig["dns"] as? Map<*, *>)?.forEach { (key, value) -> dns[key.toString()] = value }
+        dns["enable"] = true
+        runtimeConfig["dns"] = dns
+
         val runtime = runtimeDir.resolve("runtime.yaml")
-        runtime.writeText(base + overrides)
+        runtime.writeText(Yaml().dump(runtimeConfig))
         return Result.success(runtime)
     }
 
@@ -164,5 +206,25 @@ class MihomoConfigManager(private val context: Context) {
 
     private companion object {
         val ListSerializer = kotlinx.serialization.builtins.ListSerializer(Profile.serializer())
+
+        val BOOTSTRAP_CONFIG = """
+            mode: direct
+            log-level: info
+            ipv6: true
+            dns:
+              enable: true
+              enhanced-mode: fake-ip
+              fake-ip-range: 198.18.0.1/16
+              nameserver:
+                - 223.5.5.5
+                - 119.29.29.29
+              fallback:
+                - 8.8.8.8
+                - 1.1.1.1
+            proxies: []
+            proxy-groups: []
+            rules:
+              - MATCH,DIRECT
+        """.trimIndent()
     }
 }

@@ -44,7 +44,10 @@ class HomeViewModel @Inject constructor(
                 if (error != null) _uiState.update { it.copy(message = error) }
             }
         }
-        refresh()
+        viewModelScope.launch {
+            repository.ensureBootstrapProfile()
+            refresh()
+        }
     }
 
     fun refresh() {

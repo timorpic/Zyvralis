@@ -13,7 +13,6 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import cool.swise.hoplink.R
 import cool.swise.hoplink.mihomo.MihomoCore
-import java.security.SecureRandom
 import kotlin.concurrent.thread
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,7 +63,11 @@ class ProxyVpnService : VpnService() {
             return
         }
 
-        controllerSecret = newSecret()
+        controllerSecret = intent.getStringExtra(EXTRA_CONTROLLER_SECRET).orEmpty()
+        if (controllerSecret.isEmpty()) {
+            fail("控制器密钥缺失")
+            return
+        }
 
         thread(name = "hoplink-core-start") {
             try {
@@ -204,12 +207,6 @@ class ProxyVpnService : VpnService() {
             .build()
     }
 
-    private fun newSecret(): String {
-        val bytes = ByteArray(24)
-        SecureRandom().nextBytes(bytes)
-        return bytes.joinToString("") { "%02x".format(it) }
-    }
-
     companion object {
         private const val TAG = "ProxyVpnService"
         private const val CHANNEL_ID = "hoplink_proxy"
@@ -220,6 +217,7 @@ class ProxyVpnService : VpnService() {
 
         const val EXTRA_CONFIG_PATH = "config_path"
         const val EXTRA_CONTROLLER_PORT = "controller_port"
+        const val EXTRA_CONTROLLER_SECRET = "controller_secret"
         const val EXTRA_IPV6 = "ipv6"
 
         private const val TUN_IPV4 = "172.19.0.1"
@@ -237,11 +235,13 @@ class ProxyVpnService : VpnService() {
             context: android.content.Context,
             configPath: String,
             controllerPort: Int,
+            controllerSecret: String,
             ipv6: Boolean
         ): Intent = Intent(context, ProxyVpnService::class.java)
             .setAction(ACTION_START)
             .putExtra(EXTRA_CONFIG_PATH, configPath)
             .putExtra(EXTRA_CONTROLLER_PORT, controllerPort)
+            .putExtra(EXTRA_CONTROLLER_SECRET, controllerSecret)
             .putExtra(EXTRA_IPV6, ipv6)
 
         fun stopIntent(context: android.content.Context): Intent =
