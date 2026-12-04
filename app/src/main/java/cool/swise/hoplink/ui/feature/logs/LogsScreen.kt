@@ -208,7 +208,7 @@ fun LogsScreen(
             )
 
             when {
-                !state.connected -> {
+                state.visibleEntries.isEmpty() && !state.connected -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
                             text = "连接 VPN 后显示内核日志",
