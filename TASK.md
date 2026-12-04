@@ -64,6 +64,9 @@
 - `app/src/main/java/cool/swise/hoplink/data/repository/ProxyRepository.kt`：状态聚合。
 - 真机反馈：含 GEOIP 规则的订阅首次启动失败，内核解析配置时下载 MMDB 被中断。
 - 修复：随 APK 内置 `geoip.metadb`、`geosite.dat`、`geoip.dat` 并复制到内核 home；解析前安装 socket protect 钩子；版本 2026.12.2。
+- 真机反馈：TUN 启动读取 `/data/system/packages.xml` 权限不足。
+- 修复：内核改用 `cmfa` 构建标签（跳过 Android 包列表），并在启动控制器时关闭 embed 模式；版本 2026.12.3，Release `https://github.com/timorpic/hopLink/releases/tag/v2026.12.3` 已发布（`hoplink-debug.apk`，174,698,806 字节）。
+- Actions 运行 `47312138846`（tag `v2026.12.3`）成功。
 - Release `v2026.12.2` 已发布：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.2`，附件 `hoplink-debug.apk`（174,829,878 字节）。
 - Actions 运行 `47307696458`（tag，9m0s）与 `47307686772`（main，7m38s）均成功。
 
@@ -86,6 +89,7 @@
 - GitHub Actions `47303603407`（main）：全链路成功。
 - GitHub Actions `47307696458`（tag `v2026.12.2`）：Geo 数据内置与解析钩子修复，构建与 Release 发布成功。
 - GitHub Actions `47307686772`（main）：Geo 修复全链路成功。
+- GitHub Actions `47312138846`（tag `v2026.12.3`）：cmfa 内核修复，构建与 Release 发布成功。
 
 ## Blockers and risks
 
