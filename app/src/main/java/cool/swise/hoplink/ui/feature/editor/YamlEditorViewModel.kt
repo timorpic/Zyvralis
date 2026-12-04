@@ -37,7 +37,7 @@ class YamlEditorViewModel @Inject constructor(
     private val repository: ProfileRepository
 ) : ViewModel() {
 
-    private val profileId: String = savedStateHandle["profileId"].orEmpty()
+    private val profileId: String = savedStateHandle.get<String>("profileId").orEmpty()
     private var profile: Profile? = null
     private var original: String = ""
 
