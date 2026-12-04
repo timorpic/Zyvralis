@@ -11,7 +11,8 @@
   - `di/`：Hilt 模块。
   - `design/`：Design Tokens（`Color.kt` / `Type.kt` / `Shape.kt` / `Dimens.kt`）与可复用组件。
 - **数据流**：UI 事件 → ViewModel → Repository / 控制接口 → Mihomo External Controller → 轮询或 WebSocket → StateFlow → UI。
-- **内核边界**：Mihomo 以 gomobile 编译的 AAR 在进程内运行（与 ClashMetaForAndroid 相同的集成方式），VpnService 建立 TUN 后将 fd 交给内核；UI 与内核之间只通过 External Controller（`127.0.0.1` + 随机 Secret）通信。
+- **内核边界**：mihomo 以 gomobile 编译的 AAR 在进程内运行。Go 桥接只暴露生命周期与控制接口：`StartTun(callbacks, fd, configPath, options)`、`StopTun`、`StartController`、`ReloadConfig`、`ValidateConfig`、`SetMode`、`SubscribeLogs`、`Version`、`Shutdown`。VpnService 建立 TUN 后把 fd 交给内核；其余数据（代理、连接、延迟、日志）由 External Controller（`127.0.0.1` + 持久化 Secret）提供。
+- **构建边界**：`core/` 用 `gomobile bind` 生成 `app/libs/hoplink-core.aar`，只在 cnb 流水线构建；AAR 不入库。
 
 ## 2. Tech Stack
 

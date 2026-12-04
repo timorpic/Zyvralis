@@ -2,7 +2,7 @@
 
 基于 mihomo 内核的 Android 代理客户端，界面使用 Kotlin、Jetpack Compose、Material 3 与 MVVM 构建，代理能力由进程内的 mihomo 内核提供。
 
-当前处于 Phase 1（工程骨架）阶段：设计系统、导航与五个 Tab 的页面骨架已落地，内核与 VPN 能力尚未接入，尚未产出 APK。代理、连接、日志与延迟数据均来自内核 API，内核不可用时展示真实错误与空状态。
+当前处于 Phase 2 阶段：Phase 1 的工程骨架与设计系统已完成，mihomo 内核已通过 gomobile AAR 接入，VpnService 与 External Controller 客户端已实现并通过编译；真机 VPN 验证待完成。代理、连接、日志与延迟数据均来自内核 API，内核不可用时展示真实错误与空状态。
 
 ## 功能规划
 
@@ -54,8 +54,8 @@
 
 ## 已知限制
 
-- Phase 1 仅包含工程骨架与占位页面；VPN、内核、配置、代理、连接、日志功能尚未接入。
-- Debug APK 已由 cnb 构建产出（`artifacts/hoplink-debug.apk`）；尚未在真机验证。
+- 内核与 VPN 已接入并通过编译，尚未在真机验证启停与流量。
+- Debug APK 已由 cnb 构建产出（`artifacts/hoplink-debug.apk`）。
 - 设计稿 `desi.png` 中的首页实时流量卡片与产品需求冲突，不纳入实现。
 
 ## 文档索引

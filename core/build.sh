@@ -25,9 +25,10 @@ gomobile init
 # netgo avoids the cgo resolver, which does not build against NDK 28+ (socklen_t
 # changed width). with_gvisor enables the gVisor TUN stack used at runtime.
 gomobile bind \
-  -target=android/arm64,android/arm,android/amd64 \
+  -target=android/arm64,android/arm \
   -androidapi 26 \
   -tags netgo,with_gvisor \
+  -ldflags="-s -w" \
   -javapkg=cool.swise.hoplink \
   -o "$OUT_DIR/hoplink-core.aar" \
   .
