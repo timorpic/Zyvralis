@@ -152,7 +152,7 @@ fun ConnectionsScreen(
                 when {
                     state.loading && state.items.isEmpty() -> {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = BabyBluePalette.Blue500)
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         }
                     }
                     state.visibleItems.isEmpty() -> {
@@ -284,7 +284,7 @@ private fun ConnectionRow(item: ConnectionUi, now: Long, onClick: () -> Unit) {
             Text(
                 text = item.chainLabel,
                 style = MaterialTheme.typography.labelMedium,
-                color = BabyBluePalette.Blue700,
+                color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)

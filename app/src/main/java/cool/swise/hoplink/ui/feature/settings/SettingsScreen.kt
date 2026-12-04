@@ -162,7 +162,7 @@ fun SettingsScreen(
                     title = t("通知"),
                     value = if (state.notificationsGranted) t("已授权") else t("未授权"),
                     valueColor = if (state.notificationsGranted) {
-                        BabyBluePalette.Blue600
+                        MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.error
                     },
@@ -222,7 +222,7 @@ fun SettingsScreen(
                     valueColor = if (state.vpnPermissionPending) {
                         MaterialTheme.colorScheme.error
                     } else {
-                        BabyBluePalette.Blue600
+                        MaterialTheme.colorScheme.primary
                     }
                 )
             }
@@ -318,18 +318,12 @@ fun SettingsScreen(
                     FilledTonalButton(
                         onClick = { exportLauncher.launch("hoplink-backup.json") },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = BabyBluePalette.Blue100,
-                            contentColor = BabyBluePalette.Blue800
-                        )
+                        colors = ButtonDefaults.filledTonalButtonColors()
                     ) { Text(t("导出备份")) }
                     FilledTonalButton(
                         onClick = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = BabyBluePalette.Blue100,
-                            contentColor = BabyBluePalette.Blue800
-                        )
+                        colors = ButtonDefaults.filledTonalButtonColors()
                     ) { Text(t("恢复备份")) }
                 }
             }
@@ -433,7 +427,7 @@ private fun ActionRow(
             CircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
                 strokeWidth = 2.dp,
-                color = BabyBluePalette.Blue500
+                color = MaterialTheme.colorScheme.primary
             )
         } else {
             TextButton(onClick = onClick, enabled = enabled) { Text(t("执行")) }

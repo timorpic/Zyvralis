@@ -67,6 +67,8 @@
 - 真机反馈：TUN 启动读取 `/data/system/packages.xml` 权限不足。
 - 修复：内核改用 `cmfa` 构建标签（跳过 Android 包列表），并在启动控制器时关闭 embed 模式；版本 2026.12.3，Release `https://github.com/timorpic/hopLink/releases/tag/v2026.12.3` 已发布（`hoplink-debug.apk`，174,698,806 字节）。
 - Actions 运行 `47312138846`（tag `v2026.12.3`）成功。
+- 真机反馈：暗色模式选中配置卡使用固定浅蓝底、文字为浅色，几乎不可读。
+- 修复：配置卡改用 `primaryContainer/onPrimaryContainer`；首页按钮、导入按钮、地区筛选、类型徽章、应用占位图标与编辑器高亮统一使用主题色；新增暗色语义色 `warningColor`/`successColor`；版本 2026.12.4。
 - Release `v2026.12.2` 已发布：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.2`，附件 `hoplink-debug.apk`（174,829,878 字节）。
 - Actions 运行 `47307696458`（tag，9m0s）与 `47307686772`（main，7m38s）均成功。
 

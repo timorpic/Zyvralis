@@ -124,7 +124,7 @@ fun ProfilesScreen(
                     CircularProgressIndicator(
                         modifier = Modifier.size(18.dp),
                         strokeWidth = 2.dp,
-                        color = BabyBluePalette.Blue500
+                        color = actionColor
                     )
                 }
             }
@@ -138,7 +138,7 @@ fun ProfilesScreen(
                 Button(
                     onClick = { showUrlDialog = true },
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(containerColor = BabyBluePalette.Blue500)
+                    colors = ButtonDefaults.buttonColors()
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
@@ -152,8 +152,8 @@ fun ProfilesScreen(
                     },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = BabyBluePalette.Blue200,
-                        contentColor = BabyBluePalette.Blue900
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -164,7 +164,7 @@ fun ProfilesScreen(
 
             if (state.loading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = BabyBluePalette.Blue500)
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             } else if (state.items.isEmpty()) {
                 Card(
@@ -331,7 +331,23 @@ private fun ProfileCard(
     onEdit: () -> Unit
 ) {
     val profile = item.profile
-    val container = if (item.selected) BabyBluePalette.Blue100 else MaterialTheme.colorScheme.surface
+    val selected = item.selected
+    val container = if (selected) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val secondaryColor = if (selected) {
+        contentColor.copy(alpha = 0.72f)
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val actionColor = if (selected) contentColor else MaterialTheme.colorScheme.primary
 
     Card(
         onClick = onSelect,
@@ -346,18 +362,18 @@ private fun ProfileCard(
                     text = profile.displayName(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = contentColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                if (item.selected) {
+                if (selected) {
                     Text(
                         text = t("使用中"),
                         style = MaterialTheme.typography.labelMedium,
-                        color = BabyBluePalette.Blue900,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
-                            .background(BabyBluePalette.Blue300, RoundedCornerShape(6.dp))
+                            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
@@ -371,14 +387,14 @@ private fun ProfileCard(
                     t("本地文件")
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = secondaryColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = t("更新于 %s", formatTime(profile.updatedAt)),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = secondaryColor
             )
 
             profile.lastError?.let { error ->
@@ -397,7 +413,7 @@ private fun ProfileCard(
                     CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
                         strokeWidth = 2.dp,
-                        color = BabyBluePalette.Blue500
+                        color = actionColor
                     )
                     Spacer(Modifier.width(Dimens.SmallSpacing))
                 } else {
@@ -406,7 +422,7 @@ private fun ProfileCard(
                             Icon(
                                 imageVector = Icons.Filled.Refresh,
                                 contentDescription = t("更新订阅"),
-                                tint = BabyBluePalette.Blue600
+                                tint = actionColor
                             )
                         }
                     }
@@ -414,21 +430,21 @@ private fun ProfileCard(
                         Icon(
                             imageVector = Icons.Filled.EditNote,
                             contentDescription = t("编辑配置"),
-                            tint = BabyBluePalette.Blue600
+                            tint = actionColor
                         )
                     }
                     IconButton(onClick = onValidate) {
                         Icon(
                             imageVector = Icons.Filled.CheckCircle,
                             contentDescription = t("校验配置"),
-                            tint = BabyBluePalette.Blue600
+                            tint = actionColor
                         )
                     }
                     IconButton(onClick = onRename) {
                         Icon(
                             imageVector = Icons.Filled.Edit,
                             contentDescription = t("重命名"),
-                            tint = BabyBluePalette.Blue600
+                            tint = actionColor
                         )
                     }
                     IconButton(onClick = onDelete) {

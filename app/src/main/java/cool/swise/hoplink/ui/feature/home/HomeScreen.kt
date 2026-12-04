@@ -159,28 +159,28 @@ private fun Header(
             Icon(
                 imageVector = Icons.Filled.Refresh,
                 contentDescription = t("刷新"),
-                tint = BabyBluePalette.Blue600
+                tint = MaterialTheme.colorScheme.primary
             )
         }
         IconButton(onClick = onNavigateRules) {
             Icon(
                 imageVector = Icons.Filled.Rule,
                 contentDescription = t("规则"),
-                tint = BabyBluePalette.Blue600
+                tint = MaterialTheme.colorScheme.primary
             )
         }
         IconButton(onClick = onNavigateLogs) {
             Icon(
                 imageVector = Icons.Filled.Article,
                 contentDescription = t("日志"),
-                tint = BabyBluePalette.Blue600
+                tint = MaterialTheme.colorScheme.primary
             )
         }
         IconButton(onClick = onNavigateSettings) {
             Icon(
                 imageVector = Icons.Filled.Settings,
                 contentDescription = t("设置"),
-                tint = BabyBluePalette.Blue600
+                tint = MaterialTheme.colorScheme.primary
             )
         }
     }
@@ -194,7 +194,7 @@ private fun ConnectionCard(state: HomeUiState, onToggle: () -> Unit) {
 
     val ringColor by animateColorAsState(
         targetValue = when (vpnState) {
-            VpnState.Connected -> BabyBluePalette.Blue500
+            VpnState.Connected -> MaterialTheme.colorScheme.primary
             VpnState.Starting, VpnState.Stopping -> BabyBluePalette.Blue400
             VpnState.Failed -> MaterialTheme.colorScheme.error
             VpnState.Stopped -> BabyBluePalette.Blue300
@@ -347,8 +347,16 @@ private fun ModeButton(
         enabled = enabled,
         modifier = modifier,
         colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = if (selected) BabyBluePalette.Blue500 else BabyBluePalette.Blue100,
-            contentColor = if (selected) Color.White else BabyBluePalette.Blue800
+            containerColor = if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.secondaryContainer
+            },
+            contentColor = if (selected) {
+                MaterialTheme.colorScheme.onPrimary
+            } else {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            }
         )
     ) {
         Text(text = label, style = MaterialTheme.typography.labelLarge)
@@ -392,7 +400,7 @@ private fun StrategyCard(snapshot: KernelSnapshot, onNavigateProxy: () -> Unit) 
                 Text(
                     text = strategy.delay?.let { "$it ms" } ?: "—",
                     style = MaterialTheme.typography.labelMedium,
-                    color = BabyBluePalette.Blue600
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -415,19 +423,13 @@ private fun QuickActions(
                 onClick = onUpdateSubscription,
                 enabled = connected,
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = BabyBluePalette.Blue100,
-                    contentColor = BabyBluePalette.Blue800
-                )
+                colors = ButtonDefaults.filledTonalButtonColors()
             ) { Text(t("重载配置")) }
 
             FilledTonalButton(
                 onClick = onRefresh,
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = BabyBluePalette.Blue100,
-                    contentColor = BabyBluePalette.Blue800
-                )
+                colors = ButtonDefaults.filledTonalButtonColors()
             ) { Text(t("刷新状态")) }
         }
 
@@ -435,10 +437,7 @@ private fun QuickActions(
             onClick = onNavigateProxy,
             enabled = connected,
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = BabyBluePalette.Blue100,
-                contentColor = BabyBluePalette.Blue800
-            )
+            colors = ButtonDefaults.filledTonalButtonColors()
         ) { Text(t("节点测速")) }
     }
 }

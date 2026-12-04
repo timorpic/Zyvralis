@@ -1,8 +1,11 @@
 package cool.swise.hoplink.design.theme
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 object BabyBluePalette {
     val Blue50 = Color(0xFFEEF6FF)
@@ -74,6 +77,15 @@ object SemanticColors {
     val Warning = Color(0xFFB45309)
     val Success = Color(0xFF15803D)
 }
+
+@Composable
+private fun isDark(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+@Composable
+fun warningColor(): Color = if (isDark()) Color(0xFFFBBF24) else SemanticColors.Warning
+
+@Composable
+fun successColor(): Color = if (isDark()) Color(0xFF4ADE80) else SemanticColors.Success
 
 val LightColorScheme = LightColors
 val DarkColorScheme = DarkColors

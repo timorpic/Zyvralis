@@ -51,7 +51,8 @@ import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.data.repository.LogEntry
 import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
-import cool.swise.hoplink.design.theme.SemanticColors
+import cool.swise.hoplink.design.theme.successColor
+import cool.swise.hoplink.design.theme.warningColor
 import cool.swise.hoplink.ui.common.formatClock
 import kotlinx.coroutines.launch
 
@@ -113,7 +114,7 @@ fun LogsScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = t("返回"),
-                        tint = BabyBluePalette.Blue600
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
                 Text(
@@ -129,7 +130,7 @@ fun LogsScreen(
                         modifier = Modifier
                             .size(8.dp)
                             .background(
-                                if (state.streaming) SemanticColors.Success else MaterialTheme.colorScheme.outline,
+                                if (state.streaming) successColor() else MaterialTheme.colorScheme.outline,
                                 CircleShape
                             )
                     )
@@ -145,7 +146,7 @@ fun LogsScreen(
                     Icon(
                         imageVector = Icons.Filled.VerticalAlignBottom,
                         contentDescription = t("自动滚动"),
-                        tint = if (state.autoScroll) BabyBluePalette.Blue600 else MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = if (state.autoScroll) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 IconButton(
@@ -299,8 +300,8 @@ private fun levelLabel(level: String): String = when (level.lowercase()) {
 
 @Composable
 private fun levelColor(level: String): Color = when (level.lowercase()) {
-    "warning" -> SemanticColors.Warning
+    "warning" -> warningColor()
     "error" -> MaterialTheme.colorScheme.error
-    "info" -> BabyBluePalette.Blue600
+    "info" -> MaterialTheme.colorScheme.primary
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }

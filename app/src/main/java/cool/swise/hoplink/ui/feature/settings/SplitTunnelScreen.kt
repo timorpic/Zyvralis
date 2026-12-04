@@ -85,7 +85,7 @@ fun SplitTunnelScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = t("返回"),
-                        tint = BabyBluePalette.Blue600
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
                 Text(
@@ -129,7 +129,7 @@ fun SplitTunnelScreen(
             when {
                 state.loading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = BabyBluePalette.Blue500)
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     }
                 }
                 state.visibleApps.isEmpty() -> {

@@ -9,6 +9,7 @@ Debug 签名构建，用于真机验收；正式签名尚未配置。
 - 修复含 GEOIP/GEOSITE 规则的订阅首次启动失败（`can't download MMDB`）。
 - 使用 mihomo 的 `cmfa` 构建标签，TUN 启动不再尝试读取 `/data/system/packages.xml`。
 - 显式关闭 embed 模式，保留 External Controller 的配置修改与 Geo 更新接口。
+- 修复暗色模式下选中配置卡文字不可读：卡片、按钮、标签、徽章与编辑器高亮统一使用主题色。
 
 ## 功能
 

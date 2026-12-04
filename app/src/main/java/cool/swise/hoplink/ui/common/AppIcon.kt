@@ -55,13 +55,13 @@ fun AppIcon(packageName: String?, appName: String, modifier: Modifier = Modifier
             modifier = modifier
                 .size(ICON_SIZE_DP.dp)
                 .clip(shape)
-                .background(BabyBluePalette.Blue100),
+                .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = appName.take(1).uppercase(),
                 style = MaterialTheme.typography.labelLarge,
-                color = BabyBluePalette.Blue700
+                color = MaterialTheme.colorScheme.onSecondaryContainer
             )
         }
     }

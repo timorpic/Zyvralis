@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -56,7 +57,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
-import cool.swise.hoplink.design.theme.SemanticColors
+import cool.swise.hoplink.design.theme.successColor
+import cool.swise.hoplink.design.theme.warningColor
 
 private val EditorTextStyle = TextStyle(
     fontFamily = FontFamily.Monospace,
@@ -114,14 +116,20 @@ fun YamlEditorScreen(
         }
     }
 
-    val highlighter = remember(state.query) {
+    val darkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val keyColor = MaterialTheme.colorScheme.primary
+    val commentColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val stringColor = if (darkTheme) Color(0xFF4ADE80) else Color(0xFF15803D)
+    val literalColor = if (darkTheme) Color(0xFFFBBF24) else Color(0xFFB45309)
+    val matchBackground = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
+    val highlighter = remember(state.query, keyColor, commentColor, stringColor, literalColor, matchBackground) {
         YamlHighlighter(
             query = state.query,
-            keyColor = BabyBluePalette.Blue600,
-            commentColor = Color(0xFF64748B),
-            stringColor = Color(0xFF15803D),
-            literalColor = Color(0xFFB45309),
-            matchBackground = BabyBluePalette.Blue200
+            keyColor = keyColor,
+            commentColor = commentColor,
+            stringColor = stringColor,
+            literalColor = literalColor,
+            matchBackground = matchBackground
         )
     }
 
@@ -145,7 +153,7 @@ fun YamlEditorScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = t("返回"),
-                        tint = BabyBluePalette.Blue600
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
@@ -158,7 +166,7 @@ fun YamlEditorScreen(
                         text = if (state.dirty) t("有未保存的修改") else t("已与文件同步"),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (state.dirty) {
-                            SemanticColors.Warning
+                            warningColor()
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         }
@@ -170,21 +178,21 @@ fun YamlEditorScreen(
                             .padding(horizontal = Dimens.SmallSpacing)
                             .size(18.dp),
                         strokeWidth = 2.dp,
-                        color = BabyBluePalette.Blue500
+                        color = MaterialTheme.colorScheme.primary
                     )
                 } else {
                     IconButton(onClick = onValidate, enabled = !state.loading) {
                         Icon(
                             imageVector = Icons.Filled.CheckCircle,
                             contentDescription = t("校验配置"),
-                            tint = BabyBluePalette.Blue600
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                     IconButton(onClick = onRestoreBackup, enabled = !state.loading) {
                         Icon(
                             imageVector = Icons.Filled.Restore,
                             contentDescription = t("恢复备份"),
-                            tint = BabyBluePalette.Blue600
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                     IconButton(onClick = onSave, enabled = !state.loading && state.dirty) {
@@ -192,7 +200,7 @@ fun YamlEditorScreen(
                             imageVector = Icons.Filled.Save,
                             contentDescription = t("保存"),
                             tint = if (state.dirty) {
-                                BabyBluePalette.Blue600
+                                MaterialTheme.colorScheme.primary
                             } else {
                                 MaterialTheme.colorScheme.outline
                             }
@@ -205,7 +213,7 @@ fun YamlEditorScreen(
                 Text(
                     text = t("该配置来自订阅，下次订阅更新会覆盖这里的修改。"),
                     style = MaterialTheme.typography.labelMedium,
-                    color = SemanticColors.Warning,
+                    color = warningColor(),
                     modifier = Modifier.padding(horizontal = Dimens.ScreenPadding)
                 )
             }
@@ -238,14 +246,14 @@ fun YamlEditorScreen(
                     Icon(
                         imageVector = Icons.Filled.KeyboardArrowUp,
                         contentDescription = t("上一处"),
-                        tint = BabyBluePalette.Blue600
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
                 IconButton(onClick = onNextMatch, enabled = state.matchCount > 0) {
                     Icon(
                         imageVector = Icons.Filled.KeyboardArrowDown,
                         contentDescription = t("下一处"),
-                        tint = BabyBluePalette.Blue600
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -268,13 +276,13 @@ fun YamlEditorScreen(
                 Text(
                     text = check.detail,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (check.ok) SemanticColors.Success else MaterialTheme.colorScheme.error,
+                    color = if (check.ok) successColor() else MaterialTheme.colorScheme.error,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = Dimens.ScreenPadding, vertical = 4.dp)
                         .background(
                             if (check.ok) {
-                                SemanticColors.Success.copy(alpha = 0.10f)
+                                successColor().copy(alpha = 0.10f)
                             } else {
                                 MaterialTheme.colorScheme.error.copy(alpha = 0.10f)
                             },
@@ -286,7 +294,7 @@ fun YamlEditorScreen(
 
             if (state.loading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = BabyBluePalette.Blue500)
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             } else {
                 Row(
@@ -308,7 +316,7 @@ fun YamlEditorScreen(
                         textStyle = EditorTextStyle.copy(
                             color = MaterialTheme.colorScheme.onSurface
                         ),
-                        cursorBrush = SolidColor(BabyBluePalette.Blue600),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         visualTransformation = highlighter,
                         onTextLayout = { layoutResult = it }
                     )

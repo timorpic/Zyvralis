@@ -110,7 +110,7 @@ fun ProxyScreen(
                         CircularProgressIndicator(
                             modifier = Modifier.size(16.dp),
                             strokeWidth = 2.dp,
-                            color = BabyBluePalette.Blue500
+                            color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(Modifier.width(6.dp))
                     } else {
@@ -126,7 +126,7 @@ fun ProxyScreen(
                     Icon(
                         imageVector = Icons.Filled.Refresh,
                         contentDescription = t("刷新"),
-                        tint = BabyBluePalette.Blue600
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -197,7 +197,7 @@ private fun ConnectedContent(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = BabyBluePalette.Blue500)
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             }
             state.visibleGroups.isEmpty() -> {
@@ -234,8 +234,8 @@ private fun RegionChip(label: String, selected: Boolean, onClick: () -> Unit) {
         onClick = onClick,
         label = { Text(label) },
         colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = BabyBluePalette.Blue200,
-            selectedLabelColor = BabyBluePalette.Blue900
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
         )
     )
 }
@@ -296,13 +296,13 @@ private fun GroupCard(
                         CircularProgressIndicator(
                             modifier = Modifier.size(16.dp),
                             strokeWidth = 2.dp,
-                            color = BabyBluePalette.Blue500
+                            color = MaterialTheme.colorScheme.primary
                         )
                     } else {
                         Icon(
                             imageVector = Icons.Filled.Speed,
                             contentDescription = t("测速 %s", group.name),
-                            tint = BabyBluePalette.Blue600
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -353,7 +353,7 @@ private fun NodeRow(node: ProxyNodeUi, selectable: Boolean, onClick: () -> Unit)
         Text(
             text = node.name,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (node.selected) BabyBluePalette.Blue600 else MaterialTheme.colorScheme.onSurface,
+            color = if (node.selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             fontWeight = if (node.selected) FontWeight.Medium else FontWeight.Normal,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -374,7 +374,7 @@ private fun NodeRow(node: ProxyNodeUi, selectable: Boolean, onClick: () -> Unit)
             Icon(
                 imageVector = Icons.Filled.Check,
                 contentDescription = t("当前节点"),
-                tint = BabyBluePalette.Blue500,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .padding(start = Dimens.SmallSpacing)
                     .size(18.dp)
@@ -389,9 +389,9 @@ private fun RegionLabel(region: String?) {
     Text(
         text = t(region),
         style = MaterialTheme.typography.labelMedium,
-        color = BabyBluePalette.Blue800,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier
-            .background(BabyBluePalette.Blue100, RoundedCornerShape(6.dp))
+            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(6.dp))
             .padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }
@@ -401,9 +401,9 @@ private fun TypeBadge(type: String) {
     Text(
         text = type,
         style = MaterialTheme.typography.labelMedium,
-        color = BabyBluePalette.Blue700,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier
-            .background(BabyBluePalette.Blue100, RoundedCornerShape(6.dp))
+            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(6.dp))
             .padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }
@@ -412,8 +412,8 @@ private fun TypeBadge(type: String) {
 private fun DelayBadge(delay: Int?) {
     val color = when {
         delay == null -> MaterialTheme.colorScheme.onSurfaceVariant
-        delay < 200 -> BabyBluePalette.Blue600
-        delay < 500 -> BabyBluePalette.Blue500
+        delay < 200 -> MaterialTheme.colorScheme.primary
+        delay < 500 -> MaterialTheme.colorScheme.secondary
         else -> MaterialTheme.colorScheme.error
     }
     Text(

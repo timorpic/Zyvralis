@@ -82,7 +82,7 @@ fun RulesScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = t("返回"),
-                        tint = BabyBluePalette.Blue600
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
                 Text(
@@ -102,7 +102,7 @@ fun RulesScreen(
                         imageVector = Icons.Filled.Refresh,
                         contentDescription = t("刷新规则"),
                         tint = if (state.connected) {
-                            BabyBluePalette.Blue600
+                            MaterialTheme.colorScheme.primary
                         } else {
                             MaterialTheme.colorScheme.outline
                         }
@@ -148,7 +148,7 @@ fun RulesScreen(
                 }
                 state.loading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = BabyBluePalette.Blue500)
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     }
                 }
                 state.visibleRules.isEmpty() -> {
@@ -199,10 +199,10 @@ private fun RuleRow(rule: RuleUi) {
                 color = if (rule.disabled) {
                     MaterialTheme.colorScheme.outline
                 } else {
-                    BabyBluePalette.Blue700
+                    MaterialTheme.colorScheme.onSecondaryContainer
                 },
                 modifier = Modifier
-                    .background(BabyBluePalette.Blue100, RoundedCornerShape(4.dp))
+                    .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(4.dp))
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             )
             Text(
