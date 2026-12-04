@@ -279,6 +279,9 @@ fun YamlEditorScreen(
 @Composable
 private fun LineNumbers(text: String) {
     val lines = text.count { it == '\n' } + 1
+    // Thousands of Text nodes would re-measure on every keystroke; large
+    // configs get the plain editor without a gutter.
+    if (lines > MAX_LINE_NUMBERS) return
     Column {
         repeat(lines) { index ->
             Text(
@@ -327,6 +330,7 @@ private fun unindent(value: TextFieldValue): TextFieldValue {
 }
 
 private const val INDENT = "  "
+private const val MAX_LINE_NUMBERS = 2_000
 
 private class YamlHighlighter(
     private val query: String,

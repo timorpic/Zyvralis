@@ -61,7 +61,7 @@ class HomeViewModel @Inject constructor(
         visible = value
         if (value) {
             refresh()
-            if (_uiState.value.snapshot.state == VpnState.Connected) startPolling()
+            startPolling()
         } else {
             stopPolling()
         }
@@ -136,10 +136,11 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun startPolling() {
-        if (!visible || pollJob?.isActive == true) return
+        if (pollJob?.isActive == true) return
         pollJob = viewModelScope.launch {
             while (true) {
                 refreshNow()
+                if (_uiState.value.snapshot.state != VpnState.Connected) break
                 delay(POLL_INTERVAL_MS)
             }
         }

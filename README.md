@@ -52,6 +52,16 @@
 
 本机不执行编译与构建。构建在 cnb 云原生构建完成：`.cnb.yml` 使用 `cimg/android:2026.11.4-ndk`，按顺序安装 Go 1.27.4、用 gomobile 构建 `app/libs/hoplink-core.aar`，再执行 `:app:testDebugUnitTest` 与 `:app:assembleDebug`，最后收集 APK。
 
+## 安装
+
+构建产物为 `artifacts/hoplink-debug.apk`（Debug 签名，双 ABI）。连接设备后安装：
+
+```bash
+adb install -r hoplink-debug.apk
+```
+
+首次连接需在系统弹窗中授予 VPN 权限；应用只把 External Controller 暴露在 `127.0.0.1` 的随机端口，密钥在首次运行时生成并保存在应用私有 DataStore。
+
 ## 已知限制
 
 - 内核与 VPN 已接入并通过编译，尚未在真机验证启停与流量。
@@ -63,6 +73,7 @@
 - 内核随应用版本发布，不提供独立的内核下载更新。
 - 首页、连接页与日志流仅在前台运行；退到后台后停止轮询与日志推送。
 - 平板与横屏下内容区最大宽度 720dp 并居中显示；键盘弹出时内容整体上移。
+- 超过 2000 行的配置在编辑器中隐藏行号，超过 20 万字符时关闭语法着色。
 - 应用分流列表只显示带启动入口的应用；开机自启依赖已授予的 VPN 授权。
 - 界面仅提供简体中文，未实现多语言切换。
 - 配置覆写通过 YAML 编辑器完成，未提供独立的覆写表单。
