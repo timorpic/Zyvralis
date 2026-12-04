@@ -86,7 +86,7 @@ class ProxyVpnService : VpnService() {
                 val tun = builder.establish()
                 if (tun == null) {
                     fail("VPN 未获授权")
-                    return
+                    return@thread
                 }
                 tunInterface = tun
 
@@ -101,7 +101,7 @@ class ProxyVpnService : VpnService() {
                 if (error != null) {
                     closeTun()
                     fail(error)
-                    return
+                    return@thread
                 }
 
                 _state.value = VpnState.Connected
