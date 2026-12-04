@@ -98,9 +98,9 @@ class MihomoApiClient {
     suspend fun testNodeDelay(name: String, url: String, timeoutMs: Int): Long {
         val response = get(
             "/proxies/${name.encodePath()}/delay?url=${url.encodeQuery()}&timeout=$timeoutMs",
-            DelayResponse.serializer()
+            ProxyDelayResponse.serializer()
         )
-        return response.delays.values.firstOrNull() ?: -1L
+        return response.delay
     }
 
     private fun url(path: String): HttpUrl {
@@ -198,6 +198,9 @@ data class DelayHistory(val time: String = "", val delay: Int = 0)
 
 @Serializable
 data class DelayResponse(val delays: Map<String, Long> = emptyMap())
+
+@Serializable
+data class ProxyDelayResponse(val delay: Long = 0)
 
 @Serializable
 data class ConnectionsResponse(

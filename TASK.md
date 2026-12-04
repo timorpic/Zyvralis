@@ -18,7 +18,7 @@
 - Phase 2 Go 桥接 `core/`：`StartTun`、`StopTun`、`StartController`、`ReloadConfig`、`ValidateConfig`、`SetMode`、`SubscribeLogs`、`Version`、`Shutdown`；socket 通过 `dialer.DefaultSocketHook` 调用 VpnService.protect。
 - cnb 流水线新增：安装 Go 1.27.4、gomobile 构建 AAR（arm64-v8a/armeabi-v7a，`netgo,with_gvisor` 标签）、Gradle 构建与 APK 收集。
 - Kotlin 侧：VpnService + 前台服务通知、TUN fd 交接、External Controller 客户端（HTTP）、配置运行时生成、首页真实内核状态。
-- 构建 `cnb-n5v-1k8vhd0nd` 全绿：core AAR、`compileDebugKotlin`、`testDebugUnitTest`、`assembleDebug` 均成功。
+- 构建 `cnb-n7f-1k8vhvfem`（commit `3b5747a`）全绿：core AAR、`compileDebugKotlin`、`testDebugUnitTest`、`assembleDebug` 均成功。
 
 ## Pending
 
@@ -36,10 +36,10 @@
 ## Verification log
 
 - 本机无 JDK/Android SDK；按全局规则不在本机构建。
-- cnb `cnb-n5v-1k8vhd0nd`（commit `a18e8b0`）：core AAR 构建成功，`testDebugUnitTest` 与 `assembleDebug` BUILD SUCCESSFUL。
-- 构建产物：`artifacts/hoplink-debug.apk`。含 3 ABI 时约 340MB，已改为 arm64/armv7 + `-ldflags="-s -w"`，待下次构建确认体积。
+- cnb `cnb-n7f-1k8vhvfem`（commit `3b5747a`）：core AAR 与 Gradle 全链路 BUILD SUCCESSFUL。
+- 构建产物：`artifacts/hoplink-debug.apk` 157MB，core AAR 50MB（arm64-v8a/armeabi-v7a，已剥离符号）。
 - 依赖版本经 Maven/Google 仓库 POM 校验；Gradle wrapper jar SHA-256 与官方 9.9.3 校验值一致。
-- 未执行真机测试。
+- 未执行真机测试；VPN 启停与流量仍需在设备上验证。
 
 ## Blockers and risks
 

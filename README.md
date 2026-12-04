@@ -55,6 +55,7 @@
 ## 已知限制
 
 - 内核与 VPN 已接入并通过编译，尚未在真机验证启停与流量。
+- Debug APK 约 157MB，包含双 ABI 的 mihomo 内核；release 构建尚未启用混淆压缩。
 - Debug APK 已由 cnb 构建产出（`artifacts/hoplink-debug.apk`）。
 - 设计稿 `desi.png` 中的首页实时流量卡片与产品需求冲突，不纳入实现。
 
