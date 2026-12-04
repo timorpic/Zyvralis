@@ -130,6 +130,9 @@ func closeTunLocked() {
 // and waits until it accepts connections. It returns an empty string on
 // success or a message describing the failure.
 func StartController(addr, secret string) string {
+	// The cmfa build tag turns embed mode on by default; this app needs the
+	// config patch/geo endpoints of the loopback controller.
+	route.SetEmbedMode(false)
 	route.ReCreateServer(&route.Config{
 		Addr:   addr,
 		Secret: secret,

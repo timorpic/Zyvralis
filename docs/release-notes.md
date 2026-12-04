@@ -7,6 +7,8 @@ Debug 签名构建，用于真机验收；正式签名尚未配置。
 - 随 APK 内置 GeoIP/GeoSite 数据，首次连接不再依赖 GitHub 下载，离线可用。
 - 配置解析前安装 socket protect 钩子，避免解析期间的网络请求被 TUN 截断。
 - 修复含 GEOIP/GEOSITE 规则的订阅首次启动失败（`can't download MMDB`）。
+- 使用 mihomo 的 `cmfa` 构建标签，TUN 启动不再尝试读取 `/data/system/packages.xml`。
+- 显式关闭 embed 模式，保留 External Controller 的配置修改与 Geo 更新接口。
 
 ## 功能
 
