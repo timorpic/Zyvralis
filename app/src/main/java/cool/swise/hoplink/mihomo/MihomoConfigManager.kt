@@ -6,6 +6,7 @@ import java.util.UUID
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.yaml.snakeyaml.Yaml
+import org.yaml.snakeyaml.error.MarkedYAMLException
 import org.yaml.snakeyaml.error.YAMLException
 
 /** A configuration the user imported, either from a URL subscription or a local file. */
@@ -200,16 +201,36 @@ class MihomoConfigManager(private val context: Context) {
         controllerSecret: String,
         allowLan: Boolean,
         ipv6: Boolean,
+        logLevel: String,
         runtimeFile: File = runtimeDir.resolve("runtime.yaml")
     ): Result<File> {
         val source = File(profile.filePath)
         if (!source.exists()) {
             return Result.failure(IllegalStateException("配置文件不存在"))
         }
+        return prepareRuntimeConfigFromContent(
+            content = source.readText(),
+            controllerPort = controllerPort,
+            controllerSecret = controllerSecret,
+            allowLan = allowLan,
+            ipv6 = ipv6,
+            logLevel = logLevel,
+            runtimeFile = runtimeFile
+        )
+    }
 
-        val base = source.readText()
+    /** Builds a runtime config from editor content that has not been saved yet. */
+    fun prepareRuntimeConfigFromContent(
+        content: String,
+        controllerPort: Int,
+        controllerSecret: String,
+        allowLan: Boolean,
+        ipv6: Boolean,
+        logLevel: String,
+        runtimeFile: File
+    ): Result<File> {
         val parsed = try {
-            Yaml().load<Any?>(base)
+            Yaml().load<Any?>(content)
         } catch (e: YAMLException) {
             return Result.failure(IllegalArgumentException(e.message ?: "YAML 解析失败"))
         }
@@ -226,6 +247,7 @@ class MihomoConfigManager(private val context: Context) {
         runtimeConfig["secret"] = controllerSecret
         runtimeConfig["allow-lan"] = allowLan
         runtimeConfig["ipv6"] = ipv6
+        runtimeConfig["log-level"] = logLevel
         val tun = linkedMapOf<String, Any?>()
         (runtimeConfig["tun"] as? Map<*, *>)?.forEach { (key, value) -> tun[key.toString()] = value }
         tun["enable"] = false
@@ -264,6 +286,14 @@ class MihomoConfigManager(private val context: Context) {
                 is Map<*, *> -> null
                 null -> "配置为空"
                 else -> "配置根节点必须是映射"
+            }
+        } catch (e: MarkedYAMLException) {
+            val mark = e.problemMark
+            val detail = e.problem ?: "YAML 语法错误"
+            if (mark == null) {
+                detail
+            } else {
+                "第 ${mark.line + 1} 行，第 ${mark.column + 1} 列：$detail"
             }
         } catch (e: YAMLException) {
             e.message ?: "YAML 解析失败"

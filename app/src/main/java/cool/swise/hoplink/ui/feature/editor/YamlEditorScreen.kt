@@ -1,0 +1,420 @@
+package cool.swise.hoplink.ui.feature.editor
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import cool.swise.hoplink.design.theme.BabyBluePalette
+import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.SemanticColors
+
+private val EditorTextStyle = TextStyle(
+    fontFamily = FontFamily.Monospace,
+    fontSize = 13.sp,
+    lineHeight = 20.sp
+)
+
+private val KeyPattern = Regex("^(\\s*(?:-\\s+)?)([A-Za-z0-9_.\\-]+)(\\s*:)")
+private val QuotedPattern = Regex("\"[^\"]*\"|'[^']*'")
+private val LiteralPattern = Regex("\\b(true|false|null|\\d+(?:\\.\\d+)?)\\b")
+
+@Composable
+fun YamlEditorScreen(
+    state: YamlEditorUiState,
+    onTextChange: (String) -> Unit,
+    onQueryChange: (String) -> Unit,
+    onValidate: () -> Unit,
+    onSave: () -> Unit,
+    onRestoreBackup: () -> Unit,
+    onMessageShown: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    var fieldValue by remember { mutableStateOf(TextFieldValue(state.text)) }
+
+    LaunchedEffect(state.text) {
+        if (fieldValue.text != state.text) {
+            fieldValue = TextFieldValue(state.text, TextFieldValue(state.text).selection)
+        }
+    }
+
+    LaunchedEffect(state.message) {
+        val message = state.message
+        if (message != null) {
+            snackbarHostState.showSnackbar(message)
+            onMessageShown()
+        }
+    }
+
+    val highlighter = remember(state.query) {
+        YamlHighlighter(
+            query = state.query,
+            keyColor = BabyBluePalette.Blue600,
+            commentColor = Color(0xFF64748B),
+            stringColor = Color(0xFF15803D),
+            literalColor = Color(0xFFB45309),
+            matchBackground = BabyBluePalette.Blue200
+        )
+    }
+
+    Scaffold(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimens.SmallSpacing),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "返回",
+                        tint = BabyBluePalette.Blue600
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = state.profileName.ifEmpty { "YAML 编辑器" },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = if (state.dirty) "有未保存的修改" else "已与文件同步",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (state.dirty) {
+                            SemanticColors.Warning
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
+                if (state.validating || state.saving) {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .padding(horizontal = Dimens.SmallSpacing)
+                            .size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = BabyBluePalette.Blue500
+                    )
+                } else {
+                    IconButton(onClick = onValidate, enabled = !state.loading) {
+                        Icon(
+                            imageVector = Icons.Filled.CheckCircle,
+                            contentDescription = "校验配置",
+                            tint = BabyBluePalette.Blue600
+                        )
+                    }
+                    IconButton(onClick = onRestoreBackup, enabled = !state.loading) {
+                        Icon(
+                            imageVector = Icons.Filled.Restore,
+                            contentDescription = "恢复备份",
+                            tint = BabyBluePalette.Blue600
+                        )
+                    }
+                    IconButton(onClick = onSave, enabled = !state.loading && state.dirty) {
+                        Icon(
+                            imageVector = Icons.Filled.Save,
+                            contentDescription = "保存",
+                            tint = if (state.dirty) {
+                                BabyBluePalette.Blue600
+                            } else {
+                                MaterialTheme.colorScheme.outline
+                            }
+                        )
+                    }
+                }
+            }
+
+            if (state.isSubscription) {
+                Text(
+                    text = "该配置来自订阅，下次订阅更新会覆盖这里的修改。",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = SemanticColors.Warning,
+                    modifier = Modifier.padding(horizontal = Dimens.ScreenPadding)
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimens.ScreenPadding),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = state.query,
+                    onValueChange = onQueryChange,
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("查找") },
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.medium
+                )
+                Text(
+                    text = if (state.query.isBlank()) "" else "${state.matchCount} 处",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = Dimens.SmallSpacing)
+                )
+            }
+
+            Row(
+                modifier = Modifier.padding(horizontal = Dimens.SmallSpacing),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+            ) {
+                TextButton(onClick = {
+                    fieldValue = indent(fieldValue)
+                    onTextChange(fieldValue.text)
+                }) { Text("缩进") }
+                TextButton(onClick = {
+                    fieldValue = unindent(fieldValue)
+                    onTextChange(fieldValue.text)
+                }) { Text("取消缩进") }
+            }
+
+            state.check?.let { check ->
+                Text(
+                    text = check.detail,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (check.ok) SemanticColors.Success else MaterialTheme.colorScheme.error,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Dimens.ScreenPadding, vertical = 4.dp)
+                        .background(
+                            if (check.ok) {
+                                SemanticColors.Success.copy(alpha = 0.10f)
+                            } else {
+                                MaterialTheme.colorScheme.error.copy(alpha = 0.10f)
+                            },
+                            MaterialTheme.shapes.small
+                        )
+                        .padding(Dimens.SmallSpacing)
+                )
+            }
+
+            if (state.loading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = BabyBluePalette.Blue500)
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = Dimens.SmallSpacing, vertical = Dimens.SmallSpacing)
+                ) {
+                    LineNumbers(fieldValue.text)
+                    BasicTextField(
+                        value = fieldValue,
+                        onValueChange = { updated ->
+                            fieldValue = updated
+                            onTextChange(updated.text)
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = Dimens.SmallSpacing),
+                        textStyle = EditorTextStyle.copy(
+                            color = MaterialTheme.colorScheme.onSurface
+                        ),
+                        cursorBrush = SolidColor(BabyBluePalette.Blue600),
+                        visualTransformation = highlighter
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LineNumbers(text: String) {
+    val lines = text.count { it == '\n' } + 1
+    Column {
+        repeat(lines) { index ->
+            Text(
+                text = "${index + 1}",
+                style = EditorTextStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+            )
+        }
+    }
+}
+
+private fun indent(value: TextFieldValue): TextFieldValue {
+    val text = value.text
+    val start = value.selection.min
+    val end = value.selection.max
+    val lineStart = if (start == 0) 0 else text.lastIndexOf('\n', start - 1) + 1
+    val updated = text.substring(0, lineStart) + INDENT + text.substring(lineStart)
+    return TextFieldValue(
+        updated,
+        androidx.compose.ui.text.TextRange(
+            (start + INDENT.length).coerceAtMost(updated.length),
+            (end + INDENT.length).coerceAtMost(updated.length)
+        )
+    )
+}
+
+private fun unindent(value: TextFieldValue): TextFieldValue {
+    val text = value.text
+    val start = value.selection.min
+    val end = value.selection.max
+    val lineStart = if (start == 0) 0 else text.lastIndexOf('\n', start - 1) + 1
+    val remove = when {
+        text.startsWith(INDENT, lineStart) -> INDENT.length
+        text.startsWith(" ", lineStart) -> 1
+        else -> 0
+    }
+    if (remove == 0) return value
+    val updated = text.removeRange(lineStart, lineStart + remove)
+    return TextFieldValue(
+        updated,
+        androidx.compose.ui.text.TextRange(
+            (start - remove).coerceAtLeast(lineStart),
+            (end - remove).coerceAtLeast(lineStart)
+        )
+    )
+}
+
+private const val INDENT = "  "
+
+private class YamlHighlighter(
+    private val query: String,
+    private val keyColor: Color,
+    private val commentColor: Color,
+    private val stringColor: Color,
+    private val literalColor: Color,
+    private val matchBackground: Color
+) : VisualTransformation {
+
+    override fun filter(text: AnnotatedString): TransformedText {
+        val builder = AnnotatedString.Builder(text)
+        var lineStart = 0
+        while (lineStart <= text.length) {
+            val newline = text.text.indexOf('\n', lineStart)
+            val lineEnd = if (newline < 0) text.length else newline
+            styleLine(builder, text.text, lineStart, lineEnd)
+            if (newline < 0) break
+            lineStart = newline + 1
+        }
+        highlightMatches(builder, text.text)
+        return TransformedText(builder.toAnnotatedString(), OffsetMapping.Identity)
+    }
+
+    private fun styleLine(
+        builder: AnnotatedString.Builder,
+        text: String,
+        lineStart: Int,
+        lineEnd: Int
+    ) {
+        val line = text.substring(lineStart, lineEnd)
+        val trimmed = line.trimStart()
+        if (trimmed.startsWith("#")) {
+            builder.addStyle(
+                SpanStyle(color = commentColor, fontStyle = FontStyle.Italic),
+                lineStart,
+                lineEnd
+            )
+            return
+        }
+        val commentIndex = line.indexOf(" #")
+        val contentEnd = if (commentIndex >= 0) lineStart + commentIndex else lineEnd
+        if (commentIndex >= 0) {
+            builder.addStyle(
+                SpanStyle(color = commentColor, fontStyle = FontStyle.Italic),
+                lineStart + commentIndex,
+                lineEnd
+            )
+        }
+        KeyPattern.find(line)?.let { match ->
+            val group = match.groups[2] ?: return@let
+            builder.addStyle(
+                SpanStyle(color = keyColor),
+                lineStart + group.range.first,
+                lineStart + group.range.last + 1
+            )
+        }
+        QuotedPattern.findAll(line).forEach { match ->
+            if (match.range.first < contentEnd - lineStart) {
+                builder.addStyle(
+                    SpanStyle(color = stringColor),
+                    lineStart + match.range.first,
+                    lineStart + match.range.last + 1
+                )
+            }
+        }
+        LiteralPattern.findAll(line).forEach { match ->
+            if (match.range.first < contentEnd - lineStart) {
+                builder.addStyle(
+                    SpanStyle(color = literalColor),
+                    lineStart + match.range.first,
+                    lineStart + match.range.last + 1
+                )
+            }
+        }
+    }
+
+    private fun highlightMatches(builder: AnnotatedString.Builder, text: String) {
+        val needle = query.trim()
+        if (needle.isEmpty()) return
+        var index = text.indexOf(needle, ignoreCase = true)
+        while (index >= 0) {
+            builder.addStyle(
+                SpanStyle(background = matchBackground),
+                index,
+                index + needle.length
+            )
+            index = text.indexOf(needle, index + needle.length, ignoreCase = true)
+        }
+    }
+}

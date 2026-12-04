@@ -18,6 +18,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 
 /** The selected strategy group and its current node, as reported by the core. */
 data class ActiveStrategy(val group: String, val node: String, val delay: Int?)
@@ -97,13 +98,16 @@ class ProxyRepository @Inject constructor(
         val secret = settings.ensureControllerSecret()
         val allowLan = settings.allowLan.first()
         val ipv6 = settings.ipv6Enabled.first()
+        val splitMode = settings.splitTunnelMode.first()
+        val splitPackages = settings.splitTunnelApps.first()
 
         val runtime = configManager.prepareRuntimeConfig(
             profile = profile,
             controllerPort = port,
             controllerSecret = secret,
             allowLan = allowLan,
-            ipv6 = ipv6
+            ipv6 = ipv6,
+            logLevel = settings.logLevel.first()
         ).getOrElse { return Result.failure(it) }
 
         api.configure(port, secret)
@@ -113,7 +117,9 @@ class ProxyRepository @Inject constructor(
                 configPath = runtime.absolutePath,
                 controllerPort = port,
                 controllerSecret = secret,
-                ipv6 = ipv6
+                ipv6 = ipv6,
+                splitTunnelMode = splitMode,
+                splitTunnelPackages = splitPackages
             )
         )
         return Result.success(Unit)
@@ -121,6 +127,16 @@ class ProxyRepository @Inject constructor(
 
     fun stop() {
         context.startService(ProxyVpnService.stopIntent(context))
+    }
+
+    /** Restarts the running core so settings written into the runtime config take effect. */
+    suspend fun restart(): Result<Unit> = runCatching {
+        if (ProxyVpnService.state.value != VpnState.Connected) error("内核未运行")
+        stop()
+        withTimeout(15_000) {
+            ProxyVpnService.state.first { it == VpnState.Stopped || it == VpnState.Failed }
+        }
+        start().getOrThrow()
     }
 
     suspend fun snapshot(): KernelSnapshot {
@@ -234,7 +250,8 @@ class ProxyRepository @Inject constructor(
             controllerPort = port,
             controllerSecret = settings.ensureControllerSecret(),
             allowLan = settings.allowLan.first(),
-            ipv6 = settings.ipv6Enabled.first()
+            ipv6 = settings.ipv6Enabled.first(),
+            logLevel = settings.logLevel.first()
         ).getOrThrow()
 
         MihomoCore.reloadConfig(runtime.absolutePath)?.let { error(it) }

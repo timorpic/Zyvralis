@@ -12,6 +12,7 @@ import android.os.ParcelFileDescriptor
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import cool.swise.hoplink.R
+import cool.swise.hoplink.data.settings.SplitTunnelMode
 import cool.swise.hoplink.mihomo.MihomoCore
 import kotlin.concurrent.thread
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -89,7 +90,7 @@ class ProxyVpnService : VpnService() {
                     builder.addRoute("::", 0)
                 }
 
-                builder.addDisallowedApplication(packageName)
+                applySplitTunnel(builder, intent)
 
                 val tun = builder.establish()
                 if (tun == null) {
@@ -126,6 +127,33 @@ class ProxyVpnService : VpnService() {
                 closeTun()
                 fail(e.message ?: "启动失败")
             }
+        }
+    }
+
+    /**
+     * Routes only the configured app set through the tunnel. In every mode the
+     * app itself stays outside so its controller traffic never loops back.
+     */
+    private fun applySplitTunnel(builder: Builder, intent: Intent) {
+        val mode = intent.getStringExtra(EXTRA_SPLIT_MODE).orEmpty()
+        val packages = intent.getStringArrayListExtra(EXTRA_SPLIT_PACKAGES).orEmpty()
+        if (mode != SplitTunnelMode.Only && mode != SplitTunnelMode.Bypass) {
+            builder.addDisallowedApplication(packageName)
+            return
+        }
+        if (mode == SplitTunnelMode.Only) {
+            if (packages.isEmpty()) error("未选择要代理的应用")
+            var added = 0
+            packages.forEach { pkg ->
+                if (runCatching { builder.addAllowedApplication(pkg) }.isSuccess) added++
+            }
+            // An empty allow-list would make the Builder proxy every app.
+            if (added == 0) error("所选应用均未安装，已取消连接")
+            return
+        }
+        builder.addDisallowedApplication(packageName)
+        packages.forEach { pkg ->
+            if (pkg != packageName) runCatching { builder.addDisallowedApplication(pkg) }
         }
     }
 
@@ -232,6 +260,8 @@ class ProxyVpnService : VpnService() {
         const val EXTRA_CONTROLLER_PORT = "controller_port"
         const val EXTRA_CONTROLLER_SECRET = "controller_secret"
         const val EXTRA_IPV6 = "ipv6"
+        const val EXTRA_SPLIT_MODE = "split_mode"
+        const val EXTRA_SPLIT_PACKAGES = "split_packages"
 
         private const val TUN_IPV4 = "172.19.0.1"
         private const val TUN_IPV6 = "fdfe:dcba:9876::1"
@@ -249,13 +279,17 @@ class ProxyVpnService : VpnService() {
             configPath: String,
             controllerPort: Int,
             controllerSecret: String,
-            ipv6: Boolean
+            ipv6: Boolean,
+            splitTunnelMode: String,
+            splitTunnelPackages: Set<String>
         ): Intent = Intent(context, ProxyVpnService::class.java)
             .setAction(ACTION_START)
             .putExtra(EXTRA_CONFIG_PATH, configPath)
             .putExtra(EXTRA_CONTROLLER_PORT, controllerPort)
             .putExtra(EXTRA_CONTROLLER_SECRET, controllerSecret)
             .putExtra(EXTRA_IPV6, ipv6)
+            .putExtra(EXTRA_SPLIT_MODE, splitTunnelMode)
+            .putStringArrayListExtra(EXTRA_SPLIT_PACKAGES, ArrayList(splitTunnelPackages))
 
         fun stopIntent(context: android.content.Context): Intent =
             Intent(context, ProxyVpnService::class.java).setAction(ACTION_STOP)

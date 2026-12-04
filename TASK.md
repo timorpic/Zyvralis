@@ -2,8 +2,8 @@
 
 ## Current task
 
-- **Task**: Phase 4 配置管理（导入、切换、重命名、删除、校验、订阅更新）。
-- **Status**: IN_PROGRESS（实现与构建完成，真机验证待完成）。
+- **Task**: Phase 6 设置、规则与 YAML 编辑器（主题、开机自启、VPN 选项、应用分流、DNS 展示与编辑、内核管理、Geo/缓存、备份恢复、规则浏览、YAML 编辑器）。
+- **Status**: IN_PROGRESS（实现完成，等待 cnb 构建与真机验证）。
 - **Git branch**: `main`，远端 `https://cnb.cool/swiseus/hopLink.git`。
 - **Goal and acceptance criteria**:
   - cnb 流水线用 gomobile 构建 mihomo AAR，并由 app 模块消费。
@@ -22,14 +22,19 @@
 - Phase 4：URL/本地文件导入、多配置列表与切换（运行中带确认）、重命名、删除、校验、订阅手动更新、WorkManager 每 6 小时自动更新；更新失败不覆盖原文件并记录错误。
 - 按审阅修复：订阅流式限长下载、配置索引原子写与进程内锁、内核拒绝更新时回滚 `.bak`、校验使用独立 runtime 文件、自动更新后共享刷新信号。
 - 构建 `cnb-8fq-1k8vm8rpd`（commit `b69fcc4`）全绿：core AAR、`compileDebugKotlin`、`testDebugUnitTest`、`assembleDebug` 均成功。
+- Phase 5：连接页 1 秒轮询 `/connections`，支持搜索、按应用/规则/代理筛选、详情、关闭单条与全部；日志页通过 `/logs` WebSocket 实时接收内核日志，支持等级、搜索、清空、复制、导出。
+- 构建 `cnb-vn6-1k8vn687v`（commit `7818631`）全绿。
 - 按 Phase 2 审阅修复：VpnService 的 `BIND_VPN_SERVICE` 声明与 intent-filter、回环明文网络安全配置、请求响应关闭、启动/停止竞态、控制器就绪检查、轮询堆叠、连接端口类型。
 - 构建 `cnb-68b-1k8vjqt5m`（commit `1c0d9ab`）全绿：core AAR、`compileDebugKotlin`、`testDebugUnitTest`、`assembleDebug` 均成功，APK 157MB。
 - 内核 home 指向 app 私有 runtime 目录，节点选择缓存与 Geo 数据可写入。
+- Phase 6：规则页读取 `/rules`，支持搜索与类型筛选；设置页接入主题（跟随系统/浅色/深色）、开机自启（BootReceiver + VPN 授权检查）、允许局域网、IPv6、应用分流（仅代理/绕过所选应用）、内核版本与日志级别、重启内核、GeoIP/GeoSite 更新、Fake-IP/DNS 缓存清理、配置备份导出与恢复。
+- Phase 6：YAML 编辑器支持行号、语法高亮、查找匹配计数、缩进、YAML 与内核双层校验、保存前备份与恢复上次备份；保存后若运行中的内核拒绝新配置则自动回滚。
+- Phase 6：DNS 设置以当前配置的 `dns` 段为源，在设置页展示解析模式与服务器，修改通过 YAML 编辑器完成；内核更新随应用版本发布。
 
 ## Pending
 
-- 真机验证 VPN 授权、启停、TUN 流量、策略组切换、测速与订阅导入。
-- 验证通过后进入 Phase 5（连接与日志）。
+- cnb 构建 Phase 6 变更并修复失败项。
+- 真机验证 VPN、策略组、订阅、连接列表、日志、应用分流与开机自启。
 
 ## Key files and uncommitted changes
 
@@ -37,7 +42,7 @@
 - `app/src/main/java/cool/swise/hoplink/service/ProxyVpnService.kt`：VpnService 与 TUN。
 - `app/src/main/java/cool/swise/hoplink/mihomo/`：内核控制、API 客户端、配置管理。
 - `app/src/main/java/cool/swise/hoplink/data/repository/ProxyRepository.kt`：状态聚合。
-- 工作区无未提交变更。
+- 工作区包含 Phase 6 变更，待提交并触发 cnb 构建。
 
 ## Verification log
 
@@ -51,8 +56,12 @@
 
 - 真机验证需要可安装 APK 的 Android 设备与可用的 mihomo 配置。
 - sing-tun 的 Android 包管理器在无应用分流配置时的行为需在真机确认。
-- 设置页的 DNS、应用分流等开关尚未接入（Phase 6）。
+- 连接的应用名依赖内核返回的 `processPath`；无法解析时显示“未知应用”。
+- 应用分流列表只包含带启动入口的应用；系统组件不出现在列表中。
+- 开机自启依赖此前授予的 VPN 授权；未授权时不会自动连接。
+- GeoIP/GeoSite 更新需要内核联网下载，失败时返回内核错误。
+- 界面仅提供简体中文；配置覆写通过 YAML 编辑器完成，无独立覆写表单。
 
 ## Next step (handoff)
 
-- 下载并安装 `hoplink-debug.apk`，验证 VPN、策略组、测速与订阅导入；随后进入 Phase 5（连接与日志）。
+- 触发 cnb 构建并修复失败项；随后下载 `hoplink-debug.apk` 做真机验证，再进入 Phase 7（性能与发布）。

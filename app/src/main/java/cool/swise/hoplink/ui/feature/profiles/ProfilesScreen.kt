@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -68,6 +69,7 @@ fun ProfilesScreen(
     onDelete: (Profile) -> Unit,
     onRename: (Profile, String) -> Unit,
     onValidate: (Profile) -> Unit,
+    onEdit: (Profile) -> Unit,
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -201,7 +203,8 @@ fun ProfilesScreen(
                                 renameTarget = item.profile
                                 renameValue = item.profile.name
                             },
-                            onValidate = { onValidate(item.profile) }
+                            onValidate = { onValidate(item.profile) },
+                            onEdit = { onEdit(item.profile) }
                         )
                     }
                 }
@@ -321,7 +324,8 @@ private fun ProfileCard(
     onUpdate: () -> Unit,
     onDelete: () -> Unit,
     onRename: () -> Unit,
-    onValidate: () -> Unit
+    onValidate: () -> Unit,
+    onEdit: () -> Unit
 ) {
     val profile = item.profile
     val container = if (item.selected) BabyBluePalette.Blue100 else MaterialTheme.colorScheme.surface
@@ -402,6 +406,13 @@ private fun ProfileCard(
                                 tint = BabyBluePalette.Blue600
                             )
                         }
+                    }
+                    IconButton(onClick = onEdit) {
+                        Icon(
+                            imageVector = Icons.Filled.EditNote,
+                            contentDescription = "编辑配置",
+                            tint = BabyBluePalette.Blue600
+                        )
                     }
                     IconButton(onClick = onValidate) {
                         Icon(

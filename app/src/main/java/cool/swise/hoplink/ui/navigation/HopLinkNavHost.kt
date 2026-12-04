@@ -24,7 +24,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.NavType
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -38,9 +40,23 @@ import cool.swise.hoplink.ui.feature.profiles.ProfilesScreen
 import cool.swise.hoplink.ui.feature.profiles.ProfilesViewModel
 import cool.swise.hoplink.ui.feature.proxy.ProxyScreen
 import cool.swise.hoplink.ui.feature.proxy.ProxyViewModel
+import cool.swise.hoplink.ui.feature.editor.YamlEditorScreen
+import cool.swise.hoplink.ui.feature.editor.YamlEditorViewModel
+import cool.swise.hoplink.ui.feature.rules.RulesScreen
+import cool.swise.hoplink.ui.feature.rules.RulesViewModel
 import cool.swise.hoplink.ui.feature.settings.SettingsScreen
+import cool.swise.hoplink.ui.feature.settings.SettingsViewModel
+import cool.swise.hoplink.ui.feature.settings.SplitTunnelScreen
+import cool.swise.hoplink.ui.feature.settings.SplitTunnelViewModel
 
 private const val LOG_ROUTE = "logs"
+private const val RULES_ROUTE = "rules"
+private const val SPLIT_TUNNEL_ROUTE = "split-tunnel"
+private const val EDITOR_ROUTE = "editor"
+private const val EDITOR_ARG = "profileId"
+
+private fun editorRoute(profileId: String) =
+    "$EDITOR_ROUTE/${android.net.Uri.encode(profileId)}"
 
 @Composable
 fun HopLinkNavHost(
@@ -141,7 +157,12 @@ fun HopLinkNavHost(
                             restoreState = true
                         }
                     },
-                    onNavigateLogs = { navController.navigate(LOG_ROUTE) },
+                    onNavigateLogs = {
+                        navController.navigate(LOG_ROUTE) { launchSingleTop = true }
+                    },
+                    onNavigateRules = {
+                        navController.navigate(RULES_ROUTE) { launchSingleTop = true }
+                    },
                     onMessageShown = viewModel::consumeMessage
                 )
             }
@@ -173,6 +194,7 @@ fun HopLinkNavHost(
                     onDelete = viewModel::delete,
                     onRename = viewModel::rename,
                     onValidate = viewModel::validate,
+                    onEdit = { profile -> navController.navigate(editorRoute(profile.id)) },
                     onMessageShown = viewModel::consumeMessage
                 )
             }
@@ -207,7 +229,70 @@ fun HopLinkNavHost(
                     onBack = { navController.popBackStack() }
                 )
             }
-            composable(RootDestination.Settings.route) { SettingsScreen() }
+            composable(RULES_ROUTE) {
+                val viewModel: RulesViewModel = hiltViewModel()
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                RulesScreen(
+                    state = state,
+                    onQueryChange = viewModel::onQueryChange,
+                    onTypeChange = viewModel::onTypeChange,
+                    onRefresh = viewModel::load,
+                    onMessageShown = viewModel::consumeMessage,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(SPLIT_TUNNEL_ROUTE) {
+                val viewModel: SplitTunnelViewModel = hiltViewModel()
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                SplitTunnelScreen(
+                    state = state,
+                    onModeChange = viewModel::setMode,
+                    onQueryChange = viewModel::onQueryChange,
+                    onToggleApp = viewModel::toggleApp,
+                    onMessageShown = viewModel::consumeMessage,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(
+                route = "$EDITOR_ROUTE/{$EDITOR_ARG}",
+                arguments = listOf(navArgument(EDITOR_ARG) { type = NavType.StringType })
+            ) {
+                val viewModel: YamlEditorViewModel = hiltViewModel()
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                YamlEditorScreen(
+                    state = state,
+                    onTextChange = viewModel::onTextChange,
+                    onQueryChange = viewModel::onQueryChange,
+                    onValidate = viewModel::validate,
+                    onSave = viewModel::save,
+                    onRestoreBackup = viewModel::restoreBackup,
+                    onMessageShown = viewModel::consumeMessage,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(RootDestination.Settings.route) {
+                val viewModel: SettingsViewModel = hiltViewModel()
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                SettingsScreen(
+                    state = state,
+                    onThemeChange = viewModel::setThemeMode,
+                    onAutoStartChange = viewModel::setAutoStart,
+                    onAllowLanChange = viewModel::setAllowLan,
+                    onIpv6Change = viewModel::setIpv6,
+                    onLogLevelChange = viewModel::setLogLevel,
+                    onSplitTunnelClick = { navController.navigate(SPLIT_TUNNEL_ROUTE) },
+                    onRestartKernel = viewModel::restartKernel,
+                    onUpdateGeo = viewModel::updateGeo,
+                    onFlushFakeIp = viewModel::flushFakeIp,
+                    onFlushDns = viewModel::flushDns,
+                    onExportBackup = viewModel::exportBackup,
+                    onImportBackup = viewModel::importBackup,
+                    onNavigateRules = { navController.navigate(RULES_ROUTE) },
+                    onOpenEditor = { id -> navController.navigate(editorRoute(id)) },
+                    onRefreshEnvironment = viewModel::refreshEnvironment,
+                    onMessageShown = viewModel::consumeMessage
+                )
+            }
         }
     }
 }

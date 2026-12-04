@@ -22,9 +22,10 @@ private data class LogFrame(val type: String = "", val payload: String = "")
 class MihomoLogClient {
 
     private val json = Json { ignoreUnknownKeys = true }
+    // No ping: the core's /logs handler never answers pong, so a ping interval
+    // would fail the socket every ~60s. The repository reconnects on close.
     private val client = OkHttpClient.Builder()
         .readTimeout(0, TimeUnit.MILLISECONDS)
-        .pingInterval(30, TimeUnit.SECONDS)
         .build()
 
     fun connect(

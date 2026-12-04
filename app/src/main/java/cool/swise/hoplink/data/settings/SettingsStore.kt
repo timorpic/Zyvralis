@@ -6,11 +6,26 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+
+/** Theme selection persisted by the settings screen. */
+object ThemeMode {
+    const val System = "system"
+    const val Light = "light"
+    const val Dark = "dark"
+}
+
+/** How the VpnService decides which apps traverse the tunnel. */
+object SplitTunnelMode {
+    const val Off = "off"
+    const val Only = "only"
+    const val Bypass = "bypass"
+}
 
 @Singleton
 class SettingsStore @Inject constructor(
@@ -22,6 +37,12 @@ class SettingsStore @Inject constructor(
     val allowLan: Flow<Boolean> = dataStore.data.map { it[KEY_ALLOW_LAN] ?: false }
     val ipv6Enabled: Flow<Boolean> = dataStore.data.map { it[KEY_IPV6] ?: true }
     val proxyMode: Flow<String> = dataStore.data.map { it[KEY_MODE] ?: "rule" }
+    val logLevel: Flow<String> = dataStore.data.map { it[KEY_LOG_LEVEL] ?: "info" }
+    val themeMode: Flow<String> = dataStore.data.map { it[KEY_THEME_MODE] ?: ThemeMode.System }
+    val autoStart: Flow<Boolean> = dataStore.data.map { it[KEY_AUTO_START] ?: false }
+    val splitTunnelMode: Flow<String> = dataStore.data.map { it[KEY_SPLIT_MODE] ?: SplitTunnelMode.Off }
+    val splitTunnelApps: Flow<Set<String>> =
+        dataStore.data.map { it[KEY_SPLIT_APPS] ?: emptySet() }
 
     suspend fun setSelectedProfile(id: String?) {
         dataStore.edit { prefs ->
@@ -33,12 +54,31 @@ class SettingsStore @Inject constructor(
         dataStore.edit { it[KEY_MODE] = mode }
     }
 
+    suspend fun setLogLevel(level: String) {
+        dataStore.edit { it[KEY_LOG_LEVEL] = level }
+    }
+
     suspend fun setAllowLan(enabled: Boolean) {
         dataStore.edit { it[KEY_ALLOW_LAN] = enabled }
     }
 
     suspend fun setIpv6(enabled: Boolean) {
         dataStore.edit { it[KEY_IPV6] = enabled }
+    }
+
+    suspend fun setThemeMode(mode: String) {
+        dataStore.edit { it[KEY_THEME_MODE] = mode }
+    }
+
+    suspend fun setAutoStart(enabled: Boolean) {
+        dataStore.edit { it[KEY_AUTO_START] = enabled }
+    }
+
+    suspend fun setSplitTunnel(mode: String, packages: Set<String>) {
+        dataStore.edit {
+            it[KEY_SPLIT_MODE] = mode
+            it[KEY_SPLIT_APPS] = packages
+        }
     }
 
     /** Returns the controller secret, generating and persisting one on first use. */
@@ -69,5 +109,10 @@ class SettingsStore @Inject constructor(
         val KEY_IPV6 = booleanPreferencesKey("ipv6")
         val KEY_MODE = stringPreferencesKey("proxy_mode")
         val KEY_CONTROLLER_SECRET = stringPreferencesKey("controller_secret")
+        val KEY_LOG_LEVEL = stringPreferencesKey("log_level")
+        val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
+        val KEY_AUTO_START = booleanPreferencesKey("auto_start")
+        val KEY_SPLIT_MODE = stringPreferencesKey("split_tunnel_mode")
+        val KEY_SPLIT_APPS = stringSetPreferencesKey("split_tunnel_apps")
     }
 }

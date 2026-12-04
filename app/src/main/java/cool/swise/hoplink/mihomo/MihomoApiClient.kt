@@ -11,9 +11,9 @@ import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 
 /** Failure modes the UI has to tell apart. */
@@ -46,6 +46,12 @@ class MihomoApiClient {
         .retryOnConnectionFailure(false)
         .build()
 
+    // GeoIP/GeoSite downloads run synchronously inside the controller and can
+    // take minutes, so that request needs a much longer read timeout.
+    private val longClient = client.newBuilder()
+        .readTimeout(120, TimeUnit.SECONDS)
+        .build()
+
     @Volatile
     private var baseUrl: String? = null
 
@@ -72,6 +78,29 @@ class MihomoApiClient {
     }
 
     suspend fun connections(): ConnectionsResponse = get("/connections", ConnectionsResponse.serializer())
+
+    suspend fun rules(): List<RuleEntry> = get("/rules", RulesResponse.serializer()).rules
+
+    /** Updates a subset of the live general config (mode, log level, ipv6, allow-lan...). */
+    suspend fun patchConfig(patchJson: String) {
+        request(
+            Request.Builder()
+                .url(url("/configs"))
+                .patch(patchJson.toRequestBody(JSON_MEDIA_TYPE))
+        ).use { }
+    }
+
+    suspend fun updateGeoDatabases() {
+        request(Request.Builder().url(url("/configs/geo")).post(EMPTY_BODY), longClient).use { }
+    }
+
+    suspend fun flushFakeIp() {
+        request(Request.Builder().url(url("/cache/fakeip/flush")).post(EMPTY_BODY)).use { }
+    }
+
+    suspend fun flushDnsCache() {
+        request(Request.Builder().url(url("/cache/dns/flush")).post(EMPTY_BODY)).use { }
+    }
 
     suspend fun closeConnection(id: String) = delete("/connections/$id")
 
@@ -117,13 +146,16 @@ class MihomoApiClient {
         request(Request.Builder().url(url(path)).delete()).use { }
     }
 
-    private suspend fun request(builder: Request.Builder): Response {
+    private suspend fun request(
+        builder: Request.Builder,
+        httpClient: OkHttpClient = client
+    ): Response {
         val request = builder
             .header("Authorization", "Bearer $secret")
             .build()
         return withContext(Dispatchers.IO) {
             try {
-                val response = client.newCall(request).execute()
+                val response = httpClient.newCall(request).execute()
                 if (response.code == 401) {
                     response.close()
                     throw MihomoApiError.Unauthorized()
@@ -166,6 +198,7 @@ class MihomoApiClient {
 
     private companion object {
         val JSON_MEDIA_TYPE = "application/json".toMediaType()
+        val EMPTY_BODY = ByteArray(0).toRequestBody(null)
     }
 }
 
@@ -201,6 +234,28 @@ data class ProxyEntry(
 
 @Serializable
 data class DelayHistory(val time: String = "", val delay: Int = 0)
+
+@Serializable
+data class RulesResponse(val rules: List<RuleEntry> = emptyList())
+
+@Serializable
+data class RuleEntry(
+    val index: Int = 0,
+    val type: String = "",
+    val payload: String = "",
+    val proxy: String = "",
+    val size: Int = -1,
+    val extra: RuleExtra? = null
+) {
+    val disabled: Boolean
+        get() = extra?.disabled == true
+}
+
+@Serializable
+data class RuleExtra(
+    val disabled: Boolean = false,
+    @SerialName("hitCount") val hitCount: Long = 0
+)
 
 @Serializable
 data class DelayResponse(val delays: Map<String, Long> = emptyMap())

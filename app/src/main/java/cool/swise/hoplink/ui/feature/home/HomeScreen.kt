@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -67,6 +68,7 @@ fun HomeScreen(
     onNavigateSettings: () -> Unit,
     onNavigateProxy: () -> Unit,
     onNavigateLogs: () -> Unit,
+    onNavigateRules: () -> Unit,
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -97,6 +99,7 @@ fun HomeScreen(
                 onNavigateSettings = onNavigateSettings,
                 onNavigateProxy = onNavigateProxy,
                 onNavigateLogs = onNavigateLogs,
+                onNavigateRules = onNavigateRules,
                 onRefresh = onRefresh
             )
             ConnectionCard(state = state, onToggle = onToggle)
@@ -123,6 +126,7 @@ private fun Header(
     onNavigateSettings: () -> Unit,
     onNavigateProxy: () -> Unit,
     onNavigateLogs: () -> Unit,
+    onNavigateRules: () -> Unit,
     onRefresh: () -> Unit
 ) {
     Row(
@@ -145,6 +149,13 @@ private fun Header(
             Icon(
                 imageVector = Icons.Filled.Refresh,
                 contentDescription = "刷新",
+                tint = BabyBluePalette.Blue600
+            )
+        }
+        IconButton(onClick = onNavigateRules) {
+            Icon(
+                imageVector = Icons.Filled.Rule,
+                contentDescription = "规则",
                 tint = BabyBluePalette.Blue600
             )
         }

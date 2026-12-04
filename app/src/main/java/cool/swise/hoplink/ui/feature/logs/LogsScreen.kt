@@ -76,8 +76,9 @@ fun LogsScreen(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
 
-    LaunchedEffect(state.entries.size, state.autoScroll) {
-        if (state.autoScroll && state.visibleEntries.isNotEmpty()) {
+    val lastEntryId = state.visibleEntries.lastOrNull()?.id
+    LaunchedEffect(lastEntryId, state.autoScroll) {
+        if (state.autoScroll && lastEntryId != null) {
             listState.scrollToItem(state.visibleEntries.lastIndex)
         }
     }
