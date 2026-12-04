@@ -21,8 +21,8 @@ android {
         applicationId = "cool.swise.hoplink"
         minSdk = 26
         targetSdk = 37
-        versionCode = 20261216
-        versionName = "2026.12.16"
+        versionCode = 20261217
+        versionName = "2026.12.17"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -57,10 +57,10 @@ android {
 
     buildTypes {
         release {
-            // Shrinks Compose/icons and resource tables; the debug build keeps
-            // everything for readable stack traces.
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // R8 contributed almost nothing next to the ABI split, and a
+            // stripped build crashed on the first tunnel start, so it stays off.
+            isMinifyEnabled = false
+            isShrinkResources = false
             // Only bind when the keystore is available; otherwise the release
             // stays unsigned instead of failing the build.
             signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }

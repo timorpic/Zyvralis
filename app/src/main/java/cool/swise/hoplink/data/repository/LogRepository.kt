@@ -5,6 +5,7 @@ import cool.swise.hoplink.mihomo.MihomoLogClient
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -17,7 +18,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.WebSocket
-import kotlin.coroutines.resume
 
 data class LogEntry(
     val id: Long,
@@ -32,7 +32,10 @@ class LogRepository @Inject constructor(
 ) {
 
     private val client = MihomoLogClient()
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // A failing stream must not reach the default handler: that kills the process.
+    private val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, _ -> }
+    )
     private val sequence = AtomicLong(0)
 
     private val _logs = MutableStateFlow<List<LogEntry>>(emptyList())
@@ -100,7 +103,9 @@ class LogRepository @Inject constructor(
                 },
                 onClosed = {
                     _connected.value = false
-                    if (continuation.isActive) continuation.resume(Unit)
+                    // OkHttp can report a failure and a close for one socket;
+                    // resuming twice throws and used to crash the app.
+                    continuation.tryResume(Unit)
                 }
             )
             socket = ws

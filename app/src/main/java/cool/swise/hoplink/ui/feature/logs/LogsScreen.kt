@@ -89,7 +89,12 @@ fun LogsScreen(
     val lastEntryId = state.visibleEntries.lastOrNull()?.id
     LaunchedEffect(lastEntryId, state.autoScroll) {
         if (state.autoScroll && lastEntryId != null) {
-            listState.scrollToItem(state.visibleEntries.lastIndex)
+            // The list can shrink between recomposition and this effect; an index
+            // past the item count makes scrollToItem throw.
+            val target = state.visibleEntries.lastIndex
+            if (target in 0 until listState.layoutInfo.totalItemsCount) {
+                listState.scrollToItem(target)
+            }
         }
     }
 
