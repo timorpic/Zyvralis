@@ -62,7 +62,8 @@
 - `app/src/main/java/cool/swise/hoplink/service/ProxyVpnService.kt`：VpnService 与 TUN。
 - `app/src/main/java/cool/swise/hoplink/mihomo/`：内核控制、API 客户端、配置管理。
 - `app/src/main/java/cool/swise/hoplink/data/repository/ProxyRepository.kt`：状态聚合。
-- 工作区包含文档与流水线收尾变更，待提交并触发构建。
+- 真机反馈：含 GEOIP 规则的订阅首次启动失败，内核解析配置时下载 MMDB 被中断。
+- 修复：随 APK 内置 `geoip.metadb`、`geosite.dat`、`geoip.dat` 并复制到内核 home；解析前安装 socket protect 钩子。
 
 ## Verification log
 

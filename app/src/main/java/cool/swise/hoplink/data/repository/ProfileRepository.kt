@@ -6,6 +6,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import cool.swise.hoplink.data.settings.SettingsStore
+import cool.swise.hoplink.mihomo.GeoDataInstaller
 import cool.swise.hoplink.mihomo.MihomoConfigManager
 import cool.swise.hoplink.mihomo.MihomoCore
 import cool.swise.hoplink.mihomo.Profile
@@ -30,7 +31,8 @@ class ProfileRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settings: SettingsStore,
     private val configManager: MihomoConfigManager,
-    private val proxyRepository: ProxyRepository
+    private val proxyRepository: ProxyRepository,
+    private val geoData: GeoDataInstaller
 ) {
 
     val items: Flow<List<ProfileItem>> = combine(settings.selectedProfileId, ProfileIndexEvents.revision) { selectedId, _ ->
@@ -186,6 +188,7 @@ class ProfileRepository @Inject constructor(
     suspend fun validateContent(profile: Profile, content: String): Result<Unit> = runCatching {
         withContext(Dispatchers.IO) {
             configManager.validateYaml(content)?.let { error(it) }
+            geoData.ensure(configManager.homeDirectory).getOrThrow()
             val runtime = configManager.prepareRuntimeConfigFromContent(
                 content = content,
                 controllerPort = settings.ensureControllerPort(),
@@ -255,6 +258,7 @@ class ProfileRepository @Inject constructor(
         withContext(Dispatchers.IO) {
             val content = configManager.readProfileContent(profile) ?: error(t("配置文件不存在"))
             configManager.validateYaml(content)?.let { error(it) }
+            geoData.ensure(configManager.homeDirectory).getOrThrow()
 
             val runtime = configManager.prepareRuntimeConfig(
                 profile = profile,

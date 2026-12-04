@@ -68,13 +68,8 @@ func StartTun(callbacks Callbacks, fd int, configPath, optionsJSON string) strin
 		return "invalid tun options: " + err.Error()
 	}
 
-	useConfigHome(configPath)
-
-	cfg, err := executor.ParseWithPath(configPath)
-	if err != nil {
-		return "parse config: " + err.Error()
-	}
-
+	// Install the protect hook before parsing: parsing may fetch GeoIP data or
+	// rule providers, and those sockets must bypass the TUN being created.
 	dialer.DefaultSocketHook = func(network, address string, conn syscall.RawConn) error {
 		var protected bool
 		if err := conn.Control(func(socketFd uintptr) {
@@ -86,6 +81,14 @@ func StartTun(callbacks Callbacks, fd int, configPath, optionsJSON string) strin
 			return errors.New("protect socket failed")
 		}
 		return nil
+	}
+
+	useConfigHome(configPath)
+
+	cfg, err := executor.ParseWithPath(configPath)
+	if err != nil {
+		dialer.DefaultSocketHook = nil
+		return "parse config: " + err.Error()
 	}
 
 	executor.ApplyConfig(cfg, true)

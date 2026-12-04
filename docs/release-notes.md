@@ -1,6 +1,12 @@
-# hopLink v2026.12.1 发布说明
+# hopLink 发布说明
 
-首个 Release，Debug 签名构建，用于真机验收；正式签名尚未配置。
+Debug 签名构建，用于真机验收；正式签名尚未配置。
+
+## 本次更新
+
+- 随 APK 内置 GeoIP/GeoSite 数据，首次连接不再依赖 GitHub 下载，离线可用。
+- 配置解析前安装 socket protect 钩子，避免解析期间的网络请求被 TUN 截断。
+- 修复含 GEOIP/GEOSITE 规则的订阅首次启动失败（`can't download MMDB`）。
 
 ## 功能
 

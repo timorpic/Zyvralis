@@ -54,6 +54,10 @@ class MihomoConfigManager(private val context: Context) {
     private val runtimeDir: File
         get() = context.filesDir.resolve("runtime").apply { mkdirs() }
 
+    /** Directory used as the core home; holds GeoIP/GeoSite data and cache. */
+    val homeDirectory: File
+        get() = runtimeDir
+
     fun listProfiles(): List<Profile> {
         synchronized(LOCK) {
             if (!indexFile.exists()) return emptyList()

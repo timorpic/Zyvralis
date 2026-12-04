@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.VpnService
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.mihomo.MihomoApiClient
+import cool.swise.hoplink.mihomo.GeoDataInstaller
 import cool.swise.hoplink.mihomo.MihomoConfigManager
 import cool.swise.hoplink.mihomo.MihomoCore
 import cool.swise.hoplink.mihomo.Profile
@@ -64,7 +65,8 @@ class ProxyRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settings: SettingsStore,
     private val api: MihomoApiClient,
-    private val configManager: MihomoConfigManager
+    private val configManager: MihomoConfigManager,
+    private val geoData: GeoDataInstaller
 ) {
 
     val state: Flow<VpnState> = ProxyVpnService.state
@@ -95,6 +97,8 @@ class ProxyRepository @Inject constructor(
     suspend fun start(): Result<Unit> {
         val profile = activeProfile()
             ?: return Result.failure(IllegalStateException(t("请先导入并选择配置")))
+
+        geoData.ensure(configManager.homeDirectory).getOrThrow()
 
         val port = settings.ensureControllerPort()
         val secret = settings.ensureControllerSecret()
