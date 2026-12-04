@@ -10,8 +10,8 @@
 
 ## IN_PROGRESS
 
-- P7-26 真机闪退修复：release 关闭 R8；日志流断线双恢复与滚动越界防护。
-- P7-27 ColorOS 风格动效：按压回弹、页面转场、状态文字切换。
+- P7-26 真机闪退修复：release 关闭 R8、日志 WebSocket 地址与重连、go.** JNI keep；Release `v2026.12.19`。
+- P7-27 ColorOS 风格动效：按压回弹、页面转场、状态文字切换；Release `v2026.12.19`，Actions `47380770476` 全绿。
 
 - P7-23 CMFA 功能对齐批次 7：应用快捷方式、帮助入口、Geo 文件导入；Release `v2026.12.13`，Actions `47349585656` 全绿。
 
