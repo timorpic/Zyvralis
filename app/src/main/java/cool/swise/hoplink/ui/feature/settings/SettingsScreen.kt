@@ -19,10 +19,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -46,9 +52,22 @@ import cool.swise.hoplink.i18n.AppLanguage
 import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.design.component.ScreenScaffold
 import cool.swise.hoplink.design.component.SectionCard
-import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.service.VpnState
+
+/** Secondary pages of the settings hub. */
+enum class SettingsSection(val key: String, val title: String) {
+    Appearance("appearance", "外观与语言"),
+    Network("network", "启动与网络"),
+    Subscriptions("subscriptions", "订阅"),
+    Dns("dns", "DNS"),
+    Kernel("kernel", "内核"),
+    Advanced("advanced", "高级");
+
+    companion object {
+        fun fromKey(key: String?): SettingsSection? = entries.firstOrNull { it.key == key }
+    }
+}
 
 private val ThemeOptions = listOf(
     ThemeMode.System to "跟随系统",
@@ -68,6 +87,8 @@ private val TunStackOptions = listOf(
     TunStack.Mixed to "混合"
 )
 
+private val UpdateIntervalOptions = listOf(0, 3, 6, 12, 24)
+
 private val LogLevels = listOf(
     "debug" to "调试",
     "info" to "信息",
@@ -78,6 +99,9 @@ private val LogLevels = listOf(
 @Composable
 fun SettingsScreen(
     state: SettingsUiState,
+    section: SettingsSection?,
+    onOpenSection: (SettingsSection) -> Unit,
+    onBack: () -> Unit,
     onThemeChange: (String) -> Unit,
     onLanguageChange: (String) -> Unit,
     onAutoStartChange: (Boolean) -> Unit,
@@ -87,6 +111,7 @@ fun SettingsScreen(
     onDnsHijackChange: (Boolean) -> Unit,
     onAllowBypassChange: (Boolean) -> Unit,
     onTunStackChange: (String) -> Unit,
+    onUpdateIntervalChange: (Int) -> Unit,
     onLogLevelChange: (String) -> Unit,
     onSplitTunnelClick: () -> Unit,
     onRestartKernel: () -> Unit,
@@ -101,16 +126,7 @@ fun SettingsScreen(
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
-
-    val exportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri -> uri?.let(onExportBackup) }
-
-    val importLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri -> uri?.let(onImportBackup) }
 
     LifecycleResumeEffect(Unit) {
         onRefreshEnvironment()
@@ -130,259 +146,537 @@ fun SettingsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
-        ScreenScaffold(
-            title = t("设置"),
-            modifier = Modifier.padding(padding)
-        ) {
-            Spacer(Modifier.height(Dimens.ItemSpacing))
-
-            SectionCard(title = t("外观")) {
-                Spacer(Modifier.height(Dimens.SmallSpacing))
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
-                ) {
-                    ThemeOptions.forEach { (value, label) ->
-                        FilterChip(
-                            selected = state.themeMode == value,
-                            onClick = { onThemeChange(value) },
-                            label = { Text(t(label)) }
-                        )
-                    }
-                }
-                Spacer(Modifier.height(Dimens.SmallSpacing))
-                Text(
-                    text = t("语言"),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
-                ) {
-                    LanguageOptions.forEach { (value, label) ->
-                        FilterChip(
-                            selected = state.language == value,
-                            onClick = { onLanguageChange(value) },
-                            label = { Text(t(label)) }
-                        )
-                    }
-                }
-                Spacer(Modifier.height(Dimens.SmallSpacing))
-                StatusRow(
-                    title = t("通知"),
-                    value = if (state.notificationsGranted) t("已授权") else t("未授权"),
-                    valueColor = if (state.notificationsGranted) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.error
-                    },
-                    onClick = {
-                        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                        runCatching { context.startActivity(intent) }
-                    }
-                )
-            }
-
-            Spacer(Modifier.height(Dimens.ItemSpacing))
-
-            SectionCard(title = t("启动")) {
-                Spacer(Modifier.height(Dimens.SmallSpacing))
-                SwitchRow(
-                    title = t("开机自动连接"),
-                    subtitle = if (state.vpnPermissionPending) {
-                        t("尚未授予 VPN 权限，开机后不会连接")
-                    } else {
-                        t("设备启动后自动恢复上次的配置")
-                    },
-                    checked = state.autoStart,
-                    onChange = onAutoStartChange
-                )
-            }
-
-            Spacer(Modifier.height(Dimens.ItemSpacing))
-
-            SectionCard(title = "VPN") {
-                Spacer(Modifier.height(Dimens.SmallSpacing))
-                SwitchRow(
-                    title = t("允许局域网连接"),
-                    subtitle = t("允许同一网络内的设备使用本机代理端口"),
-                    checked = state.allowLan,
-                    onChange = onAllowLanChange
-                )
-                SwitchRow(
-                    title = t("启用 IPv6"),
-                    subtitle = t("为 TUN 分配 IPv6 地址并接管 IPv6 流量；地址变更在下次连接时生效"),
-                    checked = state.ipv6,
-                    onChange = onIpv6Change
-                )
-                SwitchRow(
-                    title = t("旁路私有网络"),
-                    subtitle = t("局域网、回环与链路本地地址不经过 VPN"),
-                    checked = state.bypassPrivateNetwork,
-                    onChange = onBypassPrivateChange
-                )
-                SwitchRow(
-                    title = t("DNS 劫持"),
-                    subtitle = t("把发往任意服务器的 DNS 查询重定向到 mihomo；关闭后仅虚拟 DNS 地址生效"),
-                    checked = state.dnsHijacking,
-                    onChange = onDnsHijackChange
-                )
-                SwitchRow(
-                    title = t("允许绕过 VPN"),
-                    subtitle = t("允许其他应用不使用 VPN 直接联网"),
-                    checked = state.allowBypass,
-                    onChange = onAllowBypassChange
-                )
-                Text(
-                    text = t("TUN 栈"),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
-                ) {
-                    TunStackOptions.forEach { (value, label) ->
-                        FilterChip(
-                            selected = state.tunStack == value,
-                            onClick = { onTunStackChange(value) },
-                            label = { Text(t(label)) }
-                        )
-                    }
-                }
-                Text(
-                    text = t("旁路私有网络、DNS 劫持、允许绕过 VPN、TUN 栈与 IPv6 在下次连接时生效。"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                StatusRow(
-                    title = t("应用分流"),
-                    value = splitTunnelLabel(state),
-                    onClick = onSplitTunnelClick
-                )
-                Text(
-                    text = t("应用分流在下次连接时生效。"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                StatusRow(
-                    title = t("VPN 授权"),
-                    value = if (state.vpnPermissionPending) t("未授权") else t("已授权"),
-                    valueColor = if (state.vpnPermissionPending) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    }
-                )
-            }
-
-            Spacer(Modifier.height(Dimens.ItemSpacing))
-
-            SectionCard(title = "DNS") {
-                Spacer(Modifier.height(Dimens.SmallSpacing))
-                val dns = state.dns
-                if (dns == null) {
-                    Text(
-                        text = t("当前配置未定义 dns 段，内核使用直连解析"),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    DnsRows(dns)
-                }
-                TextButton(
-                    onClick = {
-                        state.profileId?.let(onOpenEditor)
-                    },
-                    enabled = state.profileId != null
-                ) {
-                    Text(t("在 YAML 编辑器中修改 DNS"))
-                }
-            }
-
-            Spacer(Modifier.height(Dimens.ItemSpacing))
-
-            SectionCard(title = t("内核")) {
-                Spacer(Modifier.height(Dimens.SmallSpacing))
-                StatusRow(title = t("运行状态"), value = kernelStateLabel(state.kernelState))
-                StatusRow(title = t("mihomo 版本"), value = state.kernelVersion.ifEmpty { t("未运行") })
-                StatusRow(title = t("当前配置"), value = state.profileName ?: t("未选择"))
-                Text(
-                    text = t("日志级别"),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(top = Dimens.SmallSpacing)
-                )
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
-                ) {
-                    LogLevels.forEach { (value, label) ->
-                        FilterChip(
-                            selected = state.logLevel == value,
-                            onClick = { onLogLevelChange(value) },
-                            label = { Text(t(label)) }
-                        )
-                    }
-                }
-                Text(
-                    text = t("内核随应用版本发布，更新应用即更新内核。"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(Dimens.SmallSpacing))
-                ActionRow(
-                    title = t("重启内核"),
-                    enabled = state.kernelState == VpnState.Connected && !state.busy,
-                    busy = state.busy,
-                    onClick = onRestartKernel
-                )
-            }
-
-            Spacer(Modifier.height(Dimens.ItemSpacing))
-
-            SectionCard(title = t("高级")) {
-                Spacer(Modifier.height(Dimens.SmallSpacing))
-                StatusRow(title = t("规则列表"), value = t("查看"), onClick = onNavigateRules)
-                ActionRow(
-                    title = t("更新 GeoIP / GeoSite"),
-                    enabled = state.kernelState == VpnState.Connected && !state.busy,
-                    busy = state.busy,
-                    onClick = onUpdateGeo
-                )
-                ActionRow(
-                    title = t("清空 Fake-IP 缓存"),
-                    enabled = state.kernelState == VpnState.Connected && !state.busy,
-                    busy = false,
-                    onClick = onFlushFakeIp
-                )
-                ActionRow(
-                    title = t("清空 DNS 缓存"),
-                    enabled = state.kernelState == VpnState.Connected && !state.busy,
-                    busy = false,
-                    onClick = onFlushDns
-                )
-                Spacer(Modifier.height(Dimens.SmallSpacing))
-                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
-                    FilledTonalButton(
-                        onClick = { exportLauncher.launch("hoplink-backup.json") },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.filledTonalButtonColors()
-                    ) { Text(t("导出备份")) }
-                    FilledTonalButton(
-                        onClick = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.filledTonalButtonColors()
-                    ) { Text(t("恢复备份")) }
-                }
-            }
-
-            Spacer(Modifier.height(Dimens.SectionSpacing))
+        val contentModifier = Modifier.padding(padding)
+        if (section == null) {
+            SettingsHub(
+                state = state,
+                onOpenSection = onOpenSection,
+                modifier = contentModifier
+            )
+        } else {
+            SettingsDetail(
+                section = section,
+                state = state,
+                onBack = onBack,
+                onThemeChange = onThemeChange,
+                onLanguageChange = onLanguageChange,
+                onAutoStartChange = onAutoStartChange,
+                onAllowLanChange = onAllowLanChange,
+                onIpv6Change = onIpv6Change,
+                onBypassPrivateChange = onBypassPrivateChange,
+                onDnsHijackChange = onDnsHijackChange,
+                onAllowBypassChange = onAllowBypassChange,
+                onTunStackChange = onTunStackChange,
+                onUpdateIntervalChange = onUpdateIntervalChange,
+                onLogLevelChange = onLogLevelChange,
+                onSplitTunnelClick = onSplitTunnelClick,
+                onRestartKernel = onRestartKernel,
+                onUpdateGeo = onUpdateGeo,
+                onFlushFakeIp = onFlushFakeIp,
+                onFlushDns = onFlushDns,
+                onExportBackup = onExportBackup,
+                onImportBackup = onImportBackup,
+                onNavigateRules = onNavigateRules,
+                onOpenEditor = onOpenEditor,
+                modifier = contentModifier
+            )
         }
     }
 }
+
+@Composable
+private fun SettingsHub(
+    state: SettingsUiState,
+    onOpenSection: (SettingsSection) -> Unit,
+    modifier: Modifier
+) {
+    ScreenScaffold(title = t("设置"), modifier = modifier) {
+        Spacer(Modifier.height(Dimens.ItemSpacing))
+        SectionCard(title = t("常规")) {
+            Spacer(Modifier.height(Dimens.SmallSpacing))
+            HubRow(
+                title = t(SettingsSection.Appearance.title),
+                summary = "${t(themeLabel(state.themeMode))} · ${t(languageLabel(state.language))}",
+                onClick = { onOpenSection(SettingsSection.Appearance) }
+            )
+            DividerRow()
+            HubRow(
+                title = t(SettingsSection.Network.title),
+                summary = t("开机自启、VPN、DNS 与应用分流"),
+                onClick = { onOpenSection(SettingsSection.Network) }
+            )
+            DividerRow()
+            HubRow(
+                title = t(SettingsSection.Subscriptions.title),
+                summary = if (state.updateIntervalHours == 0) {
+                    t("自动更新已关闭")
+                } else {
+                    t("每 %d 小时自动更新", state.updateIntervalHours)
+                },
+                onClick = { onOpenSection(SettingsSection.Subscriptions) }
+            )
+            DividerRow()
+            HubRow(
+                title = t(SettingsSection.Dns.title),
+                summary = state.dns?.nameservers?.firstOrNull() ?: t("未定义 DNS"),
+                onClick = { onOpenSection(SettingsSection.Dns) }
+            )
+            DividerRow()
+            HubRow(
+                title = t(SettingsSection.Kernel.title),
+                summary = state.kernelVersion.ifEmpty { t("未运行") },
+                onClick = { onOpenSection(SettingsSection.Kernel) }
+            )
+            DividerRow()
+            HubRow(
+                title = t(SettingsSection.Advanced.title),
+                summary = t("规则、Geo 数据、缓存与备份"),
+                onClick = { onOpenSection(SettingsSection.Advanced) }
+            )
+        }
+        Spacer(Modifier.height(Dimens.SectionSpacing))
+    }
+}
+
+@Composable
+private fun SettingsDetail(
+    section: SettingsSection,
+    state: SettingsUiState,
+    onBack: () -> Unit,
+    onThemeChange: (String) -> Unit,
+    onLanguageChange: (String) -> Unit,
+    onAutoStartChange: (Boolean) -> Unit,
+    onAllowLanChange: (Boolean) -> Unit,
+    onIpv6Change: (Boolean) -> Unit,
+    onBypassPrivateChange: (Boolean) -> Unit,
+    onDnsHijackChange: (Boolean) -> Unit,
+    onAllowBypassChange: (Boolean) -> Unit,
+    onTunStackChange: (String) -> Unit,
+    onUpdateIntervalChange: (Int) -> Unit,
+    onLogLevelChange: (String) -> Unit,
+    onSplitTunnelClick: () -> Unit,
+    onRestartKernel: () -> Unit,
+    onUpdateGeo: () -> Unit,
+    onFlushFakeIp: () -> Unit,
+    onFlushDns: () -> Unit,
+    onExportBackup: (Uri) -> Unit,
+    onImportBackup: (Uri) -> Unit,
+    onNavigateRules: () -> Unit,
+    onOpenEditor: (String) -> Unit,
+    modifier: Modifier
+) {
+    ScreenScaffold(
+        title = t(section.title),
+        modifier = modifier,
+        actions = {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = t("返回"),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+    ) {
+        Spacer(Modifier.height(Dimens.ItemSpacing))
+        when (section) {
+            SettingsSection.Appearance -> AppearanceSection(
+                state = state,
+                onThemeChange = onThemeChange,
+                onLanguageChange = onLanguageChange
+            )
+            SettingsSection.Network -> NetworkSection(
+                state = state,
+                onAutoStartChange = onAutoStartChange,
+                onAllowLanChange = onAllowLanChange,
+                onIpv6Change = onIpv6Change,
+                onBypassPrivateChange = onBypassPrivateChange,
+                onDnsHijackChange = onDnsHijackChange,
+                onAllowBypassChange = onAllowBypassChange,
+                onTunStackChange = onTunStackChange,
+                onSplitTunnelClick = onSplitTunnelClick
+            )
+            SettingsSection.Subscriptions -> SubscriptionSection(
+                state = state,
+                onUpdateIntervalChange = onUpdateIntervalChange
+            )
+            SettingsSection.Dns -> DnsSection(state = state, onOpenEditor = onOpenEditor)
+            SettingsSection.Kernel -> KernelSection(
+                state = state,
+                onLogLevelChange = onLogLevelChange,
+                onRestartKernel = onRestartKernel
+            )
+            SettingsSection.Advanced -> AdvancedSection(
+                state = state,
+                onNavigateRules = onNavigateRules,
+                onUpdateGeo = onUpdateGeo,
+                onFlushFakeIp = onFlushFakeIp,
+                onFlushDns = onFlushDns,
+                onExportBackup = onExportBackup,
+                onImportBackup = onImportBackup
+            )
+        }
+        Spacer(Modifier.height(Dimens.SectionSpacing))
+    }
+}
+
+@Composable
+private fun AppearanceSection(
+    state: SettingsUiState,
+    onThemeChange: (String) -> Unit,
+    onLanguageChange: (String) -> Unit
+) {
+    val context = LocalContext.current
+    SectionCard(title = t("外观")) {
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+        ) {
+            ThemeOptions.forEach { (value, label) ->
+                FilterChip(
+                    selected = state.themeMode == value,
+                    onClick = { onThemeChange(value) },
+                    label = { Text(t(label)) }
+                )
+            }
+        }
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Text(
+            text = t("语言"),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+        ) {
+            LanguageOptions.forEach { (value, label) ->
+                FilterChip(
+                    selected = state.language == value,
+                    onClick = { onLanguageChange(value) },
+                    label = { Text(t(label)) }
+                )
+            }
+        }
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        StatusRow(
+            title = t("通知"),
+            value = if (state.notificationsGranted) t("已授权") else t("未授权"),
+            valueColor = if (state.notificationsGranted) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.error
+            },
+            onClick = {
+                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                runCatching { context.startActivity(intent) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun NetworkSection(
+    state: SettingsUiState,
+    onAutoStartChange: (Boolean) -> Unit,
+    onAllowLanChange: (Boolean) -> Unit,
+    onIpv6Change: (Boolean) -> Unit,
+    onBypassPrivateChange: (Boolean) -> Unit,
+    onDnsHijackChange: (Boolean) -> Unit,
+    onAllowBypassChange: (Boolean) -> Unit,
+    onTunStackChange: (String) -> Unit,
+    onSplitTunnelClick: () -> Unit
+) {
+    SectionCard(title = t("启动")) {
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        SwitchRow(
+            title = t("开机自动连接"),
+            subtitle = if (state.vpnPermissionPending) {
+                t("尚未授予 VPN 权限，开机后不会连接")
+            } else {
+                t("设备启动后自动恢复上次的配置")
+            },
+            checked = state.autoStart,
+            onChange = onAutoStartChange
+        )
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    SectionCard(title = "VPN") {
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        SwitchRow(
+            title = t("允许局域网连接"),
+            subtitle = t("允许同一网络内的设备使用本机代理端口"),
+            checked = state.allowLan,
+            onChange = onAllowLanChange
+        )
+        SwitchRow(
+            title = t("启用 IPv6"),
+            subtitle = t("为 TUN 分配 IPv6 地址并接管 IPv6 流量；地址变更在下次连接时生效"),
+            checked = state.ipv6,
+            onChange = onIpv6Change
+        )
+        SwitchRow(
+            title = t("旁路私有网络"),
+            subtitle = t("局域网、回环与链路本地地址不经过 VPN"),
+            checked = state.bypassPrivateNetwork,
+            onChange = onBypassPrivateChange
+        )
+        SwitchRow(
+            title = t("DNS 劫持"),
+            subtitle = t("把发往任意服务器的 DNS 查询重定向到 mihomo；关闭后仅虚拟 DNS 地址生效"),
+            checked = state.dnsHijacking,
+            onChange = onDnsHijackChange
+        )
+        SwitchRow(
+            title = t("允许绕过 VPN"),
+            subtitle = t("允许其他应用不使用 VPN 直接联网"),
+            checked = state.allowBypass,
+            onChange = onAllowBypassChange
+        )
+        Text(
+            text = t("TUN 栈"),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+        ) {
+            TunStackOptions.forEach { (value, label) ->
+                FilterChip(
+                    selected = state.tunStack == value,
+                    onClick = { onTunStackChange(value) },
+                    label = { Text(t(label)) }
+                )
+            }
+        }
+        Text(
+            text = t("旁路私有网络、DNS 劫持、允许绕过 VPN、TUN 栈与 IPv6 在下次连接时生效。"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        StatusRow(
+            title = t("应用分流"),
+            value = splitTunnelLabel(state),
+            onClick = onSplitTunnelClick
+        )
+        Text(
+            text = t("应用分流在下次连接时生效。"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        StatusRow(
+            title = t("VPN 授权"),
+            value = if (state.vpnPermissionPending) t("未授权") else t("已授权"),
+            valueColor = if (state.vpnPermissionPending) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.primary
+            }
+        )
+    }
+}
+
+@Composable
+private fun SubscriptionSection(
+    state: SettingsUiState,
+    onUpdateIntervalChange: (Int) -> Unit
+) {
+    SectionCard(title = t("自动更新")) {
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+        ) {
+            UpdateIntervalOptions.forEach { hours ->
+                FilterChip(
+                    selected = state.updateIntervalHours == hours,
+                    onClick = {
+                        if (state.updateIntervalHours != hours) {
+                            onUpdateIntervalChange(hours)
+                        }
+                    },
+                    label = {
+                        Text(if (hours == 0) t("关闭") else t("每 %d 小时", hours))
+                    }
+                )
+            }
+        }
+        Text(
+            text = t("定时刷新所有远程订阅；失败时保留原配置。"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun DnsSection(state: SettingsUiState, onOpenEditor: (String) -> Unit) {
+    SectionCard(title = "DNS") {
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        val dns = state.dns
+        if (dns == null) {
+            Text(
+                text = t("当前配置未定义 dns 段，内核使用直连解析"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            DnsRows(dns)
+        }
+        TextButton(
+            onClick = { state.profileId?.let(onOpenEditor) },
+            enabled = state.profileId != null
+        ) {
+            Text(t("在 YAML 编辑器中修改 DNS"))
+        }
+    }
+}
+
+@Composable
+private fun KernelSection(
+    state: SettingsUiState,
+    onLogLevelChange: (String) -> Unit,
+    onRestartKernel: () -> Unit
+) {
+    SectionCard(title = t("内核")) {
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        StatusRow(title = t("运行状态"), value = kernelStateLabel(state.kernelState))
+        StatusRow(title = t("mihomo 版本"), value = state.kernelVersion.ifEmpty { t("未运行") })
+        StatusRow(title = t("当前配置"), value = state.profileName ?: t("未选择"))
+        Text(
+            text = t("日志级别"),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = Dimens.SmallSpacing)
+        )
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+        ) {
+            LogLevels.forEach { (value, label) ->
+                FilterChip(
+                    selected = state.logLevel == value,
+                    onClick = { onLogLevelChange(value) },
+                    label = { Text(t(label)) }
+                )
+            }
+        }
+        Text(
+            text = t("内核随应用版本发布，更新应用即更新内核。"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        ActionRow(
+            title = t("重启内核"),
+            enabled = state.kernelState == VpnState.Connected && !state.busy,
+            busy = state.busy,
+            onClick = onRestartKernel
+        )
+    }
+}
+
+@Composable
+private fun AdvancedSection(
+    state: SettingsUiState,
+    onNavigateRules: () -> Unit,
+    onUpdateGeo: () -> Unit,
+    onFlushFakeIp: () -> Unit,
+    onFlushDns: () -> Unit,
+    onExportBackup: (Uri) -> Unit,
+    onImportBackup: (Uri) -> Unit
+) {
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri -> uri?.let(onExportBackup) }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> uri?.let(onImportBackup) }
+
+    SectionCard(title = t("高级")) {
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        StatusRow(title = t("规则列表"), value = t("查看"), onClick = onNavigateRules)
+        ActionRow(
+            title = t("更新 GeoIP / GeoSite"),
+            enabled = state.kernelState == VpnState.Connected && !state.busy,
+            busy = state.busy,
+            onClick = onUpdateGeo
+        )
+        ActionRow(
+            title = t("清空 Fake-IP 缓存"),
+            enabled = state.kernelState == VpnState.Connected && !state.busy,
+            busy = false,
+            onClick = onFlushFakeIp
+        )
+        ActionRow(
+            title = t("清空 DNS 缓存"),
+            enabled = state.kernelState == VpnState.Connected && !state.busy,
+            busy = false,
+            onClick = onFlushDns
+        )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
+            FilledTonalButton(
+                onClick = { exportLauncher.launch("hoplink-backup.json") },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.filledTonalButtonColors()
+            ) { Text(t("导出备份")) }
+            FilledTonalButton(
+                onClick = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.filledTonalButtonColors()
+            ) { Text(t("恢复备份")) }
+        }
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+}
+
+@Composable
+private fun HubRow(title: String, summary: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = Dimens.ItemSpacing),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = summary,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun DividerRow() {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+}
+
+private fun themeLabel(mode: String): String =
+    ThemeOptions.firstOrNull { it.first == mode }?.second ?: "跟随系统"
+
+private fun languageLabel(tag: String): String =
+    LanguageOptions.firstOrNull { it.first == tag }?.second ?: "跟随系统"
 
 @Composable
 private fun DnsRows(dns: DnsSummary) {

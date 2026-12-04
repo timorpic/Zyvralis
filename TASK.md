@@ -2,8 +2,8 @@
 
 ## Current task
 
-- **Task**: CMFA 功能对齐批次 3：`clash://` 链接导入与 START/STOP/TOGGLE 外部控制。
-- **Status**: 代码与审阅完成，等待 Actions 构建验证（真机验收待外部设备）。
+- **Task**: CMFA 功能对齐批次 4：订阅自动更新周期；设置页拆分为入口页与分区页。
+- **Status**: 代码完成，等待审阅与 Actions 构建验证（真机验收待外部设备）。
 - **Git branch**: `main`，远端 `https://github.com/timorpic/hopLink.git`。
 - **Goal and acceptance criteria**:
   - GitHub Actions 用 gomobile 构建 mihomo AAR，并由 app 模块消费。
@@ -54,7 +54,8 @@
 
 - 功能对齐 CMFA（进行中）：批次 1 完成 TUN 栈、旁路私有网络、DNS 劫持、允许绕过 VPN（Release `v2026.12.7`，Actions `47330969201` 全绿）。
 - 功能对齐 CMFA 批次 2：每配置 YAML 覆写（合并、校验、保存回滚）、创建副本、剪贴板导入、备份包含覆写；Release `v2026.12.8`，Actions `47333965902` 全绿。
-- 功能对齐 CMFA 批次 3：`clash://`/`clashmeta://`/`hoplink://` 安装链接、START/STOP/TOGGLE 外部控制、VPN 授权结果续接；后续批次：自定义订阅更新周期、代理提供者页、动态通知。
+- 功能对齐 CMFA 批次 3：`clash://`/`clashmeta://`/`hoplink://` 安装链接、START/STOP/TOGGLE 外部控制、VPN 授权结果续接；Release `v2026.12.9`，Actions `47336147869` 全绿。
+- 功能对齐 CMFA 批次 4：订阅自动更新周期（关闭/3/6/12/24 小时，WorkManager 周期任务随设置重建）；后续批次：代理与规则提供者页、动态通知、系统代理。
 
 ## Pending
 

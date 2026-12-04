@@ -74,6 +74,7 @@ class SettingsStore @Inject constructor(
     val dnsHijacking: Flow<Boolean> = dataStore.data.map { it[KEY_DNS_HIJACK] ?: true }
     val allowBypass: Flow<Boolean> = dataStore.data.map { it[KEY_ALLOW_BYPASS] ?: true }
     val tunStack: Flow<String> = dataStore.data.map { it[KEY_TUN_STACK] ?: TunStack.Gvisor }
+    val updateIntervalHours: Flow<Int> = dataStore.data.map { it[KEY_UPDATE_INTERVAL] ?: 6 }
 
     suspend fun setSelectedProfile(id: String?) {
         dataStore.edit { prefs ->
@@ -141,6 +142,10 @@ class SettingsStore @Inject constructor(
         dataStore.edit { it[KEY_TUN_STACK] = stack }
     }
 
+    suspend fun setUpdateInterval(hours: Int) {
+        dataStore.edit { it[KEY_UPDATE_INTERVAL] = hours }
+    }
+
     /** Returns the controller secret, generating and persisting one on first use. */
     suspend fun ensureControllerSecret(): String {
         val existing = dataStore.data.first()[KEY_CONTROLLER_SECRET]
@@ -183,5 +188,6 @@ class SettingsStore @Inject constructor(
         val KEY_DNS_HIJACK = booleanPreferencesKey("dns_hijacking")
         val KEY_ALLOW_BYPASS = booleanPreferencesKey("allow_bypass")
         val KEY_TUN_STACK = stringPreferencesKey("tun_stack")
+        val KEY_UPDATE_INTERVAL = intPreferencesKey("update_interval_hours")
     }
 }

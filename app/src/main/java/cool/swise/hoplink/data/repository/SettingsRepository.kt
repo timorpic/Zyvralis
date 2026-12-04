@@ -11,6 +11,7 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.data.settings.SplitTunnelMode
+import cool.swise.hoplink.data.worker.SubscriptionScheduler
 import cool.swise.hoplink.mihomo.MihomoApiClient
 import cool.swise.hoplink.service.ProxyVpnService
 import cool.swise.hoplink.service.VpnState
@@ -75,6 +76,12 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setTunStack(stack: String) {
         settings.setTunStack(stack)
+    }
+
+    /** Reschedules the periodic subscription refresh; 0 disables it. */
+    suspend fun setUpdateInterval(hours: Int) {
+        settings.setUpdateInterval(hours)
+        SubscriptionScheduler.apply(context, hours, reset = true)
     }
 
     suspend fun setLogLevel(level: String): Result<Unit> = runCatching {

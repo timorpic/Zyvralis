@@ -56,6 +56,7 @@ import cool.swise.hoplink.ui.feature.editor.YamlEditorViewModel
 import cool.swise.hoplink.ui.feature.rules.RulesScreen
 import cool.swise.hoplink.ui.feature.rules.RulesViewModel
 import cool.swise.hoplink.ui.feature.settings.SettingsScreen
+import cool.swise.hoplink.ui.feature.settings.SettingsSection
 import cool.swise.hoplink.ui.feature.settings.SettingsViewModel
 import cool.swise.hoplink.ui.feature.settings.SplitTunnelScreen
 import cool.swise.hoplink.ui.feature.settings.SplitTunnelViewModel
@@ -65,6 +66,8 @@ private const val RULES_ROUTE = "rules"
 private const val SPLIT_TUNNEL_ROUTE = "split-tunnel"
 private const val EDITOR_ROUTE = "editor"
 private const val EDITOR_ARG = "profileId"
+private const val SETTINGS_SECTION_ROUTE = "settings-section"
+private const val SETTINGS_SECTION_ARG = "section"
 
 private const val EDITOR_OVERRIDE_ARG = "override"
 
@@ -97,11 +100,20 @@ fun HopLinkNavHost(
                     .exclude(WindowInsets.ime)
             ) {
                 RootDestination.entries.forEach { destination ->
-                    val selected = currentRoute == destination.route
+                    // Settings sub-pages keep the Settings tab selected.
+                    val inSettings = destination == RootDestination.Settings &&
+                        currentRoute?.startsWith(SETTINGS_SECTION_ROUTE) == true
+                    val selected = currentRoute == destination.route || inSettings
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
-                            if (!selected) {
+                            if (inSettings) {
+                                // Return to the settings hub instead of doing nothing.
+                                navController.popBackStack(
+                                    RootDestination.Settings.route,
+                                    inclusive = false
+                                )
+                            } else if (!selected) {
                                 navController.navigate(destination.route) {
                                     popUpTo(navController.graph.findStartDestination().id) {
                                         saveState = true
@@ -313,34 +325,58 @@ fun HopLinkNavHost(
                 )
             }
             composable(RootDestination.Settings.route) {
-                val viewModel: SettingsViewModel = hiltViewModel()
-                val state by viewModel.uiState.collectAsStateWithLifecycle()
-                SettingsScreen(
-                    state = state,
-                    onThemeChange = viewModel::setThemeMode,
-                    onLanguageChange = viewModel::setLanguage,
-                    onAutoStartChange = viewModel::setAutoStart,
-                    onAllowLanChange = viewModel::setAllowLan,
-                    onIpv6Change = viewModel::setIpv6,
-                    onBypassPrivateChange = viewModel::setBypassPrivateNetwork,
-                    onDnsHijackChange = viewModel::setDnsHijacking,
-                    onAllowBypassChange = viewModel::setAllowBypass,
-                    onTunStackChange = viewModel::setTunStack,
-                    onLogLevelChange = viewModel::setLogLevel,
-                    onSplitTunnelClick = { navController.navigate(SPLIT_TUNNEL_ROUTE) },
-                    onRestartKernel = viewModel::restartKernel,
-                    onUpdateGeo = viewModel::updateGeo,
-                    onFlushFakeIp = viewModel::flushFakeIp,
-                    onFlushDns = viewModel::flushDns,
-                    onExportBackup = viewModel::exportBackup,
-                    onImportBackup = viewModel::importBackup,
-                    onNavigateRules = { navController.navigate(RULES_ROUTE) },
-                    onOpenEditor = { id -> navController.navigate(editorRoute(id)) },
-                    onRefreshEnvironment = viewModel::refreshEnvironment,
-                    onMessageShown = viewModel::consumeMessage
+                SettingsDestination(navController = navController, section = null)
+            }
+            composable(
+                route = "$SETTINGS_SECTION_ROUTE/{$SETTINGS_SECTION_ARG}",
+                arguments = listOf(navArgument(SETTINGS_SECTION_ARG) { type = NavType.StringType })
+            ) { entry ->
+                SettingsDestination(
+                    navController = navController,
+                    section = SettingsSection.fromKey(
+                        entry.arguments?.getString(SETTINGS_SECTION_ARG)
+                    )
                 )
             }
         }
         }
     }
+}
+
+@Composable
+private fun SettingsDestination(navController: NavHostController, section: SettingsSection?) {
+    val viewModel: SettingsViewModel = hiltViewModel()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    SettingsScreen(
+        state = state,
+        section = section,
+        onOpenSection = { value ->
+            navController.navigate("$SETTINGS_SECTION_ROUTE/${value.key}") {
+                launchSingleTop = true
+            }
+        },
+        onBack = { navController.popBackStack() },
+        onThemeChange = viewModel::setThemeMode,
+        onLanguageChange = viewModel::setLanguage,
+        onAutoStartChange = viewModel::setAutoStart,
+        onAllowLanChange = viewModel::setAllowLan,
+        onIpv6Change = viewModel::setIpv6,
+        onBypassPrivateChange = viewModel::setBypassPrivateNetwork,
+        onDnsHijackChange = viewModel::setDnsHijacking,
+        onAllowBypassChange = viewModel::setAllowBypass,
+        onTunStackChange = viewModel::setTunStack,
+        onUpdateIntervalChange = viewModel::setUpdateInterval,
+        onLogLevelChange = viewModel::setLogLevel,
+        onSplitTunnelClick = { navController.navigate(SPLIT_TUNNEL_ROUTE) },
+        onRestartKernel = viewModel::restartKernel,
+        onUpdateGeo = viewModel::updateGeo,
+        onFlushFakeIp = viewModel::flushFakeIp,
+        onFlushDns = viewModel::flushDns,
+        onExportBackup = viewModel::exportBackup,
+        onImportBackup = viewModel::importBackup,
+        onNavigateRules = { navController.navigate(RULES_ROUTE) },
+        onOpenEditor = { id -> navController.navigate(editorRoute(id)) },
+        onRefreshEnvironment = viewModel::refreshEnvironment,
+        onMessageShown = viewModel::consumeMessage
+    )
 }

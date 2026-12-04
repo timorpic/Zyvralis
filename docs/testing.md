@@ -46,6 +46,7 @@
 | 剪贴板导入 | 复制订阅地址或 YAML 后从弹窗导入 | URL 走订阅导入，YAML 直接落盘并校验 |
 | 深度链接 | 浏览器打开 `clash://install-config?url=<编码后的地址>` | 应用打开并导入该订阅，Toast 显示结果 |
 | 外部控制 | `am start -a cool.swise.hoplink.action.TOGGLE -n cool.swise.hoplink/.ui.MainActivity` | 已连接则断开，未连接则请求授权后连接 |
+| 更新周期 | 改为 3 小时后查看 WorkManager | 周期任务按新间隔调度；选择关闭后任务移除 |
 
 ## 规则与设置
 
