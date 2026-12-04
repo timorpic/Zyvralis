@@ -1,9 +1,9 @@
 package cool.swise.hoplink.mihomo
 
 import android.util.Log
-import cool.swise.hoplink.bridge.Callbacks
-import cool.swise.hoplink.bridge.Core
-import cool.swise.hoplink.bridge.LogSink
+import cool.swise.hoplink.bridge.core.Callbacks
+import cool.swise.hoplink.bridge.core.Core
+import cool.swise.hoplink.bridge.core.LogSink
 
 /**
  * Owns the in-process mihomo core.
