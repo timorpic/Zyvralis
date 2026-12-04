@@ -35,9 +35,11 @@ class ProfileRepository @Inject constructor(
     private val revision = MutableStateFlow(0)
 
     val items: Flow<List<ProfileItem>> = combine(settings.selectedProfileId, revision) { selectedId, _ ->
-        configManager.listProfiles()
-            .sortedByDescending { it.updatedAt }
-            .map { ProfileItem(it, it.id == selectedId) }
+        runCatching {
+            configManager.listProfiles()
+                .sortedByDescending { it.updatedAt }
+                .map { ProfileItem(it, it.id == selectedId) }
+        }.getOrElse { emptyList() }
     }
 
     suspend fun importUrl(name: String, url: String): Result<Profile> = runCatching {
@@ -121,12 +123,19 @@ class ProfileRepository @Inject constructor(
             bump()
             throw e
         }
-        bump()
+
         if (updated.id == settings.selectedProfileId.first() &&
             ProxyVpnService.state.value == VpnState.Connected
         ) {
-            proxyRepository.reloadProfile()
+            val reload = proxyRepository.reloadProfile()
+            if (reload.isFailure) {
+                configManager.restoreBackup(updated)
+                configManager.markProfileError(updated, "新配置无法应用，已恢复备份")
+                bump()
+                error(reload.exceptionOrNull()?.message ?: "新配置无法应用")
+            }
         }
+        bump()
     }
 
     suspend fun delete(profile: Profile): Result<Unit> = runCatching {
@@ -156,7 +165,8 @@ class ProfileRepository @Inject constructor(
             controllerPort = settings.ensureControllerPort(),
             controllerSecret = settings.ensureControllerSecret(),
             allowLan = settings.allowLan.first(),
-            ipv6 = settings.ipv6Enabled.first()
+            ipv6 = settings.ipv6Enabled.first(),
+            runtimeFile = configManager.validationRuntimeFile(profile.id)
         ).getOrThrow()
         MihomoCore.validateConfig(runtime.absolutePath)?.let { error(it) }
     }

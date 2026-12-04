@@ -48,10 +48,14 @@ class MihomoConfigManager(private val context: Context) {
         get() = context.filesDir.resolve("runtime").apply { mkdirs() }
 
     fun listProfiles(): List<Profile> {
-        if (!indexFile.exists()) return emptyList()
-        return runCatching {
-            json.decodeFromString(ListSerializer, indexFile.readText())
-        }.getOrElse { emptyList() }
+        synchronized(LOCK) {
+            if (!indexFile.exists()) return emptyList()
+            return try {
+                json.decodeFromString(ListSerializer, indexFile.readText())
+            } catch (e: Exception) {
+                throw IllegalStateException("配置索引损坏，请重新导入配置", e)
+            }
+        }
     }
 
     /**
@@ -60,27 +64,36 @@ class MihomoConfigManager(private val context: Context) {
      * replaced or removed once imports land.
      */
     fun ensureBootstrapProfile(): Profile {
-        val existing = listProfiles()
-        if (existing.isNotEmpty()) return existing.first()
+        synchronized(LOCK) {
+            val existing = listProfiles()
+            if (existing.isNotEmpty()) return existing.first()
 
-        val id = "bootstrap-direct"
-        val file = profilesDir.resolve("$id.yaml")
-        if (!file.exists()) file.writeText(BOOTSTRAP_CONFIG)
+            val id = "bootstrap-direct"
+            val file = profilesDir.resolve("$id.yaml")
+            if (!file.exists()) file.writeText(BOOTSTRAP_CONFIG)
 
-        val profile = Profile(
-            id = id,
-            name = "内置直连配置",
-            source = ProfileSource(ProfileSourceType.File, file.absolutePath),
-            updatedAt = System.currentTimeMillis(),
-            filePath = file.absolutePath
-        )
-        saveProfiles(listOf(profile))
-        return profile
+            val profile = Profile(
+                id = id,
+                name = "内置直连配置",
+                source = ProfileSource(ProfileSourceType.File, file.absolutePath),
+                updatedAt = System.currentTimeMillis(),
+                filePath = file.absolutePath
+            )
+            saveProfiles(listOf(profile))
+            return profile
+        }
     }
 
     fun saveProfiles(profiles: List<Profile>) {
-        indexFile.parentFile?.mkdirs()
-        indexFile.writeText(json.encodeToString(ListSerializer, profiles))
+        synchronized(LOCK) {
+            indexFile.parentFile?.mkdirs()
+            val temp = File(indexFile.parentFile, "index.json.tmp")
+            temp.writeText(json.encodeToString(ListSerializer, profiles))
+            if (!temp.renameTo(indexFile)) {
+                temp.copyTo(indexFile, overwrite = true)
+                temp.delete()
+            }
+        }
     }
 
     /** Writes imported YAML after validating it, returning the stored profile. */
@@ -90,65 +103,92 @@ class MihomoConfigManager(private val context: Context) {
         content: String,
         existing: List<Profile>
     ): Result<Profile> {
-        val error = validateYaml(content)
-        if (error != null) return Result.failure(IllegalArgumentException(error))
+        synchronized(LOCK) {
+            val error = validateYaml(content)
+            if (error != null) return Result.failure(IllegalArgumentException(error))
 
-        val id = UUID.randomUUID().toString()
-        val file = profilesDir.resolve("$id.yaml")
-        file.writeText(content)
+            val id = UUID.randomUUID().toString()
+            val file = profilesDir.resolve("$id.yaml")
+            file.writeText(content)
 
-        val profile = Profile(
-            id = id,
-            name = name.ifBlank { source.location.substringAfterLast('/').ifBlank { "配置" } },
-            source = source,
-            updatedAt = System.currentTimeMillis(),
-            filePath = file.absolutePath
-        )
-        saveProfiles(existing + profile)
-        return Result.success(profile)
+            val profile = Profile(
+                id = id,
+                name = name.ifBlank { source.location.substringAfterLast('/').ifBlank { "配置" } },
+                source = source,
+                updatedAt = System.currentTimeMillis(),
+                filePath = file.absolutePath
+            )
+            saveProfiles(existing + profile)
+            return Result.success(profile)
+        }
     }
 
     /** Replaces a profile's content only when the new content parses. */
     fun updateProfile(profile: Profile, content: String): Result<Profile> {
-        val error = validateYaml(content)
-        if (error != null) {
-            val failed = profile.copy(lastError = error)
-            saveProfiles(listProfiles().map { if (it.id == profile.id) failed else it })
-            return Result.failure(IllegalArgumentException(error))
-        }
+        synchronized(LOCK) {
+            val error = validateYaml(content)
+            if (error != null) {
+                val failed = profile.copy(lastError = error)
+                saveProfiles(listProfiles().map { if (it.id == profile.id) failed else it })
+                return Result.failure(IllegalArgumentException(error))
+            }
 
-        val file = File(profile.filePath)
-        val backup = file.resolveSibling("${file.name}.bak")
-        val temp = file.resolveSibling("${file.name}.tmp")
-        temp.writeText(content)
-        if (file.exists()) file.copyTo(backup, overwrite = true)
-        if (!temp.renameTo(file)) {
-            temp.copyTo(file, overwrite = true)
-            temp.delete()
-        }
+            val file = File(profile.filePath)
+            val backup = file.resolveSibling("${file.name}.bak")
+            val temp = file.resolveSibling("${file.name}.tmp")
+            temp.writeText(content)
+            if (file.exists()) file.copyTo(backup, overwrite = true)
+            if (!temp.renameTo(file)) {
+                temp.copyTo(file, overwrite = true)
+                temp.delete()
+            }
 
-        val updated = profile.copy(updatedAt = System.currentTimeMillis(), lastError = null)
-        saveProfiles(listProfiles().map { if (it.id == profile.id) updated else it })
-        return Result.success(updated)
+            val updated = profile.copy(updatedAt = System.currentTimeMillis(), lastError = null)
+            saveProfiles(listProfiles().map { if (it.id == profile.id) updated else it })
+            return Result.success(updated)
+        }
     }
 
     fun readProfileContent(profile: Profile): String? =
         runCatching { File(profile.filePath).readText() }.getOrNull()
 
     fun markProfileError(profile: Profile, message: String) {
-        saveProfiles(listProfiles().map { if (it.id == profile.id) it.copy(lastError = message) else it })
+        synchronized(LOCK) {
+            saveProfiles(listProfiles().map { if (it.id == profile.id) it.copy(lastError = message) else it })
+        }
+    }
+
+    /** Restores the previous file after the core rejects an update. */
+    fun restoreBackup(profile: Profile): Boolean {
+        synchronized(LOCK) {
+            val file = File(profile.filePath)
+            val backup = file.resolveSibling("${file.name}.bak")
+            if (!backup.exists()) return false
+            return runCatching {
+                backup.copyTo(file, overwrite = true)
+                true
+            }.getOrDefault(false)
+        }
     }
 
     fun deleteProfile(profile: Profile) {
-        runCatching { File(profile.filePath).delete() }
-        saveProfiles(listProfiles().filterNot { it.id == profile.id })
+        synchronized(LOCK) {
+            runCatching { File(profile.filePath).delete() }
+            saveProfiles(listProfiles().filterNot { it.id == profile.id })
+        }
     }
 
     fun renameProfile(profile: Profile, newName: String): Profile {
-        val renamed = profile.copy(name = newName)
-        saveProfiles(listProfiles().map { if (it.id == profile.id) renamed else it })
-        return renamed
+        synchronized(LOCK) {
+            val renamed = profile.copy(name = newName)
+            saveProfiles(listProfiles().map { if (it.id == profile.id) renamed else it })
+            return renamed
+        }
     }
+
+    /** Separate runtime file used when validating a profile, so it never races the live one. */
+    fun validationRuntimeFile(profileId: String): File =
+        runtimeDir.resolve("validate-$profileId.yaml")
 
     /**
      * Produces the runtime YAML for [profile], adding the controller settings the
@@ -159,7 +199,8 @@ class MihomoConfigManager(private val context: Context) {
         controllerPort: Int,
         controllerSecret: String,
         allowLan: Boolean,
-        ipv6: Boolean
+        ipv6: Boolean,
+        runtimeFile: File = runtimeDir.resolve("runtime.yaml")
     ): Result<File> {
         val source = File(profile.filePath)
         if (!source.exists()) {
@@ -205,9 +246,14 @@ class MihomoConfigManager(private val context: Context) {
         dns["enable"] = true
         runtimeConfig["dns"] = dns
 
-        val runtime = runtimeDir.resolve("runtime.yaml")
-        runtime.writeText(Yaml().dump(runtimeConfig))
-        return Result.success(runtime)
+        runtimeFile.parentFile?.mkdirs()
+        val temp = runtimeFile.resolveSibling("${runtimeFile.name}.tmp")
+        temp.writeText(Yaml().dump(runtimeConfig))
+        if (!temp.renameTo(runtimeFile)) {
+            temp.copyTo(runtimeFile, overwrite = true)
+            temp.delete()
+        }
+        return Result.success(runtimeFile)
     }
 
     /** Returns null when the YAML parses, otherwise a readable error. */

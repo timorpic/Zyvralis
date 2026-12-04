@@ -45,7 +45,10 @@ class HomeViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            repository.ensureBootstrapProfile()
+            runCatching { repository.ensureBootstrapProfile() }
+                .onFailure { e ->
+                    _uiState.update { it.copy(message = e.message ?: "读取配置失败") }
+                }
             refreshNow()
         }
     }

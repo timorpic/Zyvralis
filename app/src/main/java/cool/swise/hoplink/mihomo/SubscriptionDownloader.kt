@@ -35,9 +35,18 @@ object SubscriptionDownloader {
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) error("订阅返回 ${response.code}")
             val body = response.body ?: error("订阅内容为空")
-            val bytes = body.source().readByteArray(MAX_BYTES + 1L)
-            if (bytes.size > MAX_BYTES) error("订阅文件超过 5 MB")
-            val text = bytes.toString(Charsets.UTF_8)
+            val stream = body.byteStream()
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(8 * 1024)
+            var total = 0
+            while (true) {
+                val read = stream.read(buffer)
+                if (read == -1) break
+                total += read
+                if (total > MAX_BYTES) error("订阅文件超过 5 MB")
+                out.write(buffer, 0, read)
+            }
+            val text = out.toString(Charsets.UTF_8.name())
             if (text.isBlank()) error("订阅内容为空")
             text
         }
