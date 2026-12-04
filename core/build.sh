@@ -8,7 +8,7 @@ mkdir -p "$OUT_DIR"
 
 export GO111MODULE=on
 
-export GOPROXY="${GOPROXY:-https://goproxy.cn,https://proxy.golang.org,direct}"
+export GOPROXY="${GOPROXY:-https://proxy.golang.org,direct}"
 
 go mod tidy
 # go.sum is generated here; the module graph is pinned by go.mod.
