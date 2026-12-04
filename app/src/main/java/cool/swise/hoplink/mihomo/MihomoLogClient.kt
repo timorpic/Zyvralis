@@ -36,8 +36,8 @@ class MihomoLogClient {
         onFrame: (type: String, payload: String) -> Unit,
         onClosed: () -> Unit
     ): WebSocket {
+        // OkHttp upgrades an http URL to a WebSocket; HttpUrl rejects "ws".
         val url = "http://127.0.0.1:$port/logs".toHttpUrl().newBuilder()
-            .scheme("ws")
             .addQueryParameter("level", level)
             .addQueryParameter("token", secret)
             .build()

@@ -54,6 +54,7 @@ import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.design.component.ScreenScaffold
 import cool.swise.hoplink.design.component.SectionCard
 import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.fluidClickable
 import cool.swise.hoplink.service.VpnState
 
 /** Secondary pages of the settings hub. */
@@ -710,7 +711,7 @@ private fun HubRow(title: String, summary: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .fluidClickable(onClick = onClick)
             .padding(vertical = Dimens.ItemSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -3,7 +3,11 @@ package cool.swise.hoplink.ui.feature.home
 import cool.swise.hoplink.mihomo.displayName
 import cool.swise.hoplink.i18n.t
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -69,6 +73,8 @@ import cool.swise.hoplink.data.repository.KernelSnapshot
 import cool.swise.hoplink.data.settings.SessionSummary
 import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.Motion
+import cool.swise.hoplink.design.theme.fluidClickable
 import cool.swise.hoplink.design.theme.successColor
 import cool.swise.hoplink.ui.common.formatBytes
 import cool.swise.hoplink.ui.common.formatRate
@@ -274,7 +280,7 @@ private fun StatusHero(state: HomeUiState, onToggle: () -> Unit) {
                             ),
                             CircleShape
                         )
-                        .clickable(enabled = !isBusy, onClick = onToggle),
+                        .fluidClickable(enabled = !isBusy, onClick = onToggle),
                     contentAlignment = Alignment.Center
                 ) {
                     if (isBusy) {
@@ -295,11 +301,19 @@ private fun StatusHero(state: HomeUiState, onToggle: () -> Unit) {
             }
         }
 
-        Text(
-            text = statusLabel,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground
-        )
+        AnimatedContent(
+            targetState = statusLabel,
+            transitionSpec = {
+                fadeIn(tween(Motion.MediumMs)) togetherWith fadeOut(tween(Motion.ShortMs))
+            },
+            label = "statusLabel"
+        ) { label ->
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
 
         Text(
             text = when {

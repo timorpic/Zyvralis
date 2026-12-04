@@ -65,7 +65,8 @@ class LogRepository @Inject constructor(
             while (active) {
                 val port = settings.ensureControllerPort()
                 val secret = settings.ensureControllerSecret()
-                streamOnce(port, secret, level)
+                // Any stream failure reconnects; it must never reach the scope.
+                runCatching { streamOnce(port, secret, level) }
                 if (active) delay(RECONNECT_DELAY_MS)
             }
         }

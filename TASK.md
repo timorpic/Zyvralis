@@ -2,8 +2,8 @@
 
 ## Current task
 
-- **Task**: 修复真机闪退：release 启动即退、日志页点击即退。
-- **Status**: 修复已提交，等待构建与真机复验。
+- **Task**: ColorOS 风格动效（按压回弹、页面转场、状态切换）与真机闪退修复。
+- **Status**: 代码完成，等待构建与真机复验。
 - **Git branch**: `main`，远端 `https://github.com/timorpic/hopLink.git`。
 - **Goal and acceptance criteria**:
   - GitHub Actions 用 gomobile 构建 mihomo AAR，并由 app 模块消费。

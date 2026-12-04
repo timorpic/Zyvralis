@@ -1,5 +1,10 @@
 package cool.swise.hoplink.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.WindowInsets
@@ -41,6 +46,7 @@ import androidx.navigation.navArgument
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
+import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.ui.feature.connections.ConnectionsScreen
 import cool.swise.hoplink.ui.feature.connections.ConnectionsViewModel
 import cool.swise.hoplink.ui.feature.home.HomeScreen
@@ -158,7 +164,18 @@ fun HopLinkNavHost(
             modifier = Modifier
                 .widthIn(max = 720.dp)
                 .fillMaxWidth()
-                .fillMaxHeight()
+                .fillMaxHeight(),
+            // Short, soft transitions: content never jumps into place.
+            enterTransition = {
+                fadeIn(tween(Motion.MediumMs)) +
+                    slideInHorizontally(tween(Motion.MediumMs)) { it / 16 }
+            },
+            exitTransition = { fadeOut(tween(Motion.ShortMs)) },
+            popEnterTransition = { fadeIn(tween(Motion.ShortMs)) },
+            popExitTransition = {
+                fadeOut(tween(Motion.ShortMs)) +
+                    slideOutHorizontally(tween(Motion.ShortMs)) { it / 16 }
+            }
         ) {
             composable(RootDestination.Home.route) {
                 val viewModel: HomeViewModel = hiltViewModel()
