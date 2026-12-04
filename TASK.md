@@ -37,6 +37,8 @@
 - Phase 7 审阅修复：首页恢复时无条件启动轮询并由循环在断开时退出；键盘弹出时底部导航栏不再叠加导航栏内边距；超过 2000 行时隐藏编辑器行号。
 - 构建 `cnb-hje-1k8vqsv8h`（commit `0507738`）全绿。
 - 构建 `cnb-1q8-1k8vre0tm`（commit `db1733b`）全绿。
+- Phase 7 交付补齐：连接列表解析应用包名并显示应用图标（无法解析时字母占位）；YAML 编辑器支持查找上/下一处并滚动定位、多行缩进；只读 API 请求网络错误重试一次；备份编解码与 YAML 校验抽为可测试函数。
+- Phase 7 测试补齐：新增 YAML 校验、备份编解码、编辑器缩进、连接筛选、格式化、订阅地址 6 个测试类。
 
 ## Pending
 
@@ -48,7 +50,7 @@
 - `app/src/main/java/cool/swise/hoplink/service/ProxyVpnService.kt`：VpnService 与 TUN。
 - `app/src/main/java/cool/swise/hoplink/mihomo/`：内核控制、API 客户端、配置管理。
 - `app/src/main/java/cool/swise/hoplink/data/repository/ProxyRepository.kt`：状态聚合。
-- 工作区无未提交变更；Phase 7 已提交（`db1733b`）。
+- 工作区包含交付补齐变更，待提交并触发 cnb 构建。
 
 ## Verification log
 

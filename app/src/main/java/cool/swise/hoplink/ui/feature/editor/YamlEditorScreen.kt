@@ -15,6 +15,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,7 +47,9 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cool.swise.hoplink.design.theme.BabyBluePalette
@@ -67,6 +71,8 @@ fun YamlEditorScreen(
     state: YamlEditorUiState,
     onTextChange: (String) -> Unit,
     onQueryChange: (String) -> Unit,
+    onNextMatch: () -> Unit,
+    onPreviousMatch: () -> Unit,
     onValidate: () -> Unit,
     onSave: () -> Unit,
     onRestoreBackup: () -> Unit,
@@ -76,11 +82,23 @@ fun YamlEditorScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var fieldValue by remember { mutableStateOf(TextFieldValue(state.text)) }
+    val scrollState = rememberScrollState()
+    val lineHeightPx = with(LocalDensity.current) { EditorTextStyle.lineHeight.toPx() }
 
     LaunchedEffect(state.text) {
         if (fieldValue.text != state.text) {
             fieldValue = TextFieldValue(state.text, TextFieldValue(state.text).selection)
         }
+    }
+
+    LaunchedEffect(state.navigationTick) {
+        if (state.navigationTick == 0) return@LaunchedEffect
+        val offset = state.matchOffsets.getOrNull(state.currentMatch) ?: return@LaunchedEffect
+        val length = state.query.trim().length
+        val end = (offset + length).coerceAtMost(fieldValue.text.length)
+        fieldValue = fieldValue.copy(selection = TextRange(offset, end))
+        val line = fieldValue.text.take(offset).count { it == '\n' }
+        scrollState.animateScrollTo((line * lineHeightPx).toInt())
     }
 
     LaunchedEffect(state.message) {
@@ -202,11 +220,29 @@ fun YamlEditorScreen(
                     shape = MaterialTheme.shapes.medium
                 )
                 Text(
-                    text = if (state.query.isBlank()) "" else "${state.matchCount} 处",
+                    text = if (state.matchCount == 0) {
+                        ""
+                    } else {
+                        "${state.currentMatch + 1} / ${state.matchCount}"
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = Dimens.SmallSpacing)
                 )
+                IconButton(onClick = onPreviousMatch, enabled = state.matchCount > 0) {
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardArrowUp,
+                        contentDescription = "上一处",
+                        tint = BabyBluePalette.Blue600
+                    )
+                }
+                IconButton(onClick = onNextMatch, enabled = state.matchCount > 0) {
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardArrowDown,
+                        contentDescription = "下一处",
+                        tint = BabyBluePalette.Blue600
+                    )
+                }
             }
 
             Row(
@@ -214,11 +250,11 @@ fun YamlEditorScreen(
                 horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
             ) {
                 TextButton(onClick = {
-                    fieldValue = indent(fieldValue)
+                    fieldValue = applyIndent(fieldValue)
                     onTextChange(fieldValue.text)
                 }) { Text("缩进") }
                 TextButton(onClick = {
-                    fieldValue = unindent(fieldValue)
+                    fieldValue = applyUnindent(fieldValue)
                     onTextChange(fieldValue.text)
                 }) { Text("取消缩进") }
             }
@@ -251,7 +287,7 @@ fun YamlEditorScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(scrollState)
                         .padding(horizontal = Dimens.SmallSpacing, vertical = Dimens.SmallSpacing)
                 ) {
                     LineNumbers(fieldValue.text)
@@ -293,43 +329,16 @@ private fun LineNumbers(text: String) {
     }
 }
 
-private fun indent(value: TextFieldValue): TextFieldValue {
-    val text = value.text
-    val start = value.selection.min
-    val end = value.selection.max
-    val lineStart = if (start == 0) 0 else text.lastIndexOf('\n', start - 1) + 1
-    val updated = text.substring(0, lineStart) + INDENT + text.substring(lineStart)
-    return TextFieldValue(
-        updated,
-        androidx.compose.ui.text.TextRange(
-            (start + INDENT.length).coerceAtMost(updated.length),
-            (end + INDENT.length).coerceAtMost(updated.length)
-        )
-    )
+private fun applyIndent(value: TextFieldValue): TextFieldValue {
+    val edit = indentLines(value.text, value.selection.start, value.selection.end)
+    return TextFieldValue(edit.text, TextRange(edit.selectionStart, edit.selectionEnd))
 }
 
-private fun unindent(value: TextFieldValue): TextFieldValue {
-    val text = value.text
-    val start = value.selection.min
-    val end = value.selection.max
-    val lineStart = if (start == 0) 0 else text.lastIndexOf('\n', start - 1) + 1
-    val remove = when {
-        text.startsWith(INDENT, lineStart) -> INDENT.length
-        text.startsWith(" ", lineStart) -> 1
-        else -> 0
-    }
-    if (remove == 0) return value
-    val updated = text.removeRange(lineStart, lineStart + remove)
-    return TextFieldValue(
-        updated,
-        androidx.compose.ui.text.TextRange(
-            (start - remove).coerceAtLeast(lineStart),
-            (end - remove).coerceAtLeast(lineStart)
-        )
-    )
+private fun applyUnindent(value: TextFieldValue): TextFieldValue {
+    val edit = unindentLines(value.text, value.selection.start, value.selection.end)
+    return TextFieldValue(edit.text, TextRange(edit.selectionStart, edit.selectionEnd))
 }
 
-private const val INDENT = "  "
 private const val MAX_LINE_NUMBERS = 2_000
 
 private class YamlHighlighter(

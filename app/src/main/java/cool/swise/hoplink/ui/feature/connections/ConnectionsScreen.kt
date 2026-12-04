@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.data.repository.ConnectionUi
 import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.ui.common.AppIcon
 import cool.swise.hoplink.ui.common.formatBytes
 import cool.swise.hoplink.ui.common.formatDateTime
 import cool.swise.hoplink.ui.common.formatDuration
@@ -248,13 +249,16 @@ private fun ConnectionRow(item: ConnectionUi, now: Long, onClick: () -> Unit) {
             .padding(vertical = Dimens.ItemSpacing)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            AppIcon(packageName = item.packageName, appName = item.appName)
             Text(
                 text = item.appName,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = Dimens.SmallSpacing)
             )
             Text(
                 text = formatDuration(item.startedAt, now),

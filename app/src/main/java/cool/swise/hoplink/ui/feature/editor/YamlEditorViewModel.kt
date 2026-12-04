@@ -24,12 +24,17 @@ data class YamlEditorUiState(
     val text: String = "",
     val dirty: Boolean = false,
     val query: String = "",
-    val matchCount: Int = 0,
+    val matchOffsets: List<Int> = emptyList(),
+    val currentMatch: Int = 0,
+    val navigationTick: Int = 0,
     val validating: Boolean = false,
     val saving: Boolean = false,
     val check: EditorCheck? = null,
     val message: String? = null
-)
+) {
+    val matchCount: Int
+        get() = matchOffsets.size
+}
 
 @HiltViewModel
 class YamlEditorViewModel @Inject constructor(
@@ -78,14 +83,44 @@ class YamlEditorViewModel @Inject constructor(
             it.copy(
                 text = value,
                 dirty = value != original,
-                matchCount = countMatches(value, it.query)
+                matchOffsets = findMatches(value, it.query),
+                currentMatch = 0,
+                navigationTick = 0
             )
         }
     }
 
     fun onQueryChange(value: String) {
         _uiState.update {
-            it.copy(query = value, matchCount = countMatches(it.text, value))
+            it.copy(
+                query = value,
+                matchOffsets = findMatches(it.text, value),
+                currentMatch = 0,
+                navigationTick = 0
+            )
+        }
+    }
+
+    fun nextMatch() {
+        val state = _uiState.value
+        if (state.matchOffsets.isEmpty()) return
+        _uiState.update {
+            // The first press selects the current match, later presses advance.
+            val next = if (it.navigationTick == 0) {
+                it.currentMatch
+            } else {
+                (it.currentMatch + 1) % it.matchOffsets.size
+            }
+            it.copy(currentMatch = next, navigationTick = it.navigationTick + 1)
+        }
+    }
+
+    fun previousMatch() {
+        val state = _uiState.value
+        if (state.matchOffsets.isEmpty()) return
+        _uiState.update {
+            val next = (it.currentMatch - 1 + it.matchOffsets.size) % it.matchOffsets.size
+            it.copy(currentMatch = next, navigationTick = it.navigationTick + 1)
         }
     }
 
@@ -170,15 +205,15 @@ class YamlEditorViewModel @Inject constructor(
         _uiState.update { it.copy(message = null) }
     }
 
-    private fun countMatches(text: String, query: String): Int {
+    private fun findMatches(text: String, query: String): List<Int> {
         val needle = query.trim()
-        if (needle.isEmpty()) return 0
-        var count = 0
+        if (needle.isEmpty()) return emptyList()
+        val result = mutableListOf<Int>()
         var index = text.indexOf(needle, ignoreCase = true)
         while (index >= 0) {
-            count++
+            result += index
             index = text.indexOf(needle, index + needle.length, ignoreCase = true)
         }
-        return count
+        return result
     }
 }

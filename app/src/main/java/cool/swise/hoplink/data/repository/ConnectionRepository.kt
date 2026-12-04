@@ -1,8 +1,10 @@
 package cool.swise.hoplink.data.repository
 
+import android.content.Context
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.mihomo.ConnectionEntry
 import cool.swise.hoplink.mihomo.MihomoApiClient
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -10,6 +12,7 @@ import javax.inject.Singleton
 data class ConnectionUi(
     val id: String,
     val appName: String,
+    val packageName: String?,
     val host: String,
     val destinationIp: String,
     val destinationPort: Int,
@@ -34,6 +37,7 @@ data class ConnectionUi(
 
 @Singleton
 class ConnectionRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val settings: SettingsStore,
     private val api: MihomoApiClient
 ) {
@@ -58,11 +62,12 @@ class ConnectionRepository @Inject constructor(
     }
 
     private fun ConnectionEntry.toUi(): ConnectionUi {
-        val process = metadata.processPath
+        val (packageName, appName) = resolveApp(metadata.processPath)
         val started = runCatching { Instant.parse(start).toEpochMilli() }.getOrDefault(0L)
         return ConnectionUi(
             id = id,
-            appName = process.substringAfterLast('/').ifBlank { "未知应用" },
+            appName = appName,
+            packageName = packageName,
             host = metadata.host,
             destinationIp = metadata.destinationIp,
             destinationPort = metadata.destinationPort,
@@ -75,5 +80,23 @@ class ConnectionRepository @Inject constructor(
             rulePayload = rulePayload,
             startedAt = started
         )
+    }
+
+    /**
+     * Android reports the process cmdline (usually the package name) for app
+     * traffic; resolve it to a user-facing label when the package is installed.
+     */
+    private fun resolveApp(processPath: String): Pair<String?, String> {
+        val candidate = processPath.substringBefore(':')
+        if (candidate.contains('.') && !candidate.contains('/') && candidate.isNotBlank()) {
+            val pm = context.packageManager
+            val info = runCatching { pm.getApplicationInfo(candidate, 0) }.getOrNull()
+            if (info != null) {
+                val label = runCatching { pm.getApplicationLabel(info).toString() }.getOrNull()
+                return candidate to (label ?: candidate)
+            }
+            return null to candidate
+        }
+        return null to processPath.substringAfterLast('/').ifBlank { "未知应用" }
     }
 }

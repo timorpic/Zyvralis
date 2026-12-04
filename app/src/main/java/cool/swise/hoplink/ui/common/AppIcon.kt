@@ -1,0 +1,77 @@
+package cool.swise.hoplink.ui.common
+
+import android.content.Context
+import android.util.LruCache
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
+import cool.swise.hoplink.design.theme.BabyBluePalette
+
+private const val ICON_SIZE_DP = 32
+
+private val iconCache = LruCache<String, ImageBitmap>(64)
+private val missingIcons = mutableSetOf<String>()
+
+/** App icon resolved from the package manager, with a letter fallback. */
+@Composable
+fun AppIcon(packageName: String?, appName: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val bitmap = remember(packageName) { packageName?.let { loadIcon(context, it) } }
+    val shape = RoundedCornerShape(8.dp)
+
+    if (bitmap != null) {
+        Image(
+            bitmap = bitmap,
+            contentDescription = null,
+            modifier = modifier
+                .size(ICON_SIZE_DP.dp)
+                .clip(shape)
+        )
+    } else {
+        Box(
+            modifier = modifier
+                .size(ICON_SIZE_DP.dp)
+                .clip(shape)
+                .background(BabyBluePalette.Blue100),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = appName.take(1).uppercase(),
+                style = MaterialTheme.typography.labelLarge,
+                color = BabyBluePalette.Blue700
+            )
+        }
+    }
+}
+
+private fun loadIcon(context: Context, packageName: String): ImageBitmap? {
+    iconCache.get(packageName)?.let { return it }
+    synchronized(missingIcons) { if (packageName in missingIcons) return null }
+
+    val bitmap = runCatching {
+        context.packageManager.getApplicationIcon(packageName)
+            .toBitmap(ICON_SIZE_DP * 3, ICON_SIZE_DP * 3)
+            .asImageBitmap()
+    }.getOrNull()
+
+    if (bitmap != null) {
+        iconCache.put(packageName, bitmap)
+    } else {
+        synchronized(missingIcons) { missingIcons.add(packageName) }
+    }
+    return bitmap
+}

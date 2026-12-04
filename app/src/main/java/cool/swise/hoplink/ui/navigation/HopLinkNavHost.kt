@@ -290,6 +290,8 @@ fun HopLinkNavHost(
                     state = state,
                     onTextChange = viewModel::onTextChange,
                     onQueryChange = viewModel::onQueryChange,
+                    onNextMatch = viewModel::nextMatch,
+                    onPreviousMatch = viewModel::previousMatch,
                     onValidate = viewModel::validate,
                     onSave = viewModel::save,
                     onRestoreBackup = viewModel::restoreBackup,

@@ -20,21 +20,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 data class ProfileItem(val profile: Profile, val selected: Boolean)
-
-@Serializable
-private data class BackupFile(val version: Int = 1, val profiles: List<BackupProfile>)
-
-@Serializable
-private data class BackupProfile(
-    val name: String,
-    val type: String,
-    val location: String,
-    val content: String
-)
 
 @Singleton
 class ProfileRepository @Inject constructor(
@@ -228,25 +215,22 @@ class ProfileRepository @Inject constructor(
             .filterNot { it.id == BOOTSTRAP_PROFILE_ID }
             .mapNotNull { profile ->
                 val content = configManager.readProfileContent(profile) ?: return@mapNotNull null
-                BackupProfile(
+                ProfileBackupEntry(
                     name = profile.name,
                     type = profile.source.type.name,
                     location = profile.source.location,
                     content = content
                 )
             }
-        Json.encodeToString(
-            BackupFile.serializer(),
-            BackupFile(profiles = profiles)
-        )
+        encodeProfileBackup(profiles)
     }
 
     /** Imports profiles from an exported backup file. */
     suspend fun importBackup(text: String): Result<Int> = runCatching {
-        val backup = Json.decodeFromString(BackupFile.serializer(), text)
-        if (backup.profiles.isEmpty()) error("备份中没有配置")
+        val entries = decodeProfileBackup(text)
+        if (entries.isEmpty()) error("备份中没有配置")
         val created = mutableListOf<Profile>()
-        backup.profiles.forEach { entry ->
+        entries.forEach { entry ->
             val type = runCatching { ProfileSourceType.valueOf(entry.type) }
                 .getOrDefault(ProfileSourceType.File)
             configManager.importProfile(

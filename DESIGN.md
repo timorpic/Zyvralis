@@ -42,18 +42,19 @@
 ## 4. Core Design Principles and Patterns
 
 - **架构原则**：单一真实数据源；UI 只渲染状态；内核状态由内核返回决定，不做乐观假造。
-- **异常处理**：统一错误类型（网络超时、内核未就绪、配置非法、鉴权失败），一层转换为用户可读文案；禁止静默吞异常。
+- **异常处理**：统一错误类型（网络超时、内核未就绪、配置非法、鉴权失败），一层转换为用户可读文案；只读请求在网络错误时重试一次；禁止静默吞异常。
 - **并发与状态**：内核生命周期、代理切换、测速、连接刷新各自持有独立协程作用域；连接列表按需节流刷新（间隔与快照 diff 由 Repository 处理，避免高频重组）。
 - **禁用假数据**：所有代理、连接、日志、延迟数据来自内核 API；内核不可用时展示真实错误与空状态。
 
 ## 5. Interfaces and Data Contracts
 
-- **核心实体**：`Profile`（id、名称、类型 URL/本地、路径、更新时间、自动更新策略）、`ProxyGroup`（名称、类型、当前选择、节点列表）、`ProxyNode`（名称、地区、延迟）、`Connection`（应用、域名/IP、上下行、规则、链、时长）、`LogEntry`（时间、等级、消息）、`KernelState`。
+- **核心实体**：`Profile`（id、名称、类型 URL/本地、路径、更新时间、自动更新策略）、`ProxyGroup`（名称、类型、当前选择、节点列表）、`ProxyNode`（名称、地区、延迟）、`Connection`（应用名称与包名、域名/IP、上下行、规则、链、时长）、`LogEntry`（时间、等级、消息）、`KernelState`。
 - **内核 API（External Controller，位于 127.0.0.1 随机端口）**：
   - 状态：`GET /version`、`GET /configs`、`PATCH /configs`（mode）、`PUT /configs?force=true`（换配置）
   - 代理：`GET /proxies`、`PUT /proxies/{name}`、`GET /proxies/{name}/delay`、`GET /group/{name}/delay`
   - 连接：`GET /connections`、`DELETE /connections`、`DELETE /connections/{id}`
   - 日志：`WS /logs?level=debug`
+  - 规则与维护：`GET /rules`、`POST /configs/geo`、`POST /cache/fakeip/flush`、`POST /cache/dns/flush`
   - 所有请求带 `Authorization: Bearer <secret>`；Secret 运行时随机生成并存入内存，不硬编码、不入库明文。
 - **配置**：`profiles/` 存原始 YAML（不可变源），`runtime/` 存生效副本与覆写；编辑先写临时文件、校验通过后原子替换，保留备份。
 

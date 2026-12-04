@@ -3,6 +3,7 @@ package cool.swise.hoplink.mihomo
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerialName
@@ -138,7 +139,7 @@ class MihomoApiClient {
     }
 
     private suspend fun <T> get(path: String, serializer: DeserializationStrategy<T>): T {
-        val response = request(Request.Builder().url(url(path)).get())
+        val response = request(Request.Builder().url(url(path)).get(), retries = 1)
         return decode(response, serializer)
     }
 
@@ -148,27 +149,35 @@ class MihomoApiClient {
 
     private suspend fun request(
         builder: Request.Builder,
-        httpClient: OkHttpClient = client
+        httpClient: OkHttpClient = client,
+        retries: Int = 0
     ): Response {
         val request = builder
             .header("Authorization", "Bearer $secret")
             .build()
-        return withContext(Dispatchers.IO) {
+        var attempt = 0
+        while (true) {
             try {
-                val response = httpClient.newCall(request).execute()
-                if (response.code == 401) {
-                    response.close()
-                    throw MihomoApiError.Unauthorized()
+                return withContext(Dispatchers.IO) {
+                    val response = httpClient.newCall(request).execute()
+                    if (response.code == 401) {
+                        response.close()
+                        throw MihomoApiError.Unauthorized()
+                    }
+                    if (!response.isSuccessful) {
+                        val code = response.code
+                        val body = response.body?.string().orEmpty()
+                        response.close()
+                        throw MihomoApiError.BadResponse(code, body)
+                    }
+                    response
                 }
-                if (!response.isSuccessful) {
-                    val code = response.code
-                    val body = response.body?.string().orEmpty()
-                    response.close()
-                    throw MihomoApiError.BadResponse(code, body)
-                }
-                response
             } catch (e: IOException) {
-                throw MihomoApiError.Network(e)
+                // Reads are safe to repeat; the controller can briefly refuse
+                // connections while the core is still starting.
+                if (attempt >= retries) throw MihomoApiError.Network(e)
+                attempt++
+                delay(RETRY_DELAY_MS)
             }
         }
     }
@@ -199,6 +208,7 @@ class MihomoApiClient {
     private companion object {
         val JSON_MEDIA_TYPE = "application/json".toMediaType()
         val EMPTY_BODY = ByteArray(0).toRequestBody(null)
+        const val RETRY_DELAY_MS = 200L
     }
 }
 
