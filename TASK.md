@@ -44,7 +44,7 @@
 - 多语言审阅修复：内置配置名改为渲染时翻译（`Profile.builtin`）；未知应用与连接应用名在 UI 层翻译；补齐缺失的删除提示翻译；启动读取语言失败时回退系统语言；移除未使用的通知资源字符串。
 - 构建 `cnb-eh1-1k8vuv15s`（commit `53589be`）全绿：多语言首版编译、测试与 APK 构建通过。
 - 构建 `cnb-qob-1k8vvk0nb`（commit `a610d87`）全绿：审阅修复后全链路通过。
-- 构建 `cnb-5d0-1k901nnbl`（commit `3a0dc86`）全绿：APK 作为 commit 附件上传成功（164,678,115 字节），附件页 `https://cnb.cool/swiseus/hopLink/-/commit/3a0dc869fb677e232e2ed503b4eaa03760cb6f01?tab=attachments`。
+- 仓库迁移到 GitHub（`https://github.com/timorpic/hopLink`），代码、标签与构建流水线迁至 GitHub Actions；cnb 仓库已不可访问。
 
 - 构建 `cnb-a2u-1k8vt0738`（commit `8745041`）全绿：新增 6 个测试类全部通过。
 - 构建 `cnb-l1h-1k8vtqct7`（commit `4c1bd9c`）全绿：审阅修复后测试与 APK 构建通过。
@@ -59,7 +59,7 @@
 - `app/src/main/java/cool/swise/hoplink/service/ProxyVpnService.kt`：VpnService 与 TUN。
 - `app/src/main/java/cool/swise/hoplink/mihomo/`：内核控制、API 客户端、配置管理。
 - `app/src/main/java/cool/swise/hoplink/data/repository/ProxyRepository.kt`：状态聚合。
-- 工作区无未提交变更；最新提交 `3a0dc86`，APK 附件已发布。
+- 工作区包含 GitHub Actions 迁移变更，待提交并触发构建。
 
 ## Verification log
 
@@ -89,4 +89,4 @@
 
 ## Next step (handoff)
 
-- 触发 cnb 构建并修复失败项；随后按 `docs/testing.md` 在真机执行验证并填写记录。
+- 触发 GitHub Actions 构建并修复失败项；随后从 Release 下载 APK，按 `docs/testing.md` 在真机执行验证。

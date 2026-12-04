@@ -1,6 +1,6 @@
 # 真机测试清单
 
-本清单用于 Phase 7 的设备验证。构建产物来自 cnb 流水线：`artifacts/hoplink-debug.apk`。
+本清单用于 Phase 7 的设备验证。构建产物来自 GitHub Actions：Release 附件或 Actions 的 `hoplink-debug-apk` artifact。
 
 ## 准备
 

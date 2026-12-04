@@ -16,7 +16,7 @@
 
 ## 构建与安装
 
-cnb 流水线产出 `artifacts/hoplink-debug.apk`（双 ABI，Debug 签名）：
+GitHub Actions 构建 `app-debug.apk`（双 ABI，Debug 签名），并附加到本 Release：
 
 ```bash
 adb install -r hoplink-debug.apk

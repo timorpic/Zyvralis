@@ -50,11 +50,11 @@
 
 ## 构建与运行
 
-本机不执行编译与构建。构建在 cnb 云原生构建完成：`.cnb.yml` 使用 `cimg/android:2026.11.4-ndk`，按顺序安装 Go 1.27.4、用 gomobile 构建 `app/libs/hoplink-core.aar`，再执行 `:app:testDebugUnitTest` 与 `:app:assembleDebug`，最后收集 APK。
+构建在 GitHub Actions 完成（`.github/workflows/android.yml`）：安装 JDK 17、Go 1.27.4 与 Android SDK/NDK，用 gomobile 构建 `app/libs/hoplink-core.aar`，执行 `:app:testDebugUnitTest` 与 `:app:assembleDebug`，上传 APK artifact；推送 `v*` 标签时创建 GitHub Release 并附带 APK。
 
 ## 安装
 
-构建产物为 `artifacts/hoplink-debug.apk`（Debug 签名，双 ABI），并作为 commit 附件与 Release 附件发布，可在 cnb 提交页或 Releases 页面下载。连接设备后安装：
+构建产物为 Debug 签名、双 ABI 的 `app-debug.apk`，可从 GitHub Release 页面或 Actions 的 `hoplink-debug-apk` artifact 下载。连接设备后安装：
 
 ```bash
 adb install -r hoplink-debug.apk
@@ -78,7 +78,7 @@ adb install -r hoplink-debug.apk
 - 应用分流列表只显示带启动入口的应用；开机自启依赖已授予的 VPN 授权。
 - 配置覆写通过 YAML 编辑器完成，未提供独立的覆写表单。
 - URL 订阅配置可在编辑器中修改，但下次订阅更新会覆盖这些修改。
-- Debug APK 已由 cnb 构建产出（`artifacts/hoplink-debug.apk`）。
+- Debug APK 由 GitHub Actions 构建并作为 Release 附件发布。
 - 设计稿 `desi.png` 中的首页实时流量卡片与产品需求冲突，不纳入实现。
 
 ## 文档索引
