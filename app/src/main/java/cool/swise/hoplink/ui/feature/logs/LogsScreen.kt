@@ -78,7 +78,7 @@ fun LogsScreen(
 
     LaunchedEffect(state.entries.size, state.autoScroll) {
         if (state.autoScroll && state.visibleEntries.isNotEmpty()) {
-            listState.animateScrollToItem(state.visibleEntries.lastIndex)
+            listState.scrollToItem(state.visibleEntries.lastIndex)
         }
     }
 
