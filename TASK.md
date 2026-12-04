@@ -2,8 +2,8 @@
 
 ## Current task
 
-- **Task**: CMFA 功能对齐批次 6：动态通知。
-- **Status**: 代码完成，等待审阅与 Actions 构建验证（真机验收待外部设备）。
+- **Task**: CMFA 功能对齐收尾项：应用快捷方式、帮助入口、Geo 文件导入。
+- **Status**: 待开始（批次 6 已完成并发布）。
 - **Git branch**: `main`，远端 `https://github.com/timorpic/hopLink.git`。
 - **Goal and acceptance criteria**:
   - GitHub Actions 用 gomobile 构建 mihomo AAR，并由 app 模块消费。
@@ -57,6 +57,7 @@
 - 功能对齐 CMFA 批次 3：`clash://`/`clashmeta://`/`hoplink://` 安装链接、START/STOP/TOGGLE 外部控制、VPN 授权结果续接；Release `v2026.12.9`，Actions `47336147869` 全绿。
 - 功能对齐 CMFA 批次 4：订阅自动更新周期（关闭/3/6/12/24 小时，WorkManager 周期任务随设置重建）、设置页拆分入口与分区页；Release `v2026.12.10`，Actions `47340709983` 全绿。
 - 功能对齐 CMFA 批次 5：代理与规则提供者页、系统代理；Release `v2026.12.11`，Actions `47343013055` 全绿。
+- 功能对齐 CMFA 批次 6：动态通知（通知显示本次会话上下行总量，5 秒刷新，可关闭）；Release `v2026.12.12`，Actions `47345374266` 全绿。
 - Tailscale 节点兼容性核查：内核 mihomo v1.19.34 在 `netgo,with_gvisor,cmfa` 标签下已编入 Tailscale outbound（`adapter/parser.go` 注册 `type: tailscale`，构造阶段不联网），代理页按内核返回类型通用渲染，无需改动产品代码；真机用例见 `docs/testing.md`。限制：缺 `auth-key` 需交互登录、默认 `state-dir` 在多节点/多配置间共享、无 `exit-node` 时公网测速超时、状态目录不参与备份。
 
 ## Pending
