@@ -359,6 +359,14 @@ private fun NodeRow(node: ProxyNodeUi, selectable: Boolean, onClick: () -> Unit)
                 .weight(1f)
                 .padding(horizontal = Dimens.SmallSpacing)
         )
+        if (!node.alive) {
+            Text(
+                text = "不可用",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = Dimens.SmallSpacing)
+            )
+        }
         DelayBadge(node.delay)
         if (node.selected) {
             Icon(

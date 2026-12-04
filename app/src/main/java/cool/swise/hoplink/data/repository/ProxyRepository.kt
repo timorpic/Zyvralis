@@ -29,7 +29,8 @@ data class ProxyNodeUi(
     val name: String,
     val type: String,
     val delay: Int?,
-    val selected: Boolean
+    val selected: Boolean,
+    val alive: Boolean
 )
 
 /** A strategy group as reported by the core. */
@@ -183,7 +184,8 @@ class ProxyRepository @Inject constructor(
                         name = memberName,
                         type = member?.type.orEmpty(),
                         delay = member?.latestDelay,
-                        selected = memberName == group.now
+                        selected = memberName == group.now,
+                        alive = member?.alive ?: true
                     )
                 }
                 val current = group.now.orEmpty()
