@@ -33,7 +33,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,9 +70,9 @@ fun ConnectionsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var confirmCloseAll by remember { mutableStateOf(false) }
 
-    DisposableEffect(Unit) {
+    LifecycleResumeEffect(Unit) {
         onStartPolling()
-        onDispose { onStopPolling() }
+        onPauseOrDispose { onStopPolling() }
     }
 
     LaunchedEffect(state.message) {

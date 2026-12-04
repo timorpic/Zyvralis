@@ -1,10 +1,16 @@
 package cool.swise.hoplink.ui.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -69,8 +75,9 @@ fun HopLinkNavHost(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.systemBars),
+            .imePadding(),
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0),
         bottomBar = {
             NavigationBar(
                 containerColor = MaterialTheme.colorScheme.surface,
@@ -110,10 +117,20 @@ fun HopLinkNavHost(
             }
         }
     ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
+            contentAlignment = Alignment.TopCenter
+        ) {
         NavHost(
             navController = navController,
             startDestination = RootDestination.Home.route,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier
+                .widthIn(max = 720.dp)
+                .fillMaxWidth()
+                .fillMaxHeight()
         ) {
             composable(RootDestination.Home.route) {
                 val viewModel: HomeViewModel = hiltViewModel()
@@ -163,6 +180,7 @@ fun HopLinkNavHost(
                     onNavigateRules = {
                         navController.navigate(RULES_ROUTE) { launchSingleTop = true }
                     },
+                    onVisibleChange = viewModel::setVisible,
                     onMessageShown = viewModel::consumeMessage
                 )
             }
@@ -226,6 +244,7 @@ fun HopLinkNavHost(
                     onToggleAutoScroll = viewModel::toggleAutoScroll,
                     onClear = viewModel::clear,
                     onExport = viewModel::export,
+                    onVisibleChange = viewModel::setVisible,
                     onBack = { navController.popBackStack() }
                 )
             }
@@ -293,6 +312,7 @@ fun HopLinkNavHost(
                     onMessageShown = viewModel::consumeMessage
                 )
             }
+        }
         }
     }
 }

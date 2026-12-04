@@ -2,8 +2,8 @@
 
 ## Current task
 
-- **Task**: Phase 6 设置、规则与 YAML 编辑器（主题、开机自启、VPN 选项、应用分流、DNS 展示与编辑、内核管理、Geo/缓存、备份恢复、规则浏览、YAML 编辑器）。
-- **Status**: COMPLETED（cnb 构建通过，真机验证待完成）。
+- **Task**: Phase 7 测试与优化（生命周期轮询、键盘与系统栏适配、大屏布局、编辑器大文件降级、真机测试清单）。
+- **Status**: IN_PROGRESS（优化与文档完成，等待 cnb 构建；真机验证待完成）。
 - **Git branch**: `main`，远端 `https://cnb.cool/swiseus/hopLink.git`。
 - **Goal and acceptance criteria**:
   - cnb 流水线用 gomobile 构建 mihomo AAR，并由 app 模块消费。
@@ -31,10 +31,14 @@
 - Phase 6：YAML 编辑器支持行号、语法高亮、查找匹配计数、缩进、YAML 与内核双层校验、保存前备份与恢复上次备份；保存后若运行中的内核拒绝新配置则自动回滚。
 - Phase 6：DNS 设置以当前配置的 `dns` 段为源，在设置页展示解析模式与服务器，修改通过 YAML 编辑器完成；内核更新随应用版本发布。
 - 构建 `cnb-1b1-1k8vp8d83`（commit `f4a6178`）全绿：core AAR、`compileDebugKotlin`、`testDebugUnitTest`、`assembleDebug` 与 APK 收集均成功。
+- Phase 7：首页轮询、连接页轮询与日志 WebSocket 改为随页面生命周期启停；导航层统一处理键盘与系统栏内边距，内容区在大屏上限宽 720dp 居中。
+- Phase 7：YAML 编辑器对超过 20 万字符的配置关闭语法着色，仅保留查找高亮，避免大订阅输入卡顿。
+- Phase 7：新增 `docs/testing.md` 真机测试清单（VPN、流量/DNS、代理/配置、规则/设置、编辑器、性能）。
 
 ## Pending
 
-- 真机验证 VPN、策略组、订阅、连接列表、日志、应用分流与开机自启。
+- cnb 构建 Phase 7 变更。
+- 真机验证 VPN、策略组、订阅、连接列表、日志、应用分流与开机自启（按 `docs/testing.md` 执行）。
 
 ## Key files and uncommitted changes
 
@@ -42,7 +46,7 @@
 - `app/src/main/java/cool/swise/hoplink/service/ProxyVpnService.kt`：VpnService 与 TUN。
 - `app/src/main/java/cool/swise/hoplink/mihomo/`：内核控制、API 客户端、配置管理。
 - `app/src/main/java/cool/swise/hoplink/data/repository/ProxyRepository.kt`：状态聚合。
-- 工作区无未提交变更；Phase 6 已提交（`f4a6178`）。
+- 工作区包含 Phase 7 变更，待提交并触发 cnb 构建。
 
 ## Verification log
 
@@ -65,4 +69,4 @@
 
 ## Next step (handoff)
 
-- 触发 cnb 构建并修复失败项；随后下载 `hoplink-debug.apk` 做真机验证，再进入 Phase 7（性能与发布）。
+- 触发 cnb 构建并修复失败项；随后按 `docs/testing.md` 在真机执行验证并填写记录。

@@ -41,6 +41,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -69,10 +70,16 @@ fun HomeScreen(
     onNavigateProxy: () -> Unit,
     onNavigateLogs: () -> Unit,
     onNavigateRules: () -> Unit,
+    onVisibleChange: (Boolean) -> Unit,
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+
+    LifecycleResumeEffect(Unit) {
+        onVisibleChange(true)
+        onPauseOrDispose { onVisibleChange(false) }
+    }
 
     LaunchedEffect(state.message) {
         val message = state.message

@@ -32,11 +32,14 @@ class HomeViewModel @Inject constructor(
 
     private var pollJob: Job? = null
 
+    /** Polling runs only while the screen is resumed. */
+    private var visible = false
+
     init {
         viewModelScope.launch {
             repository.state.collect { state ->
                 refresh()
-                if (state == VpnState.Connected) startPolling() else stopPolling()
+                if (state == VpnState.Connected && visible) startPolling() else stopPolling()
             }
         }
         viewModelScope.launch {
@@ -50,6 +53,17 @@ class HomeViewModel @Inject constructor(
                     _uiState.update { it.copy(message = e.message ?: "读取配置失败") }
                 }
             refreshNow()
+        }
+    }
+
+    fun setVisible(value: Boolean) {
+        if (visible == value) return
+        visible = value
+        if (value) {
+            refresh()
+            if (_uiState.value.snapshot.state == VpnState.Connected) startPolling()
+        } else {
+            stopPolling()
         }
     }
 
@@ -122,7 +136,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun startPolling() {
-        if (pollJob?.isActive == true) return
+        if (!visible || pollJob?.isActive == true) return
         pollJob = viewModelScope.launch {
             while (true) {
                 refreshNow()

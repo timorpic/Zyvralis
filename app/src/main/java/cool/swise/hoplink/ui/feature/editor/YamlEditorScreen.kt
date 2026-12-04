@@ -339,13 +339,17 @@ private class YamlHighlighter(
 
     override fun filter(text: AnnotatedString): TransformedText {
         val builder = AnnotatedString.Builder(text)
-        var lineStart = 0
-        while (lineStart <= text.length) {
-            val newline = text.text.indexOf('\n', lineStart)
-            val lineEnd = if (newline < 0) text.length else newline
-            styleLine(builder, text.text, lineStart, lineEnd)
-            if (newline < 0) break
-            lineStart = newline + 1
+        // Regex styling on very large subscriptions would run on every keystroke;
+        // past this size only search matches are highlighted.
+        if (text.length <= MAX_STYLED_LENGTH) {
+            var lineStart = 0
+            while (lineStart <= text.length) {
+                val newline = text.text.indexOf('\n', lineStart)
+                val lineEnd = if (newline < 0) text.length else newline
+                styleLine(builder, text.text, lineStart, lineEnd)
+                if (newline < 0) break
+                lineStart = newline + 1
+            }
         }
         highlightMatches(builder, text.text)
         return TransformedText(builder.toAnnotatedString(), OffsetMapping.Identity)
@@ -402,6 +406,10 @@ private class YamlHighlighter(
                 )
             }
         }
+    }
+
+    private companion object {
+        const val MAX_STYLED_LENGTH = 200_000
     }
 
     private fun highlightMatches(builder: AnnotatedString.Builder, text: String) {
