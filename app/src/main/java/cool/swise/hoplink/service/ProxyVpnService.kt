@@ -1,27 +1,254 @@
 package cool.swise.hoplink.service
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Intent
-import android.os.IBinder
+import android.content.pm.ServiceInfo
+import android.net.VpnService
+import android.os.Build
+import android.os.ParcelFileDescriptor
 import android.util.Log
-import androidx.lifecycle.LifecycleService
+import androidx.core.app.NotificationCompat
+import cool.swise.hoplink.R
+import cool.swise.hoplink.mihomo.MihomoCore
+import java.security.SecureRandom
+import kotlin.concurrent.thread
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
-class ProxyVpnService : LifecycleService() {
+/** Lifecycle states the UI renders. */
+enum class VpnState { Stopped, Starting, Connected, Stopping, Failed }
 
-    override fun onBind(intent: Intent): IBinder? {
-        return super.onBind(intent)
+/**
+ * Hosts the TUN device and drives the mihomo core.
+ *
+ * This service is the only place that owns the file descriptor: it establishes
+ * the interface, hands the fd to the core, and tears both down together.
+ */
+class ProxyVpnService : VpnService() {
+
+    private var tunInterface: ParcelFileDescriptor? = null
+
+    @Volatile
+    private var controllerSecret: String = ""
+
+    override fun onCreate() {
+        super.onCreate()
+        createNotificationChannel()
+        startForegroundWithNotification()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        Log.d(TAG, "ProxyVpnService started")
-        return super.onStartCommand(intent, flags, startId)
+        when (intent?.action) {
+            ACTION_STOP -> stopProxy()
+            ACTION_START -> startProxy(intent)
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun startProxy(intent: Intent) {
+        if (state.value == VpnState.Connected || state.value == VpnState.Starting) return
+        _state.value = VpnState.Starting
+
+        val configPath = intent.getStringExtra(EXTRA_CONFIG_PATH)
+        if (configPath == null) {
+            fail("缺少运行配置")
+            return
+        }
+        val controllerPort = intent.getIntExtra(EXTRA_CONTROLLER_PORT, 0)
+        if (controllerPort <= 0) {
+            fail("控制器端口无效")
+            return
+        }
+
+        controllerSecret = newSecret()
+
+        thread(name = "hoplink-core-start") {
+            try {
+                val builder = Builder()
+                    .setSession("hopLink")
+                    .setMtu(9000)
+                    .addAddress(TUN_IPV4, 30)
+                    .addRoute("0.0.0.0", 0)
+                    .addDnsServer(TUN_DNS)
+                    .setBlocking(true)
+
+                if (intent.getBooleanExtra(EXTRA_IPV6, true)) {
+                    builder.addAddress(TUN_IPV6, 126)
+                    builder.addRoute("::", 0)
+                }
+
+                builder.addDisallowedApplication(packageName)
+
+                val tun = builder.establish()
+                if (tun == null) {
+                    fail("VPN 未获授权")
+                    return
+                }
+                tunInterface = tun
+
+                val error = MihomoCore.start(
+                    fd = tun.fd,
+                    configPath = configPath,
+                    controllerAddress = "127.0.0.1:$controllerPort",
+                    controllerSecret = controllerSecret,
+                    protect = { socketFd -> protect(socketFd) }
+                )
+
+                if (error != null) {
+                    closeTun()
+                    fail(error)
+                    return
+                }
+
+                _state.value = VpnState.Connected
+                updateNotification()
+            } catch (e: Exception) {
+                Log.e(TAG, "start proxy failed", e)
+                closeTun()
+                fail(e.message ?: "启动失败")
+            }
+        }
+    }
+
+    private fun stopProxy() {
+        if (state.value == VpnState.Stopped) {
+            stopSelf()
+            return
+        }
+        _state.value = VpnState.Stopping
+        thread(name = "hoplink-core-stop") {
+            MihomoCore.stop()
+            closeTun()
+            _state.value = VpnState.Stopped
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+        }
+    }
+
+    private fun closeTun() {
+        runCatching { tunInterface?.close() }
+        tunInterface = null
+    }
+
+    private fun fail(message: String) {
+        Log.e(TAG, "proxy failed: $message")
+        _state.value = VpnState.Failed
+        _lastError.value = message
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    override fun onRevoke() {
+        stopProxy()
+        super.onRevoke()
     }
 
     override fun onDestroy() {
-        Log.d(TAG, "ProxyVpnService destroyed")
+        MihomoCore.stop()
+        closeTun()
+        _state.value = VpnState.Stopped
         super.onDestroy()
     }
 
-    private companion object {
-        const val TAG = "ProxyVpnService"
+    private fun createNotificationChannel() {
+        val manager = getSystemService(NotificationManager::class.java)
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            getString(R.string.notification_channel_proxy),
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = getString(R.string.notification_channel_proxy_description)
+            setShowBadge(false)
+        }
+        manager.createNotificationChannel(channel)
+    }
+
+    private fun startForegroundWithNotification() {
+        val notification = buildNotification()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(
+                NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            )
+        } else {
+            startForeground(NOTIFICATION_ID, notification)
+        }
+    }
+
+    private fun updateNotification() {
+        getSystemService(NotificationManager::class.java)
+            .notify(NOTIFICATION_ID, buildNotification())
+    }
+
+    private fun buildNotification(): Notification {
+        val stopIntent = PendingIntent.getService(
+            this,
+            0,
+            stopIntent(this),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle(getString(R.string.vpn_service_notification_title))
+            .setContentText(getString(R.string.vpn_service_notification_text))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .addAction(0, getString(R.string.vpn_service_stop), stopIntent)
+            .build()
+    }
+
+    private fun newSecret(): String {
+        val bytes = ByteArray(24)
+        SecureRandom().nextBytes(bytes)
+        return bytes.joinToString("") { "%02x".format(it) }
+    }
+
+    companion object {
+        private const val TAG = "ProxyVpnService"
+        private const val CHANNEL_ID = "hoplink_proxy"
+        private const val NOTIFICATION_ID = 1001
+
+        const val ACTION_START = "cool.swise.hoplink.START"
+        const val ACTION_STOP = "cool.swise.hoplink.STOP"
+
+        const val EXTRA_CONFIG_PATH = "config_path"
+        const val EXTRA_CONTROLLER_PORT = "controller_port"
+        const val EXTRA_IPV6 = "ipv6"
+
+        private const val TUN_IPV4 = "172.19.0.1"
+        private const val TUN_IPV6 = "fdfe:dcba:9876::1"
+        private const val TUN_DNS = "172.19.0.2"
+
+        private val _state = MutableStateFlow(VpnState.Stopped)
+        val state: StateFlow<VpnState> = _state.asStateFlow()
+
+        private val _lastError = MutableStateFlow<String?>(null)
+        val lastError: StateFlow<String?> = _lastError.asStateFlow()
+
+        /** Supplies the parameters used by the next [ACTION_START] command. */
+        fun startIntent(
+            context: android.content.Context,
+            configPath: String,
+            controllerPort: Int,
+            ipv6: Boolean
+        ): Intent = Intent(context, ProxyVpnService::class.java)
+            .setAction(ACTION_START)
+            .putExtra(EXTRA_CONFIG_PATH, configPath)
+            .putExtra(EXTRA_CONTROLLER_PORT, controllerPort)
+            .putExtra(EXTRA_IPV6, ipv6)
+
+        fun stopIntent(context: android.content.Context): Intent =
+            Intent(context, ProxyVpnService::class.java).setAction(ACTION_STOP)
+
+        fun clearError() {
+            _lastError.value = null
+        }
     }
 }

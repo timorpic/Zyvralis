@@ -17,3 +17,6 @@ captures/
 *.aab
 *.keystore
 !debug.keystore
+
+# gomobile artifacts
+app/libs/*.aar

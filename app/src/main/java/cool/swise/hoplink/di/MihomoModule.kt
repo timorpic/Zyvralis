@@ -1,0 +1,26 @@
+package cool.swise.hoplink.di
+
+import android.content.Context
+import cool.swise.hoplink.mihomo.MihomoApiClient
+import cool.swise.hoplink.mihomo.MihomoConfigManager
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object MihomoModule {
+
+    @Provides
+    @Singleton
+    fun provideMihomoApiClient(): MihomoApiClient = MihomoApiClient()
+
+    @Provides
+    @Singleton
+    fun provideMihomoConfigManager(
+        @ApplicationContext context: Context
+    ): MihomoConfigManager = MihomoConfigManager(context)
+}

@@ -12,16 +12,25 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import android.app.Activity
+import android.net.VpnService
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import cool.swise.hoplink.ui.feature.connections.ConnectionsScreen
 import cool.swise.hoplink.ui.feature.home.HomeScreen
+import cool.swise.hoplink.ui.feature.home.HomeViewModel
 import cool.swise.hoplink.ui.feature.profiles.ProfilesScreen
 import cool.swise.hoplink.ui.feature.proxy.ProxyScreen
 import cool.swise.hoplink.ui.feature.settings.SettingsScreen
@@ -84,13 +93,49 @@ fun HopLinkNavHost(
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(RootDestination.Home.route) {
-                HomeScreen(onNavigateSettings = {
-                    navController.navigate(RootDestination.Settings.route) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
+                val viewModel: HomeViewModel = hiltViewModel()
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                val context = LocalContext.current
+
+                val permissionLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.StartActivityForResult()
+                ) { result ->
+                    viewModel.onPermissionResult(result.resultCode == Activity.RESULT_OK)
+                }
+
+                LaunchedEffect(state.pendingPermission) {
+                    if (state.pendingPermission) {
+                        val consent = VpnService.prepare(context)
+                        if (consent == null) {
+                            viewModel.onPermissionResult(true)
+                        } else {
+                            permissionLauncher.launch(consent)
+                        }
                     }
-                })
+                }
+
+                HomeScreen(
+                    state = state,
+                    onToggle = viewModel::onToggle,
+                    onRefresh = viewModel::refresh,
+                    onModeSelected = viewModel::onModeSelected,
+                    onUpdateSubscription = viewModel::onUpdateSubscription,
+                    onNavigateSettings = {
+                        navController.navigate(RootDestination.Settings.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onNavigateProxy = {
+                        navController.navigate(RootDestination.Proxy.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onMessageShown = viewModel::consumeMessage
+                )
             }
             composable(RootDestination.Proxy.route) { ProxyScreen() }
             composable(RootDestination.Profiles.route) { ProfilesScreen() }

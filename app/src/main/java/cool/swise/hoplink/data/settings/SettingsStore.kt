@@ -1,0 +1,73 @@
+package cool.swise.hoplink.data.settings
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+@Singleton
+class SettingsStore @Inject constructor(
+    private val dataStore: DataStore<Preferences>
+) {
+
+    val controllerPort: Flow<Int> = dataStore.data.map { it[KEY_CONTROLLER_PORT] ?: 0 }
+    val selectedProfileId: Flow<String?> = dataStore.data.map { it[KEY_SELECTED_PROFILE] }
+    val allowLan: Flow<Boolean> = dataStore.data.map { it[KEY_ALLOW_LAN] ?: false }
+    val ipv6Enabled: Flow<Boolean> = dataStore.data.map { it[KEY_IPV6] ?: true }
+    val proxyMode: Flow<String> = dataStore.data.map { it[KEY_MODE] ?: "rule" }
+
+    suspend fun setSelectedProfile(id: String?) {
+        dataStore.edit { prefs ->
+            if (id == null) prefs.remove(KEY_SELECTED_PROFILE) else prefs[KEY_SELECTED_PROFILE] = id
+        }
+    }
+
+    suspend fun setProxyMode(mode: String) {
+        dataStore.edit { it[KEY_MODE] = mode }
+    }
+
+    suspend fun setAllowLan(enabled: Boolean) {
+        dataStore.edit { it[KEY_ALLOW_LAN] = enabled }
+    }
+
+    suspend fun setIpv6(enabled: Boolean) {
+        dataStore.edit { it[KEY_IPV6] = enabled }
+    }
+
+    /** Returns the controller secret, generating and persisting one on first use. */
+    suspend fun ensureControllerSecret(): String {
+        val existing = dataStore.data.first()[KEY_CONTROLLER_SECRET]
+        if (!existing.isNullOrBlank()) return existing
+        val bytes = ByteArray(24)
+        java.security.SecureRandom().nextBytes(bytes)
+        val secret = bytes.joinToString("") { "%02x".format(it) }
+        dataStore.edit { it[KEY_CONTROLLER_SECRET] = secret }
+        return secret
+    }
+
+    suspend fun ensureControllerPort(): Int {
+        val existing = controllerPort.first()
+        if (existing in 1024..65535) return existing
+        val port = (20000..40000).random()
+        dataStore.edit { it[KEY_CONTROLLER_PORT] = port }
+        return port
+    }
+
+    /** Directory that holds imported profiles and the generated runtime config. */
+
+    private companion object {
+        val KEY_CONTROLLER_PORT = intPreferencesKey("controller_port")
+        val KEY_SELECTED_PROFILE = stringPreferencesKey("selected_profile")
+        val KEY_ALLOW_LAN = booleanPreferencesKey("allow_lan")
+        val KEY_IPV6 = booleanPreferencesKey("ipv6")
+        val KEY_MODE = stringPreferencesKey("proxy_mode")
+        val KEY_CONTROLLER_SECRET = stringPreferencesKey("controller_secret")
+    }
+}

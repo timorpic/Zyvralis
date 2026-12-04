@@ -1,0 +1,260 @@
+// Package core exposes the mihomo core to Android through gomobile.
+//
+// The Kotlin side owns the VpnService lifecycle: it creates the TUN interface,
+// hands its file descriptor to StartTun, and implements Callbacks so the core
+// can protect outbound sockets. Configuration, mode switching, proxy selection,
+// latency tests, connections and logs are read and driven through the core's
+// own RESTful API on 127.0.0.1, so this bridge stays limited to lifecycle.
+package core
+
+import (
+	"encoding/json"
+	"errors"
+	"net"
+	"net/netip"
+	"strings"
+	"sync"
+	"syscall"
+
+	"github.com/metacubex/mihomo/component/dialer"
+	"github.com/metacubex/mihomo/constant"
+	"github.com/metacubex/mihomo/hub/executor"
+	"github.com/metacubex/mihomo/hub/route"
+	"github.com/metacubex/mihomo/listener/config"
+	"github.com/metacubex/mihomo/listener/sing_tun"
+	"github.com/metacubex/mihomo/log"
+	"github.com/metacubex/mihomo/tunnel"
+)
+
+// Callbacks is implemented by the Android VpnService.
+type Callbacks interface {
+	// Protect excludes a socket from the VPN so the core can reach the internet.
+	Protect(fd int) bool
+}
+
+type tunOptions struct {
+	Stack   string `json:"stack"`
+	Address string `json:"address"`
+	DNS     string `json:"dns"`
+	MTU     uint32 `json:"mtu"`
+}
+
+var (
+	mu       sync.Mutex
+	listener *sing_tun.Listener
+	logStop  chan struct{}
+)
+
+// StartTun loads the configuration at configPath and attaches the core to the
+// TUN file descriptor owned by the caller. It returns an empty string on
+// success, or an error message.
+func StartTun(callbacks Callbacks, fd int, configPath, optionsJSON string) string {
+	mu.Lock()
+	defer mu.Unlock()
+
+	if callbacks == nil {
+		return "callbacks are required"
+	}
+
+	var options tunOptions
+	if err := json.Unmarshal([]byte(optionsJSON), &options); err != nil {
+		return "invalid tun options: " + err.Error()
+	}
+
+	cfg, err := executor.ParseWithPath(configPath)
+	if err != nil {
+		return "parse config: " + err.Error()
+	}
+
+	dialer.DefaultSocketHook = func(network, address string, conn syscall.RawConn) error {
+		var protected bool
+		if err := conn.Control(func(socketFd uintptr) {
+			protected = callbacks.Protect(int(socketFd))
+		}); err != nil {
+			return err
+		}
+		if !protected {
+			return errors.New("protect socket failed")
+		}
+		return nil
+	}
+
+	executor.ApplyConfig(cfg, true)
+
+	dupFd, err := syscall.Dup(fd)
+	if err != nil {
+		dialer.DefaultSocketHook = nil
+		return "dup tun fd: " + err.Error()
+	}
+
+	tunListener, err := sing_tun.New(buildTunOptions(dupFd, options), tunnel.Tunnel)
+	if err != nil {
+		_ = syscall.Close(dupFd)
+		dialer.DefaultSocketHook = nil
+		return "start tun: " + err.Error()
+	}
+
+	listener = tunListener
+	return ""
+}
+
+// StopTun detaches the core from the TUN device.
+func StopTun() {
+	mu.Lock()
+	defer mu.Unlock()
+	closeTunLocked()
+}
+
+func closeTunLocked() {
+	if listener != nil {
+		_ = listener.Close()
+		listener = nil
+	}
+	dialer.DefaultSocketHook = nil
+}
+
+// StartController starts the External Controller on addr with the given secret.
+// The listener binds to loopback only; callers pass 127.0.0.1:<port>.
+func StartController(addr, secret string) {
+	route.ReCreateServer(&route.Config{
+		Addr:   addr,
+		Secret: secret,
+	})
+}
+
+// ReloadConfig replaces the running configuration without restarting the TUN.
+func ReloadConfig(configPath string) string {
+	cfg, err := executor.ParseWithPath(configPath)
+	if err != nil {
+		return "parse config: " + err.Error()
+	}
+	executor.ApplyConfig(cfg, true)
+	return ""
+}
+
+// ValidateConfig reports whether the file parses as a usable configuration.
+func ValidateConfig(configPath string) string {
+	if _, err := executor.ParseWithPath(configPath); err != nil {
+		return err.Error()
+	}
+	return ""
+}
+
+// SetMode switches between rule, global and direct.
+func SetMode(mode string) string {
+	switch strings.ToLower(strings.TrimSpace(mode)) {
+	case "rule":
+		tunnel.SetMode(tunnel.Rule)
+	case "global":
+		tunnel.SetMode(tunnel.Global)
+	case "direct":
+		tunnel.SetMode(tunnel.Direct)
+	default:
+		return "unknown mode: " + mode
+	}
+	return ""
+}
+
+// Version reports the core version string.
+func Version() string {
+	return constant.Version
+}
+
+// SubscribeLogs forwards core log lines to the Android side until StopLogs.
+func SubscribeLogs(sink func(level string, payload string)) {
+	mu.Lock()
+	if logStop != nil {
+		mu.Unlock()
+		return
+	}
+	done := make(chan struct{})
+	logStop = done
+	mu.Unlock()
+
+	subscription := log.Subscribe()
+	go func() {
+		defer log.UnSubscribe(subscription)
+		for {
+			select {
+			case <-done:
+				return
+			case event, ok := <-subscription:
+				if !ok {
+					return
+				}
+				if sink != nil {
+					sink(event.LogLevel.String(), event.Payload)
+				}
+			}
+		}
+	}()
+}
+
+// StopLogs ends the log subscription started by SubscribeLogs.
+func StopLogs() {
+	mu.Lock()
+	defer mu.Unlock()
+	if logStop != nil {
+		close(logStop)
+		logStop = nil
+	}
+}
+
+// Shutdown stops the core completely.
+func Shutdown() {
+	mu.Lock()
+	defer mu.Unlock()
+	closeTunLocked()
+	executor.Shutdown()
+}
+
+func buildTunOptions(fd int, options tunOptions) config.Tun {
+	stack, ok := constant.StackTypeMapping[strings.ToLower(options.Stack)]
+	if !ok {
+		stack = constant.TunGvisor
+	}
+
+	var prefix4, prefix6 []netip.Prefix
+	for _, item := range strings.Split(options.Address, ",") {
+		item = strings.TrimSpace(item)
+		if item == "" {
+			continue
+		}
+		prefix, err := netip.ParsePrefix(item)
+		if err != nil {
+			continue
+		}
+		if prefix.Addr().Is4() {
+			prefix4 = append(prefix4, prefix)
+		} else {
+			prefix6 = append(prefix6, prefix)
+		}
+	}
+
+	var dnsHijack []string
+	for _, item := range strings.Split(options.DNS, ",") {
+		item = strings.TrimSpace(item)
+		if item == "" {
+			continue
+		}
+		dnsHijack = append(dnsHijack, net.JoinHostPort(item, "53"))
+	}
+
+	mtu := options.MTU
+	if mtu == 0 {
+		mtu = 9000
+	}
+
+	return config.Tun{
+		Enable:              true,
+		Device:              "hoplink",
+		Stack:               stack,
+		DNSHijack:           dnsHijack,
+		AutoRoute:           false,
+		AutoDetectInterface: false,
+		Inet4Address:        prefix4,
+		Inet6Address:        prefix6,
+		MTU:                 mtu,
+		FileDescriptor:      fd,
+	}
+}
