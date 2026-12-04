@@ -237,7 +237,7 @@ func Shutdown() {
 // useConfigHome points mihomo's cache and Geo data at the app-private runtime
 // directory; the default Android home path is not writable.
 func useConfigHome(configPath string) {
-	constant.Path.SetHomeDir(filepath.Dir(configPath))
+	constant.SetHomeDir(filepath.Dir(configPath))
 }
 
 func buildTunOptions(fd int, options tunOptions) config.Tun {
