@@ -2,8 +2,8 @@
 
 ## Current task
 
-- **Task**: Phase 2 mihomo 内核集成（gomobile AAR、VpnService、External Controller）。
-- **Status**: IN_PROGRESS（真机验证待完成）。
+- **Task**: Phase 3 核心代理功能（策略组、节点切换、测速、模式切换）。
+- **Status**: IN_PROGRESS（实现与构建完成，真机验证待完成）。
 - **Git branch**: `main`，远端 `https://cnb.cool/swiseus/hopLink.git`。
 - **Goal and acceptance criteria**:
   - cnb 流水线用 gomobile 构建 mihomo AAR，并由 app 模块消费。
@@ -18,12 +18,14 @@
 - Phase 2 Go 桥接 `core/`：`StartTun`、`StopTun`、`StartController`、`ReloadConfig`、`ValidateConfig`、`SetMode`、`SubscribeLogs`、`Version`、`Shutdown`；socket 通过 `dialer.DefaultSocketHook` 调用 VpnService.protect。
 - cnb 流水线新增：安装 Go 1.27.4、gomobile 构建 AAR（arm64-v8a/armeabi-v7a，`netgo,with_gvisor` 标签）、Gradle 构建与 APK 收集。
 - Kotlin 侧：VpnService + 前台服务通知、TUN fd 交接、External Controller 客户端（HTTP）、配置运行时生成、首页真实内核状态。
-- 构建 `cnb-n7f-1k8vhvfem`（commit `3b5747a`）全绿：core AAR、`compileDebugKotlin`、`testDebugUnitTest`、`assembleDebug` 均成功。
+- Phase 3：代理页策略组折叠、节点切换、单组/全部测速、搜索、地区筛选、延迟排序；首页多策略组摘要；`RegionsTest` 覆盖地区识别。
+- 按 Phase 2 审阅修复：VpnService 的 `BIND_VPN_SERVICE` 声明与 intent-filter、回环明文网络安全配置、请求响应关闭、启动/停止竞态、控制器就绪检查、轮询堆叠、连接端口类型。
+- 构建 `cnb-m5p-1k8vitvpm`（commit `57e2608`）全绿：core AAR、`compileDebugKotlin`、`testDebugUnitTest`、`assembleDebug` 均成功，APK 157MB。
 
 ## Pending
 
-- 真机验证 VPN 授权、启停、TUN 流量与内核 API。
-- 修正确认的问题后进入 Phase 3（策略组、节点切换、延迟测试）。
+- 真机验证 VPN 授权、启停、TUN 流量、策略组切换与测速。
+- 验证通过后进入 Phase 4（配置导入与订阅更新）。
 
 ## Key files and uncommitted changes
 
@@ -45,8 +47,8 @@
 
 - 真机验证需要可安装 APK 的 Android 设备与可用的 mihomo 配置。
 - sing-tun 的 Android 包管理器在无应用分流配置时的行为需在真机确认。
-- 首页与设置中的部分开关尚未接入（Phase 3/6）。
+- 设置页的 DNS、应用分流等开关尚未接入（Phase 6）。
 
 ## Next step (handoff)
 
-- 下载并安装 `hoplink-debug.apk`，验证 VPN 授权、启停与代理流量；按日志修复。随后进入 Phase 3。
+- 下载并安装 `hoplink-debug.apk`，验证 VPN 授权、启停、代理流量、节点切换与测速；随后进入 Phase 4。
