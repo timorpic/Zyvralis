@@ -16,7 +16,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -32,9 +31,7 @@ class ProfileRepository @Inject constructor(
     private val proxyRepository: ProxyRepository
 ) {
 
-    private val revision = MutableStateFlow(0)
-
-    val items: Flow<List<ProfileItem>> = combine(settings.selectedProfileId, revision) { selectedId, _ ->
+    val items: Flow<List<ProfileItem>> = combine(settings.selectedProfileId, ProfileIndexEvents.revision) { selectedId, _ ->
         runCatching {
             configManager.listProfiles()
                 .sortedByDescending { it.updatedAt }
@@ -192,7 +189,7 @@ class ProfileRepository @Inject constructor(
     }
 
     private fun bump() {
-        revision.value += 1
+        ProfileIndexEvents.bump()
     }
 
 

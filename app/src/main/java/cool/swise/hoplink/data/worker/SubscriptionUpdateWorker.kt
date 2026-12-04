@@ -3,6 +3,7 @@ package cool.swise.hoplink.data.worker
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import cool.swise.hoplink.data.repository.ProfileIndexEvents
 import cool.swise.hoplink.mihomo.MihomoConfigManager
 import cool.swise.hoplink.mihomo.ProfileSourceType
 import cool.swise.hoplink.mihomo.SubscriptionDownloader
@@ -32,6 +33,7 @@ class SubscriptionUpdateWorker(
                 manager.markProfileError(profile, e.message ?: "自动更新失败")
             }
         }
+        ProfileIndexEvents.bump()
         return Result.success()
     }
 }
