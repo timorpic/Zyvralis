@@ -11,7 +11,6 @@
 ## IN_PROGRESS
 
 - P7-01 真机测试：VPN 启停、流量、策略组切换与测速。
-- P7-04 cnb 构建 Phase 7 变更并修复失败项。
 
 ## BLOCKED
 
@@ -19,6 +18,7 @@
 
 ## COMPLETED
 
+- P7-04 cnb 构建 Phase 7 变更：`cnb-hje-1k8vqsv8h`、`cnb-1q8-1k8vre0tm` 全绿。
 - P7-02 Debug APK 由 cnb 流水线产出并记录构建方法。
 - P7-03 生命周期与性能优化：前台轮询/日志流、键盘与系统栏内边距、大屏限宽、大文件编辑器降级；新增真机测试清单。
 - P6-05 cnb 构建 Phase 6 变更：`cnb-1b1-1k8vp8d83` 全绿。
