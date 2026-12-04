@@ -12,6 +12,7 @@ import cool.swise.hoplink.mihomo.ProfileSourceType
 import cool.swise.hoplink.mihomo.SubscriptionDownloader
 import cool.swise.hoplink.service.ProxyVpnService
 import cool.swise.hoplink.service.VpnState
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
