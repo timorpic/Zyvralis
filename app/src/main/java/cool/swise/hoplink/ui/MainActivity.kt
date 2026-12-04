@@ -1,9 +1,13 @@
 package cool.swise.hoplink.ui
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,16 +19,23 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
+import cool.swise.hoplink.HopLinkApp
+import cool.swise.hoplink.data.repository.ProfileRepository
+import cool.swise.hoplink.data.repository.ProxyRepository
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.design.theme.HopLinkTheme
 import cool.swise.hoplink.i18n.LanguageState
 import cool.swise.hoplink.i18n.resolveLanguage
+import cool.swise.hoplink.i18n.t
 import cool.swise.hoplink.service.ProxyVpnService
+import cool.swise.hoplink.service.VpnState
 import cool.swise.hoplink.ui.navigation.HopLinkNavHost
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -32,10 +43,34 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var settings: SettingsStore
 
+    @Inject
+    lateinit var profiles: ProfileRepository
+
+    @Inject
+    lateinit var proxy: ProxyRepository
+
+    private var pendingStart = false
+
+    private val vpnConsent = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (pendingStart) {
+            if (result.resultCode == RESULT_OK) {
+                launchStart()
+            } else {
+                Toast.makeText(this, t("未授予 VPN 权限"), Toast.LENGTH_LONG).show()
+            }
+        }
+        pendingStart = false
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         requestNotificationPermission()
+        pendingStart = savedInstanceState?.getBoolean(KEY_PENDING_START) ?: false
+        // The launch intent must only run once; it survives configuration changes.
+        if (savedInstanceState == null) handleIntent(intent)
         setContent {
             val themeMode by settings.themeMode.collectAsStateWithLifecycle(
                 initialValue = ThemeMode.System
@@ -64,6 +99,80 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_PENDING_START, pendingStart)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    /** Handles clash:// deep links and the external start/stop/toggle actions. */
+    private fun handleIntent(intent: Intent?) {
+        if (intent == null) return
+        when (intent.action) {
+            ACTION_START -> startProxy()
+            ACTION_STOP -> if (ProxyVpnService.state.value != VpnState.Stopped) proxy.stop()
+            ACTION_TOGGLE -> when (ProxyVpnService.state.value) {
+                VpnState.Connected, VpnState.Starting -> proxy.stop()
+                VpnState.Stopped, VpnState.Failed -> startProxy()
+                VpnState.Stopping -> Unit
+            }
+            Intent.ACTION_VIEW -> installFromLink(intent.data)
+        }
+    }
+
+    private fun startProxy() {
+        // Starting a second tunnel while one is starting or stopping races the
+        // service's own lifecycle, so only act from a settled state.
+        when (ProxyVpnService.state.value) {
+            VpnState.Connected, VpnState.Starting, VpnState.Stopping -> return
+            VpnState.Stopped, VpnState.Failed -> Unit
+        }
+        val consent = proxy.vpnPermissionIntent()
+        if (consent != null) {
+            pendingStart = true
+            vpnConsent.launch(consent)
+            return
+        }
+        launchStart()
+    }
+
+    private fun launchStart() {
+        lifecycleScope.launch {
+            proxy.ensureBootstrapProfile()
+            proxy.start().onFailure {
+                Toast.makeText(this@MainActivity, it.message ?: t("启动失败"), Toast.LENGTH_LONG)
+                    .show()
+            }
+        }
+    }
+
+    private fun installFromLink(uri: Uri?) {
+        val scheme = uri?.scheme?.lowercase()
+        if (uri == null || scheme !in LINK_SCHEMES || uri.host != "install-config") return
+        val url = uri.getQueryParameter("url")
+        if (url.isNullOrBlank()) {
+            Toast.makeText(this, t("链接缺少 url 参数"), Toast.LENGTH_LONG).show()
+            return
+        }
+        val scope = (application as HopLinkApp).appScope
+        scope.launch {
+            profiles.importUrl("", url)
+                .onSuccess { message -> postToast(t("已导入 %s", message.name), Toast.LENGTH_SHORT) }
+                .onFailure { error -> postToast(error.message ?: t("导入失败"), Toast.LENGTH_LONG) }
+        }
+    }
+
+    private fun postToast(text: String, duration: Int) {
+        mainHandler.post {
+            Toast.makeText(this, text, duration).show()
+        }
+    }
+
     private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         val granted = checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
@@ -73,7 +182,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
     private companion object {
         const val NOTIFICATION_REQUEST = 100
+        const val KEY_PENDING_START = "pending_start"
+        val LINK_SCHEMES = setOf("clash", "clashmeta", "hoplink")
+        const val ACTION_START = "cool.swise.hoplink.action.START"
+        const val ACTION_STOP = "cool.swise.hoplink.action.STOP"
+        const val ACTION_TOGGLE = "cool.swise.hoplink.action.TOGGLE"
     }
 }

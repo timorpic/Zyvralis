@@ -14,13 +14,18 @@ import cool.swise.hoplink.i18n.resolveLanguage
 import dagger.hilt.android.HiltAndroidApp
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 
 @HiltAndroidApp
 class HopLinkApp : Application() {
+
+    /** Outlives activities so deep-link imports finish across configuration changes. */
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     @Inject
     lateinit var settings: SettingsStore

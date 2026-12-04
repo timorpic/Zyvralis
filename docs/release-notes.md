@@ -6,6 +6,7 @@
 
 - 配置支持每份独立的 YAML 覆写：嵌套映射按键合并，保存后立即校验并应用到运行中的内核，失败回滚上一份覆写。
 - 配置页新增创建副本与从剪贴板导入（URL 或 YAML 均可）。
+- 支持 `clash://install-config?url=`、`clashmeta://` 与 `hoplink://` 链接导入订阅，以及 START/STOP/TOGGLE 外部控制 Intent。
 - 配置备份包含覆写内容，恢复后一并还原。
 - 网络设置补齐 CMFA 的能力项：TUN 栈（系统/gVisor/混合）、旁路私有网络、DNS 劫持开关、允许绕过 VPN；均在下次连接时生效。
 - 开启 IPv6 时为 TUN 下发 IPv6 DNS，DNS 劫持关闭时仅拦截虚拟 DNS 地址。
@@ -39,3 +40,4 @@ adb install -r hoplink-release.apk
 - 内核开启进程解析以显示连接所属应用；无法解析或不可见的包显示进程名与字母占位图标。
 - `cmfa` 构建使用配置自带 DNS，未配置 nameserver 的配置可能无法解析。
 - 从旧版 Debug 签名升级需先卸载，签名不同无法覆盖安装。
+- 外部控制 Intent 与安装链接可由任何应用或网页触发：TOGGLE/START/STOP 直接切换 VPN，链接会导入其中指定的配置（当前无选中配置时会自动选中）。只应在可信来源使用。

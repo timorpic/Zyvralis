@@ -44,6 +44,8 @@
 | 覆写 | 配置页打开覆写，修改 mode 后保存 | 运行中内核立即重载；无效覆写被拒绝并保留原覆写 |
 | 创建副本 | 配置页创建副本 | 新配置独立可切换，覆写一并复制 |
 | 剪贴板导入 | 复制订阅地址或 YAML 后从弹窗导入 | URL 走订阅导入，YAML 直接落盘并校验 |
+| 深度链接 | 浏览器打开 `clash://install-config?url=<编码后的地址>` | 应用打开并导入该订阅，Toast 显示结果 |
+| 外部控制 | `am start -a cool.swise.hoplink.action.TOGGLE -n cool.swise.hoplink/.ui.MainActivity` | 已连接则断开，未连接则请求授权后连接 |
 
 ## 规则与设置
 

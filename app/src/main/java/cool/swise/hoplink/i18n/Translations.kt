@@ -104,6 +104,7 @@ private val english = mapOf(
     "覆写配置" to "Override",
     "已重新载入覆写" to "Override reloaded",
     "重新载入" to "Reload",
+    "链接缺少 url 参数" to "The link is missing the url parameter",
     "覆写 · %s" to "Override · %s",
     "覆写根节点必须是映射" to "The override root must be a mapping",
     "覆写无法应用，已恢复原覆写" to "The override could not be applied; the previous one was restored",
