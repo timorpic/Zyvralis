@@ -44,7 +44,10 @@
 - 多语言审阅修复：内置配置名改为渲染时翻译（`Profile.builtin`）；未知应用与连接应用名在 UI 层翻译；补齐缺失的删除提示翻译；启动读取语言失败时回退系统语言；移除未使用的通知资源字符串。
 - 构建 `cnb-eh1-1k8vuv15s`（commit `53589be`）全绿：多语言首版编译、测试与 APK 构建通过。
 - 构建 `cnb-qob-1k8vvk0nb`（commit `a610d87`）全绿：审阅修复后全链路通过。
-- 仓库迁移到 GitHub（`https://github.com/timorpic/hopLink`），代码、标签与构建流水线迁至 GitHub Actions；cnb 仓库已不可访问。
+- 仓库迁移到 GitHub（`https://github.com/timorpic/hopLink`，私有），代码、标签与构建流水线迁至 GitHub Actions；cnb 仓库已不可访问。
+- GitHub Actions 流水线：JDK 17、Go 1.27.4、Android SDK 37.2 与 NDK 28，gomobile 构建 AAR，运行单元测试与 `assembleDebug`，上传 `hoplink-debug.apk` artifact；推送 `v*` 标签时创建 GitHub Release 并附加 APK。
+- Release `v2026.12.1` 已发布：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.1`，附件 `hoplink-debug.apk`（164,776,411 字节）。
+- Actions 运行 `47300918558`（tag，17m24s）与 `47303603407`（main，13m16s）均成功。
 
 - 构建 `cnb-a2u-1k8vt0738`（commit `8745041`）全绿：新增 6 个测试类全部通过。
 - 构建 `cnb-l1h-1k8vtqct7`（commit `4c1bd9c`）全绿：审阅修复后测试与 APK 构建通过。
@@ -59,7 +62,7 @@
 - `app/src/main/java/cool/swise/hoplink/service/ProxyVpnService.kt`：VpnService 与 TUN。
 - `app/src/main/java/cool/swise/hoplink/mihomo/`：内核控制、API 客户端、配置管理。
 - `app/src/main/java/cool/swise/hoplink/data/repository/ProxyRepository.kt`：状态聚合。
-- 工作区包含 GitHub Actions 迁移变更，待提交并触发构建。
+- 工作区包含文档与流水线收尾变更，待提交并触发构建。
 
 ## Verification log
 
@@ -76,6 +79,8 @@
 - `cnb-eh1-1k8vuv15s`（commit `53589be`）：多语言版本全链路 BUILD SUCCESSFUL。
 - `cnb-qob-1k8vvk0nb`（commit `a610d87`）：多语言审阅修复全链路 BUILD SUCCESSFUL。
 - `cnb-5d0-1k901nnbl`（commit `3a0dc86`）：APK 构建与 commit 附件上传成功。
+- GitHub Actions `47300918558`（tag `v2026.12.1`）：core AAR、单元测试、APK 构建与 Release 发布成功。
+- GitHub Actions `47303603407`（main）：全链路成功。
 
 ## Blockers and risks
 

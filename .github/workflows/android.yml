@@ -57,18 +57,21 @@ jobs:
       - name: Assemble debug APK
         run: ./gradlew :app:assembleDebug --stacktrace
 
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk hoplink-debug.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: hoplink-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: hoplink-debug.apk
           retention-days: 30
 
       - name: Publish GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: hoplink-debug.apk
           body_path: docs/release-notes.md
           name: hopLink ${{ github.ref_name }}
         env:

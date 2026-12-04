@@ -54,7 +54,7 @@
 
 ## 安装
 
-构建产物为 Debug 签名、双 ABI 的 `app-debug.apk`，可从 GitHub Release 页面或 Actions 的 `hoplink-debug-apk` artifact 下载。连接设备后安装：
+构建产物为 Debug 签名、双 ABI 的 `hoplink-debug.apk`，可从 [Releases](https://github.com/timorpic/hopLink/releases) 页面或 Actions 的 `hoplink-debug-apk` artifact 下载。连接设备后安装：
 
 ```bash
 adb install -r hoplink-debug.apk
