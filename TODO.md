@@ -10,14 +10,7 @@
 
 ## IN_PROGRESS
 
-- P7-28 首页精简与整行启停按钮、历史 Intent 防重放、cmfa 系统 DNS 注入；Release `v2026.12.20`，Actions `47391664659` 全绿。
-
-- P7-26 真机闪退修复：release 关闭 R8、日志 WebSocket 地址与重连、go.** JNI keep；Release `v2026.12.19`。
-- P7-27 ColorOS 风格动效：按压回弹、页面转场、状态文字切换；Release `v2026.12.19`，Actions `47380770476` 全绿。
-
-- P7-23 CMFA 功能对齐批次 7：应用快捷方式、帮助入口、Geo 文件导入；Release `v2026.12.13`，Actions `47349585656` 全绿。
-
-- P7-01 真机测试：VPN 启停、流量、策略组切换与测速。
+- P7-01 真机测试：VPN 启停、流量、策略组切换与测速、Tailscale。
 
 ## BLOCKED
 
@@ -25,7 +18,11 @@
 
 ## COMPLETED
 
-- P7-25 安装包体积优化：R8/资源压缩、gobind 命名空间隔离、按 ABI 拆分（arm64 84.4MB / v7a 79.7MB）；Release `v2026.12.16`，Actions `47366323696` 全绿。
+- P7-28 首页精简与整行启停按钮、历史 Intent 防重放、cmfa 系统 DNS 注入；Release `v2026.12.20`，Actions `47391664659` 全绿。
+- P7-27 ColorOS 风格动效：按压回弹、页面转场、状态文字切换；Release `v2026.12.19`，Actions `47380770476` 全绿。
+- P7-26 真机闪退修复：release 关闭 R8、日志 WebSocket 地址与重连、go.** JNI keep；Release `v2026.12.19`。
+- P7-23 CMFA 功能对齐批次 7：应用快捷方式、帮助入口、Geo 文件导入；Release `v2026.12.13`，Actions `47349585656` 全绿。
+- P7-25 安装包体积优化：gobind 命名空间隔离、按 ABI 拆分；R8 因真机启动崩溃已关闭（arm64 约 98MB）；Release `v2026.12.16`。
 - P7-24 首页实时上下行速率与电源按钮尺寸；Release `v2026.12.14`，Actions `47353272951` 全绿。
 - P7-22 CMFA 功能对齐批次 6：动态通知；Release `v2026.12.12`，Actions `47345374266` 全绿。
 - P7-20 CMFA 功能对齐批次 5：代理与规则提供者页、系统代理；Release `v2026.12.11`，Actions `47343013055` 全绿。
