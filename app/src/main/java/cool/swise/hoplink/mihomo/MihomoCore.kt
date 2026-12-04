@@ -52,6 +52,10 @@ object MihomoCore {
             return null
         }
         Log.e(TAG, "start core failed: $error")
+        runCatching {
+            Core.stopTun()
+            Core.shutdown()
+        }
         return error
     }
 
