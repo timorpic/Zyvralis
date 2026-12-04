@@ -54,4 +54,18 @@ main:
           script: |
             mkdir -p "$CNB_BUILD_WORKSPACE/artifacts"
             cp app/build/outputs/apk/debug/app-debug.apk "$CNB_BUILD_WORKSPACE/artifacts/hoplink-debug.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk hoplink-debug.apk
             ls -lh "$CNB_BUILD_WORKSPACE/artifacts/hoplink-debug.apk"
+
+        - name: upload apk attachment
+          image: cnbcool/attachments:latest
+          settings:
+            type: UPLOAD
+            attachments:
+              - "./hoplink-debug.apk"
+          exports:
+            FILES: FILES
+
+        - name: print attachment path
+          script: |
+            echo "APK attachment: $FILES"

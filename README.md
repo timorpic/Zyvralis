@@ -54,7 +54,7 @@
 
 ## 安装
 
-构建产物为 `artifacts/hoplink-debug.apk`（Debug 签名，双 ABI）。连接设备后安装：
+构建产物为 `artifacts/hoplink-debug.apk`（Debug 签名，双 ABI），并作为 commit 附件上传，可在 cnb 对应提交页面直接下载。连接设备后安装：
 
 ```bash
 adb install -r hoplink-debug.apk
