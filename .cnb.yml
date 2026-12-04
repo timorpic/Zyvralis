@@ -31,5 +31,5 @@ main:
         - name: collect apk
           script: |
             mkdir -p "$CNB_BUILD_WORKSPACE/artifacts"
-            cp app/build/outputs/apk/debug/app-debug.apk "$CNB_BUILD_WORKSPACE/artifacts/mihomo-proxy-debug.apk"
-            ls -lh "$CNB_BUILD_WORKSPACE/artifacts/mihomo-proxy-debug.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk "$CNB_BUILD_WORKSPACE/artifacts/hoplink-debug.apk"
+            ls -lh "$CNB_BUILD_WORKSPACE/artifacts/hoplink-debug.apk"
