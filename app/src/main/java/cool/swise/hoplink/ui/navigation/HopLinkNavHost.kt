@@ -396,6 +396,7 @@ private fun SettingsDestination(navController: NavHostController, section: Setti
         onImportBackup = viewModel::importBackup,
         onNavigateRules = { navController.navigate(RULES_ROUTE) },
         onOpenEditor = { id -> navController.navigate(editorRoute(id)) },
+        onImportGeo = viewModel::importGeo,
         onRefreshEnvironment = viewModel::refreshEnvironment,
         onMessageShown = viewModel::consumeMessage
     )

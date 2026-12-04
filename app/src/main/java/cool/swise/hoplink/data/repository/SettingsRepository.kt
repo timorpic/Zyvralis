@@ -6,18 +6,24 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.net.VpnService
 import android.os.Build
+import android.provider.OpenableColumns
 import androidx.core.content.ContextCompat
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.data.settings.SplitTunnelMode
 import cool.swise.hoplink.data.worker.SubscriptionScheduler
 import cool.swise.hoplink.mihomo.MihomoApiClient
+import cool.swise.hoplink.mihomo.MihomoConfigManager
 import cool.swise.hoplink.service.ProxyVpnService
 import cool.swise.hoplink.service.VpnState
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.yaml.snakeyaml.Yaml
@@ -39,7 +45,8 @@ class SettingsRepository @Inject constructor(
     private val api: MihomoApiClient,
     private val proxyRepository: ProxyRepository,
     private val rulesRepository: RulesRepository,
-    private val profileRepository: ProfileRepository
+    private val profileRepository: ProfileRepository,
+    private val configManager: MihomoConfigManager
 ) {
 
     suspend fun setThemeMode(mode: String) = settings.setThemeMode(mode)
@@ -84,6 +91,55 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setDynamicNotification(enabled: Boolean) {
         settings.setDynamicNotification(enabled)
+    }
+
+    /** Copies a geo database from the picker into the core home. */
+    suspend fun importGeoFile(uri: Uri, geoSite: Boolean): Result<String> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val home = configManager.homeDirectory
+                if (!home.isDirectory && !home.mkdirs()) error(t("无法创建内核目录"))
+                val pickedName = queryDisplayName(uri).lowercase()
+                val target = when {
+                    geoSite -> File(home, "GeoSite.dat")
+                    pickedName.endsWith(".mmdb") -> File(home, "Country.mmdb")
+                    else -> File(home, "geoip.metadb")
+                }
+                val temp = File(home, "${target.name}.tmp")
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    temp.outputStream().use { output -> input.copyTo(output) }
+                } ?: error(t("无法读取文件"))
+                if (temp.length() == 0L) {
+                    temp.delete()
+                    error(t("文件为空"))
+                }
+                if (!temp.renameTo(target)) {
+                    temp.copyTo(target, overwrite = true)
+                    temp.delete()
+                }
+                // The core loads the first database it finds; remove alternatives
+                // so the imported file is the one that takes effect.
+                if (!geoSite) {
+                    listOf("Country.mmdb", "geoip.metadb", "geoip.db")
+                        .filter { it != target.name }
+                        .forEach { runCatching { File(home, it).delete() } }
+                }
+                target.name
+            }
+        }
+
+    private fun queryDisplayName(uri: Uri): String {
+        val projection = arrayOf(OpenableColumns.DISPLAY_NAME)
+        context.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (index >= 0) {
+                    val name = cursor.getString(index)
+                    if (!name.isNullOrBlank()) return name
+                }
+            }
+        }
+        return ""
     }
 
     /** Reschedules the periodic subscription refresh; 0 disables it. */

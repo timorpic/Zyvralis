@@ -204,6 +204,20 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { repository.setDynamicNotification(enabled) }
     }
 
+    fun importGeo(uri: Uri, geoSite: Boolean) {
+        viewModelScope.launch {
+            repository.importGeoFile(uri, geoSite)
+                .onSuccess { name ->
+                    _uiState.update {
+                        it.copy(message = t("已导入 %s，重启内核后生效", name))
+                    }
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(message = error.message ?: t("导入失败")) }
+                }
+        }
+    }
+
     fun setLogLevel(level: String) {
         viewModelScope.launch {
             repository.setLogLevel(level)

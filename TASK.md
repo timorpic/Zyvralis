@@ -2,8 +2,8 @@
 
 ## Current task
 
-- **Task**: CMFA 功能对齐收尾项：应用快捷方式、帮助入口、Geo 文件导入。
-- **Status**: 待开始（批次 6 已完成并发布）。
+- **Task**: CMFA 功能对齐批次 7：应用快捷方式、帮助入口、Geo 文件导入。
+- **Status**: 代码完成，等待审阅与 Actions 构建验证（真机验收待外部设备）。
 - **Git branch**: `main`，远端 `https://github.com/timorpic/hopLink.git`。
 - **Goal and acceptance criteria**:
   - GitHub Actions 用 gomobile 构建 mihomo AAR，并由 app 模块消费。

@@ -5,6 +5,7 @@ import cool.swise.hoplink.i18n.t
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.net.Uri as AndroidUri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -124,6 +125,7 @@ fun SettingsScreen(
     onImportBackup: (Uri) -> Unit,
     onNavigateRules: () -> Unit,
     onOpenEditor: (String) -> Unit,
+    onImportGeo: (Uri, Boolean) -> Unit,
     onRefreshEnvironment: () -> Unit,
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
@@ -182,6 +184,7 @@ fun SettingsScreen(
                 onImportBackup = onImportBackup,
                 onNavigateRules = onNavigateRules,
                 onOpenEditor = onOpenEditor,
+                onImportGeo = onImportGeo,
                 modifier = contentModifier
             )
         }
@@ -269,6 +272,7 @@ private fun SettingsDetail(
     onImportBackup: (Uri) -> Unit,
     onNavigateRules: () -> Unit,
     onOpenEditor: (String) -> Unit,
+    onImportGeo: (Uri, Boolean) -> Unit,
     modifier: Modifier
 ) {
     ScreenScaffold(
@@ -321,7 +325,8 @@ private fun SettingsDetail(
                 onFlushFakeIp = onFlushFakeIp,
                 onFlushDns = onFlushDns,
                 onExportBackup = onExportBackup,
-                onImportBackup = onImportBackup
+                onImportBackup = onImportBackup,
+                onImportGeo = onImportGeo
             )
         }
         Spacer(Modifier.height(Dimens.SectionSpacing))
@@ -619,8 +624,17 @@ private fun AdvancedSection(
     onFlushFakeIp: () -> Unit,
     onFlushDns: () -> Unit,
     onExportBackup: (Uri) -> Unit,
-    onImportBackup: (Uri) -> Unit
+    onImportBackup: (Uri) -> Unit,
+    onImportGeo: (Uri, Boolean) -> Unit
 ) {
+    val context = LocalContext.current
+    val geoIpPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> uri?.let { onImportGeo(it, false) } }
+    val geoSitePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> uri?.let { onImportGeo(it, true) } }
+
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri -> uri?.let(onExportBackup) }
@@ -632,6 +646,29 @@ private fun AdvancedSection(
     SectionCard(title = t("高级")) {
         Spacer(Modifier.height(Dimens.SmallSpacing))
         StatusRow(title = t("规则列表"), value = t("查看"), onClick = onNavigateRules)
+        StatusRow(
+            title = t("导入 GeoIP 数据库"),
+            value = t("选择"),
+            onClick = { geoIpPicker.launch(arrayOf("*/*")) }
+        )
+        StatusRow(
+            title = t("导入 GeoSite 数据库"),
+            value = t("选择"),
+            onClick = { geoSitePicker.launch(arrayOf("*/*")) }
+        )
+        StatusRow(
+            title = t("帮助与文档"),
+            value = "GitHub",
+            onClick = {
+                runCatching {
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW, AndroidUri.parse(
+                            "https://github.com/timorpic/hopLink#readme"
+                        ))
+                    )
+                }
+            }
+        )
         ActionRow(
             title = t("更新 GeoIP / GeoSite"),
             enabled = state.kernelState == VpnState.Connected && !state.busy,

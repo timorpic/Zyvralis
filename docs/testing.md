@@ -49,6 +49,8 @@
 | 剪贴板导入 | 复制订阅地址或 YAML 后从弹窗导入 | URL 走订阅导入，YAML 直接落盘并校验 |
 | 深度链接 | 浏览器打开 `clash://install-config?url=<编码后的地址>` | 应用打开并导入该订阅，Toast 显示结果 |
 | 外部控制 | `am start -a cool.swise.hoplink.action.TOGGLE -n cool.swise.hoplink/.ui.MainActivity` | 已连接则断开，未连接则请求授权后连接 |
+| 快捷方式 | 长按桌面图标选择“切换连接”“停止代理” | 应用被拉起并完成启停；连接状态与首页一致 |
+| Geo 导入 | 高级中导入 `.mmdb` 与 GeoSite 文件后重启内核 | 导入成功提示；规则命中新数据库 |
 | 更新周期 | 改为 3 小时后查看 WorkManager | 周期任务按新间隔调度；选择关闭后任务移除 |
 
 ## Tailscale 节点

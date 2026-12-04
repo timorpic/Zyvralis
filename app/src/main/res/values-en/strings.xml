@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_toggle_short">Toggle</string>
+    <string name="shortcut_toggle_long">Start or stop the proxy</string>
+    <string name="shortcut_stop_short">Stop proxy</string>
+    <string name="shortcut_stop_long">Disconnect the VPN</string>
+</resources>

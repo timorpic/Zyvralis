@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="toggle"
+        android:shortcutLongLabel="@string/shortcut_toggle_long"
+        android:shortcutShortLabel="@string/shortcut_toggle_short">
+        <intent
+            android:action="cool.swise.hoplink.action.TOGGLE"
+            android:targetClass="cool.swise.hoplink.ui.MainActivity"
+            android:targetPackage="cool.swise.hoplink" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="stop"
+        android:shortcutLongLabel="@string/shortcut_stop_long"
+        android:shortcutShortLabel="@string/shortcut_stop_short">
+        <intent
+            android:action="cool.swise.hoplink.action.STOP"
+            android:targetClass="cool.swise.hoplink.ui.MainActivity"
+            android:targetPackage="cool.swise.hoplink" />
+    </shortcut>
+</shortcuts>
