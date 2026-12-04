@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.WebSocket
 
@@ -85,6 +86,7 @@ class LogRepository @Inject constructor(
 
     private suspend fun streamOnce(port: Int, secret: String, level: String) {
         suspendCancellableCoroutine<Unit> { continuation ->
+            val finished = java.util.concurrent.atomic.AtomicBoolean(false)
             val ws = client.connect(
                 port = port,
                 secret = secret,
@@ -105,7 +107,9 @@ class LogRepository @Inject constructor(
                     _connected.value = false
                     // OkHttp can report a failure and a close for one socket;
                     // resuming twice throws and used to crash the app.
-                    continuation.tryResume(Unit)
+                    if (finished.compareAndSet(false, true) && continuation.isActive) {
+                        continuation.resume(Unit)
+                    }
                 }
             )
             socket = ws
