@@ -71,6 +71,41 @@ class ProfilesViewModel @Inject constructor(
         }
     }
 
+    fun duplicate(profile: Profile) {
+        if (profile.id in _uiState.value.busyIds) return
+        viewModelScope.launch {
+            markBusy(profile.id, true)
+            repository.duplicate(profile)
+                .onSuccess { _uiState.update { state -> state.copy(message = t("已创建副本 %s", it.name)) } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("复制失败")) } }
+            markBusy(profile.id, false)
+        }
+    }
+
+    /** Imports text from the clipboard: an http(s) URL or a YAML document. */
+    fun importClipboard(text: String?) {
+        val raw = text?.trim().orEmpty()
+        if (raw.isEmpty()) {
+            _uiState.update { it.copy(message = t("剪贴板为空")) }
+            return
+        }
+        if (raw.startsWith("http://") || raw.startsWith("https://")) {
+            importUrl("", raw)
+        } else {
+            viewModelScope.launch {
+                _uiState.update { it.copy(importing = true) }
+                repository.importFile(
+                    name = t("剪贴板导入"),
+                    content = raw,
+                    location = t("剪贴板")
+                )
+                    .onSuccess { _uiState.update { state -> state.copy(message = t("已导入 %s", it.name)) } }
+                    .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("导入失败")) } }
+                _uiState.update { it.copy(importing = false) }
+            }
+        }
+    }
+
     fun select(profile: Profile) {
         if (profile.id in _uiState.value.busyIds) return
         viewModelScope.launch {

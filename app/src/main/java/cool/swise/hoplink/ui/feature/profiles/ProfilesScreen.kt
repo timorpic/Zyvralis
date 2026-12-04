@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,6 +25,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EditNote
@@ -51,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.data.repository.ProfileItem
@@ -73,13 +78,23 @@ fun ProfilesScreen(
     onRename: (Profile, String) -> Unit,
     onValidate: (Profile) -> Unit,
     onEdit: (Profile) -> Unit,
+    onOverride: (Profile) -> Unit,
+    onDuplicate: (Profile) -> Unit,
+    onImportClipboard: (String?) -> Unit,
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) onImportFile(uri)
     }
+    // Reads the primary clip when the user asks, so no clipboard permission is needed.
+    fun clipboardText(): String? = runCatching {
+        val manager = context.getSystemService(android.content.ClipboardManager::class.java)
+        manager?.primaryClip?.takeIf { it.itemCount > 0 }
+            ?.getItemAt(0)?.text?.toString()
+    }.getOrNull()
 
     var showUrlDialog by remember { mutableStateOf(false) }
     var urlName by remember { mutableStateOf("") }
@@ -207,7 +222,9 @@ fun ProfilesScreen(
                                 renameValue = item.profile.displayName()
                             },
                             onValidate = { onValidate(item.profile) },
-                            onEdit = { onEdit(item.profile) }
+                            onEdit = { onEdit(item.profile) },
+                            onOverride = { onOverride(item.profile) },
+                            onDuplicate = { onDuplicate(item.profile) }
                         )
                     }
                 }
@@ -234,6 +251,12 @@ fun ProfilesScreen(
                         placeholder = { Text("https://example.com/sub.yaml") },
                         singleLine = true
                     )
+                    TextButton(
+                        onClick = {
+                            onImportClipboard(clipboardText())
+                            showUrlDialog = false
+                        }
+                    ) { Text(t("从剪贴板导入")) }
                 }
             },
             confirmButton = {
@@ -328,7 +351,9 @@ private fun ProfileCard(
     onDelete: () -> Unit,
     onRename: () -> Unit,
     onValidate: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    onOverride: () -> Unit,
+    onDuplicate: () -> Unit
 ) {
     val profile = item.profile
     val selected = item.selected
@@ -408,7 +433,10 @@ private fun ProfileCard(
             }
 
             Spacer(Modifier.height(Dimens.SmallSpacing))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 if (busy) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
@@ -437,6 +465,20 @@ private fun ProfileCard(
                         Icon(
                             imageVector = Icons.Filled.CheckCircle,
                             contentDescription = t("校验配置"),
+                            tint = actionColor
+                        )
+                    }
+                    IconButton(onClick = onOverride) {
+                        Icon(
+                            imageVector = Icons.Filled.Tune,
+                            contentDescription = t("覆写配置"),
+                            tint = actionColor
+                        )
+                    }
+                    IconButton(onClick = onDuplicate) {
+                        Icon(
+                            imageVector = Icons.Filled.ContentCopy,
+                            contentDescription = t("创建副本"),
                             tint = actionColor
                         )
                     }

@@ -2,14 +2,14 @@
 
 ## Current task
 
-- **Task**: CMFA 功能对齐批次 1：TUN 栈、旁路私有网络、DNS 劫持、允许绕过 VPN。
-- **Status**: 代码与审阅完成，等待 Actions 构建验证（真机验收待外部设备）。
+- **Task**: CMFA 功能对齐批次 2：每配置 YAML 覆写、创建副本、剪贴板导入、备份包含覆写。
+- **Status**: 代码完成，等待审阅与 Actions 构建验证（真机验收待外部设备）。
 - **Git branch**: `main`，远端 `https://github.com/timorpic/hopLink.git`。
 - **Goal and acceptance criteria**:
-  - cnb 流水线用 gomobile 构建 mihomo AAR，并由 app 模块消费。
+  - GitHub Actions 用 gomobile 构建 mihomo AAR，并由 app 模块消费。
   - VpnService 建立 TUN 并把 fd 交给内核，启停与内核生命周期一致。
   - External Controller 客户端与内核状态同步可用。
-  - 验收：cnb 构建全绿；真机 VPN 可启停并通过内核代理流量。
+  - 验收：Actions 构建全绿；真机 VPN 可启停并通过内核代理流量。
 
 ## Completed
 
@@ -52,7 +52,8 @@
 - 构建 `cnb-a2u-1k8vt0738`（commit `8745041`）全绿：新增 6 个测试类全部通过。
 - 构建 `cnb-l1h-1k8vtqct7`（commit `4c1bd9c`）全绿：审阅修复后测试与 APK 构建通过。
 
-- 功能对齐 CMFA（进行中）：批次 1 完成 TUN 栈、旁路私有网络、DNS 劫持、允许绕过 VPN 四项网络选项（CMFA 同名能力）；后续批次：每配置覆写、订阅操作与自动更新周期、代理提供者页、URL Scheme 导入与外部控制 Intents、通知操作。
+- 功能对齐 CMFA（进行中）：批次 1 完成 TUN 栈、旁路私有网络、DNS 劫持、允许绕过 VPN（Release `v2026.12.7`，Actions `47330969201` 全绿）。
+- 功能对齐 CMFA 批次 2：每配置 YAML 覆写（合并、校验、保存回滚）、创建副本、剪贴板导入、备份包含覆写；后续批次：自定义更新周期、代理提供者页、URL Scheme 导入与外部控制 Intents、通知操作。
 
 ## Pending
 

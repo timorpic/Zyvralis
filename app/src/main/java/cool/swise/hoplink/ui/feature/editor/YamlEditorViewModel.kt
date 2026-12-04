@@ -24,6 +24,7 @@ data class YamlEditorUiState(
     val loading: Boolean = true,
     val profileName: String = "",
     val isSubscription: Boolean = false,
+    val isOverride: Boolean = false,
     val text: String = "",
     val dirty: Boolean = false,
     val query: String = "",
@@ -46,6 +47,8 @@ class YamlEditorViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val profileId: String = savedStateHandle.get<String>("profileId").orEmpty()
+    private val overrideMode: Boolean =
+        savedStateHandle.get<String>("override")?.toBoolean() ?: false
     private var profile: Profile? = null
     private var original: String = ""
 
@@ -56,11 +59,18 @@ class YamlEditorViewModel @Inject constructor(
         viewModelScope.launch {
             val loaded = withContext(Dispatchers.IO) {
                 val target = repository.profile(profileId)
-                target to target?.let { repository.readContent(it) }
+                val base = target?.let { repository.readContent(it) }
+                val content = if (overrideMode) {
+                    target?.let { repository.readOverride(it) }.orEmpty()
+                } else {
+                    base
+                }
+                Triple(target, content, base != null)
             }
             val target = loaded.first
             val content = loaded.second
-            if (target == null || content == null) {
+            val baseExists = loaded.third
+            if (target == null || content == null || !baseExists) {
                 _uiState.update {
                     it.copy(loading = false, message = t("配置文件不存在"))
                 }
@@ -74,6 +84,7 @@ class YamlEditorViewModel @Inject constructor(
                     profileName = target.displayName(),
                     isSubscription = target.source.type ==
                         cool.swise.hoplink.mihomo.ProfileSourceType.Url,
+                    isOverride = overrideMode,
                     text = content,
                     dirty = false
                 )
@@ -133,7 +144,11 @@ class YamlEditorViewModel @Inject constructor(
         if (state.validating) return
         viewModelScope.launch {
             _uiState.update { it.copy(validating = true, check = null) }
-            val result = repository.validateContent(target, state.text)
+            val result = if (overrideMode) {
+                repository.validateOverride(target, state.text)
+            } else {
+                repository.validateContent(target, state.text)
+            }
             _uiState.update {
                 it.copy(
                     validating = false,
@@ -152,7 +167,11 @@ class YamlEditorViewModel @Inject constructor(
         if (state.saving) return
         viewModelScope.launch {
             _uiState.update { it.copy(saving = true) }
-            val result = repository.saveContent(target, state.text)
+            val result = if (overrideMode) {
+                repository.saveOverride(target, state.text)
+            } else {
+                repository.saveContent(target, state.text)
+            }
             result
                 .onSuccess {
                     original = state.text
@@ -175,6 +194,26 @@ class YamlEditorViewModel @Inject constructor(
 
     fun restoreBackup() {
         val target = profile ?: return
+        if (overrideMode) {
+            // Overrides have no backup file: discard unsaved edits by reloading.
+            viewModelScope.launch {
+                val content = withContext(Dispatchers.IO) { repository.readOverride(target).orEmpty() }
+                original = content
+                _uiState.update {
+                    it.copy(
+                        saving = false,
+                        text = content,
+                        dirty = false,
+                        matchOffsets = findMatches(content, it.query),
+                        currentMatch = 0,
+                        navigationTick = 0,
+                        check = null,
+                        message = t("已重新载入覆写")
+                    )
+                }
+            }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { it.copy(saving = true) }
             val result = repository.restorePrevious(target)

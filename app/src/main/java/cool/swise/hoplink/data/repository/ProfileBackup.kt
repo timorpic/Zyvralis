@@ -9,7 +9,8 @@ internal data class ProfileBackupEntry(
     val name: String,
     val type: String,
     val location: String,
-    val content: String
+    val content: String,
+    val override: String? = null
 )
 
 @Serializable

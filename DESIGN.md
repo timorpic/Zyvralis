@@ -57,7 +57,7 @@
   - 日志：`WS /logs?level=debug`
   - 规则与维护：`GET /rules`、`POST /configs/geo`、`POST /cache/fakeip/flush`、`POST /cache/dns/flush`
   - 所有请求带 `Authorization: Bearer <secret>`；Secret 运行时随机生成并存入内存，不硬编码、不入库明文。
-- **配置**：`profiles/` 存原始 YAML（不可变源），`runtime/` 存生效副本与覆写；编辑先写临时文件、校验通过后原子替换，保留备份。
+- **配置**：`profiles/` 存原始 YAML（不可变源），`profiles/` 存原始 YAML 与 `<id>.override.yaml`，`runtime/` 只存生效副本；编辑先写临时文件、校验通过后原子替换，保留备份。
 
 ## 6. UI 与工程规范
 

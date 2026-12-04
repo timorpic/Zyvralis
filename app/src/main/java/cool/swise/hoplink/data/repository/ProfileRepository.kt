@@ -92,7 +92,11 @@ class ProfileRepository @Inject constructor(
      * only validator: it understands rules, providers and proxies, which a plain
      * YAML parser cannot check.
      */
-    private suspend fun validateWithCore(content: String, runtimeKey: String) = withContext(Dispatchers.IO) {
+    private suspend fun validateWithCore(
+        content: String,
+        runtimeKey: String,
+        override: Map<*, *>? = null
+    ) = withContext(Dispatchers.IO) {
         configManager.validateYaml(content)?.let { error(it) }
         geoData.ensure(configManager.homeDirectory).getOrThrow()
         val runtime = configManager.prepareRuntimeConfigFromContent(
@@ -102,7 +106,8 @@ class ProfileRepository @Inject constructor(
             allowLan = settings.allowLan.first(),
             ipv6 = settings.ipv6Enabled.first(),
             logLevel = settings.logLevel.first(),
-            runtimeFile = configManager.validationRuntimeFile(runtimeKey)
+            runtimeFile = configManager.validationRuntimeFile(runtimeKey),
+            override = override
         ).getOrThrow()
         MihomoCore.validateConfig(runtime.absolutePath)?.let { error(it) }
     }
@@ -111,7 +116,11 @@ class ProfileRepository @Inject constructor(
     suspend fun select(profile: Profile): Result<Unit> = runCatching {
         val content = configManager.readProfileContent(profile)
             ?: error(t("配置文件不存在"))
-        validateWithCore(content, runtimeKey = profile.id)
+        validateWithCore(
+            content = content,
+            runtimeKey = profile.id,
+            override = configManager.overrideMap(profile)
+        )
 
         val previous = settings.selectedProfileId.first()
         settings.setSelectedProfile(profile.id)
@@ -208,7 +217,55 @@ class ProfileRepository @Inject constructor(
 
     /** Validates unsaved editor content without touching the live config. */
     suspend fun validateContent(profile: Profile, content: String): Result<Unit> = runCatching {
-        validateWithCore(content, runtimeKey = "editor-${profile.id}")
+        validateWithCore(
+            content = content,
+            runtimeKey = "editor-${profile.id}",
+            override = configManager.overrideMap(profile)
+        )
+    }
+
+    suspend fun duplicate(profile: Profile): Result<Profile> = runCatching {
+        withContext(Dispatchers.IO) { configManager.duplicateProfile(profile) }.also { bump() }
+    }
+
+    fun readOverride(profile: Profile): String? = configManager.readOverride(profile)
+
+    /** Stores override text and reloads the core when this profile is active. */
+    suspend fun saveOverride(profile: Profile, content: String): Result<Unit> = runCatching {
+        withContext(Dispatchers.IO) {
+            val previous = configManager.readOverride(profile)
+            if (content.isNotBlank()) {
+                val base = configManager.readProfileContent(profile)
+                    ?: error(t("配置文件不存在"))
+                validateWithCore(
+                    content = base,
+                    runtimeKey = "save-${profile.id}",
+                    override = configManager.parseOverride(content)
+                )
+            }
+            configManager.writeOverride(profile, content).getOrThrow()
+            if (profile.id == settings.selectedProfileId.first() &&
+                ProxyVpnService.state.value == VpnState.Connected
+            ) {
+                val reload = proxyRepository.reloadProfile()
+                if (reload.isFailure) {
+                    configManager.writeOverride(profile, previous ?: "").getOrThrow()
+                    error(t("覆写无法应用，已恢复原覆写"))
+                }
+            }
+            bump()
+        }
+    }
+
+    /** Validates the merged result of the profile and the unsaved override. */
+    suspend fun validateOverride(profile: Profile, content: String): Result<Unit> = runCatching {
+        val base = configManager.readProfileContent(profile) ?: error(t("配置文件不存在"))
+        configManager.validateOverride(content)?.let { error(it) }
+        validateWithCore(
+            content = base,
+            runtimeKey = "override-${profile.id}",
+            override = configManager.parseOverride(content)
+        )
     }
 
     /** Restores the file saved before the last write. */
@@ -233,7 +290,8 @@ class ProfileRepository @Inject constructor(
                     name = profile.name,
                     type = profile.source.type.name,
                     location = profile.source.location,
-                    content = content
+                    content = content,
+                    override = configManager.readOverride(profile)
                 )
             }
         encodeProfileBackup(profiles)
@@ -252,7 +310,12 @@ class ProfileRepository @Inject constructor(
                 source = ProfileSource(type, entry.location),
                 content = entry.content,
                 existing = configManager.listProfiles()
-            ).onSuccess { created += it }
+            ).onSuccess { profile ->
+                entry.override?.let { override ->
+                    configManager.writeOverride(profile, override).getOrThrow()
+                }
+                created += profile
+            }
         }
         if (created.isEmpty()) error(t("备份中的配置都无法导入"))
         if (settings.selectedProfileId.first() == null) {

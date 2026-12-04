@@ -66,8 +66,13 @@ private const val SPLIT_TUNNEL_ROUTE = "split-tunnel"
 private const val EDITOR_ROUTE = "editor"
 private const val EDITOR_ARG = "profileId"
 
+private const val EDITOR_OVERRIDE_ARG = "override"
+
 private fun editorRoute(profileId: String) =
     "$EDITOR_ROUTE/${android.net.Uri.encode(profileId)}"
+
+private fun editorOverrideRoute(profileId: String) =
+    "${editorRoute(profileId)}?$EDITOR_OVERRIDE_ARG=true"
 
 @Composable
 fun HopLinkNavHost(
@@ -221,6 +226,11 @@ fun HopLinkNavHost(
                     onRename = viewModel::rename,
                     onValidate = viewModel::validate,
                     onEdit = { profile -> navController.navigate(editorRoute(profile.id)) },
+                    onOverride = { profile ->
+                        navController.navigate(editorOverrideRoute(profile.id))
+                    },
+                    onDuplicate = viewModel::duplicate,
+                    onImportClipboard = viewModel::importClipboard,
                     onMessageShown = viewModel::consumeMessage
                 )
             }
@@ -281,8 +291,11 @@ fun HopLinkNavHost(
                 )
             }
             composable(
-                route = "$EDITOR_ROUTE/{$EDITOR_ARG}",
-                arguments = listOf(navArgument(EDITOR_ARG) { type = NavType.StringType })
+                route = "$EDITOR_ROUTE/{$EDITOR_ARG}?$EDITOR_OVERRIDE_ARG={$EDITOR_OVERRIDE_ARG}",
+                arguments = listOf(
+                    navArgument(EDITOR_ARG) { type = NavType.StringType },
+                    navArgument(EDITOR_OVERRIDE_ARG) { defaultValue = "false" }
+                )
             ) {
                 val viewModel: YamlEditorViewModel = hiltViewModel()
                 val state by viewModel.uiState.collectAsStateWithLifecycle()

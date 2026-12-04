@@ -10,7 +10,8 @@
 
 ## IN_PROGRESS
 
-- P7-13 CMFA 功能对齐批次 1：TUN 栈、旁路私有网络、DNS 劫持、允许绕过 VPN；后续批次见 TASK.md。
+- P7-14 CMFA 功能对齐批次 2：每配置覆写、创建副本、剪贴板导入、备份含覆写。
+- P7-15 后续批次：自定义更新周期、代理提供者页、URL Scheme 导入与外部控制 Intents、通知操作。
 
 - P7-01 真机测试：VPN 启停、流量、策略组切换与测速。
 
@@ -20,6 +21,7 @@
 
 ## COMPLETED
 
+- P7-13 CMFA 功能对齐批次 1：TUN 栈、旁路私有网络、DNS 劫持、允许绕过 VPN；Release `v2026.12.7`，Actions `47330969201` 全绿。
 - P7-12 正式签名 Release、mihomo 配置校验、Surge 6 分组卡片首页；Release `v2026.12.6`，Actions `47320022837` 全绿。
 - P7-11 暗色配色修复与 Surge 6.0 风格首页（会话统计卡）；Release `v2026.12.5`。
 - P7-10 修复 TUN 启动读取 packages.xml 权限错误：内核改用 `cmfa` 标签并关闭 embed 模式；Release `v2026.12.3`。

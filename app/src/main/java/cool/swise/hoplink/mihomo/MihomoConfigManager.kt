@@ -186,9 +186,75 @@ class MihomoConfigManager(private val context: Context) {
     fun deleteProfile(profile: Profile) {
         synchronized(LOCK) {
             runCatching { File(profile.filePath).delete() }
+            runCatching { overrideFile(profile).delete() }
             saveProfiles(listProfiles().filterNot { it.id == profile.id })
         }
     }
+
+    /** A copy of the profile that keeps its source and override. */
+    fun duplicateProfile(profile: Profile): Profile {
+        synchronized(LOCK) {
+            val content = readProfileContent(profile)
+                ?: throw IllegalStateException(t("配置文件不存在"))
+            val id = UUID.randomUUID().toString()
+            val file = profilesDir.resolve("$id.yaml")
+            file.writeText(content)
+            runCatching {
+                overrideFile(profile).takeIf { it.isFile }?.copyTo(overrideFile(id), overwrite = true)
+            }
+            val copy = profile.copy(
+                id = id,
+                name = t("%s 副本", profile.displayName()),
+                builtin = false,
+                updatedAt = System.currentTimeMillis(),
+                filePath = file.absolutePath,
+                lastError = null
+            )
+            saveProfiles(listProfiles() + copy)
+            return copy
+        }
+    }
+
+    /** Overrides are optional; a blank file means the profile runs unmodified. */
+    fun readOverride(profile: Profile): String? =
+        runCatching { overrideFile(profile).takeIf { it.isFile }?.readText() }.getOrNull()
+
+    /** Stores an override; blank content removes it. Returns a parse error, if any. */
+    fun writeOverride(profile: Profile, content: String): Result<Unit> {
+        synchronized(LOCK) {
+            if (content.isBlank()) {
+                runCatching { overrideFile(profile).delete() }
+                return Result.success(Unit)
+            }
+            val error = validateOverride(content)
+            if (error != null) return Result.failure(IllegalArgumentException(error))
+            val file = overrideFile(profile)
+            val temp = file.resolveSibling("${file.name}.tmp")
+            temp.writeText(content)
+            if (!temp.renameTo(file)) {
+                temp.copyTo(file, overwrite = true)
+                temp.delete()
+            }
+            return Result.success(Unit)
+        }
+    }
+
+    /** Returns null when the override parses to a mapping, otherwise a readable error. */
+    fun validateOverride(content: String): String? {
+        if (content.isBlank()) return null
+        val parsed = try {
+            Yaml().load<Any?>(content)
+        } catch (e: YAMLException) {
+            return e.message ?: t("YAML 解析失败")
+        }
+        if (parsed == null) return null
+        if (parsed !is Map<*, *>) return t("覆写根节点必须是映射")
+        return null
+    }
+
+    private fun overrideFile(profile: Profile): File = overrideFile(profile.id)
+
+    private fun overrideFile(id: String): File = profilesDir.resolve("$id.override.yaml")
 
     fun renameProfile(profile: Profile, newName: String): Profile {
         synchronized(LOCK) {
@@ -226,7 +292,8 @@ class MihomoConfigManager(private val context: Context) {
             allowLan = allowLan,
             ipv6 = ipv6,
             logLevel = logLevel,
-            runtimeFile = runtimeFile
+            runtimeFile = runtimeFile,
+            override = overrideMap(profile)
         )
     }
 
@@ -238,7 +305,8 @@ class MihomoConfigManager(private val context: Context) {
         allowLan: Boolean,
         ipv6: Boolean,
         logLevel: String,
-        runtimeFile: File
+        runtimeFile: File,
+        override: Map<*, *>? = null
     ): Result<File> {
         val parsed = try {
             Yaml().load<Any?>(content)
@@ -252,8 +320,13 @@ class MihomoConfigManager(private val context: Context) {
         // The core must not create its own TUN device: the VpnService owns it.
         // Writing through the parsed map also avoids duplicate keys when the
         // imported profile already defines these fields.
-        val runtimeConfig = linkedMapOf<String, Any?>()
-        parsed.forEach { (key, value) -> runtimeConfig[key.toString()] = value }
+        val runtimeConfig = if (override == null) {
+            linkedMapOf<String, Any?>().apply {
+                parsed.forEach { (key, value) -> this[key.toString()] = value }
+            }
+        } else {
+            ConfigMerge.merge(parsed, override)
+        }
         runtimeConfig["external-controller"] = "127.0.0.1:$controllerPort"
         runtimeConfig["secret"] = controllerSecret
         runtimeConfig["allow-lan"] = allowLan
@@ -290,6 +363,19 @@ class MihomoConfigManager(private val context: Context) {
             temp.delete()
         }
         return Result.success(runtimeFile)
+    }
+
+    /** Parses override text that already passed [validateOverride]. */
+    fun parseOverride(content: String): Map<*, *>? {
+        if (content.isBlank()) return null
+        return runCatching { Yaml().load<Any?>(content) as? Map<*, *> }.getOrNull()
+    }
+
+    /** Parsed override for the core, or null when the profile has none. */
+    fun overrideMap(profile: Profile): Map<*, *>? {
+        val content = readOverride(profile) ?: return null
+        if (content.isBlank() || validateOverride(content) != null) return null
+        return runCatching { Yaml().load<Any?>(content) as? Map<*, *> }.getOrNull()
     }
 
     /** Returns null when the YAML parses, otherwise a readable error. */

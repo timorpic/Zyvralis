@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.CircularProgressIndicator
@@ -158,7 +159,11 @@ fun YamlEditorScreen(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = state.profileName.ifEmpty { t("YAML 编辑器") },
+                        text = if (state.isOverride) {
+                            t("覆写 · %s", state.profileName)
+                        } else {
+                            state.profileName.ifEmpty { t("YAML 编辑器") }
+                        },
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -190,8 +195,8 @@ fun YamlEditorScreen(
                     }
                     IconButton(onClick = onRestoreBackup, enabled = !state.loading) {
                         Icon(
-                            imageVector = Icons.Filled.Restore,
-                            contentDescription = t("恢复备份"),
+                            imageVector = if (state.isOverride) Icons.Filled.Refresh else Icons.Filled.Restore,
+                            contentDescription = if (state.isOverride) t("重新载入") else t("恢复备份"),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -209,7 +214,7 @@ fun YamlEditorScreen(
                 }
             }
 
-            if (state.isSubscription) {
+            if (state.isSubscription && !state.isOverride) {
                 Text(
                     text = t("该配置来自订阅，下次订阅更新会覆盖这里的修改。"),
                     style = MaterialTheme.typography.labelMedium,
