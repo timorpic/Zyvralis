@@ -18,6 +18,7 @@
 
 ## COMPLETED
 
+- P7-06 多语言：跟随系统/简体中文/English，全部界面、错误、通知与地区标签本地化；`cnb-eh1-1k8vuv15s`、`cnb-qob-1k8vvk0nb` 全绿。
 - P7-05 交付缺口补齐：连接应用图标与进程解析、编辑器查找跳转与多行缩进、只读请求重试、6 个测试类、发布说明；`cnb-a2u-1k8vt0738`、`cnb-l1h-1k8vtqct7` 全绿。
 - P7-04 cnb 构建 Phase 7 变更：`cnb-hje-1k8vqsv8h`、`cnb-1q8-1k8vre0tm` 全绿。
 - P7-02 Debug APK 由 cnb 流水线产出并记录构建方法。
