@@ -63,7 +63,9 @@
 - `app/src/main/java/cool/swise/hoplink/mihomo/`：内核控制、API 客户端、配置管理。
 - `app/src/main/java/cool/swise/hoplink/data/repository/ProxyRepository.kt`：状态聚合。
 - 真机反馈：含 GEOIP 规则的订阅首次启动失败，内核解析配置时下载 MMDB 被中断。
-- 修复：随 APK 内置 `geoip.metadb`、`geosite.dat`、`geoip.dat` 并复制到内核 home；解析前安装 socket protect 钩子。
+- 修复：随 APK 内置 `geoip.metadb`、`geosite.dat`、`geoip.dat` 并复制到内核 home；解析前安装 socket protect 钩子；版本 2026.12.2。
+- Release `v2026.12.2` 已发布：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.2`，附件 `hoplink-debug.apk`（174,829,878 字节）。
+- Actions 运行 `47307696458`（tag，9m0s）与 `47307686772`（main，7m38s）均成功。
 
 ## Verification log
 
@@ -82,6 +84,8 @@
 - `cnb-5d0-1k901nnbl`（commit `3a0dc86`）：APK 构建与 commit 附件上传成功。
 - GitHub Actions `47300918558`（tag `v2026.12.1`）：core AAR、单元测试、APK 构建与 Release 发布成功。
 - GitHub Actions `47303603407`（main）：全链路成功。
+- GitHub Actions `47307696458`（tag `v2026.12.2`）：Geo 数据内置与解析钩子修复，构建与 Release 发布成功。
+- GitHub Actions `47307686772`（main）：Geo 修复全链路成功。
 
 ## Blockers and risks
 

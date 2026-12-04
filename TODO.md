@@ -18,6 +18,7 @@
 
 ## COMPLETED
 
+- P7-09 修复含 GEOIP/GEOSITE 规则的订阅首次启动失败：内置 Geo 数据并在解析前安装 protect 钩子；Release `v2026.12.2` 已发布。
 - P7-08 仓库与构建迁移到 GitHub：Actions 构建 APK，Release `v2026.12.1` 附带 `hoplink-debug.apk`。
 - P7-07 APK 发布为 commit 附件，可在提交页附件区下载安装；`cnb-5d0-1k901nnbl` 全绿。
 - P7-06 多语言：跟随系统/简体中文/English，全部界面、错误、通知与地区标签本地化；`cnb-eh1-1k8vuv15s`、`cnb-qob-1k8vvk0nb` 全绿。
