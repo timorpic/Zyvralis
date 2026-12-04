@@ -94,9 +94,17 @@ fun HomeScreen(
             Header(onNavigateSettings = onNavigateSettings, onRefresh = onRefresh)
             ConnectionCard(state = state, onToggle = onToggle)
             ProfileCard(snapshot = state.snapshot)
-            ModeCard(mode = state.snapshot.mode, onModeSelected = onModeSelected)
+            ModeCard(
+                mode = state.snapshot.mode,
+                connected = state.snapshot.state == VpnState.Connected,
+                onModeSelected = onModeSelected
+            )
             StrategyCard(snapshot = state.snapshot, onNavigateProxy = onNavigateProxy)
-            QuickActions(onUpdateSubscription = onUpdateSubscription, onRefresh = onRefresh)
+            QuickActions(
+                onUpdateSubscription = onUpdateSubscription,
+                onRefresh = onRefresh,
+                onNavigateProxy = onNavigateProxy
+            )
             KernelCard(snapshot = state.snapshot)
         }
     }
@@ -270,15 +278,15 @@ private fun ProfileCard(snapshot: KernelSnapshot) {
 }
 
 @Composable
-private fun ModeCard(mode: String, onModeSelected: (String) -> Unit) {
+private fun ModeCard(mode: String, connected: Boolean, onModeSelected: (String) -> Unit) {
     InfoCard(title = "代理模式") {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
         ) {
-            ModeButton("rule", "规则", mode, onModeSelected, Modifier.weight(1f))
-            ModeButton("global", "全局", mode, onModeSelected, Modifier.weight(1f))
-            ModeButton("direct", "直连", mode, onModeSelected, Modifier.weight(1f))
+            ModeButton("rule", "规则", mode, connected, onModeSelected, Modifier.weight(1f))
+            ModeButton("global", "全局", mode, connected, onModeSelected, Modifier.weight(1f))
+            ModeButton("direct", "直连", mode, connected, onModeSelected, Modifier.weight(1f))
         }
     }
 }
@@ -288,12 +296,14 @@ private fun ModeButton(
     value: String,
     label: String,
     current: String,
+    enabled: Boolean,
     onSelected: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val selected = current.equals(value, ignoreCase = true)
     FilledTonalButton(
         onClick = { onSelected(value) },
+        enabled = enabled,
         modifier = modifier,
         colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = if (selected) BabyBluePalette.Blue500 else BabyBluePalette.Blue100,
@@ -340,28 +350,43 @@ private fun StrategyCard(snapshot: KernelSnapshot, onNavigateProxy: () -> Unit) 
 }
 
 @Composable
-private fun QuickActions(onUpdateSubscription: () -> Unit, onRefresh: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
-    ) {
-        FilledTonalButton(
-            onClick = onUpdateSubscription,
-            modifier = Modifier.weight(1f),
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = BabyBluePalette.Blue100,
-                contentColor = BabyBluePalette.Blue800
-            )
-        ) { Text("重新加载配置") }
+private fun QuickActions(
+    onUpdateSubscription: () -> Unit,
+    onRefresh: () -> Unit,
+    onNavigateProxy: () -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+        ) {
+            FilledTonalButton(
+                onClick = onUpdateSubscription,
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = BabyBluePalette.Blue100,
+                    contentColor = BabyBluePalette.Blue800
+                )
+            ) { Text("重载配置") }
+
+            FilledTonalButton(
+                onClick = onRefresh,
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = BabyBluePalette.Blue100,
+                    contentColor = BabyBluePalette.Blue800
+                )
+            ) { Text("刷新状态") }
+        }
 
         FilledTonalButton(
-            onClick = onRefresh,
-            modifier = Modifier.weight(1f),
+            onClick = onNavigateProxy,
+            modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.filledTonalButtonColors(
                 containerColor = BabyBluePalette.Blue100,
                 contentColor = BabyBluePalette.Blue800
             )
-        ) { Text("刷新状态") }
+        ) { Text("节点测速") }
     }
 }
 

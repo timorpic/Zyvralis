@@ -14,12 +14,38 @@ import cool.swise.hoplink.service.VpnState
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /** The selected strategy group and its current node, as reported by the core. */
 data class ActiveStrategy(val group: String, val node: String, val delay: Int?)
+
+/** A selectable or automatic node inside a strategy group. */
+data class ProxyNodeUi(
+    val name: String,
+    val type: String,
+    val delay: Int?,
+    val selected: Boolean
+)
+
+/** A strategy group as reported by the core. */
+data class ProxyGroupUi(
+    val name: String,
+    val type: String,
+    val current: String,
+    val delay: Int?,
+    val nodes: List<ProxyNodeUi>,
+    val isSelector: Boolean
+) {
+    val isAutomatic: Boolean
+        get() = type.equals("URLTest", true) ||
+            type.equals("Fallback", true) ||
+            type.equals("LoadBalance", true)
+}
 
 /** Everything the home screen renders; every field comes from the core. */
 data class KernelSnapshot(
@@ -108,12 +134,15 @@ class ProxyRepository @Inject constructor(
         val error = ProxyVpnService.lastError.value
 
         if (state != VpnState.Connected) {
-            return KernelSnapshot(state = state, profile = profile, error = error)
+            return KernelSnapshot(
+                state = state,
+                mode = settings.proxyMode.first(),
+                profile = profile,
+                error = error
+            )
         }
 
-        val port = settings.ensureControllerPort()
-        val secret = settings.ensureControllerSecret()
-        api.configure(port, secret)
+        configureApi()
 
         return try {
             val proxies = api.proxies()
@@ -135,8 +164,68 @@ class ProxyRepository @Inject constructor(
     }
 
     suspend fun setMode(mode: String): Result<Unit> = runCatching {
+        configureApi()
         api.setMode(mode)
         settings.setProxyMode(mode)
+    }
+
+    /** Reads every strategy group and its members from the core. */
+    suspend fun loadProxyGroups(): Result<List<ProxyGroupUi>> = runCatching {
+        configureApi()
+        val proxies = api.proxies()
+        proxies.entries
+            .filter { (_, entry) -> entry.isGroup }
+            .map { (groupName, group) ->
+                val memberNames = group.all.orEmpty()
+                val nodes = memberNames.map { memberName ->
+                    val member = proxies[memberName]
+                    ProxyNodeUi(
+                        name = memberName,
+                        type = member?.type.orEmpty(),
+                        delay = member?.latestDelay,
+                        selected = memberName == group.now
+                    )
+                }
+                val current = group.now.orEmpty()
+                ProxyGroupUi(
+                    name = groupName,
+                    type = group.type,
+                    current = current,
+                    delay = proxies[current]?.latestDelay,
+                    nodes = nodes,
+                    isSelector = group.type.equals("Selector", ignoreCase = true)
+                )
+            }
+            .sortedBy { it.name.lowercase() }
+    }
+
+    /** Switches the selected node of a Selector group. */
+    suspend fun selectNode(group: String, node: String): Result<Unit> = runCatching {
+        configureApi()
+        api.selectProxy(group, node)
+    }
+
+    /** Asks the core to health-check one group. */
+    suspend fun testGroup(name: String): Result<Unit> = runCatching {
+        configureApi()
+        api.testGroupDelay(name, DELAY_TEST_URL, DELAY_TIMEOUT_MS)
+    }
+
+    /** Asks the core to health-check every group concurrently. */
+    suspend fun testAllGroups(): Result<Unit> = runCatching {
+        val groups = loadProxyGroups().getOrThrow()
+        coroutineScope {
+            groups.map { group ->
+                async {
+                    runCatching { api.testGroupDelay(group.name, DELAY_TEST_URL, DELAY_TIMEOUT_MS) }
+                }
+            }.awaitAll()
+        }
+        Unit
+    }
+
+    private suspend fun configureApi() {
+        api.configure(settings.ensureControllerPort(), settings.ensureControllerSecret())
     }
 
     /** Re-applies the selected profile's runtime config to the running core. */

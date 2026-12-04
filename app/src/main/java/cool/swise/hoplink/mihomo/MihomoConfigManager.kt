@@ -178,6 +178,14 @@ class MihomoConfigManager(private val context: Context) {
         tun["enable"] = false
         runtimeConfig["tun"] = tun
 
+        // Persist node selection across restarts and profile switches.
+        val profileSection = linkedMapOf<String, Any?>()
+        (runtimeConfig["profile"] as? Map<*, *>)?.forEach { (key, value) ->
+            profileSection[key.toString()] = value
+        }
+        profileSection["store-selected"] = true
+        runtimeConfig["profile"] = profileSection
+
         // The VpnService routes DNS into the TUN, so the core's resolver must
         // answer hijacked queries even when the imported profile disabled DNS.
         val dns = linkedMapOf<String, Any?>()
