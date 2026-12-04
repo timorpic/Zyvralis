@@ -29,7 +29,7 @@
 | 构建 | AGP 8.13.2（Gradle 8.14.8） |
 | UI | Jetpack Compose + Material 3（Compose BOM 2026.12.00） |
 | 导航 | Navigation Compose 2.10.2 |
-| 依赖注入 | Hilt 2.61 |
+| 依赖注入 | Hilt 2.58 |
 | 网络 | OkHttp 5.5.1（HTTP + WebSocket） |
 | 内核 | mihomo v1.19.34，gomobile AAR |
 | SDK | compileSdk / targetSdk 36，minSdk 26 |

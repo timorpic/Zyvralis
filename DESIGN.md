@@ -22,7 +22,7 @@
 | SDK | compileSdk / targetSdk / minSdk | 36 / 36 / 26 | VpnService、前台服务、Compose 均满足 |
 | UI | Jetpack Compose + Material 3 | Compose BOM 2026.12.00 | 声明式 UI，统一设计系统 |
 | 导航 | Navigation Compose | 2.10.2 | 单 Activity + 导航图 |
-| 依赖注入 | Hilt | 2.61 | 官方推荐；规模足够，收益明确 |
+| 依赖注入 | Hilt | 2.58 | 官方推荐；规模足够，收益明确 |
 | 异步 | Kotlin Coroutines + StateFlow | 随 Kotlin 版本 | 单向数据流 |
 | 网络 | OkHttp | 5.5.1 | HTTP + WebSocket（OkHttp 原生支持） |
 | 序列化 | kotlinx-serialization | 与 Kotlin 对齐 | DTO 解析 |
