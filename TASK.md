@@ -46,8 +46,8 @@
 
 - cnb 流水线构建 mihomo AAR 需要 Go 工具链与 Android NDK，镜像与缓存策略待验证。
 - 本地 `~/.config/git/cnb-credentials` 存有 cnb.cool 凭据，但 `~/.config/cnb/token` 调用 OpenAPI 返回未登录（token 失效），无法通过 API 创建仓库。
-- 首次 cnb 构建失败：SDK 目录被缓存卷覆盖导致 `sdkmanager` 不存在；已移除挂载并推送修复 `ca7327a`，第二次构建进行中。
+- 首次 cnb 构建失败：SDK 目录被缓存卷覆盖导致 `sdkmanager` 不存在；已移除挂载并推送修复 `ca7327a`。第二次构建在插件解析阶段失败：Kotlin 2.5.0 序列化插件标记无法从构建环境仓库解析，已将 Kotlin 固定为 2.4.21 并推送 `1ad6d1b`，第三次构建进行中。
 
 ## Next step (handoff)
 
-- 等待第二次 cnb 构建完成；按日志修复错误，确认 APK 产物。
+- 等待第三次 cnb 构建完成；按日志修复错误，确认 APK 产物。
