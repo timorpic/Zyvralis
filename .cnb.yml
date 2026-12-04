@@ -8,7 +8,6 @@ main:
         image: cimg/android:2026.11.4-ndk
         volumes:
           - /root/.gradle:copy-on-write
-          - /home/circleci/android-sdk:copy-on-write
       stages:
         - name: configure sdk
           script: |
@@ -18,7 +17,7 @@ main:
               exit 1
             fi
             SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-            "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;36.0.0"
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;36.0.0"
 
         - name: gradle unit tests
           script: |

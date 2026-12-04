@@ -17,7 +17,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven("https://cnb.cool/swiseus/maven/-/raw/main")
     }
 }
 

@@ -4,7 +4,7 @@
 
 - **Task**: P1-01 项目初始化 + P1-02/P1-03 Phase 1 工程骨架。
 - **Status**: PENDING_CLOUD_BUILD
-- **Git branch**: 未建立提交（`git init` 已完成，工作区未提交）。
+- **Git branch**: `main`，已提交 `6d7c4a1` 并推送到 `https://cnb.cool/swiseus/hopLink.git`；cnb 构建已触发。
 - **Goal and acceptance criteria**:
   - 使用 cnb 模板初始化仓库文档，填入已确认事实。
   - 建立可编译的 Gradle/Kotlin/Compose 工程：设计系统、五 Tab 导航、各页面真实骨架。
@@ -46,8 +46,8 @@
 
 - cnb 流水线构建 mihomo AAR 需要 Go 工具链与 Android NDK，镜像与缓存策略待验证。
 - 本地 `~/.config/git/cnb-credentials` 存有 cnb.cool 凭据，但 `~/.config/cnb/token` 调用 OpenAPI 返回未登录（token 失效），无法通过 API 创建仓库。
-- 项目尚无 cnb 远程仓库地址，推送与云端构建需用户提供目标仓库或授权创建。
+- 首次 cnb 云端构建进行中，结果待日志确认。
 
 ## Next step (handoff)
 
-- 用户提供 cnb 仓库地址或授权创建后，推送工作区并在 cnb 平台执行首次构建；按构建日志修复错误。
+- 等待首次 cnb 构建完成；按日志修复错误，确认 APK 产物。
