@@ -2,8 +2,8 @@
 
 ## Current task
 
-- **Task**: CMFA 功能对齐批次 5：代理与规则提供者页、系统代理。
-- **Status**: 代码与审阅完成，等待 Actions 构建验证（真机验收待外部设备）。
+- **Task**: CMFA 功能对齐批次 6：动态通知。
+- **Status**: 代码完成，等待审阅与 Actions 构建验证（真机验收待外部设备）。
 - **Git branch**: `main`，远端 `https://github.com/timorpic/hopLink.git`。
 - **Goal and acceptance criteria**:
   - GitHub Actions 用 gomobile 构建 mihomo AAR，并由 app 模块消费。
@@ -56,11 +56,13 @@
 - 功能对齐 CMFA 批次 2：每配置 YAML 覆写（合并、校验、保存回滚）、创建副本、剪贴板导入、备份包含覆写；Release `v2026.12.8`，Actions `47333965902` 全绿。
 - 功能对齐 CMFA 批次 3：`clash://`/`clashmeta://`/`hoplink://` 安装链接、START/STOP/TOGGLE 外部控制、VPN 授权结果续接；Release `v2026.12.9`，Actions `47336147869` 全绿。
 - 功能对齐 CMFA 批次 4：订阅自动更新周期（关闭/3/6/12/24 小时，WorkManager 周期任务随设置重建）、设置页拆分入口与分区页；Release `v2026.12.10`，Actions `47340709983` 全绿。
-- 功能对齐 CMFA 批次 5 进行中：代理与规则提供者页、系统代理；剩余：动态通知。
+- 功能对齐 CMFA 批次 5：代理与规则提供者页、系统代理；Release `v2026.12.11`，Actions `47343013055` 全绿。
+- Tailscale 节点兼容性核查：内核 mihomo v1.19.34 在 `netgo,with_gvisor,cmfa` 标签下已编入 Tailscale outbound（`adapter/parser.go` 注册 `type: tailscale`，构造阶段不联网），代理页按内核返回类型通用渲染，无需改动产品代码；真机用例见 `docs/testing.md`。限制：缺 `auth-key` 需交互登录、默认 `state-dir` 在多节点/多配置间共享、无 `exit-node` 时公网测速超时、状态目录不参与备份。
 
 ## Pending
 
 - 真机验收：VPN、策略组、订阅、连接列表与应用图标、日志、应用分流、开机自启（按 `docs/testing.md` 执行并填写记录）。
+- Tailscale 真机验收：按 `docs/testing.md` 的 Tailscale 节点用例执行。
 
 ## Key files and uncommitted changes
 
@@ -108,6 +110,7 @@
 - GitHub Actions `47312138846`（tag `v2026.12.3`）：cmfa 内核修复，构建与 Release 发布成功。
 - GitHub Actions `47315562127`（tag `v2026.12.5`）：配色修复与 Surge 风格首页，构建与 Release 发布成功。
 - GitHub Actions `47315541120`（main）：全链路成功。
+- Tailscale 兼容性静态核查（未在本机构建）：mihomo v1.19.34 源码确认 `adapter/outbound/tailscale.go` 的编译条件为 `with_gvisor && !no_tailscale`，`core/build.sh` 的标签满足；`adapter/parser.go` 接受 `type: tailscale`，构造阶段只校验参数与 `state-dir`，不联网；v2026.12.9 Actions 绿色构建已包含该实现。真机验证未执行。
 
 ## Blockers and risks
 

@@ -76,6 +76,8 @@ class SettingsStore @Inject constructor(
     val tunStack: Flow<String> = dataStore.data.map { it[KEY_TUN_STACK] ?: TunStack.Gvisor }
     val updateIntervalHours: Flow<Int> = dataStore.data.map { it[KEY_UPDATE_INTERVAL] ?: 6 }
     val systemProxy: Flow<Boolean> = dataStore.data.map { it[KEY_SYSTEM_PROXY] ?: true }
+    val dynamicNotification: Flow<Boolean> =
+        dataStore.data.map { it[KEY_DYNAMIC_NOTIFICATION] ?: true }
 
     suspend fun setSelectedProfile(id: String?) {
         dataStore.edit { prefs ->
@@ -151,6 +153,10 @@ class SettingsStore @Inject constructor(
         dataStore.edit { it[KEY_SYSTEM_PROXY] = enabled }
     }
 
+    suspend fun setDynamicNotification(enabled: Boolean) {
+        dataStore.edit { it[KEY_DYNAMIC_NOTIFICATION] = enabled }
+    }
+
     /** Returns the controller secret, generating and persisting one on first use. */
     suspend fun ensureControllerSecret(): String {
         val existing = dataStore.data.first()[KEY_CONTROLLER_SECRET]
@@ -210,5 +216,6 @@ class SettingsStore @Inject constructor(
         val KEY_UPDATE_INTERVAL = intPreferencesKey("update_interval_hours")
         val KEY_SYSTEM_PROXY = booleanPreferencesKey("system_proxy")
         val KEY_SYSTEM_PROXY_PORT = intPreferencesKey("system_proxy_port")
+        val KEY_DYNAMIC_NOTIFICATION = booleanPreferencesKey("dynamic_notification")
     }
 }

@@ -12,6 +12,7 @@ import android.net.ProxyInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.text.format.Formatter
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import cool.swise.hoplink.R
@@ -37,6 +38,18 @@ class ProxyVpnService : VpnService() {
 
     @Volatile
     private var controllerSecret: String = ""
+
+    @Volatile
+    private var controllerPort: Int = 0
+
+    @Volatile
+    private var dynamicNotification: Boolean = true
+
+    @Volatile
+    private var trafficText: String? = null
+
+    @Volatile
+    private var trafficThread: Thread? = null
 
     /** Invalidates an in-flight start when the user stops during Starting. */
     @Volatile
@@ -73,6 +86,8 @@ class ProxyVpnService : VpnService() {
         }
 
         val generation = ++startGeneration
+        this.controllerPort = controllerPort
+        dynamicNotification = intent.getBooleanExtra(EXTRA_DYNAMIC_NOTIFICATION, true)
         controllerSecret = intent.getStringExtra(EXTRA_CONTROLLER_SECRET).orEmpty()
         if (controllerSecret.isEmpty()) {
             fail(t("控制器密钥缺失"))
@@ -173,6 +188,7 @@ class ProxyVpnService : VpnService() {
                 _sessionStartedAt.value = System.currentTimeMillis()
                 _state.value = VpnState.Connected
                 updateNotification()
+                startTrafficUpdates()
             } catch (e: Exception) {
                 Log.e(TAG, "start proxy failed", e)
                 closeTun()
@@ -214,6 +230,7 @@ class ProxyVpnService : VpnService() {
             stopSelf()
             return
         }
+        stopTrafficUpdates()
         _state.value = VpnState.Stopping
         thread(name = "hoplink-core-stop") {
             MihomoCore.stop()
@@ -232,6 +249,7 @@ class ProxyVpnService : VpnService() {
 
     private fun fail(message: String) {
         Log.e(TAG, "proxy failed: $message")
+        stopTrafficUpdates()
         _sessionStartedAt.value = null
         _state.value = VpnState.Failed
         _lastError.value = message
@@ -246,6 +264,7 @@ class ProxyVpnService : VpnService() {
 
     override fun onDestroy() {
         if (instance === this) instance = null
+        stopTrafficUpdates()
         MihomoCore.stop()
         closeTun()
         _sessionStartedAt.value = null
@@ -290,6 +309,55 @@ class ProxyVpnService : VpnService() {
             .notify(NOTIFICATION_ID, buildNotification())
     }
 
+    private fun startTrafficUpdates() {
+        if (!dynamicNotification) return
+        trafficText = null
+        trafficThread?.interrupt()
+        val generation = startGeneration
+        trafficThread = thread(name = "hoplink-traffic") {
+            while (state.value == VpnState.Connected && generation == startGeneration) {
+                try {
+                    Thread.sleep(TRAFFIC_INTERVAL_MS)
+                } catch (e: InterruptedException) {
+                    return@thread
+                }
+                val totals = readTrafficTotals() ?: continue
+                // A stop during the read must not re-post the removed notification.
+                if (state.value != VpnState.Connected || generation != startGeneration) {
+                    return@thread
+                }
+                trafficText = t(
+                    "已连接 · 上行 %s · 下行 %s",
+                    Formatter.formatShortFileSize(this@ProxyVpnService, totals.first),
+                    Formatter.formatShortFileSize(this@ProxyVpnService, totals.second)
+                )
+                updateNotification()
+            }
+        }
+    }
+
+    private fun stopTrafficUpdates() {
+        trafficThread?.interrupt()
+        trafficThread = null
+        trafficText = null
+    }
+
+    private fun readTrafficTotals(): Pair<Long, Long>? = runCatching {
+        val connection = java.net.URL("http://127.0.0.1:$controllerPort/traffic")
+            .openConnection() as java.net.HttpURLConnection
+        connection.connectTimeout = 3000
+        connection.readTimeout = 3000
+        connection.setRequestProperty("Authorization", "Bearer $controllerSecret")
+        try {
+            // /traffic streams one JSON line per second; read a single line.
+            val line = connection.inputStream.bufferedReader().use { it.readLine() }
+            val json = org.json.JSONObject(line)
+            json.optLong("upTotal") to json.optLong("downTotal")
+        } finally {
+            connection.disconnect()
+        }
+    }.getOrNull()
+
     private fun buildNotification(): Notification {
         val stopIntent = PendingIntent.getService(
             this,
@@ -301,7 +369,7 @@ class ProxyVpnService : VpnService() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(t("hopLink 正在运行"))
-            .setContentText(t("点击打开应用"))
+            .setContentText(trafficText ?: t("点击打开应用"))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -328,6 +396,8 @@ class ProxyVpnService : VpnService() {
         const val EXTRA_DNS_HIJACK = "dns_hijack"
         const val EXTRA_ALLOW_BYPASS = "allow_bypass"
         const val EXTRA_HTTP_PROXY_PORT = "http_proxy_port"
+        const val EXTRA_DYNAMIC_NOTIFICATION = "dynamic_notification"
+        private const val TRAFFIC_INTERVAL_MS = 5000L
 
         private const val TUN_IPV4 = "172.19.0.1"
         private const val TUN_IPV6 = "fdfe:dcba:9876::1"
@@ -378,7 +448,8 @@ class ProxyVpnService : VpnService() {
             bypassPrivateNetwork: Boolean,
             dnsHijacking: Boolean,
             allowBypass: Boolean,
-            httpProxyPort: Int
+            httpProxyPort: Int,
+            dynamicNotification: Boolean
         ): Intent = Intent(context, ProxyVpnService::class.java)
             .setAction(ACTION_START)
             .putExtra(EXTRA_CONFIG_PATH, configPath)
@@ -392,6 +463,7 @@ class ProxyVpnService : VpnService() {
             .putExtra(EXTRA_DNS_HIJACK, dnsHijacking)
             .putExtra(EXTRA_ALLOW_BYPASS, allowBypass)
             .putExtra(EXTRA_HTTP_PROXY_PORT, httpProxyPort)
+            .putExtra(EXTRA_DYNAMIC_NOTIFICATION, dynamicNotification)
 
         fun stopIntent(context: android.content.Context): Intent =
             Intent(context, ProxyVpnService::class.java).setAction(ACTION_STOP)

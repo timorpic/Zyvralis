@@ -30,6 +30,7 @@
 | DNS 劫持 | 关闭后重连，访问指定公共 DNS 的域名 | 仅虚拟 DNS 地址被拦截；开启后任意服务器的 DNS 查询均被内核接管 |
 | TUN 栈 | 依次选择系统/gVisor/混合后重连 | 连接成功，代理流量正常；切换需重连生效 |
 | 允许绕过 VPN | 关闭后重连，其他应用访问网络 | 应用流量全部进入 VPN；开启后允许应用声明绕过 VPN |
+| 动态通知 | 连接后产生流量，观察通知 | 通知显示本次会话上下行总量并持续刷新；关闭开关并重连后恢复静态文本 |
 | 系统代理 | Android 10+ 开启后重连，在不支持 TUN 的应用中访问网页 | 系统 HTTP 代理指向内核回环端口，IPv4 局域网地址不走代理 |
 
 ## 代理与配置
@@ -49,6 +50,42 @@
 | 深度链接 | 浏览器打开 `clash://install-config?url=<编码后的地址>` | 应用打开并导入该订阅，Toast 显示结果 |
 | 外部控制 | `am start -a cool.swise.hoplink.action.TOGGLE -n cool.swise.hoplink/.ui.MainActivity` | 已连接则断开，未连接则请求授权后连接 |
 | 更新周期 | 改为 3 小时后查看 WorkManager | 周期任务按新间隔调度；选择关闭后任务移除 |
+
+## Tailscale 节点
+
+内核按 mihomo 的 `type: tailscale` outbound 处理；节点需要被策略组引用才会出现在代理页。测试配置示例：
+
+```yaml
+proxies:
+  - name: tailscale-home
+    type: tailscale
+    auth-key: tskey-auth-xxxxxxxx
+    state-dir: tailscale/home
+    udp: true
+    accept-routes: true
+    # exit-node: auto:any
+proxy-groups:
+  - name: Tailnet
+    type: select
+    proxies: [tailscale-home]
+rules:
+  - MATCH,Tailnet
+```
+
+| 用例 | 步骤 | 预期 |
+|:---|:---|:---|
+| 配置导入 | 导入含 Tailscale 节点的配置 | 内核校验通过，配置列表出现该配置 |
+| 节点展示 | 连接后打开代理页 | 出现 `Tailnet` 组与 `tailscale-home` 节点，类型徽章为 `Tailscale` |
+| tailnet 访问 | 选择该节点，访问 tailnet 内网地址 | 可访问，连接页出现经该节点的连接 |
+| 状态保持 | 断开重连或重启应用 | 无需重新登录，节点直接可用 |
+| UDP | 配置 `udp: true` 后访问 tailnet 内的 UDP 服务 | 收发正常；改为 `false` 后 UDP 不通，TCP 不受影响 |
+| exit node | 配置 `exit-node` 指向出口节点后访问公网 | 出口 IP 为该 exit node 的公网 IP |
+| 子网路由 | 远端节点开启 subnet routes 且配置 `accept-routes: true` | 远端子网地址可达；关闭后不可达 |
+| 测速 | 未配置 `exit-node` 时对该组测速 | URLTest 访问公网地址会超时，属预期；首测冷启动可能超时，重测恢复 |
+| 缺少 auth-key | 去掉 `auth-key` 且无既有状态后连接 | 无法自动登录，日志给出登录链接；填入 `auth-key` 后恢复 |
+
+- 节点状态保存在应用私有的内核 runtime 目录。多个节点或配置共用默认 `state-dir` 时会共用同一节点身份，不同 tailnet 需显式设置不同的 `state-dir`。
+- 状态目录不参与配置备份；清除应用数据后需要重新认证。
 
 ## 规则与设置
 

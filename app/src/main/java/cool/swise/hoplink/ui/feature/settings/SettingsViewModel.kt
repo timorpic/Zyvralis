@@ -41,6 +41,7 @@ data class SettingsUiState(
     val tunStack: String = "gvisor",
     val updateIntervalHours: Int = 6,
     val systemProxy: Boolean = true,
+    val dynamicNotification: Boolean = true,
     val vpnPermissionPending: Boolean = true,
     val notificationsGranted: Boolean = false,
     val kernelState: VpnState = VpnState.Stopped,
@@ -97,6 +98,9 @@ class SettingsViewModel @Inject constructor(
                 .combine(settings.systemProxy) { values, enabled ->
                     values.copy(systemProxy = enabled)
                 }
+                .combine(settings.dynamicNotification) { values, enabled ->
+                    values.copy(dynamicNotification = enabled)
+                }
                 .collect { values ->
                     _uiState.update {
                         it.copy(
@@ -112,7 +116,8 @@ class SettingsViewModel @Inject constructor(
                             allowBypass = values.allowBypass,
                             tunStack = values.tunStack,
                             updateIntervalHours = values.updateIntervalHours,
-                            systemProxy = values.systemProxy
+                            systemProxy = values.systemProxy,
+                            dynamicNotification = values.dynamicNotification
                         )
                     }
                 }
@@ -193,6 +198,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setSystemProxy(enabled: Boolean) {
         viewModelScope.launch { repository.setSystemProxy(enabled) }
+    }
+
+    fun setDynamicNotification(enabled: Boolean) {
+        viewModelScope.launch { repository.setDynamicNotification(enabled) }
     }
 
     fun setLogLevel(level: String) {
@@ -311,6 +320,7 @@ class SettingsViewModel @Inject constructor(
         val allowBypass: Boolean = true,
         val tunStack: String = "gvisor",
         val updateIntervalHours: Int = 6,
-        val systemProxy: Boolean = true
+        val systemProxy: Boolean = true,
+        val dynamicNotification: Boolean = true
     )
 }

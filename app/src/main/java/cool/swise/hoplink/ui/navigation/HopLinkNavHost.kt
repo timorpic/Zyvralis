@@ -385,6 +385,7 @@ private fun SettingsDestination(navController: NavHostController, section: Setti
         onTunStackChange = viewModel::setTunStack,
         onUpdateIntervalChange = viewModel::setUpdateInterval,
         onSystemProxyChange = viewModel::setSystemProxy,
+        onDynamicNotificationChange = viewModel::setDynamicNotification,
         onLogLevelChange = viewModel::setLogLevel,
         onSplitTunnelClick = { navController.navigate(SPLIT_TUNNEL_ROUTE) },
         onRestartKernel = viewModel::restartKernel,

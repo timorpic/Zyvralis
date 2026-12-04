@@ -82,6 +82,10 @@ class SettingsRepository @Inject constructor(
         settings.setSystemProxy(enabled)
     }
 
+    suspend fun setDynamicNotification(enabled: Boolean) {
+        settings.setDynamicNotification(enabled)
+    }
+
     /** Reschedules the periodic subscription refresh; 0 disables it. */
     suspend fun setUpdateInterval(hours: Int) {
         settings.setUpdateInterval(hours)

@@ -113,6 +113,7 @@ fun SettingsScreen(
     onTunStackChange: (String) -> Unit,
     onUpdateIntervalChange: (Int) -> Unit,
     onSystemProxyChange: (Boolean) -> Unit,
+    onDynamicNotificationChange: (Boolean) -> Unit,
     onLogLevelChange: (String) -> Unit,
     onSplitTunnelClick: () -> Unit,
     onRestartKernel: () -> Unit,
@@ -170,6 +171,7 @@ fun SettingsScreen(
                 onTunStackChange = onTunStackChange,
                 onUpdateIntervalChange = onUpdateIntervalChange,
                 onSystemProxyChange = onSystemProxyChange,
+                onDynamicNotificationChange = onDynamicNotificationChange,
                 onLogLevelChange = onLogLevelChange,
                 onSplitTunnelClick = onSplitTunnelClick,
                 onRestartKernel = onRestartKernel,
@@ -256,6 +258,7 @@ private fun SettingsDetail(
     onTunStackChange: (String) -> Unit,
     onUpdateIntervalChange: (Int) -> Unit,
     onSystemProxyChange: (Boolean) -> Unit,
+    onDynamicNotificationChange: (Boolean) -> Unit,
     onLogLevelChange: (String) -> Unit,
     onSplitTunnelClick: () -> Unit,
     onRestartKernel: () -> Unit,
@@ -286,7 +289,8 @@ private fun SettingsDetail(
             SettingsSection.Appearance -> AppearanceSection(
                 state = state,
                 onThemeChange = onThemeChange,
-                onLanguageChange = onLanguageChange
+                onLanguageChange = onLanguageChange,
+                onDynamicNotificationChange = onDynamicNotificationChange
             )
             SettingsSection.Network -> NetworkSection(
                 state = state,
@@ -328,7 +332,8 @@ private fun SettingsDetail(
 private fun AppearanceSection(
     state: SettingsUiState,
     onThemeChange: (String) -> Unit,
-    onLanguageChange: (String) -> Unit
+    onLanguageChange: (String) -> Unit,
+    onDynamicNotificationChange: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
     SectionCard(title = t("外观")) {
@@ -364,6 +369,12 @@ private fun AppearanceSection(
             }
         }
         Spacer(Modifier.height(Dimens.SmallSpacing))
+        SwitchRow(
+            title = t("动态通知"),
+            subtitle = t("在通知中显示本次会话的上下行总量；下次连接生效"),
+            checked = state.dynamicNotification,
+            onChange = onDynamicNotificationChange
+        )
         StatusRow(
             title = t("通知"),
             value = if (state.notificationsGranted) t("已授权") else t("未授权"),

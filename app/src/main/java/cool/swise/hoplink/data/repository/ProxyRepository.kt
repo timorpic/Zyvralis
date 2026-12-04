@@ -147,7 +147,8 @@ class ProxyRepository @Inject constructor(
                 bypassPrivateNetwork = bypassPrivateNetwork,
                 dnsHijacking = dnsHijacking,
                 allowBypass = allowBypass,
-                httpProxyPort = httpProxyPort ?: 0
+                httpProxyPort = httpProxyPort ?: 0,
+                dynamicNotification = settings.dynamicNotification.first()
             )
         )
         activeHttpProxyPort = httpProxyPort ?: 0
