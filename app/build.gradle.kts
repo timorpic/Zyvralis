@@ -15,7 +15,7 @@ kotlin {
 android {
     namespace = "cool.swise.hoplink"
     compileSdk = 37
-    compileSdkMinor = "2"
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "cool.swise.hoplink"
