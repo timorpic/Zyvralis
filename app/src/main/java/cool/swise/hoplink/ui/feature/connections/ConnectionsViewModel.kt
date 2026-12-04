@@ -31,7 +31,7 @@ data class ConnectionsUiState(
     val message: String? = null
 ) {
     val apps: List<String>
-        get() = items.map { it.appName }.distinct().sorted()
+        get() = items.map { it.appLabel }.distinct().sorted()
 
     val rules: List<String>
         get() = items.map { it.ruleLabel }.distinct().sorted()
@@ -46,9 +46,9 @@ data class ConnectionsUiState(
                 (text.isEmpty() ||
                     item.host.contains(text, true) ||
                     item.destinationIp.contains(text, true) ||
-                    item.appName.contains(text, true) ||
+                    item.appLabel.contains(text, true) ||
                     item.ruleLabel.contains(text, true)) &&
-                    (appFilter == null || item.appName == appFilter) &&
+                    (appFilter == null || item.appLabel == appFilter) &&
                     (ruleFilter == null || item.ruleLabel == ruleFilter) &&
                     (chainFilter == null || item.chains.contains(chainFilter))
             }

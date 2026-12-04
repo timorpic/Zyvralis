@@ -1,5 +1,8 @@
 package cool.swise.hoplink.i18n
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import java.util.Locale
 
 /** Language chosen in settings. */
@@ -11,8 +14,8 @@ enum class AppLanguage(val tag: String) {
 
 /** App-wide language read by [t] from UI, repositories and the service. */
 object LanguageState {
-    @Volatile
-    var current: AppLanguage = AppLanguage.Chinese
+    /** Snapshot state so composables calling [t] recompose in place. */
+    var current by mutableStateOf(AppLanguage.Chinese)
 }
 
 fun resolveLanguage(mode: String): AppLanguage = when (mode) {
@@ -290,6 +293,7 @@ private val english = mapOf(
     "已导入 %s" to "Imported %s",
     "已切换到 %s" to "Switched to %s",
     "已更新 %s" to "Updated %s",
+    "已删除 %s" to "Deleted %s",
     "%s 校验通过" to "%s passed validation",
     "%d 条" to "%d connections",
     "仅代理 %d 个应用" to "Proxy %d apps only",

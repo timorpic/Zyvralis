@@ -1,5 +1,6 @@
 package cool.swise.hoplink.ui.feature.profiles
 
+import cool.swise.hoplink.mihomo.displayName
 import cool.swise.hoplink.i18n.t
 
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -203,7 +204,7 @@ fun ProfilesScreen(
                             onDelete = { deleteTarget = item.profile },
                             onRename = {
                                 renameTarget = item.profile
-                                renameValue = item.profile.name
+                                renameValue = item.profile.displayName()
                             },
                             onValidate = { onValidate(item.profile) },
                             onEdit = { onEdit(item.profile) }
@@ -283,7 +284,7 @@ fun ProfilesScreen(
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
             title = { Text(t("删除配置")) },
-            text = { Text(t("确定删除「%s」？原始文件会一并删除。", target.name)) },
+            text = { Text(t("确定删除「%s」？原始文件会一并删除。", target.displayName())) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -302,7 +303,7 @@ fun ProfilesScreen(
         AlertDialog(
             onDismissRequest = { switchTarget = null },
             title = { Text(t("切换配置")) },
-            text = { Text(t("VPN 正在运行，切换到「%s」会重新加载内核配置。", target.name)) },
+            text = { Text(t("VPN 正在运行，切换到「%s」会重新加载内核配置。", target.displayName())) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -342,7 +343,7 @@ private fun ProfileCard(
         Column(modifier = Modifier.fillMaxWidth().padding(Dimens.CardPadding)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = profile.name,
+                    text = profile.displayName(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,

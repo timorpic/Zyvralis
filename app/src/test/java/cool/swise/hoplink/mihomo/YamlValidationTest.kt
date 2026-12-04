@@ -1,12 +1,20 @@
 package cool.swise.hoplink.mihomo
 
+import cool.swise.hoplink.i18n.AppLanguage
+import cool.swise.hoplink.i18n.LanguageState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class YamlValidationTest {
+
+    @Before
+    fun pinChinese() {
+        LanguageState.current = AppLanguage.Chinese
+    }
 
     @Test
     fun acceptsMappingDocument() {

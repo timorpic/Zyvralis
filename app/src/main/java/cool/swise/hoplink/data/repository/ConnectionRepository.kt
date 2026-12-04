@@ -4,6 +4,7 @@ import cool.swise.hoplink.i18n.t
 
 import android.content.Context
 import cool.swise.hoplink.data.settings.SettingsStore
+import cool.swise.hoplink.i18n.t
 import cool.swise.hoplink.mihomo.ConnectionEntry
 import cool.swise.hoplink.mihomo.MihomoApiClient
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -32,6 +33,9 @@ data class ConnectionUi(
 ) {
     val target: String
         get() = host.ifBlank { destinationIp }.ifBlank { "—" }
+
+    val appLabel: String
+        get() = appName.ifBlank { t("未知应用") }
 
     val chainLabel: String
         get() = chains.joinToString(" → ").ifBlank { "—" }

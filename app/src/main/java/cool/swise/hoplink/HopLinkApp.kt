@@ -8,6 +8,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.data.worker.SubscriptionUpdateWorker
+import cool.swise.hoplink.i18n.AppLanguage
 import cool.swise.hoplink.i18n.LanguageState
 import cool.swise.hoplink.i18n.resolveLanguage
 import dagger.hilt.android.HiltAndroidApp
@@ -28,11 +29,13 @@ class HopLinkApp : Application() {
         super.onCreate()
         // The service can start without an Activity (boot), so the language must
         // be restored before any notification is built.
-        LanguageState.current = resolveLanguage(
-            runBlocking {
-                withContext(Dispatchers.IO) { settings.language.first() }
-            }
-        )
+        LanguageState.current = runCatching {
+            resolveLanguage(
+                runBlocking {
+                    withContext(Dispatchers.IO) { settings.language.first() }
+                }
+            )
+        }.getOrDefault(resolveLanguage(AppLanguage.System.tag))
         scheduleSubscriptionUpdates()
     }
 

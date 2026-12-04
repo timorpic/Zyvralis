@@ -1,5 +1,6 @@
 package cool.swise.hoplink.ui.feature.home
 
+import cool.swise.hoplink.mihomo.displayName
 import cool.swise.hoplink.i18n.t
 
 import androidx.compose.animation.animateColorAsState
@@ -300,7 +301,7 @@ private fun ProfileCard(snapshot: KernelSnapshot) {
             )
         } else {
             Text(
-                text = profile.name,
+                text = profile.displayName(),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface

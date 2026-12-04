@@ -251,9 +251,9 @@ private fun ConnectionRow(item: ConnectionUi, now: Long, onClick: () -> Unit) {
             .padding(vertical = Dimens.ItemSpacing)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AppIcon(packageName = item.packageName, appName = item.appName)
+            AppIcon(packageName = item.packageName, appName = item.appLabel)
             Text(
-                text = item.appName,
+                text = item.appLabel,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -319,7 +319,7 @@ private fun ConnectionDetailDialog(
         title = { Text(detail.target, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                DetailRow(t("应用"), detail.appName)
+                DetailRow(t("应用"), detail.appLabel)
                 DetailRow(t("目标"), "${detail.target}:${detail.destinationPort}")
                 DetailRow(t("源 IP"), detail.sourceIp.ifBlank { "—" })
                 DetailRow(t("网络"), detail.network.ifBlank { "—" })

@@ -15,6 +15,7 @@ import org.yaml.snakeyaml.error.YAMLException
 data class Profile(
     val id: String,
     val name: String,
+    val builtin: Boolean = false,
     val source: ProfileSource,
     val updatedAt: Long,
     val filePath: String,
@@ -39,7 +40,11 @@ enum class ProfileSourceType { Url, File }
  */
 class MihomoConfigManager(private val context: Context) {
 
-    private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
+    private val json = Json {
+        prettyPrint = true
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
     private val indexFile: File
         get() = context.filesDir.resolve("profiles/index.json")
 
@@ -77,6 +82,7 @@ class MihomoConfigManager(private val context: Context) {
             val profile = Profile(
                 id = id,
                 name = t("内置直连配置"),
+                builtin = true,
                 source = ProfileSource(ProfileSourceType.File, file.absolutePath),
                 updatedAt = System.currentTimeMillis(),
                 filePath = file.absolutePath
@@ -182,7 +188,7 @@ class MihomoConfigManager(private val context: Context) {
 
     fun renameProfile(profile: Profile, newName: String): Profile {
         synchronized(LOCK) {
-            val renamed = profile.copy(name = newName)
+            val renamed = profile.copy(name = newName, builtin = false)
             saveProfiles(listProfiles().map { if (it.id == profile.id) renamed else it })
             return renamed
         }

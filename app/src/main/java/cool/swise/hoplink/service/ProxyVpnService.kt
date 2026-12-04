@@ -43,6 +43,7 @@ class ProxyVpnService : VpnService() {
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         createNotificationChannel()
         startForegroundWithNotification()
     }
@@ -194,10 +195,17 @@ class ProxyVpnService : VpnService() {
     }
 
     override fun onDestroy() {
+        if (instance === this) instance = null
         MihomoCore.stop()
         closeTun()
         _state.value = VpnState.Stopped
         super.onDestroy()
+    }
+
+    /** Rebuilds channel and notification after the app language changes. */
+    private fun refreshNotificationText() {
+        createNotificationChannel()
+        updateNotification()
     }
 
     private fun createNotificationChannel() {
@@ -268,6 +276,13 @@ class ProxyVpnService : VpnService() {
         private const val TUN_IPV4 = "172.19.0.1"
         private const val TUN_IPV6 = "fdfe:dcba:9876::1"
         private const val TUN_DNS = "172.19.0.2"
+
+        @Volatile
+        private var instance: ProxyVpnService? = null
+
+        fun refreshNotificationIfRunning() {
+            instance?.refreshNotificationText()
+        }
 
         private val _state = MutableStateFlow(VpnState.Stopped)
         val state: StateFlow<VpnState> = _state.asStateFlow()

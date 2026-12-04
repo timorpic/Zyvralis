@@ -1,5 +1,6 @@
 package cool.swise.hoplink.ui.feature.editor
 
+import cool.swise.hoplink.mihomo.displayName
 import cool.swise.hoplink.i18n.t
 
 import androidx.lifecycle.SavedStateHandle
@@ -70,7 +71,7 @@ class YamlEditorViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     loading = false,
-                    profileName = target.name,
+                    profileName = target.displayName(),
                     isSubscription = target.source.type ==
                         cool.swise.hoplink.mihomo.ProfileSourceType.Url,
                     text = content,
