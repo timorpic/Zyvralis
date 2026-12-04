@@ -1,0 +1,132 @@
+package cool.swise.hoplink.ui.feature.profiles
+
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import cool.swise.hoplink.data.repository.ProfileItem
+import cool.swise.hoplink.data.repository.ProfileRepository
+import cool.swise.hoplink.mihomo.Profile
+import cool.swise.hoplink.service.ProxyVpnService
+import cool.swise.hoplink.service.VpnState
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class ProfilesUiState(
+    val loading: Boolean = true,
+    val items: List<ProfileItem> = emptyList(),
+    val connected: Boolean = false,
+    val importing: Boolean = false,
+    val busyIds: Set<String> = emptySet(),
+    val message: String? = null
+)
+
+@HiltViewModel
+class ProfilesViewModel @Inject constructor(
+    private val repository: ProfileRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ProfilesUiState())
+    val uiState: StateFlow<ProfilesUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            repository.items.collect { items ->
+                _uiState.update { it.copy(items = items, loading = false) }
+            }
+        }
+        viewModelScope.launch {
+            ProxyVpnService.state.collect { state ->
+                _uiState.update { it.copy(connected = state == VpnState.Connected) }
+            }
+        }
+    }
+
+    fun importUrl(name: String, url: String) {
+        if (_uiState.value.importing) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(importing = true) }
+            repository.importUrl(name, url)
+                .onSuccess { _uiState.update { state -> state.copy(message = "已导入 ${it.name}") } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "导入失败") } }
+            _uiState.update { it.copy(importing = false) }
+        }
+    }
+
+    fun importFile(uri: Uri) {
+        if (_uiState.value.importing) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(importing = true) }
+            repository.importFile(uri)
+                .onSuccess { _uiState.update { state -> state.copy(message = "已导入 ${it.name}") } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "导入失败") } }
+            _uiState.update { it.copy(importing = false) }
+        }
+    }
+
+    fun select(profile: Profile) {
+        if (profile.id in _uiState.value.busyIds) return
+        viewModelScope.launch {
+            markBusy(profile.id, true)
+            repository.select(profile)
+                .onSuccess { _uiState.update { it.copy(message = "已切换到 ${profile.name}") } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "切换失败") } }
+            markBusy(profile.id, false)
+        }
+    }
+
+    fun update(profile: Profile) {
+        viewModelScope.launch {
+            markBusy(profile.id, true)
+            repository.update(profile)
+                .onSuccess { _uiState.update { it.copy(message = "已更新 ${profile.name}") } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "更新失败") } }
+            markBusy(profile.id, false)
+        }
+    }
+
+    fun delete(profile: Profile) {
+        viewModelScope.launch {
+            markBusy(profile.id, true)
+            repository.delete(profile)
+                .onSuccess { _uiState.update { it.copy(message = "已删除 ${profile.name}") } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "删除失败") } }
+            markBusy(profile.id, false)
+        }
+    }
+
+    fun rename(profile: Profile, name: String) {
+        viewModelScope.launch {
+            markBusy(profile.id, true)
+            repository.rename(profile, name)
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "重命名失败") } }
+            markBusy(profile.id, false)
+        }
+    }
+
+    fun validate(profile: Profile) {
+        viewModelScope.launch {
+            markBusy(profile.id, true)
+            repository.validate(profile)
+                .onSuccess { _uiState.update { it.copy(message = "${profile.name} 校验通过") } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: "校验失败") } }
+            markBusy(profile.id, false)
+        }
+    }
+
+    fun consumeMessage() {
+        _uiState.update { it.copy(message = null) }
+    }
+
+    private fun markBusy(id: String, busy: Boolean) {
+        _uiState.update { state ->
+            state.copy(
+                busyIds = if (busy) state.busyIds + id else state.busyIds - id
+            )
+        }
+    }
+}

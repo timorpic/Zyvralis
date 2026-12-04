@@ -32,6 +32,7 @@ import cool.swise.hoplink.ui.feature.connections.ConnectionsScreen
 import cool.swise.hoplink.ui.feature.home.HomeScreen
 import cool.swise.hoplink.ui.feature.home.HomeViewModel
 import cool.swise.hoplink.ui.feature.profiles.ProfilesScreen
+import cool.swise.hoplink.ui.feature.profiles.ProfilesViewModel
 import cool.swise.hoplink.ui.feature.proxy.ProxyScreen
 import cool.swise.hoplink.ui.feature.proxy.ProxyViewModel
 import cool.swise.hoplink.ui.feature.settings.SettingsScreen
@@ -154,7 +155,21 @@ fun HopLinkNavHost(
                     onMessageShown = viewModel::consumeMessage
                 )
             }
-            composable(RootDestination.Profiles.route) { ProfilesScreen() }
+            composable(RootDestination.Profiles.route) {
+                val viewModel: ProfilesViewModel = hiltViewModel()
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                ProfilesScreen(
+                    state = state,
+                    onImportUrl = viewModel::importUrl,
+                    onImportFile = viewModel::importFile,
+                    onSelect = viewModel::select,
+                    onUpdate = viewModel::update,
+                    onDelete = viewModel::delete,
+                    onRename = viewModel::rename,
+                    onValidate = viewModel::validate,
+                    onMessageShown = viewModel::consumeMessage
+                )
+            }
             composable(RootDestination.Connections.route) { ConnectionsScreen() }
             composable(RootDestination.Settings.route) { SettingsScreen() }
         }

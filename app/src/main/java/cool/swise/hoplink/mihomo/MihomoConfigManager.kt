@@ -127,6 +127,13 @@ class MihomoConfigManager(private val context: Context) {
         return Result.success(updated)
     }
 
+    fun readProfileContent(profile: Profile): String? =
+        runCatching { File(profile.filePath).readText() }.getOrNull()
+
+    fun markProfileError(profile: Profile, message: String) {
+        saveProfiles(listProfiles().map { if (it.id == profile.id) it.copy(lastError = message) else it })
+    }
+
     fun deleteProfile(profile: Profile) {
         runCatching { File(profile.filePath).delete() }
         saveProfiles(listProfiles().filterNot { it.id == profile.id })
@@ -214,6 +221,9 @@ class MihomoConfigManager(private val context: Context) {
 
     private companion object {
         val ListSerializer = kotlinx.serialization.builtins.ListSerializer(Profile.serializer())
+
+        /** Guards index reads and writes across manager instances (UI and worker). */
+        val LOCK = Any()
 
         val BOOTSTRAP_CONFIG = """
             mode: direct

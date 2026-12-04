@@ -1,13 +1,436 @@
 package cool.swise.hoplink.ui.feature.profiles
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import cool.swise.hoplink.design.component.ScreenScaffold
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import cool.swise.hoplink.data.repository.ProfileItem
+import cool.swise.hoplink.design.theme.BabyBluePalette
+import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.mihomo.Profile
+import cool.swise.hoplink.mihomo.ProfileSourceType
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
-fun ProfilesScreen(modifier: Modifier = Modifier) {
-    ScreenScaffold(title = "配置文件", modifier = modifier) {
-        Text("配置管理将在 Phase 4 接入真实文件与订阅")
+fun ProfilesScreen(
+    state: ProfilesUiState,
+    onImportUrl: (name: String, url: String) -> Unit,
+    onImportFile: (android.net.Uri) -> Unit,
+    onSelect: (Profile) -> Unit,
+    onUpdate: (Profile) -> Unit,
+    onDelete: (Profile) -> Unit,
+    onRename: (Profile, String) -> Unit,
+    onValidate: (Profile) -> Unit,
+    onMessageShown: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onImportFile(uri)
     }
+
+    var showUrlDialog by remember { mutableStateOf(false) }
+    var urlName by remember { mutableStateOf("") }
+    var urlValue by remember { mutableStateOf("") }
+    var renameTarget by remember { mutableStateOf<Profile?>(null) }
+    var renameValue by remember { mutableStateOf("") }
+    var deleteTarget by remember { mutableStateOf<Profile?>(null) }
+    var switchTarget by remember { mutableStateOf<Profile?>(null) }
+
+    LaunchedEffect(state.message) {
+        val message = state.message
+        if (message != null) {
+            snackbarHostState.showSnackbar(message)
+            onMessageShown()
+        }
+    }
+
+    Scaffold(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = Dimens.ScreenPadding)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Dimens.ItemSpacing),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "配置文件",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f)
+                )
+                if (state.importing) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = BabyBluePalette.Blue500
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Dimens.SmallSpacing),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+            ) {
+                Button(
+                    onClick = { showUrlDialog = true },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(containerColor = BabyBluePalette.Blue500)
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("从 URL 导入")
+                }
+                Button(
+                    onClick = {
+                        filePicker.launch(
+                            arrayOf("text/*", "application/octet-stream", "application/x-yaml", "application/yaml")
+                        )
+                    },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BabyBluePalette.Blue200,
+                        contentColor = BabyBluePalette.Blue900
+                    )
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("从文件导入")
+                }
+            }
+
+            if (state.loading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = BabyBluePalette.Blue500)
+                }
+            } else if (state.items.isEmpty()) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = Dimens.SectionSpacing),
+                    shape = MaterialTheme.shapes.medium,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Text(
+                        text = "还没有配置，从 URL 或本地文件导入一份 YAML。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(Dimens.CardPadding)
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        top = Dimens.SmallSpacing,
+                        bottom = Dimens.SectionSpacing
+                    )
+                ) {
+                    items(state.items, key = { it.profile.id }) { item ->
+                        ProfileCard(
+                            item = item,
+                            busy = item.profile.id in state.busyIds,
+                            onSelect = {
+                                if (!item.selected) {
+                                    if (state.connected) switchTarget = item.profile
+                                    else onSelect(item.profile)
+                                }
+                            },
+                            onUpdate = { onUpdate(item.profile) },
+                            onDelete = { deleteTarget = item.profile },
+                            onRename = {
+                                renameTarget = item.profile
+                                renameValue = item.profile.name
+                            },
+                            onValidate = { onValidate(item.profile) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showUrlDialog) {
+        AlertDialog(
+            onDismissRequest = { showUrlDialog = false },
+            title = { Text("从 URL 导入") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
+                    OutlinedTextField(
+                        value = urlName,
+                        onValueChange = { urlName = it },
+                        label = { Text("名称（可选）") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = urlValue,
+                        onValueChange = { urlValue = it },
+                        label = { Text("订阅地址") },
+                        placeholder = { Text("https://example.com/sub.yaml") },
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onImportUrl(urlName.trim(), urlValue.trim())
+                        showUrlDialog = false
+                        urlName = ""
+                        urlValue = ""
+                    },
+                    enabled = urlValue.isNotBlank()
+                ) { Text("导入") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showUrlDialog = false }) { Text("取消") }
+            }
+        )
+    }
+
+    renameTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { renameTarget = null },
+            title = { Text("重命名") },
+            text = {
+                OutlinedTextField(
+                    value = renameValue,
+                    onValueChange = { renameValue = it },
+                    label = { Text("名称") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onRename(target, renameValue)
+                        renameTarget = null
+                    },
+                    enabled = renameValue.isNotBlank()
+                ) { Text("保存") }
+            },
+            dismissButton = {
+                TextButton(onClick = { renameTarget = null }) { Text("取消") }
+            }
+        )
+    }
+
+    deleteTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("删除配置") },
+            text = { Text("确定删除「${target.name}」？原始文件会一并删除。") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDelete(target)
+                        deleteTarget = null
+                    }
+                ) { Text("删除", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteTarget = null }) { Text("取消") }
+            }
+        )
+    }
+
+    switchTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { switchTarget = null },
+            title = { Text("切换配置") },
+            text = { Text("VPN 正在运行，切换到「${target.name}」会重新加载内核配置。") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onSelect(target)
+                        switchTarget = null
+                    }
+                ) { Text("切换") }
+            },
+            dismissButton = {
+                TextButton(onClick = { switchTarget = null }) { Text("取消") }
+            }
+        )
+    }
+}
+
+@Composable
+private fun ProfileCard(
+    item: ProfileItem,
+    busy: Boolean,
+    onSelect: () -> Unit,
+    onUpdate: () -> Unit,
+    onDelete: () -> Unit,
+    onRename: () -> Unit,
+    onValidate: () -> Unit
+) {
+    val profile = item.profile
+    val container = if (item.selected) BabyBluePalette.Blue100 else MaterialTheme.colorScheme.surface
+
+    Card(
+        onClick = onSelect,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = container),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(Dimens.CardPadding)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = profile.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                if (item.selected) {
+                    Text(
+                        text = "使用中",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = BabyBluePalette.Blue900,
+                        modifier = Modifier
+                            .background(BabyBluePalette.Blue300, RoundedCornerShape(6.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = if (profile.source.type == ProfileSourceType.Url) {
+                    "远程订阅 · ${profile.source.location}"
+                } else {
+                    "本地文件"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = "更新于 ${formatTime(profile.updatedAt)}",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            profile.lastError?.let { error ->
+                Text(
+                    text = error,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(Modifier.height(Dimens.SmallSpacing))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (busy) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp,
+                        color = BabyBluePalette.Blue500
+                    )
+                    Spacer(Modifier.width(Dimens.SmallSpacing))
+                } else {
+                    if (profile.source.type == ProfileSourceType.Url) {
+                        IconButton(onClick = onUpdate) {
+                            Icon(
+                                imageVector = Icons.Filled.Refresh,
+                                contentDescription = "更新订阅",
+                                tint = BabyBluePalette.Blue600
+                            )
+                        }
+                    }
+                    IconButton(onClick = onValidate) {
+                        Icon(
+                            imageVector = Icons.Filled.CheckCircle,
+                            contentDescription = "校验配置",
+                            tint = BabyBluePalette.Blue600
+                        )
+                    }
+                    IconButton(onClick = onRename) {
+                        Icon(
+                            imageVector = Icons.Filled.Edit,
+                            contentDescription = "重命名",
+                            tint = BabyBluePalette.Blue600
+                        )
+                    }
+                    IconButton(onClick = onDelete) {
+                        Icon(
+                            imageVector = Icons.Filled.Delete,
+                            contentDescription = "删除",
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun formatTime(timestamp: Long): String {
+    if (timestamp <= 0) return "未知"
+    return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(timestamp))
 }

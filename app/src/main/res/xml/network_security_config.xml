@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- The External Controller is loopback-only and speaks plain HTTP. -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">127.0.0.1</domain>
-        <domain includeSubdomains="false">localhost</domain>
-    </domain-config>
+    <!-- Subscription URLs are user-provided and may use plain HTTP. -->
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>
