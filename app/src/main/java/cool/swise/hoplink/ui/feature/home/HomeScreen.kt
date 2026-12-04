@@ -14,28 +14,33 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,17 +57,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import cool.swise.hoplink.R
 import cool.swise.hoplink.data.repository.KernelSnapshot
 import cool.swise.hoplink.data.settings.SessionSummary
 import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.successColor
 import cool.swise.hoplink.ui.common.formatBytes
 import cool.swise.hoplink.ui.common.formatDateTime
 import cool.swise.hoplink.ui.common.formatDuration
@@ -120,22 +127,20 @@ fun HomeScreen(
                 onNavigateRules = onNavigateRules,
                 onRefresh = onRefresh
             )
-            ConnectionCard(state = state, onToggle = onToggle)
-            ModeCard(
-                mode = state.snapshot.mode,
-                connected = state.snapshot.state == VpnState.Connected,
+            StatusHero(state = state, onToggle = onToggle)
+            SessionSection(snapshot = state.snapshot, lastSession = state.lastSession)
+            ConfigSection(
+                snapshot = state.snapshot,
                 onModeSelected = onModeSelected
             )
-            SessionCard(snapshot = state.snapshot, lastSession = state.lastSession)
-            ProfileCard(snapshot = state.snapshot)
-            StrategyCard(snapshot = state.snapshot, onNavigateProxy = onNavigateProxy)
+            StrategySection(snapshot = state.snapshot, onNavigateProxy = onNavigateProxy)
             QuickActions(
                 connected = state.snapshot.state == VpnState.Connected,
                 onUpdateSubscription = onUpdateSubscription,
                 onRefresh = onRefresh,
                 onNavigateProxy = onNavigateProxy
             )
-            KernelCard(snapshot = state.snapshot)
+            KernelSection(snapshot = state.snapshot)
         }
     }
 }
@@ -196,20 +201,24 @@ private fun Header(
 }
 
 @Composable
-private fun ConnectionCard(state: HomeUiState, onToggle: () -> Unit) {
+private fun StatusHero(state: HomeUiState, onToggle: () -> Unit) {
     val vpnState = state.snapshot.state
     val isConnected = vpnState == VpnState.Connected
     val isBusy = vpnState == VpnState.Starting || vpnState == VpnState.Stopping
+    val success = successColor()
 
-    val ringColor by animateColorAsState(
+    val accent by animateColorAsState(
         targetValue = when (vpnState) {
-            VpnState.Connected -> MaterialTheme.colorScheme.primary
+            VpnState.Connected -> success
             VpnState.Starting, VpnState.Stopping -> BabyBluePalette.Blue400
             VpnState.Failed -> MaterialTheme.colorScheme.error
             VpnState.Stopped -> BabyBluePalette.Blue300
         },
-        label = "ring"
+        label = "accent"
     )
+
+    // Light accents need dark glyphs to stay readable in dark mode.
+    val onAccent = if (accent.luminance() > 0.5f) Color(0xFF0B1220) else Color.White
 
     val pulse = rememberInfiniteTransition(label = "pulse")
     val scale by pulse.animateFloat(
@@ -219,88 +228,121 @@ private fun ConnectionCard(state: HomeUiState, onToggle: () -> Unit) {
         label = "scale"
     )
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    val statusLabel = when (vpnState) {
+        VpnState.Stopped -> t("未连接")
+        VpnState.Starting -> t("正在启动")
+        VpnState.Connected -> t("已连接")
+        VpnState.Stopping -> t("正在停止")
+        VpnState.Failed -> t("连接异常")
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = Dimens.SmallSpacing),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)
     ) {
-        Column(
+        StatusPill(label = statusLabel, color = accent)
+
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.CardPadding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+                .size(200.dp)
+                .background(accent.copy(alpha = 0.10f), CircleShape),
+            contentAlignment = Alignment.Center
         ) {
             Box(
                 modifier = Modifier
-                    .size(148.dp)
-                    .graphicsLayer { scaleX = scale; scaleY = scale }
-                    .background(ringColor.copy(alpha = 0.18f), CircleShape)
-                    .clickable(enabled = !isBusy, onClick = onToggle),
+                    .size(156.dp)
+                    .background(accent.copy(alpha = 0.16f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
-                        .size(112.dp)
-                        .background(ringColor, CircleShape),
+                        .size(122.dp)
+                        .graphicsLayer { scaleX = scale; scaleY = scale }
+                        .shadow(elevation = 14.dp, shape = CircleShape)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(accent, accent.copy(alpha = 0.78f))
+                            ),
+                            CircleShape
+                        )
+                        .clickable(enabled = !isBusy, onClick = onToggle),
                     contentAlignment = Alignment.Center
                 ) {
                     if (isBusy) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(40.dp),
-                            color = Color.White,
+                            color = onAccent,
                             strokeWidth = 3.dp
                         )
                     } else {
                         Icon(
                             imageVector = Icons.Filled.PowerSettingsNew,
                             contentDescription = if (isConnected) t("断开连接") else t("建立连接"),
-                            tint = Color.White,
-                            modifier = Modifier.size(44.dp)
+                            tint = onAccent,
+                            modifier = Modifier.size(46.dp)
                         )
                     }
                 }
             }
+        }
 
-            Text(
-                text = when (vpnState) {
-                    VpnState.Stopped -> t("未连接")
-                    VpnState.Starting -> t("正在启动")
-                    VpnState.Connected -> t("已连接")
-                    VpnState.Stopping -> t("正在停止")
-                    VpnState.Failed -> t("连接异常")
-                },
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+        Text(
+            text = statusLabel,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground
+        )
 
-            Text(
-                text = when {
-                    vpnState == VpnState.Connected -> t("流量经 mihomo 内核转发")
-                    state.pendingPermission -> t("等待 VPN 授权")
-                    vpnState == VpnState.Failed -> state.snapshot.error ?: t("内核启动失败")
-                    else -> t("点击开始代理")
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (vpnState == VpnState.Failed) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                textAlign = TextAlign.Center
-            )
+        Text(
+            text = when {
+                vpnState == VpnState.Connected -> t("流量经 mihomo 内核转发")
+                state.pendingPermission -> t("等待 VPN 授权")
+                vpnState == VpnState.Failed -> state.snapshot.error ?: t("内核启动失败")
+                else -> t("点击开始代理")
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (vpnState == VpnState.Failed) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            textAlign = TextAlign.Center
+        )
 
-            if (vpnState == VpnState.Failed) {
-                Button(onClick = onToggle) { Text(t("重试")) }
-            }
+        if (vpnState == VpnState.Failed) {
+            Button(onClick = onToggle) { Text(t("重试")) }
         }
     }
 }
 
 @Composable
-private fun SessionCard(snapshot: KernelSnapshot, lastSession: SessionSummary?) {
-    InfoCard(title = t("会话")) {
+private fun StatusPill(label: String, color: Color) {
+    Row(
+        modifier = Modifier
+            .background(color.copy(alpha = 0.12f), CircleShape)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .background(color, CircleShape)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = color
+        )
+    }
+}
+
+@Composable
+private fun SessionSection(snapshot: KernelSnapshot, lastSession: SessionSummary?) {
+    SectionTitle(t("会话"))
+    SectionCard {
         val startedAt = snapshot.sessionStartedAt
         if (snapshot.state == VpnState.Connected && startedAt != null) {
             var now by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -310,18 +352,29 @@ private fun SessionCard(snapshot: KernelSnapshot, lastSession: SessionSummary?) 
                     now = System.currentTimeMillis()
                 }
             }
-            SessionRow(t("开始于"), formatDateTime(startedAt))
-            SessionRow(t("持续时间"), formatDuration(startedAt, now))
-            SessionRow(t("上行"), formatBytes(snapshot.uploadTotal))
-            SessionRow(t("下行"), formatBytes(snapshot.downloadTotal))
+            SettingRow(icon = null, title = t("开始于"), value = formatDateTime(startedAt))
+            DividerLine()
+            SettingRow(icon = null, title = t("持续时间"), value = formatDuration(startedAt, now))
+            DividerLine()
+            SettingRow(icon = null, title = t("上行"), value = formatBytes(snapshot.uploadTotal))
+            DividerLine()
+            SettingRow(icon = null, title = t("下行"), value = formatBytes(snapshot.downloadTotal))
         } else if (lastSession != null) {
-            SessionRow(t("上次会话 · %s", formatDateTime(lastSession.startedAt)), "")
-            SessionRow(t("持续时间"), formatElapsed(lastSession.durationMs))
-            SessionRow(t("上行"), formatBytes(lastSession.upload))
-            SessionRow(t("下行"), formatBytes(lastSession.download))
+            SettingRow(
+                icon = null,
+                title = t("上次会话"),
+                value = formatDateTime(lastSession.startedAt)
+            )
+            DividerLine()
+            SettingRow(icon = null, title = t("持续时间"), value = formatElapsed(lastSession.durationMs))
+            DividerLine()
+            SettingRow(icon = null, title = t("上行"), value = formatBytes(lastSession.upload))
+            DividerLine()
+            SettingRow(icon = null, title = t("下行"), value = formatBytes(lastSession.download))
         } else {
             Text(
                 text = t("暂无会话记录"),
+                modifier = Modifier.padding(Dimens.CardPadding),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -330,67 +383,52 @@ private fun SessionCard(snapshot: KernelSnapshot, lastSession: SessionSummary?) 
 }
 
 @Composable
-private fun SessionRow(label: String, value: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        if (value.isNotEmpty()) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-    }
-}
+private fun ConfigSection(snapshot: KernelSnapshot, onModeSelected: (String) -> Unit) {
+    val connected = snapshot.state == VpnState.Connected
 
-@Composable
-private fun ProfileCard(snapshot: KernelSnapshot) {
-    InfoCard(title = t("当前配置")) {
+    SectionTitle(t("配置项"))
+    SectionCard {
         val profile = snapshot.profile
-        if (profile == null) {
-            Text(
-                text = t("尚未导入配置"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+        SettingRow(
+            icon = Icons.Filled.Tune,
+            title = t("当前配置"),
+            value = profile?.displayName() ?: t("尚未导入配置"),
+            detail = profile?.let {
+                when (it.source.type.name) {
+                    "Url" -> t("远程订阅")
+                    else -> t("本地文件")
+                }
+            }
+        )
+        DividerLine()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.CardPadding, vertical = Dimens.ItemSpacing),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.SwapHoriz,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp)
             )
-        } else {
+            Spacer(Modifier.width(Dimens.ItemSpacing))
             Text(
-                text = profile.displayName(),
+                text = t("代理模式"),
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Text(
-                text = when (profile.source.type.name) {
-                    "Url" -> t("远程订阅 · %s", profile.source.location)
-                    else -> t("本地文件")
-                },
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
-    }
-}
-
-@Composable
-private fun ModeCard(mode: String, connected: Boolean, onModeSelected: (String) -> Unit) {
-    InfoCard(title = t("代理模式")) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = Dimens.CardPadding, end = Dimens.CardPadding, bottom = Dimens.CardPadding),
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
         ) {
-            ModeButton("rule", t("规则"), mode, connected, onModeSelected, Modifier.weight(1f))
-            ModeButton("global", t("全局"), mode, connected, onModeSelected, Modifier.weight(1f))
-            ModeButton("direct", t("直连"), mode, connected, onModeSelected, Modifier.weight(1f))
+            ModeButton("rule", t("规则"), snapshot.mode, connected, onModeSelected, Modifier.weight(1f))
+            ModeButton("global", t("全局"), snapshot.mode, connected, onModeSelected, Modifier.weight(1f))
+            ModeButton("direct", t("直连"), snapshot.mode, connected, onModeSelected, Modifier.weight(1f))
         }
     }
 }
@@ -427,8 +465,9 @@ private fun ModeButton(
 }
 
 @Composable
-private fun StrategyCard(snapshot: KernelSnapshot, onNavigateProxy: () -> Unit) {
-    InfoCard(title = t("当前策略组"), onClick = onNavigateProxy) {
+private fun StrategySection(snapshot: KernelSnapshot, onNavigateProxy: () -> Unit) {
+    SectionTitle(t("策略"))
+    SectionCard {
         if (snapshot.strategies.isEmpty()) {
             Text(
                 text = if (snapshot.state == VpnState.Connected) {
@@ -436,34 +475,19 @@ private fun StrategyCard(snapshot: KernelSnapshot, onNavigateProxy: () -> Unit) 
                 } else {
                     t("连接后可查看策略组")
                 },
+                modifier = Modifier.padding(Dimens.CardPadding),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            return@InfoCard
-        }
-
-        snapshot.strategies.forEach { strategy ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = strategy.group,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = strategy.node,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                Text(
-                    text = strategy.delay?.let { "$it ms" } ?: "—",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
+        } else {
+            snapshot.strategies.forEachIndexed { index, strategy ->
+                if (index > 0) DividerLine()
+                SettingRow(
+                    icon = null,
+                    title = strategy.group,
+                    value = strategy.delay?.let { "$it ms" } ?: "",
+                    detail = strategy.node,
+                    onClick = onNavigateProxy
                 )
             }
         }
@@ -506,72 +530,112 @@ private fun QuickActions(
 }
 
 @Composable
-private fun KernelCard(snapshot: KernelSnapshot) {
-    InfoCard(title = t("内核")) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = t("mihomo 版本"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = snapshot.version.ifEmpty { t("未运行") },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-        Spacer(Modifier.height(Dimens.SmallSpacing))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = t("运行状态"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = when (snapshot.state) {
-                    VpnState.Connected -> t("运行中")
-                    VpnState.Stopped -> t("已停止")
-                    else -> t("切换中")
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
+private fun KernelSection(snapshot: KernelSnapshot) {
+    SectionTitle(t("内核"))
+    SectionCard {
+        SettingRow(
+            icon = null,
+            title = t("mihomo 版本"),
+            value = snapshot.version.ifEmpty { t("未运行") }
+        )
+        DividerLine()
+        SettingRow(
+            icon = null,
+            title = t("运行状态"),
+            value = when (snapshot.state) {
+                VpnState.Connected -> t("运行中")
+                VpnState.Stopped -> t("已停止")
+                VpnState.Failed -> t("连接异常")
+                else -> t("切换中")
+            }
+        )
     }
 }
 
 @Composable
-private fun InfoCard(
-    title: String,
-    onClick: (() -> Unit)? = null,
-    content: @Composable () -> Unit
-) {
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(start = 4.dp, top = Dimens.SmallSpacing),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+@Composable
+private fun SectionCard(content: @Composable ColumnScope.() -> Unit) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.CardPadding),
-            verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
-        ) {
+        Column(modifier = Modifier.fillMaxWidth(), content = content)
+    }
+}
+
+@Composable
+private fun DividerLine() {
+    HorizontalDivider(
+        modifier = Modifier.padding(start = Dimens.CardPadding),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    )
+}
+
+@Composable
+private fun SettingRow(
+    icon: ImageVector?,
+    title: String,
+    value: String,
+    detail: String? = null,
+    onClick: (() -> Unit)? = null
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = Dimens.CardPadding, vertical = Dimens.ItemSpacing),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(Modifier.width(Dimens.ItemSpacing))
+        }
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
             )
-            content()
+            if (detail != null) {
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        if (value.isNotEmpty()) {
+            Text(
+                text = value,
+                modifier = Modifier.padding(start = Dimens.SmallSpacing),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.End
+            )
+        }
+        if (onClick != null) {
+            Spacer(Modifier.width(4.dp))
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+            )
         }
     }
 }

@@ -8,7 +8,7 @@
 
 底部导航固定五个 Tab；日志、规则浏览、YAML 编辑器与内核管理为二级页面。
 
-- 首页：连接状态、出站模式、会话统计（开始时间、时长、上下行总量）、当前配置与策略组概览，布局参考 Surge 6.0；不展示实时速率与流量曲线。已实现。
+- 首页：状态徽章与主开关、会话统计（开始时间、时长、上下行总量）、当前配置与代理模式、策略组概览，按 Surge 6 的分组卡片呈现；不展示实时速率与流量曲线。已实现。
 - 代理：策略组与节点切换、延迟测试、搜索与筛选。已实现。
 - 配置：URL/文件导入、多配置切换、手动与定时更新；更新失败保留原配置。已实现。
 - 连接：实时连接列表与详情、应用名称与图标、关闭单条或全部连接。已实现。
@@ -50,14 +50,14 @@
 
 ## 构建与运行
 
-构建在 GitHub Actions 完成（`.github/workflows/android.yml`）：安装 JDK 17、Go 1.27.4 与 Android SDK/NDK，用 gomobile 构建 `app/libs/hoplink-core.aar`，执行 `:app:testDebugUnitTest` 与 `:app:assembleDebug`，上传 APK artifact；推送 `v*` 标签时创建 GitHub Release 并附带 APK。
+构建在 GitHub Actions 完成（`.github/workflows/android.yml`）：安装 JDK 17、Go 1.27.4 与 Android SDK/NDK，用 gomobile 构建 `app/libs/hoplink-core.aar`，执行 `:app:testDebugUnitTest`、`:app:assembleDebug` 与 `:app:assembleRelease`，上传 APK artifact；推送 `v*` 标签时创建 GitHub Release 并附带两个 APK。Release 签名密钥由仓库 Secrets 注入，不进入代码库。
 
 ## 安装
 
-构建产物为 Debug 签名、双 ABI 的 `hoplink-debug.apk`，可从 [Releases](https://github.com/timorpic/hopLink/releases) 页面或 Actions 的 `hoplink-debug-apk` artifact 下载。连接设备后安装：
+构建产物为 `hoplink-release.apk`（正式签名）与 `hoplink-debug.apk`（调试签名），均为双 ABI，可从 [Releases](https://github.com/timorpic/hopLink/releases) 页面或 Actions 的 `hoplink-apks` artifact 下载。连接设备后安装：
 
 ```bash
-adb install -r hoplink-debug.apk
+adb install -r hoplink-release.apk
 ```
 
 首次连接需在系统弹窗中授予 VPN 权限；应用只把 External Controller 暴露在 `127.0.0.1` 的随机端口，密钥在首次运行时生成并保存在应用私有 DataStore。
@@ -65,7 +65,8 @@ adb install -r hoplink-debug.apk
 ## 已知限制
 
 - 内核与 VPN 已接入并通过编译，尚未在真机验证启停与流量。
-- Debug APK 约 157MB，包含双 ABI 的 mihomo 内核；release 构建尚未启用混淆压缩。
+- APK 约 175MB，包含双 ABI 的 mihomo 内核；release 构建尚未启用混淆压缩。
+- 旧版 Debug 签名与正式签名不兼容，从旧版升级需先卸载。
 - 地区标识根据节点名称推断，仅在有明确关键词时显示；无法识别时不显示。
 - 真机 VPN 启停、流量与策略组切换验证尚未执行。
 - 自动更新只刷新配置文件；VPN 运行期间需手动重载配置或重连后生效。
@@ -78,7 +79,7 @@ adb install -r hoplink-debug.apk
 - 应用分流列表只显示带启动入口的应用；开机自启依赖已授予的 VPN 授权。
 - 配置覆写通过 YAML 编辑器完成，未提供独立的覆写表单。
 - URL 订阅配置可在编辑器中修改，但下次订阅更新会覆盖这些修改。
-- Debug APK 由 GitHub Actions 构建并作为 Release 附件发布。
+- APK 由 GitHub Actions 构建并作为 Release 附件发布。
 - 设计稿 `desi.png` 中的首页实时流量卡片与产品需求冲突，不纳入实现。
 
 ## 文档索引

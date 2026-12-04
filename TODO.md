@@ -18,6 +18,7 @@
 
 ## COMPLETED
 
+- P7-12 正式签名 Release、mihomo 配置校验、Surge 6 分组卡片首页；Release `v2026.12.6`。
 - P7-11 暗色配色修复与 Surge 6.0 风格首页（会话统计卡）；Release `v2026.12.5`。
 - P7-10 修复 TUN 启动读取 packages.xml 权限错误：内核改用 `cmfa` 标签并关闭 embed 模式；Release `v2026.12.3`。
 - P7-09 修复含 GEOIP/GEOSITE 规则的订阅首次启动失败：内置 Geo 数据并在解析前安装 protect 钩子；Release `v2026.12.2` 已发布。

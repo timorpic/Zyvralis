@@ -4,7 +4,7 @@
 
 - **Task**: Phase 7 测试与优化（生命周期轮询、键盘与系统栏适配、大屏布局、编辑器大文件降级、真机测试清单）。
 - **Status**: COMPLETED（代码、测试与构建完成；真机验收待外部设备）。
-- **Git branch**: `main`，远端 `https://cnb.cool/swiseus/hopLink.git`。
+- **Git branch**: `main`，远端 `https://github.com/timorpic/hopLink.git`。
 - **Goal and acceptance criteria**:
   - cnb 流水线用 gomobile 构建 mihomo AAR，并由 app 模块消费。
   - VpnService 建立 TUN 并把 fd 交给内核，启停与内核生命周期一致。
@@ -74,6 +74,9 @@
 - Actions 运行 `47315562127`（tag，9m22s）与 `47315541120`（main，8m41s）均成功。
 - Release `v2026.12.2` 已发布：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.2`，附件 `hoplink-debug.apk`（174,829,878 字节）。
 - Actions 运行 `47307696458`（tag，9m0s）与 `47307686772`（main，7m38s）均成功。
+- 版本 2026.12.6：Release 构建启用正式签名（PKCS#12 密钥由仓库 Secrets 注入，Gradle 读取 `ANDROID_KEYSTORE_*` 环境变量）；流水线同时构建 debug 与 release，Release 页附带 `hoplink-release.apk`。
+- 版本 2026.12.6：配置导入（URL/文件）与切换统一经 mihomo `ValidateConfig` 解析校验，规则、策略组与代理引用错误在导入时即报出；校验使用独立 runtime 文件。
+- 版本 2026.12.6：首页按 Surge 6 分组卡片重排（状态徽章与主开关、会话、配置、策略、内核分区）。
 
 ## Verification log
 

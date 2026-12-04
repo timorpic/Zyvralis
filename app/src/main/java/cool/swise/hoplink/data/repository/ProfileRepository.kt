@@ -46,6 +46,7 @@ class ProfileRepository @Inject constructor(
     suspend fun importUrl(name: String, url: String): Result<Profile> = runCatching {
         val content = SubscriptionDownloader.download(url)
         val parsed = SubscriptionDownloader.normalize(url)
+        validateWithCore(content, runtimeKey = "url")
         val profile = configManager.importProfile(
             name = name,
             source = ProfileSource(ProfileSourceType.Url, parsed),
@@ -74,6 +75,7 @@ class ProfileRepository @Inject constructor(
     }
 
     suspend fun importFile(name: String, content: String, location: String): Result<Profile> = runCatching {
+        validateWithCore(content, runtimeKey = "file")
         val profile = configManager.importProfile(
             name = name,
             source = ProfileSource(ProfileSourceType.File, location),
@@ -85,11 +87,31 @@ class ProfileRepository @Inject constructor(
         profile
     }
 
+    /**
+     * Runs the core's own parser over the YAML before it is stored. This is the
+     * only validator: it understands rules, providers and proxies, which a plain
+     * YAML parser cannot check.
+     */
+    private suspend fun validateWithCore(content: String, runtimeKey: String) = withContext(Dispatchers.IO) {
+        configManager.validateYaml(content)?.let { error(it) }
+        geoData.ensure(configManager.homeDirectory).getOrThrow()
+        val runtime = configManager.prepareRuntimeConfigFromContent(
+            content = content,
+            controllerPort = settings.ensureControllerPort(),
+            controllerSecret = settings.ensureControllerSecret(),
+            allowLan = settings.allowLan.first(),
+            ipv6 = settings.ipv6Enabled.first(),
+            logLevel = settings.logLevel.first(),
+            runtimeFile = configManager.validationRuntimeFile(runtimeKey)
+        ).getOrThrow()
+        MihomoCore.validateConfig(runtime.absolutePath)?.let { error(it) }
+    }
+
     /** Switches the active profile, reloading the core when it is running. */
     suspend fun select(profile: Profile): Result<Unit> = runCatching {
         val content = configManager.readProfileContent(profile)
             ?: error(t("配置文件不存在"))
-        configManager.validateYaml(content)?.let { error(it) }
+        validateWithCore(content, runtimeKey = profile.id)
 
         val previous = settings.selectedProfileId.first()
         settings.setSelectedProfile(profile.id)
@@ -186,20 +208,7 @@ class ProfileRepository @Inject constructor(
 
     /** Validates unsaved editor content without touching the live config. */
     suspend fun validateContent(profile: Profile, content: String): Result<Unit> = runCatching {
-        withContext(Dispatchers.IO) {
-            configManager.validateYaml(content)?.let { error(it) }
-            geoData.ensure(configManager.homeDirectory).getOrThrow()
-            val runtime = configManager.prepareRuntimeConfigFromContent(
-                content = content,
-                controllerPort = settings.ensureControllerPort(),
-                controllerSecret = settings.ensureControllerSecret(),
-                allowLan = settings.allowLan.first(),
-                ipv6 = settings.ipv6Enabled.first(),
-                logLevel = settings.logLevel.first(),
-                runtimeFile = configManager.validationRuntimeFile("editor-${profile.id}")
-            ).getOrThrow()
-            MihomoCore.validateConfig(runtime.absolutePath)?.let { error(it) }
-        }
+        validateWithCore(content, runtimeKey = "editor-${profile.id}")
     }
 
     /** Restores the file saved before the last write. */
