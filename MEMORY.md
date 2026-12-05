@@ -17,9 +17,9 @@
 - 单一实现：运行配置 YAML 由 `RuntimeConfigFactory` 统一组装，启动、重载与校验共用。
 - 单一实现：用户可见文案统一走 `:common` 的 `t()`；时间/流量格式化统一在 `common/Formatters.kt`。
 - 单一实现：颜色等设计 Token 只在 `:design` 定义，`ArchitectureTest` 扫描其他模块源码，出现 `Color(0x` 即失败。
-- 底部导航固定五个 Tab：首页 / 代理 / 配置 / 连接 / 设置；日志、规则、内核管理为二级页面。
+- 底部导航为悬浮圆角栏，固定五个 Tab：首页 / 代理 / 配置 / 连接 / 设置；日志、规则、内核管理为二级页面。选中态使用弹性滑动胶囊，动效节奏遵循 ColorOS 的短促、跟手、软弹簧原则（160/240/320ms）。
 - 首页按 Surge 6 结构展示实时速率、60 秒柱状图与累计流量（不保留历史曲线数据）。
-- 主题色：Baby Blue 色板（见 DESIGN.md 6.1）。
+- 主题色：浅色使用 Flexoki Cyan（`#DDF1E4` 背景、`#24837B` 强调）；深色使用 Flexoki Black（`#100F0F` 底、`#1C181A` 卡片、`#CECDC3` 正文）与霓虹粉强调 `#FF5CAA`（见 DESIGN.md 6.1）。
 - 编译与构建只在 CI 云原生构建（GitHub Actions）执行，本机不安装 JDK/Android SDK、不构建。
 - 不提交、不推送，除非用户明确授权。
 - 设计稿 `desi.png` 仅作视觉参考；其首页流量卡片与需求冲突，以需求为准。
