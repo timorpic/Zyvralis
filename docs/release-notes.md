@@ -4,20 +4,15 @@
 
 ## 本次更新
 
-### Bug Fixes
+### 内核
 
-- 修复卡片、悬浮底栏与顶部胶囊在部分 ROM 上出现白色矩形遮罩：相关表面改为不透明，保留白色细边与柔和阴影。
-- 修复自适应启动图标被圆形/圆角遮罩裁切：图标内容收进 108dp 安全区；首页 logo 不再做圆角裁剪。
-- 移除悬浮底栏外层的青色描边。
-
-### Features
-
-- 选中 Tab 改为图标后的圆形高亮，圆形填充与图标缩放随选中态弹性过渡。
-- 首页右上角操作收进圆形按钮，点击后向左展开为圆角胶囊，设置、日志、规则、刷新都在胶囊内。
+- 升级到 mihomo Alpha `8800161758a6`（2026-12-04），包含 Hysteria 分片重置、XHTTP HTTP/2 接收窗口配置、WebSocket 升级校验、DNS 连接重置清理、sniffer 空连接缓存与 TUIC ECH 选项等修复。
+- 稳定版仍为 v1.19.34；继续使用 Alpha 以保留 Tailscale 的 SystemPacketListener 修复。
+- 配置格式与 External Controller 接口不变。
 
 ## 功能
 
-- **内核**：mihomo v1.19.34 以 gomobile AAR 在进程内运行，VpnService 建立 TUN 并交接 fd；External Controller 仅监听 `127.0.0.1`，Secret 运行时生成。
+- **内核**：mihomo Alpha `8800161758a6`（2026-12-04）以 gomobile AAR 在进程内运行，VpnService 建立 TUN 并交接 fd；External Controller 仅监听 `127.0.0.1`，Secret 运行时生成。
 - **首页**：连接状态与启停按钮、会话统计（含实时上下行速率与累计总量）、网络与内核信息、60 秒活动柱状图。
 - **代理**：Selector/URL-Test/Fallback/Load-Balance 等策略组、节点切换、单组与全部测速、搜索、地区筛选、延迟排序。
 - **提供者**：代理与规则提供者列表、来源类型、节点/规则数量、更新时间，单独更新与代理提供者测速。
