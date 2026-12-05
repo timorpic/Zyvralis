@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   build:
@@ -44,19 +45,44 @@ jobs:
           echo "ANDROID_NDK_HOME=$SDK/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_ROOT=$SDK/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
+      # Actions caches are scoped to the ref, so a cache saved by one release
+      # tag is invisible to the next. Reuse the AAR through a run artifact
+      # whose name carries a hash of the core sources instead.
       - name: Restore core AAR
         id: core-aar
-        uses: actions/cache@v4
-        with:
-          path: core/libs/hoplink-core.aar
-          key: core-aar-${{ runner.os }}-go1.27.4-ndk28.2-${{ hashFiles('core/go.mod', 'core/core.go', 'core/build.sh') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          MARKER=$(cat core/go.mod core/core.go core/build.sh | sha256sum | cut -d' ' -f1)
+          echo "marker=$MARKER" >> "$GITHUB_OUTPUT"
+          mkdir -p core/libs
+          URL=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --paginate \
+            --jq ".artifacts[] | select(.name == \"core-aar-$MARKER\" and .expired == false) | .archive_download_url" \
+            | head -n1)
+          if [ -n "$URL" ]; then
+            curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$URL" -o "$RUNNER_TEMP/core-aar.zip"
+            unzip -q "$RUNNER_TEMP/core-aar.zip" -d "$RUNNER_TEMP/core-aar"
+            cp "$RUNNER_TEMP/core-aar/hoplink-core.aar" core/libs/hoplink-core.aar
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build core AAR
-        if: steps.core-aar.outputs.cache-hit != 'true'
+        if: steps.core-aar.outputs.hit != 'true'
         run: |
           cd core
           ./build.sh libs
           ls -lh libs
+
+      - name: Upload core AAR
+        if: steps.core-aar.outputs.hit != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-aar-${{ steps.core-aar.outputs.marker }}
+          path: core/libs/hoplink-core.aar
+          retention-days: 90
 
       - name: Decode release keystore
         env:
