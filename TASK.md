@@ -2,14 +2,15 @@
 
 ## Current task
 
-- **Task**: 底栏改为真正的覆盖式悬浮、消除菜单遮罩、透明化首页 logo，并发布 `v2026.12.34`。
-- **Status**: `COMPLETED`。Actions `47521601044` 全绿（内核 AAR、全模块单测、Debug/Release APK、Release 发布）。
-- **Git branch**: `main`；tag `v2026.12.34` 已推送。
+- **Task**: 日志流改为按需开启：仅日志页可见且开关打开时连接内核日志 WebSocket。
+- **Status**: 代码完成，待发布构建验证。
+- **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - 底栏脱离 `Scaffold.bottomBar` 覆盖在内容之上，滚动内容可穿到其下方。
-  - 底栏与顶部胶囊无阴影、无选中背景块，不出现矩形遮罩。
-  - 首页 logo 白色背景透明，浅色/深色主题下与页面背景一致。
-  - 验收：Actions 全绿，Release 资产可下载。
+  - VPN 连接不再自动开启日志流；离开日志页立即停止。
+  - 日志页提供开启/关闭开关，关闭后不再接收日志。
+  - 验收：Actions 全绿，日志页开关行为与状态文案正确。
+
+- **Previous task**: 底栏覆盖式悬浮、消除菜单遮罩、透明化首页 logo，发布 `v2026.12.34`（Actions `47521601044` 全绿）。
 
 ## Completed
 

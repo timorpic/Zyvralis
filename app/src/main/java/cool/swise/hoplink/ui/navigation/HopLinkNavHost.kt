@@ -272,9 +272,11 @@ fun HopLinkNavHost(
                     state = state,
                     onLevelChange = viewModel::setLevel,
                     onQueryChange = viewModel::onQueryChange,
+                    onToggleStreaming = viewModel::toggleStreaming,
                     onToggleAutoScroll = viewModel::toggleAutoScroll,
                     onClear = viewModel::clear,
                     onExport = viewModel::export,
+                    onVisibleChange = viewModel::setVisible,
                     onBack = { navController.popBackStack() }
                 )
             }

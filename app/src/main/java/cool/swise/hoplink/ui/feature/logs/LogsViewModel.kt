@@ -27,6 +27,8 @@ import kotlinx.coroutines.withContext
 data class LogsUiState(
     val connected: Boolean = false,
     val streaming: Boolean = false,
+    /** User intent for the stream while the page is open. */
+    val streamEnabled: Boolean = true,
     val level: String = "info",
     val query: String = "",
     val entries: List<LogEntry> = emptyList(),
@@ -50,6 +52,9 @@ class LogsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(LogsUiState())
     val uiState: StateFlow<LogsUiState> = _uiState.asStateFlow()
 
+    /** The stream only runs while the page is resumed and enabled. */
+    private var visible = false
+
     init {
         viewModelScope.launch {
             repository.logs.collect { entries ->
@@ -64,16 +69,35 @@ class LogsViewModel @Inject constructor(
         viewModelScope.launch {
             ProxyVpnService.state.collect { state ->
                 _uiState.update { it.copy(connected = state == VpnState.Connected) }
+                syncStream()
             }
+        }
+    }
+
+    fun setVisible(value: Boolean) {
+        if (visible == value) return
+        visible = value
+        syncStream()
+    }
+
+    fun toggleStreaming() {
+        _uiState.update { it.copy(streamEnabled = !it.streamEnabled) }
+        syncStream()
+    }
+
+    private fun syncStream() {
+        val state = _uiState.value
+        if (visible && state.connected && state.streamEnabled) {
+            repository.start(state.level)
+        } else {
+            repository.stop()
         }
     }
 
     fun setLevel(level: String) {
         if (_uiState.value.level == level) return
         _uiState.update { it.copy(level = level) }
-        if (_uiState.value.connected) {
-            repository.start(level)
-        }
+        syncStream()
     }
 
     fun onQueryChange(value: String) {
@@ -108,4 +132,8 @@ class LogsViewModel @Inject constructor(
         _uiState.update { it.copy(message = null) }
     }
 
+    override fun onCleared() {
+        repository.stop()
+        super.onCleared()
+    }
 }

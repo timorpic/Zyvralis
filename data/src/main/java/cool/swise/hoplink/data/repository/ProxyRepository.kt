@@ -18,7 +18,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -51,8 +50,7 @@ class ProxyRepository @Inject constructor(
     private val api: MihomoApiClient,
     private val configManager: MihomoConfigManager,
     private val geoData: GeoDataInstaller,
-    private val runtimeConfig: RuntimeConfigFactory,
-    private val logRepository: LogRepository
+    private val runtimeConfig: RuntimeConfigFactory
 ) {
 
     val state: Flow<VpnState> = ProxyVpnService.state
@@ -85,23 +83,6 @@ class ProxyRepository @Inject constructor(
     @Volatile
     private var activeHttpProxyPort: Int = 0
 
-    private val logScope = kotlinx.coroutines.CoroutineScope(
-        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
-    )
-
-    init {
-        // Kernel logs stream for the whole session, so a log export after the
-        // fact contains what happened before the logs page was opened.
-        logScope.launch {
-            ProxyVpnService.state.collect { state ->
-                if (state == VpnState.Connected) {
-                    logRepository.start(settings.logLevel.first())
-                } else if (state == VpnState.Stopped || state == VpnState.Failed) {
-                    logRepository.stop()
-                }
-            }
-        }
-    }
 
     suspend fun start(): Result<Unit> = runCatching {
         val profile = activeProfile() ?: error(t("请先导入并选择配置"))

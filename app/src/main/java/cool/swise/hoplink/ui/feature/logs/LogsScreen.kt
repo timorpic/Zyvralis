@@ -23,6 +23,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material3.FilterChip
@@ -47,6 +49,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.hoplink.data.repository.LogEntry
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.successColor
@@ -66,12 +69,18 @@ fun LogsScreen(
     state: LogsUiState,
     onLevelChange: (String) -> Unit,
     onQueryChange: (String) -> Unit,
+    onToggleStreaming: () -> Unit,
     onToggleAutoScroll: () -> Unit,
     onClear: () -> Unit,
     onExport: suspend () -> Result<android.net.Uri>,
+    onVisibleChange: (Boolean) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    LifecycleResumeEffect(Unit) {
+        onVisibleChange(true)
+        onPauseOrDispose { onVisibleChange(false) }
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
@@ -132,13 +141,36 @@ fun LogsScreen(
                             )
                     )
                     Text(
-                        text = if (state.streaming) t("实时") else t("未连接"),
+                        text = when {
+                            !state.streamEnabled -> t("已关闭")
+                            state.streaming -> t("实时")
+                            state.connected -> t("连接中")
+                            else -> t("未连接")
+                        },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 4.dp)
                     )
                 }
                 Box(modifier = Modifier.weight(1f))
+                IconButton(
+                    onClick = onToggleStreaming,
+                    enabled = state.connected || state.streamEnabled
+                ) {
+                    Icon(
+                        imageVector = if (state.streamEnabled) {
+                            Icons.Filled.Pause
+                        } else {
+                            Icons.Filled.PlayArrow
+                        },
+                        contentDescription = if (state.streamEnabled) t("关闭日志") else t("开启日志"),
+                        tint = if (state.streamEnabled) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
                 IconButton(onClick = onToggleAutoScroll) {
                     Icon(
                         imageVector = Icons.Filled.VerticalAlignBottom,
@@ -228,7 +260,11 @@ fun LogsScreen(
                 state.visibleEntries.isEmpty() -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = if (state.query.isBlank()) t("暂无日志") else t("没有匹配的日志"),
+                            text = when {
+                                !state.streamEnabled -> t("日志流已关闭")
+                                state.query.isBlank() -> t("暂无日志")
+                                else -> t("没有匹配的日志")
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
