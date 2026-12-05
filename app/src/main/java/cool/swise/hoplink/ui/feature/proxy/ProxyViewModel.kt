@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cool.swise.hoplink.data.repository.ProxyGroupUi
 import cool.swise.hoplink.data.repository.ProxyNodeUi
-import cool.swise.hoplink.data.repository.ProxyRepository
+import cool.swise.hoplink.data.repository.ProxyGroupRepository
 import cool.swise.hoplink.service.ProxyVpnService
 import cool.swise.hoplink.service.VpnState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -67,7 +67,7 @@ private fun sortNodes(nodes: List<ProxyNodeUi>): List<ProxyNodeUi> =
 
 @HiltViewModel
 class ProxyViewModel @Inject constructor(
-    private val repository: ProxyRepository
+    private val repository: ProxyGroupRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProxyUiState())
