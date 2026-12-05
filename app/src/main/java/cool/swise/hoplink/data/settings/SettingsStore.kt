@@ -76,6 +76,7 @@ class SettingsStore @Inject constructor(
     val tunStack: Flow<String> = dataStore.data.map { it[KEY_TUN_STACK] ?: TunStack.Gvisor }
     val updateIntervalHours: Flow<Int> = dataStore.data.map { it[KEY_UPDATE_INTERVAL] ?: 6 }
     val systemProxy: Flow<Boolean> = dataStore.data.map { it[KEY_SYSTEM_PROXY] ?: true }
+    val systemProxyPort: Flow<Int> = dataStore.data.map { it[KEY_SYSTEM_PROXY_PORT] ?: 0 }
     val dynamicNotification: Flow<Boolean> =
         dataStore.data.map { it[KEY_DYNAMIC_NOTIFICATION] ?: true }
 

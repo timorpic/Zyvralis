@@ -249,6 +249,10 @@ class ProxyRepository @Inject constructor(
             KernelSnapshot(
                 state = state,
                 profile = profile,
+                sessionStartedAt = ProxyVpnService.sessionStartedAt.value,
+                networkLabel = net.first,
+                localIp = net.second,
+                gateway = net.third,
                 error = e.message ?: t("读取内核状态失败")
             )
         }

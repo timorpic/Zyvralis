@@ -2,8 +2,8 @@
 
 ## Current task
 
-- **Task**: 真机复验（启动/日志/Tailscale）与后续问题修复。
-- **Status**: `v2026.12.20` 已发布，等待设备反馈。
+- **Task**: Tailscale 修复（升级 mihomo Alpha 的 SystemPacketListener 修复）、Surge 首页、应用名 UID 解析、连接端口解析修复。
+- **Status**: `v2026.12.22` 构建中，等待设备复验 Tailscale。
 - **Git branch**: `main`，远端 `https://github.com/timorpic/hopLink.git`。
 - **Goal and acceptance criteria**:
   - GitHub Actions 用 gomobile 构建 mihomo AAR，并由 app 模块消费。

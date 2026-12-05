@@ -10,6 +10,8 @@
 
 ## IN_PROGRESS
 
+- P7-29 Tailscale（升级 mihomo Alpha 修复）、Surge 首页、UID 应用名、连接端口解析。
+
 - P7-01 真机测试：VPN 启停、流量、策略组切换与测速、Tailscale。
 
 ## BLOCKED

@@ -105,6 +105,7 @@ private val english = mapOf(
     "已重新载入覆写" to "Override reloaded",
     "重新载入" to "Reload",
     "活动" to "Activity",
+    "网络类型" to "Network type",
     "本地 IP" to "Local IP",
     "网关" to "Gateway",
     "连接数" to "Connections",

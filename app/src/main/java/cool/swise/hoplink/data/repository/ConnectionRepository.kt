@@ -63,10 +63,12 @@ class ConnectionRepository @Inject constructor(
 
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
 
+
     suspend fun load(): Result<List<ConnectionUi>> = runCatching {
         configure()
+        val proxyPort = if (settings.systemProxy.first()) settings.systemProxyPort.first() else 0
         withContext(Dispatchers.IO) {
-            api.connections().connections.map { it.toUi() }
+            api.connections().connections.map { it.toUi(proxyPort) }
         }
     }
 
@@ -84,11 +86,11 @@ class ConnectionRepository @Inject constructor(
         api.configure(settings.ensureControllerPort(), settings.ensureControllerSecret())
     }
 
-    private fun ConnectionEntry.toUi(): ConnectionUi {
+    private fun ConnectionEntry.toUi(proxyPort: Int): ConnectionUi {
         val app = if (metadata.processPath.isNotBlank()) {
             resolveApp(metadata.processPath)
         } else {
-            resolveByOwner(metadata)
+            resolveByOwner(metadata, proxyPort)
         }
         val started = runCatching { Instant.parse(start).toEpochMilli() }.getOrDefault(0L)
         return ConnectionUi(
@@ -97,7 +99,7 @@ class ConnectionRepository @Inject constructor(
             packageName = app.packageName,
             host = metadata.host,
             destinationIp = metadata.destinationIp,
-            destinationPort = metadata.destinationPort,
+            destinationPort = metadata.destinationPort.toIntOrNull() ?: 0,
             sourceIp = metadata.sourceIp,
             network = metadata.network,
             upload = upload,
@@ -115,33 +117,54 @@ class ConnectionRepository @Inject constructor(
      * The core cannot read other apps' cmdline on modern Android, but the VPN
      * can ask the system which UID owns a socket and map it to a package.
      */
-    private fun resolveByOwner(metadata: ConnectionMetadata): AppIdentity {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || metadata.sourcePort == 0) {
+    private fun resolveByOwner(metadata: ConnectionMetadata, proxyPort: Int): AppIdentity {
+        val sourcePort = metadata.sourcePort.toIntOrNull() ?: 0
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || sourcePort == 0) {
             return AppIdentity(null, t("未知应用"))
         }
-        val key = "${metadata.sourceIp}:${metadata.sourcePort}"
-        return ownerCache.getOrPut(key) { lookupOwner(metadata) }
+        val key = "${metadata.network}|${metadata.sourceIp}:$sourcePort|" +
+            "${metadata.destinationIp}:${metadata.destinationPort}"
+        return ownerCache.getOrPut(key) { lookupOwner(metadata, sourcePort, proxyPort) }
     }
 
-    private fun lookupOwner(metadata: ConnectionMetadata): AppIdentity {
+    private fun lookupOwner(
+        metadata: ConnectionMetadata,
+        sourcePort: Int,
+        proxyPort: Int
+    ): AppIdentity {
         val unknown = AppIdentity(null, t("未知应用"))
         if (connectivity == null) return unknown
-        return runCatching {
-            val protocol = if (metadata.network.startsWith("udp")) {
-                OsConstants.IPPROTO_UDP
-            } else {
-                OsConstants.IPPROTO_TCP
-            }
-            val local = InetSocketAddress(
-                InetAddress.getByName(metadata.sourceIp),
-                metadata.sourcePort
-            )
-            val remote = InetSocketAddress(
+        val protocol = if (metadata.network.startsWith("udp")) {
+            OsConstants.IPPROTO_UDP
+        } else {
+            OsConstants.IPPROTO_TCP
+        }
+        val local = runCatching {
+            InetSocketAddress(InetAddress.getByName(metadata.sourceIp), sourcePort)
+        }.getOrNull() ?: return unknown
+        val remote = runCatching {
+            InetSocketAddress(
                 InetAddress.getByName(metadata.destinationIp),
-                metadata.destinationPort
+                metadata.destinationPort.toIntOrNull() ?: 0
             )
-            val uid = connectivity.getConnectionOwnerUid(protocol, local, remote)
-            if (uid <= 0) return@runCatching unknown
+        }.getOrNull() ?: return unknown
+        val uid = runCatching {
+            val direct = connectivity.getConnectionOwnerUid(protocol, local, remote)
+            if (direct > 0) {
+                direct
+            } else {
+                // With the system proxy on, the socket's peer is the loopback
+                // proxy rather than the destination recorded by the core.
+                if (proxyPort <= 0) return@runCatching -1
+                connectivity.getConnectionOwnerUid(
+                    protocol,
+                    local,
+                    InetSocketAddress(InetAddress.getLoopbackAddress(), proxyPort)
+                )
+            }
+        }.getOrDefault(-1)
+        if (uid <= 0) return unknown
+        return runCatching {
             val packageName = context.packageManager.getPackagesForUid(uid)
                 ?.firstOrNull() ?: return@runCatching unknown
             val info = context.packageManager.getApplicationInfo(packageName, 0)

@@ -13,7 +13,7 @@
 - 架构：单模块 `app`，包级分层（ui / data / mihomo / service / design），依赖单向。
 - 内核集成：gomobile 编译 mihomo 为 AAR，进程内运行；VpnService 建立 TUN 后传 fd；External Controller 仅监听 `127.0.0.1`，Secret 运行时生成。
 - 底部导航固定五个 Tab：首页 / 代理 / 配置 / 连接 / 设置；日志、规则、内核管理为二级页面。
-- 首页不放实时流量卡片、速率、曲线。
+- 首页按 Surge 6 结构展示实时速率、60 秒柱状图与累计流量（不保留历史曲线数据）。
 - 主题色：Baby Blue 色板（见 DESIGN.md 6.1）。
 - 编译与构建只在 cnb 云原生构建执行，本机不安装 JDK/Android SDK、不构建。
 - 不提交、不推送，除非用户明确授权。

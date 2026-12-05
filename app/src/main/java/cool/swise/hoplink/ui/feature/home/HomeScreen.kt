@@ -469,7 +469,7 @@ private fun NetworkCard(snapshot: KernelSnapshot) {
                 color = MaterialTheme.colorScheme.onSurface
             )
             NetworkRow(
-                label = t("网络"),
+                label = t("网络类型"),
                 value = snapshot.networkLabel.ifBlank { t("未知网络") }
             )
             NetworkRow(label = t("代理模式"), value = modeLabel(snapshot.mode))
