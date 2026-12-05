@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 架构降熵与模块化：把单模块 `app` 拆为 `app/data/service/core/common/design`，收敛重复的控制器配置、设置读取与格式化，并建立可执行的架构约束。
-- **Status**: `IN_PROGRESS`。设计系统模块已通过 Actions `47482700738`（17m24s，单测、Debug/Release APK 全绿）；其余模块拆分与规范化提交位于 `arch/governance`，等待全分支 Actions 验证。
+- **Status**: `COMPLETED`。Actions `47485055284` 全绿（18m17s：全模块单元测试、Debug APK、Release APK、APK 上传）。设计系统批次另由 `47482700738` 验证。
 - **Git branch**: `arch/governance`（worktree `.worktrees/arch-governance`），基于 `main@34e624d`。
 - **Goal and acceptance criteria**:
   - 六模块依赖图无环，跨模块引用必须显式声明依赖。
@@ -11,13 +11,16 @@
   - 现有功能与对外契约保持不变。
   - 验收：Actions 全模块单测、Debug/Release APK 全绿。
 
-## In progress
-
-- 批次 2-4：`:common` 抽取、`:core`/`:service`/`:data` 拆分、控制器/设置/格式化收敛与架构测试，等待全分支 Actions。
-
 ## Completed
 
 - 架构治理批次 1：抽出 `:design`；Actions `47482700738` 全绿（17m24s，单测、Debug/Release APK）。
+- 架构治理批次 2：抽出 `:common`（i18n、格式化、隧道常量）。
+- 架构治理批次 3：拆分 `:core`/`:service`/`:data`；内核 AAR 改由 `core/libs` 产出并被 `:core` 消费；服务声明与通知图标归 `:service`。
+- 架构治理批次 4：`MihomoApiClient` 自解析控制器端点；`SettingsStore.snapshot` 成为设置唯一聚合源；`RuntimeConfigFactory` 统一运行配置；设置页直连存储；颜色与时间格式化收敛；`ArchitectureTest` 强制 Token 与格式化约束。
+- 策略组职责拆出为 `ProxyGroupRepository`，隧道仓库只负责启停、快照与会话。
+- 修复导入 GeoIP `.dat` 时写入错误文件名、且未清理 `GeoIP.dat` 导致新库不生效的问题。
+- 架构文档与 ADR：`docs/adr/0001-module-boundaries.md`、`docs/adr/0002-canonical-sources.md`；DESIGN/MEMORY/README 同步。
+- 全分支验证：Actions `47485055284` 全绿（commit `e5b9dd8`）。
 
 
 - Phase 1：模板初始化、文档、设计系统、五 Tab 导航、cnb 流水线；`cnb-1uc-1k8veijb2` 构建通过。
@@ -76,15 +79,18 @@
 
 ## Pending
 
-- 真机验收：VPN、策略组、订阅、连接列表与应用图标、日志、应用分流、开机自启（按 `docs/testing.md` 执行并填写记录）。
+- 架构重构后的真机回归：VPN 启停、策略组、订阅、连接列表与应用图标、日志、应用分流、开机自启（按 `docs/testing.md` 执行并填写记录）。
 - Tailscale 真机验收：按 `docs/testing.md` 的 Tailscale 节点用例执行。
 
 ## Key files and uncommitted changes
 
-- `core/core.go`、`core/build.sh`、`core/go.mod`：内核桥接与 gomobile 构建。
-- `app/src/main/java/cool/swise/hoplink/service/ProxyVpnService.kt`：VpnService 与 TUN。
-- `app/src/main/java/cool/swise/hoplink/mihomo/`：内核控制、API 客户端、配置管理。
-- `app/src/main/java/cool/swise/hoplink/data/repository/ProxyRepository.kt`：状态聚合。
+- `settings.gradle.kts`、`app|data|service|core|common|design/build.gradle.kts`：模块与依赖边界。
+- `core/core.go`、`core/build.sh`、`core/go.mod`、`core/src/main/java/.../mihomo/`：内核桥接、gomobile 构建、控制器与配置。
+- `service/src/main/java/.../ProxyVpnService.kt`：VpnService 与 TUN。
+- `data/src/main/java/.../repository/`：隧道、策略组、配置、连接、日志、规则、设置仓库与 `RuntimeConfigFactory`。
+- `app/src/main/java/.../ui/`、`di/`、`receiver/`：页面、Hilt 组合根与开机自启。
+- `common/src/main/java/...`、`design/src/main/java/...`：共享文案/格式化与设计 Token。
+- `docs/adr/`：模块边界与单一来源决策记录。
 - 真机反馈：含 GEOIP 规则的订阅首次启动失败，内核解析配置时下载 MMDB 被中断。
 - 修复：随 APK 内置 `geoip.metadb`、`geosite.dat`、`geoip.dat` 并复制到内核 home；解析前安装 socket protect 钩子；版本 2026.12.2。
 - 真机反馈：TUN 启动读取 `/data/system/packages.xml` 权限不足。

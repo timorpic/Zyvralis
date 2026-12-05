@@ -6,7 +6,6 @@
 
 ## IN_PROGRESS
 
-- P8-02 架构治理：六模块拆分、控制器/设置/格式化单一实现、架构约束测试；`arch/governance` 等待全分支 Actions。
 - P7-29 Tailscale（升级 mihomo Alpha 修复）、Surge 首页、UID 应用名、连接端口解析；Release `v2026.12.23`，Actions `47474460611` 全绿。
 - P7-01 真机测试：VPN 启停、流量、策略组切换与测速已验证；Tailscale 在设备授权后正常。
 
@@ -16,6 +15,7 @@
 
 ## COMPLETED
 
+- P8-02 架构治理：六模块拆分、控制器/设置/运行时配置/格式化单一实现、策略组职责拆分、架构约束测试；Actions `47485055284` 全绿（18m17s，全模块单测、Debug/Release APK）。
 - P8-01 抽出 `:design` 模块并加入架构约束测试；Actions `47482700738` 全绿。
 - P7-28 首页精简与整行启停按钮、历史 Intent 防重放、cmfa 系统 DNS 注入；Release `v2026.12.20`，Actions `47391664659` 全绿。
 - P7-27 ColorOS 风格动效：按压回弹、页面转场、状态文字切换；Release `v2026.12.19`，Actions `47380770476` 全绿。
