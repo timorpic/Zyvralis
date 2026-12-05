@@ -209,7 +209,7 @@ private fun StatusCard(state: HomeUiState, onToggle: () -> Unit) {
     val statusLabel = when (vpnState) {
         VpnState.Stopped -> t("未连接")
         VpnState.Starting -> t("正在启动")
-        VpnState.Connected -> t("运行中")
+        VpnState.Connected -> t("已连接")
         VpnState.Stopping -> t("正在停止")
         VpnState.Failed -> t("连接异常")
     }
