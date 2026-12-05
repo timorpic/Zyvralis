@@ -2,17 +2,21 @@
 
 ## Current task
 
-- **Task**: 架构降熵与模块化：把单模块 `app` 拆为 `app/data/service/core/common/design`，收敛重复的控制器配置、设置读取与格式化，并建立可执行的架构约束。
-- **Status**: `COMPLETED`。最终 Actions `47487835026` 全绿（19m06s，commit `9bf9a54`：全模块单元测试、Debug/Release APK、APK 上传）。设计系统批次另由 `47482700738` 验证。
-- **Git branch**: `main`（已合并）；临时分支 `arch/governance` 与 worktree 已删除。
+- **Task**: 状态栏主题适配、Flexoki 浅/深色板、悬浮圆角底栏与 ColorOS 动效，并发布 `v2026.12.30`。
+- **Status**: `COMPLETED`。Actions `47502503314` 全绿（编译、全模块单测、Debug/Release APK、Release 发布）。
+- **Git branch**: `main`；tag `v2026.12.30` 已推送。
 - **Goal and acceptance criteria**:
-  - 六模块依赖图无环，跨模块引用必须显式声明依赖。
-  - 控制器端点、设置快照、运行时配置、格式化与颜色 Token 各有唯一实现。
-  - 现有功能与对外契约保持不变。
-  - 验收：Actions 全模块单测、Debug/Release APK 全绿。
+  - 系统栏图标跟随应用内主题。
+  - 浅色 Cyan、深色 Black 两套色板生效；底栏为悬浮圆角并带滑动选中胶囊。
+  - 动效使用 `Motion` 的 160/240/320ms 与 0.82 阻尼软弹簧。
+  - 验收：Actions 全绿，Release 资产可下载。
 
 ## Completed
 
+- 状态栏/导航栏图标改为跟随应用内主题，修复浅色主题搭配深色系统时白色图标叠在浅色背景上的问题。
+- 浅色主题切换为 Flexoki Cyan（背景 `#DDF1E4`、强调 `#24837B`、链接 `#0090D4`），深色主题切换为 Flexoki Black（背景 `#100F0F`、卡片 `#1C181A`、强调 `#FF5CAA`）；移除 Baby Blue，`DesignTokenTest` 校验两套色阶。
+- 底栏改为悬浮圆角栏（28dp 圆角、12dp 阴影、滑动选中胶囊），页面转场加入轻微缩放；`FloatingNavigationBar` 在二级页面保留最后所属 Tab。
+- 发布 `v2026.12.30`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.30`；附件 `hoplink-arm64-v8a.apk`（98,304,514 字节）、`hoplink-armeabi-v7a.apk`（93,605,344 字节）、`hoplink-debug.apk`（175,210,852 字节）。tag 构建 `47502503314` 全绿。
 - 架构治理批次 1：抽出 `:design`；Actions `47482700738` 全绿（17m24s，单测、Debug/Release APK）。
 - 架构治理批次 2：抽出 `:common`（i18n、格式化、隧道常量）。
 - 架构治理批次 3：拆分 `:core`/`:service`/`:data`；内核 AAR 改由 `core/libs` 产出并被 `:core` 消费；服务声明与通知图标归 `:service`。
@@ -81,8 +85,7 @@
 
 ## Pending
 
-- Release 工作流的 `Publish GitHub release` 步骤在草稿创建并上传资产后退出；`v2026.12.29` 已由草稿手动发布，后续 tag 发布需留意该步骤并按需补发布。
-- 架构重构后的真机回归：VPN 启停、策略组、订阅、连接列表与应用图标、日志、应用分流、开机自启（按 `docs/testing.md` 执行并填写记录）。
+- 真机回归（含本次 UI 改版）：VPN 启停、策略组、订阅、连接列表与应用图标、日志、应用分流、开机自启，以及浅色/深色主题与悬浮底栏（按 `docs/testing.md` 执行并填写记录）。
 - Tailscale 真机验收：按 `docs/testing.md` 的 Tailscale 节点用例执行。
 
 ## Key files and uncommitted changes
