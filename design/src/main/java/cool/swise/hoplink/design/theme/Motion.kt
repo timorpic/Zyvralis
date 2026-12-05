@@ -51,3 +51,28 @@ fun Modifier.fluidClickable(
             onClick = onClick
         )
 }
+
+/**
+ * Same press spring without a ripple, for surfaces that draw their own
+ * selection state (for example the floating navigation bar).
+ */
+fun Modifier.fluidPressable(
+    enabled: Boolean = true,
+    onClick: () -> Unit
+): Modifier = composed {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (enabled && pressed) Motion.PressedScale else 1f,
+        animationSpec = Motion.fluid(),
+        label = "pressScale"
+    )
+    this
+        .graphicsLayer { scaleX = scale; scaleY = scale }
+        .clickable(
+            interactionSource = interactionSource,
+            indication = null,
+            enabled = enabled,
+            onClick = onClick
+        )
+}

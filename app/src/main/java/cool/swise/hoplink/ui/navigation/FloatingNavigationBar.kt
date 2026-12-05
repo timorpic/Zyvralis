@@ -41,7 +41,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.design.theme.Motion
-import cool.swise.hoplink.design.theme.fluidClickable
+import cool.swise.hoplink.design.theme.fluidPressable
 
 private val BarShape = RoundedCornerShape(28.dp)
 private val IndicatorShape = RoundedCornerShape(20.dp)
@@ -76,7 +76,7 @@ internal fun FloatingNavigationBar(
             .navigationBarsPadding()
             .padding(horizontal = BarInset, vertical = 8.dp),
         shape = BarShape,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 0.dp,
         shadowElevation = 12.dp,
@@ -130,7 +130,7 @@ internal fun FloatingNavigationBar(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .fluidClickable { onSelect(destination) }
+                            .fluidPressable { onSelect(destination) }
                             .semantics {
                                 selected = isActive
                                 role = Role.Tab
