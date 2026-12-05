@@ -11,7 +11,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -46,7 +45,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,7 +59,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -71,6 +68,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.hoplink.R
 import cool.swise.hoplink.data.repository.KernelSnapshot
 import cool.swise.hoplink.design.component.GlassCard
+import cool.swise.hoplink.design.component.GlassSurface
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.design.theme.fluidClickable
@@ -115,127 +113,132 @@ fun HomeScreen(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.ItemSpacing)
-                .padding(bottom = Dimens.FloatingBarContentPadding),
-            verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)
         ) {
-            Header(
-                mode = state.snapshot.mode,
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.ItemSpacing)
+                    .padding(bottom = Dimens.FloatingBarContentPadding),
+                verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)
+            ) {
+                Header(mode = state.snapshot.mode)
+                StatusCard(state = state, onToggle = onToggle)
+                ActivityCard(state = state, onOpen = onNavigateConnections)
+                NetworkCard(snapshot = state.snapshot)
+                KernelCard(snapshot = state.snapshot)
+            }
+            HeaderActions(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.ItemSpacing),
                 onNavigateSettings = onNavigateSettings,
                 onNavigateLogs = onNavigateLogs,
                 onNavigateRules = onNavigateRules,
                 onRefresh = onRefresh
             )
-            StatusCard(state = state, onToggle = onToggle)
-            ActivityCard(state = state, onOpen = onNavigateConnections)
-            NetworkCard(snapshot = state.snapshot)
-            KernelCard(snapshot = state.snapshot)
         }
     }
 }
 
 @Composable
-private fun Header(
-    mode: String,
+private fun Header(mode: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            // Room for the floating action capsule above the content.
+            .padding(end = 56.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(
+            painter = painterResource(R.drawable.logo),
+            contentDescription = null,
+            modifier = Modifier.size(44.dp)
+        )
+        Spacer(Modifier.width(Dimens.SmallSpacing))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "hopLink",
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = modeTitle(mode),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/** Floating capsule that expands to the left over the page content. */
+@Composable
+private fun HeaderActions(
+    modifier: Modifier = Modifier,
     onNavigateSettings: () -> Unit,
     onNavigateLogs: () -> Unit,
     onNavigateRules: () -> Unit,
     onRefresh: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val hairline = if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.08f)
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+    GlassSurface(
+        modifier = modifier,
+        shape = RoundedCornerShape(percent = 50)
     ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Image(
-                painter = painterResource(R.drawable.logo),
-                contentDescription = null,
-                modifier = Modifier.size(44.dp)
-            )
-            Spacer(Modifier.width(Dimens.SmallSpacing))
-            Column {
-                Text(
-                    text = "hopLink",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AnimatedVisibility(
+                visible = expanded,
+                enter = fadeIn(tween(Motion.ShortMs)) + expandHorizontally(
+                    animationSpec = tween(Motion.MediumMs),
+                    expandFrom = Alignment.End
+                ),
+                exit = fadeOut(tween(Motion.ShortMs)) + shrinkHorizontally(
+                    animationSpec = tween(Motion.ShortMs),
+                    shrinkTowards = Alignment.End
                 )
-                Text(
-                    text = modeTitle(mode),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        Surface(
-            shape = RoundedCornerShape(percent = 50),
-            color = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
-            border = BorderStroke(1.dp, hairline)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AnimatedVisibility(
-                    visible = expanded,
-                    enter = fadeIn(tween(Motion.ShortMs)) + expandHorizontally(
-                        animationSpec = tween(Motion.MediumMs),
-                        expandFrom = Alignment.End
-                    ),
-                    exit = fadeOut(tween(Motion.ShortMs)) + shrinkHorizontally(
-                        animationSpec = tween(Motion.ShortMs),
-                        shrinkTowards = Alignment.End
-                    )
-                ) {
-                    Row {
-                        HeaderAction(Icons.Filled.Refresh, t("刷新")) {
-                            expanded = false
-                            onRefresh()
-                        }
-                        HeaderAction(Icons.Filled.Rule, t("规则")) {
-                            expanded = false
-                            onNavigateRules()
-                        }
-                        HeaderAction(Icons.Filled.Article, t("日志")) {
-                            expanded = false
-                            onNavigateLogs()
-                        }
-                        HeaderAction(Icons.Filled.Settings, t("设置")) {
-                            expanded = false
-                            onNavigateSettings()
-                        }
+            ) {
+                Row {
+                    HeaderAction(Icons.Filled.Refresh, t("刷新")) {
+                        expanded = false
+                        onRefresh()
+                    }
+                    HeaderAction(Icons.Filled.Rule, t("规则")) {
+                        expanded = false
+                        onNavigateRules()
+                    }
+                    HeaderAction(Icons.Filled.Article, t("日志")) {
+                        expanded = false
+                        onNavigateLogs()
+                    }
+                    HeaderAction(Icons.Filled.Settings, t("设置")) {
+                        expanded = false
+                        onNavigateSettings()
                     }
                 }
-                IconButton(onClick = { expanded = !expanded }) {
-                    AnimatedContent(
-                        targetState = expanded,
-                        transitionSpec = {
-                            fadeIn(tween(Motion.ShortMs)) togetherWith
-                                fadeOut(tween(Motion.ShortMs))
-                        },
-                        label = "headerMenuIcon"
-                    ) { open ->
-                        Icon(
-                            imageVector = if (open) Icons.Filled.Close else Icons.Filled.MoreHoriz,
-                            contentDescription = if (open) t("收起") else t("更多"),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
+            }
+            IconButton(onClick = { expanded = !expanded }) {
+                AnimatedContent(
+                    targetState = expanded,
+                    transitionSpec = {
+                        fadeIn(tween(Motion.ShortMs)) togetherWith
+                            fadeOut(tween(Motion.ShortMs))
+                    },
+                    label = "headerMenuIcon"
+                ) { open ->
+                    Icon(
+                        imageVector = if (open) Icons.Filled.Close else Icons.Filled.MoreHoriz,
+                        contentDescription = if (open) t("收起") else t("更多"),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         }
