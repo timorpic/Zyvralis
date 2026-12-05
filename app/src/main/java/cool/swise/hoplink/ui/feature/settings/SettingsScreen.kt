@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -54,6 +55,7 @@ import cool.swise.hoplink.i18n.AppLanguage
 import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.design.component.ScreenScaffold
 import cool.swise.hoplink.design.component.SectionCard
+import cool.swise.hoplink.design.component.TwoColumnBreakpoint
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.design.theme.fluidClickable
@@ -208,51 +210,77 @@ private fun SettingsHub(
     onOpenSection: (SettingsSection) -> Unit,
     modifier: Modifier
 ) {
+    val entries = listOf(
+        HubEntry(
+            section = SettingsSection.Appearance,
+            summary = "${t(themeLabel(state.themeMode))} · ${t(languageLabel(state.language))}"
+        ),
+        HubEntry(
+            section = SettingsSection.Network,
+            summary = t("开机自启、VPN、DNS 与应用分流")
+        ),
+        HubEntry(
+            section = SettingsSection.Subscriptions,
+            summary = if (state.updateIntervalHours == 0) {
+                t("自动更新已关闭")
+            } else {
+                t("每 %d 小时自动更新", state.updateIntervalHours)
+            }
+        ),
+        HubEntry(
+            section = SettingsSection.Dns,
+            summary = state.dns?.nameservers?.firstOrNull() ?: t("未定义 DNS")
+        ),
+        HubEntry(
+            section = SettingsSection.Kernel,
+            summary = state.kernelVersion.ifEmpty { t("未运行") }
+        ),
+        HubEntry(
+            section = SettingsSection.Advanced,
+            summary = t("规则、Geo 数据、缓存与备份")
+        )
+    )
+
     ScreenScaffold(title = t("设置"), modifier = modifier) {
         Spacer(Modifier.height(Dimens.ItemSpacing))
         SectionCard(title = t("常规")) {
             Spacer(Modifier.height(Dimens.SmallSpacing))
-            HubRow(
-                title = t(SettingsSection.Appearance.title),
-                summary = "${t(themeLabel(state.themeMode))} · ${t(languageLabel(state.language))}",
-                onClick = { onOpenSection(SettingsSection.Appearance) }
-            )
-            DividerRow()
-            HubRow(
-                title = t(SettingsSection.Network.title),
-                summary = t("开机自启、VPN、DNS 与应用分流"),
-                onClick = { onOpenSection(SettingsSection.Network) }
-            )
-            DividerRow()
-            HubRow(
-                title = t(SettingsSection.Subscriptions.title),
-                summary = if (state.updateIntervalHours == 0) {
-                    t("自动更新已关闭")
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                if (maxWidth >= TwoColumnBreakpoint) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            HubEntries(entries.take(3), onOpenSection)
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            HubEntries(entries.drop(3), onOpenSection)
+                        }
+                    }
                 } else {
-                    t("每 %d 小时自动更新", state.updateIntervalHours)
-                },
-                onClick = { onOpenSection(SettingsSection.Subscriptions) }
-            )
-            DividerRow()
-            HubRow(
-                title = t(SettingsSection.Dns.title),
-                summary = state.dns?.nameservers?.firstOrNull() ?: t("未定义 DNS"),
-                onClick = { onOpenSection(SettingsSection.Dns) }
-            )
-            DividerRow()
-            HubRow(
-                title = t(SettingsSection.Kernel.title),
-                summary = state.kernelVersion.ifEmpty { t("未运行") },
-                onClick = { onOpenSection(SettingsSection.Kernel) }
-            )
-            DividerRow()
-            HubRow(
-                title = t(SettingsSection.Advanced.title),
-                summary = t("规则、Geo 数据、缓存与备份"),
-                onClick = { onOpenSection(SettingsSection.Advanced) }
-            )
+                    HubEntries(entries, onOpenSection)
+                }
+            }
         }
         Spacer(Modifier.height(Dimens.SectionSpacing))
+    }
+}
+
+private data class HubEntry(val section: SettingsSection, val summary: String)
+
+@Composable
+private fun HubEntries(
+    entries: List<HubEntry>,
+    onOpenSection: (SettingsSection) -> Unit
+) {
+    entries.forEachIndexed { index, entry ->
+        if (index > 0) DividerRow()
+        HubRow(
+            title = t(entry.section.title),
+            summary = entry.summary,
+            onClick = { onOpenSection(entry.section) }
+        )
     }
 }
 

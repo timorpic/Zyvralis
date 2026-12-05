@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.hoplink.R
 import cool.swise.hoplink.data.repository.KernelSnapshot
+import cool.swise.hoplink.design.component.AdaptiveTwoColumn
 import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.component.GlassSurface
 import cool.swise.hoplink.design.theme.Dimens
@@ -133,10 +134,16 @@ fun HomeScreen(
                     .padding(bottom = Dimens.FloatingBarContentPadding),
                 verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)
             ) {
-                StatusCard(state = state, onToggle = onToggle)
-                ActivityCard(state = state, onOpen = onNavigateConnections)
-                NetworkCard(snapshot = state.snapshot)
-                KernelCard(snapshot = state.snapshot)
+                AdaptiveTwoColumn(
+                    left = {
+                        StatusCard(state = state, onToggle = onToggle)
+                        ActivityCard(state = state, onOpen = onNavigateConnections)
+                    },
+                    right = {
+                        NetworkCard(snapshot = state.snapshot)
+                        KernelCard(snapshot = state.snapshot)
+                    }
+                )
             }
             // The header stays pinned while cards scroll beneath a fade of the
             // page background, so the logo never collides with card text.
