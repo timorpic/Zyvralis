@@ -22,7 +22,7 @@
 - 大屏自适应：内容区最大宽度 720dp 居中；可用宽度 ≥600dp 时首页卡片与设置入口为双栏（`AdaptiveTwoColumn`），其余页面保持单栏。
 - 日志流按需开启：VPN 连接不自动订阅内核日志；仅日志页可见且开关打开时建立 WebSocket，离开页面或关闭开关即停止，以降低常驻耗电。
 - 主题色：浅色使用 Flexoki Cyan（`#F7F8F7` 中性近白背景、`#24837B` 强调、液态玻璃卡片）；深色使用 Flexoki Black（`#100F0F` 底、`#1C181A` 卡片、`#CECDC3` 正文）与霓虹粉强调 `#FF5CAA`（见 DESIGN.md 6.1）。卡片统一由 `GlassSurface` 渲染：半透明渐变填充、亮色上缘细边与柔和阴影；悬浮在滚动内容之上的元素使用不透明变体。
-- 编译与构建只在 CI 云原生构建（GitHub Actions）执行，本机不安装 JDK/Android SDK、不构建。CI 只在推送 `v*` 发布标签时触发；`main` 推送不构建。CI 缓存内核 AAR（按 `core` 源码与 Go/NDK 版本）与 Gradle 构建缓存。
+- 编译与构建只在 CI 云原生构建（GitHub Actions）执行，本机不安装 JDK/Android SDK、不构建。CI 只在推送 `v*` 发布标签时触发；`main` 推送不构建。CI 以 artifact 按 `core` 源码哈希跨 tag 复用内核 AAR，并缓存 Gradle 依赖与构建输出。
 - Release 开启 R8（保留 gomobile 桥接与回调实现），内核 `libgojni.so` 在 APK 内压缩存储；发布说明保持 3–6 条用户可见变更的简短摘要，不重复完整功能列表。
 - 不提交、不推送，除非用户明确授权。
 - 设计稿 `desi.png` 仅作视觉参考；其首页流量卡片与需求冲突，以需求为准。

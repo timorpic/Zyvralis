@@ -2,18 +2,18 @@
 
 ## Current task
 
-- **Task**: 大屏自适应：可用宽度 ≥600dp 时首页卡片与设置入口改为双栏。
-- **Status**: 代码完成，待发布构建验证。
-- **Git branch**: `main`。
+- **Task**: 发布 `v2026.12.42`：大屏双栏、头部固定、底栏玻璃高亮、卡片细高光与高光撑宽修复。
+- **Status**: `COMPLETED`。Actions `47543082831` 全绿，Release 已发布；内核 AAR 跨 tag 复用生效。
+- **Git branch**: `main`；tag `v2026.12.42` 已推送（`v2026.12.41` 因头部缺陷取消，未发布）。
 - **Goal and acceptance criteria**:
-  - 宽度 ≥600dp 时首页四张卡片分两栏排列，设置入口六个条目分两栏。
-  - 更窄的屏幕保持原有单栏顺序，内容区仍限宽 720dp 居中。
-  - 验收：手机单栏、平板/横屏双栏显示正常，无内容截断。
-
-- **Previous task**: 发布 `v2026.12.38`（R8，真机启动失败）；发布 `v2026.12.39`（关闭 R8、提示条上移），Actions `47537470455` 全绿。
-
+  - 宽度 ≥600dp 时首页卡片与设置入口双栏；窄屏保持单栏。
+  - 顶部胶囊不再被高光撑成全宽，logo/标题正常显示。
+  - 验收：Actions 全绿，Release 资产可下载；大屏与头部显示待真机确认。
 ## Completed
 
+- 发布 `v2026.12.42`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.42`；附件 `hoplink-arm64-v8a.apk`（49,465,258 字节）、`hoplink-armeabi-v7a.apk`（49,823,400 字节）、`hoplink-debug.apk`（87,761,921 字节）。Actions `47543082831` 全绿，内核 AAR 复用后跳过编译。
+- 修复卡片顶部高光用 `fillMaxWidth` 子节点撑宽 `GlassSurface`、导致顶部胶囊全宽并遮住 logo 的问题；高光改为 `drawBehind` 绘制。
+- 大屏 ≥600dp 时首页卡片与设置入口改为双栏（`AdaptiveTwoColumn`）；内核 AAR 改为按源码哈希的 artifact 跨 tag 复用。
 - 发布 `v2026.12.38`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.38`；附件 `hoplink-arm64-v8a.apk`（36,099,245 字节）、`hoplink-armeabi-v7a.apk`（36,457,067 字节）、`hoplink-debug.apk`（87,743,825 字节）。Actions `47533360599` 全绿。
 - Release 开启 R8 并保留 gomobile 桥接与回调实现；内核 `libgojni.so` 在 APK 内压缩（70MB → 约 23MB），arm64 包从约 94MB 降到 36MB。
 - CI 缓存内核 AAR（按 `core` 源码与 Go/NDK 版本）、Gradle 依赖与构建缓存；单测与 Debug 打包合并为一次 Gradle 调用。
