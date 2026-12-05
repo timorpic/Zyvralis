@@ -160,7 +160,7 @@ class MihomoApiClient(
         retries: Int = 0,
         build: Request.Builder.() -> Unit
     ): Response {
-        val endpoint = endpointProvider.resolve()
+        val endpoint = endpointProvider()
         val url = ("http://127.0.0.1:${endpoint.port}" + path).toHttpUrlOrNull()
             ?: throw MihomoApiError.NotRunning()
         val request = Request.Builder()
