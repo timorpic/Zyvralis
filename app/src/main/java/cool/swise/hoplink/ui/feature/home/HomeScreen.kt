@@ -58,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
@@ -124,35 +125,64 @@ fun HomeScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.ItemSpacing)
+                    .padding(top = Dimens.HeaderContentPadding)
                     .padding(bottom = Dimens.FloatingBarContentPadding),
                 verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)
             ) {
-                Header(mode = state.snapshot.mode)
                 StatusCard(state = state, onToggle = onToggle)
                 ActivityCard(state = state, onOpen = onNavigateConnections)
                 NetworkCard(snapshot = state.snapshot)
                 KernelCard(snapshot = state.snapshot)
             }
-            HeaderActions(
+            // The header stays pinned while cards scroll beneath a fade of the
+            // page background, so the logo never collides with card text.
+            Box(
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.ItemSpacing),
-                onNavigateSettings = onNavigateSettings,
-                onNavigateLogs = onNavigateLogs,
-                onNavigateRules = onNavigateRules,
-                onRefresh = onRefresh
-            )
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+            ) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    MaterialTheme.colorScheme.background,
+                                    MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
+                                    MaterialTheme.colorScheme.background.copy(alpha = 0f)
+                                )
+                            )
+                        )
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = Dimens.ScreenPadding,
+                            vertical = Dimens.ItemSpacing
+                        ),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Header(
+                        mode = state.snapshot.mode,
+                        modifier = Modifier.weight(1f)
+                    )
+                    HeaderActions(
+                        onNavigateSettings = onNavigateSettings,
+                        onNavigateLogs = onNavigateLogs,
+                        onNavigateRules = onNavigateRules,
+                        onRefresh = onRefresh
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun Header(mode: String) {
+private fun Header(mode: String, modifier: Modifier = Modifier) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            // Room for the floating action capsule above the content.
-            .padding(end = 56.dp),
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(

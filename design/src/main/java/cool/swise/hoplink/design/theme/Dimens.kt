@@ -15,6 +15,9 @@ object Dimens {
 
     /** Bottom inset for scroll content under the floating navigation bar. */
     val FloatingBarContentPadding = 96.dp
+
+    /** Top inset for scroll content under the pinned home header. */
+    val HeaderContentPadding = 84.dp
 }
 
 /** Lifts snackbars above the floating navigation bar and the system nav inset. */

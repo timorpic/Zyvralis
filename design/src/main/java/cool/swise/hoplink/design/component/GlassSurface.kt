@@ -3,10 +3,13 @@ package cool.swise.hoplink.design.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -69,6 +72,23 @@ fun GlassSurface(
                 shape = shape
             )
     ) {
+        // A hairline gloss along the top edge: enough to catch the light
+        // without turning into a white band over the content.
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(1.5.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0f),
+                            Color.White.copy(alpha = if (dark) 0.24f else 0.70f),
+                            Color.White.copy(alpha = 0f)
+                        )
+                    )
+                )
+        )
         CompositionLocalProvider(LocalContentColor provides contentColor) {
             Box { content() }
         }
