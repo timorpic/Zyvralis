@@ -125,6 +125,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)
         ) {
             Header(
+                mode = state.snapshot.mode,
                 onNavigateSettings = onNavigateSettings,
                 onNavigateLogs = onNavigateLogs,
                 onNavigateRules = onNavigateRules,
@@ -140,6 +141,7 @@ fun HomeScreen(
 
 @Composable
 private fun Header(
+    mode: String,
     onNavigateSettings: () -> Unit,
     onNavigateLogs: () -> Unit,
     onNavigateRules: () -> Unit,
@@ -172,7 +174,7 @@ private fun Header(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = t("本地代理客户端"),
+                    text = modeTitle(mode),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -600,4 +602,10 @@ private fun modeLabel(mode: String): String = when (mode.lowercase()) {
     "global" -> t("全局")
     "direct" -> t("直连")
     else -> t("规则")
+}
+
+private fun modeTitle(mode: String): String = when (mode.lowercase()) {
+    "global" -> t("全局模式")
+    "direct" -> t("直连模式")
+    else -> t("规则模式")
 }
