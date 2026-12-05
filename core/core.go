@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/metacubex/mihomo/component/dialer"
+	"github.com/metacubex/mihomo/component/process"
 	"github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/dns"
 	"github.com/metacubex/mihomo/hub/executor"
@@ -49,11 +50,38 @@ type tunOptions struct {
 	MTU     uint32 `json:"mtu"`
 }
 
+// AppResolver maps a raw socket endpoint pair to the owning package. The cmfa
+// build has no package list of its own, so the app supplies the lookup.
+type AppResolver interface {
+	ResolveApp(src, dst, network string) string
+}
+
 var (
-	mu       sync.Mutex
-	listener *sing_tun.Listener
-	logStop  chan struct{}
+	mu          sync.Mutex
+	listener    *sing_tun.Listener
+	logStop     chan struct{}
+	appResolver AppResolver
 )
+
+// SetAppResolver installs the UID lookup used for process names and rules.
+func SetAppResolver(resolver AppResolver) {
+	appResolver = resolver
+}
+
+func resolvePackage(metadata *constant.Metadata) (string, error) {
+	if appResolver == nil {
+		return "", process.ErrPlatformNotSupport
+	}
+	src, dst := metadata.RawSrcAddr, metadata.RawDstAddr
+	if src == nil || dst == nil {
+		return "", process.ErrInvalidNetwork
+	}
+	pkg := appResolver.ResolveApp(src.String(), dst.String(), src.Network())
+	if pkg == "" {
+		return "", process.ErrNotFound
+	}
+	return pkg, nil
+}
 
 // StartTun loads the configuration at configPath and attaches the core to the
 // TUN file descriptor owned by the caller. It returns an empty string on
@@ -70,6 +98,8 @@ func StartTun(callbacks Callbacks, fd int, configPath, optionsJSON string) strin
 	if err := json.Unmarshal([]byte(optionsJSON), &options); err != nil {
 		return "invalid tun options: " + err.Error()
 	}
+
+	process.DefaultPackageNameResolver = resolvePackage
 
 	// tsnet keeps cached login state; a stale unauthorized node makes it ignore
 	// the configured auth key. Force the key login whenever the profile has one.

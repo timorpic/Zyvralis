@@ -88,10 +88,10 @@ class ConnectionRepository @Inject constructor(
     }
 
     private fun ConnectionEntry.toUi(proxyPort: Int): ConnectionUi {
-        val app = if (metadata.processPath.isNotBlank()) {
-            resolveApp(metadata.processPath)
-        } else {
-            resolveByOwner(metadata, proxyPort)
+        val app = when {
+            metadata.process.isNotBlank() -> resolveApp(metadata.process)
+            metadata.processPath.isNotBlank() -> resolveApp(metadata.processPath)
+            else -> resolveByOwner(metadata, proxyPort)
         }
         val started = runCatching { Instant.parse(start).toEpochMilli() }.getOrDefault(0L)
         return ConnectionUi(

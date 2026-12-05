@@ -51,6 +51,8 @@ class ProxyVpnService : VpnService() {
     @Volatile
     private var trafficThread: Thread? = null
 
+    private val appPackageCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
     /** Invalidates an in-flight start when the user stops during Starting. */
     @Volatile
     private var startGeneration: Int = 0
@@ -158,6 +160,7 @@ class ProxyVpnService : VpnService() {
                 tunInterface = tun
 
                 MihomoCore.setSystemDns(systemDnsServers())
+                MihomoCore.setAppResolver(::resolveAppPackage)
 
                 val dnsTargets = if (dnsHijacking) {
                     "0.0.0.0"
@@ -309,6 +312,42 @@ class ProxyVpnService : VpnService() {
     private fun updateNotification() {
         getSystemService(NotificationManager::class.java)
             .notify(NOTIFICATION_ID, buildNotification())
+    }
+
+    /** Maps the core's raw socket endpoints to the owning package name. */
+    private fun resolveAppPackage(src: String, dst: String, network: String): String {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return ""
+        val key = "$network|$src|$dst"
+        appPackageCache[key]?.let { return it }
+        val result = runCatching {
+            val manager = getSystemService(android.net.ConnectivityManager::class.java)
+                ?: return@runCatching ""
+            val protocol = if (network.startsWith("udp")) {
+                android.system.OsConstants.IPPROTO_UDP
+            } else {
+                android.system.OsConstants.IPPROTO_TCP
+            }
+            val local = endpoint(src) ?: return@runCatching ""
+            val remote = endpoint(dst) ?: return@runCatching ""
+            val uid = manager.getConnectionOwnerUid(protocol, local, remote)
+            if (uid <= 0) return@runCatching ""
+            packageManager.getPackagesForUid(uid)?.firstOrNull().orEmpty()
+        }.getOrDefault("")
+        if (appPackageCache.size > 512) appPackageCache.clear()
+        appPackageCache[key] = result
+        return result
+    }
+
+    private fun endpoint(value: String): java.net.InetSocketAddress? {
+        val index = value.lastIndexOf(':')
+        if (index <= 0) return null
+        var host = value.substring(0, index)
+        val port = value.substring(index + 1).toIntOrNull() ?: return null
+        if (host.startsWith("[") && host.endsWith("]")) {
+            host = host.substring(1, host.length - 1)
+        }
+        return runCatching { java.net.InetSocketAddress(java.net.InetAddress.getByName(host), port) }
+            .getOrNull()
     }
 
     /** DNS servers of the active network, used by the cmfa core as its fallback. */

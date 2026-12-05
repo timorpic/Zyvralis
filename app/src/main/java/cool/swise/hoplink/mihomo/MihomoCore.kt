@@ -1,6 +1,7 @@
 package cool.swise.hoplink.mihomo
 
 import android.util.Log
+import cool.swise.hoplink.bridge.core.AppResolver
 import cool.swise.hoplink.bridge.core.Callbacks
 import cool.swise.hoplink.bridge.core.Core
 import cool.swise.hoplink.bridge.core.LogSink
@@ -18,6 +19,16 @@ object MihomoCore {
 
     @Volatile
     private var started = false
+
+    /** Resolves the owning package for a raw socket endpoint pair. */
+    fun setAppResolver(resolver: (src: String, dst: String, network: String) -> String) {
+        runCatching {
+            Core.setAppResolver(object : AppResolver {
+                override fun resolveApp(src: String, dst: String, network: String): String =
+                    resolver(src, dst, network)
+            })
+        }.onFailure { Log.w(TAG, "set app resolver failed", it) }
+    }
 
     /** The cmfa build has no system resolver; the app must supply Android's. */
     fun setSystemDns(servers: List<String>) {
