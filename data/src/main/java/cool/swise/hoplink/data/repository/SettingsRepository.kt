@@ -69,6 +69,7 @@ class SettingsRepository @Inject constructor(
                 val target = when {
                     geoSite -> File(home, "GeoSite.dat")
                     pickedName.endsWith(".mmdb") -> File(home, "Country.mmdb")
+                    pickedName.endsWith(".dat") -> File(home, "GeoIP.dat")
                     else -> File(home, "geoip.metadb")
                 }
                 val temp = File(home, "${target.name}.tmp")
@@ -86,7 +87,7 @@ class SettingsRepository @Inject constructor(
                 // The core loads the first database it finds; remove alternatives
                 // so the imported file is the one that takes effect.
                 if (!geoSite) {
-                    listOf("Country.mmdb", "geoip.metadb", "geoip.db")
+                    listOf("Country.mmdb", "geoip.metadb", "geoip.db", "GeoIP.dat", "geoip.dat")
                         .filter { it != target.name }
                         .forEach { runCatching { File(home, it).delete() } }
                 }
