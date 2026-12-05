@@ -3,6 +3,8 @@ package cool.swise.hoplink.ui.navigation
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
@@ -11,23 +13,13 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.exclude
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import android.app.Activity
 import android.net.VpnService
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -93,6 +85,9 @@ fun HopLinkNavHost(
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val inSettingsSection = currentRoute?.startsWith(SETTINGS_SECTION_ROUTE) == true
+    val activeDestination = RootDestination.entries.firstOrNull { it.route == currentRoute }
+        ?: if (inSettingsSection) RootDestination.Settings else null
 
     Scaffold(
         modifier = modifier
@@ -101,54 +96,27 @@ fun HopLinkNavHost(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                windowInsets = WindowInsets.navigationBars
-                    .only(WindowInsetsSides.Bottom)
-                    .exclude(WindowInsets.ime)
-            ) {
-                RootDestination.entries.forEach { destination ->
-                    // Settings sub-pages keep the Settings tab selected.
-                    val inSettings = destination == RootDestination.Settings &&
-                        currentRoute?.startsWith(SETTINGS_SECTION_ROUTE) == true
-                    val selected = currentRoute == destination.route || inSettings
-                    NavigationBarItem(
-                        selected = selected,
-                        onClick = {
-                            if (inSettings) {
-                                // Return to the settings hub instead of doing nothing.
-                                navController.popBackStack(
-                                    RootDestination.Settings.route,
-                                    inclusive = false
-                                )
-                            } else if (!selected) {
-                                navController.navigate(destination.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            }
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
-                                contentDescription = destination.label
-                            )
-                        },
-                        label = { Text(destination.label) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            indicatorColor = MaterialTheme.colorScheme.primaryContainer
+            FloatingNavigationBar(
+                activeDestination = activeDestination,
+                onSelect = { destination ->
+                    val inSettings = destination == RootDestination.Settings && inSettingsSection
+                    if (inSettings) {
+                        // Return to the settings hub instead of doing nothing.
+                        navController.popBackStack(
+                            RootDestination.Settings.route,
+                            inclusive = false
                         )
-                    )
+                    } else if (currentRoute != destination.route) {
+                        navController.navigate(destination.route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
                 }
-            }
+            )
         }
     ) { innerPadding ->
         Box(
@@ -168,13 +136,18 @@ fun HopLinkNavHost(
             // Short, soft transitions: content never jumps into place.
             enterTransition = {
                 fadeIn(tween(Motion.MediumMs)) +
-                    slideInHorizontally(tween(Motion.MediumMs)) { it / 16 }
+                    slideInHorizontally(tween(Motion.MediumMs)) { it / 24 } +
+                    scaleIn(tween(Motion.MediumMs), initialScale = 0.985f)
             },
             exitTransition = { fadeOut(tween(Motion.ShortMs)) },
-            popEnterTransition = { fadeIn(tween(Motion.ShortMs)) },
+            popEnterTransition = {
+                fadeIn(tween(Motion.ShortMs)) +
+                    scaleIn(tween(Motion.ShortMs), initialScale = 0.985f)
+            },
             popExitTransition = {
                 fadeOut(tween(Motion.ShortMs)) +
-                    slideOutHorizontally(tween(Motion.ShortMs)) { it / 16 }
+                    slideOutHorizontally(tween(Motion.ShortMs)) { it / 24 } +
+                    scaleOut(tween(Motion.ShortMs), targetScale = 0.985f)
             }
         ) {
             composable(RootDestination.Home.route) {
