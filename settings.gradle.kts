@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "hopLink"
 include(":app")
+include(":design")
