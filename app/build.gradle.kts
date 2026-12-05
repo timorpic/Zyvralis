@@ -56,9 +56,10 @@ android {
 
     buildTypes {
         release {
-            // R8 contributed almost nothing next to the ABI split, and a
-            // stripped build crashed on the first tunnel start, so it stays off.
-            isMinifyEnabled = false
+            // R8 removes the unused icon set and trims the Compose dependency
+            // graph. The gomobile bridge and callback implementations are kept
+            // by app/proguard-rules.pro; resource shrinking stays off.
+            isMinifyEnabled = true
             isShrinkResources = false
             // Only bind when the keystore is available; otherwise the release
             // stays unsigned instead of failing the build.

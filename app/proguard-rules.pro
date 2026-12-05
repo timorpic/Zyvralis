@@ -4,6 +4,11 @@
 -keep class cool.swise.hoplink.bridge.core.** { *; }
 # gomobile's JNI support looks these up by literal name (Seq.getRef & co.).
 -keep class go.** { *; }
+# The native core calls back into these implementations through the generated
+# proxies; keep the members that satisfy the Go interfaces.
+-keep class * implements cool.swise.hoplink.bridge.core.Callbacks { *; }
+-keep class * implements cool.swise.hoplink.bridge.core.LogSink { *; }
+-keep class * implements cool.swise.hoplink.bridge.core.AppResolver { *; }
 
 # kotlinx.serialization reads @Serializable metadata reflectively.
 -keepattributes *Annotation*, InnerClasses, Signature
