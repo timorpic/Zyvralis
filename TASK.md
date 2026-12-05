@@ -2,15 +2,15 @@
 
 ## Current task
 
-- **Task**: 发布 `v2026.12.38`：液态玻璃、悬浮操作胶囊、日志按需开启、设置页版本、R8 与内核库压缩。
-- **Status**: `COMPLETED`。Actions `47533360599` 全绿，Release 已发布。
-- **Git branch**: `main`；tag `v2026.12.38` 已推送。
+- **Task**: 修复启动失败时撤销其他 VPN：建立 TUN 前先校验配置与 JNI 桥接；R8 已关闭。
+- **Status**: 代码完成，待发布构建验证。
+- **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - Release 开启 R8 并压缩内核库，安装包显著减小。
-  - 设置 → 内核显示 hopLink 版本。
-  - 验收：Actions 全绿，Release 资产可下载；R8 运行时行为待真机回归（VPN 启停、日志、策略组）。
+  - 配置非法或内核桥接不可用时，hopLink 在 `establish()` 前失败，不撤销用户正在使用的其他 VPN。
+  - R8 关闭，保留内核库压缩；提示条位于悬浮底栏之上。
+  - 验收：真机启动失败场景不再断开其他 VPN，错误提示可见。
 
-- **Previous task**: 设置页版本号、简短发布说明、清理全部历史 Release 与 tag（30 个 Release、36 个 tag）。
+- **Previous task**: 发布 `v2026.12.38`（R8，真机启动失败）；发布 `v2026.12.39`（关闭 R8、提示条上移），Actions `47537470455` 全绿。
 
 ## Completed
 
