@@ -11,7 +11,7 @@ import cool.swise.hoplink.data.repository.LogEntry
 import cool.swise.hoplink.data.repository.LogRepository
 import cool.swise.hoplink.service.ProxyVpnService
 import cool.swise.hoplink.service.VpnState
-import cool.swise.hoplink.ui.common.formatClock
+import cool.swise.hoplink.common.formatClock
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File

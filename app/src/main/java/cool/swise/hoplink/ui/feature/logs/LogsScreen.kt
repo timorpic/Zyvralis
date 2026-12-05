@@ -53,7 +53,7 @@ import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.successColor
 import cool.swise.hoplink.design.theme.warningColor
-import cool.swise.hoplink.ui.common.formatClock
+import cool.swise.hoplink.common.formatClock
 import kotlinx.coroutines.launch
 
 private val Levels = listOf(

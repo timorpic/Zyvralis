@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cool.swise.hoplink.data.repository.SettingsRepository
 import cool.swise.hoplink.data.settings.SettingsStore
-import cool.swise.hoplink.data.settings.SplitTunnelMode
+import cool.swise.hoplink.common.SplitTunnelMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers

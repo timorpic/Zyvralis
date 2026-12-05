@@ -12,7 +12,7 @@ import android.os.Build
 import android.provider.OpenableColumns
 import androidx.core.content.ContextCompat
 import cool.swise.hoplink.data.settings.SettingsStore
-import cool.swise.hoplink.data.settings.SplitTunnelMode
+import cool.swise.hoplink.common.SplitTunnelMode
 import cool.swise.hoplink.data.worker.SubscriptionScheduler
 import cool.swise.hoplink.mihomo.MihomoApiClient
 import cool.swise.hoplink.mihomo.MihomoConfigManager

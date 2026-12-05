@@ -87,6 +87,7 @@ android {
 
 dependencies {
     implementation(project(":design"))
+    implementation(project(":common"))
     implementation(files("libs/hoplink-core.aar"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

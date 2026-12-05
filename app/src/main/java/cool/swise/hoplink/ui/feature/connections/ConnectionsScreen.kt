@@ -50,9 +50,9 @@ import cool.swise.hoplink.data.repository.ConnectionUi
 import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.ui.common.AppIcon
-import cool.swise.hoplink.ui.common.formatBytes
-import cool.swise.hoplink.ui.common.formatDateTime
-import cool.swise.hoplink.ui.common.formatDuration
+import cool.swise.hoplink.common.formatBytes
+import cool.swise.hoplink.common.formatDateTime
+import cool.swise.hoplink.common.formatDuration
 
 @Composable
 fun ConnectionsScreen(

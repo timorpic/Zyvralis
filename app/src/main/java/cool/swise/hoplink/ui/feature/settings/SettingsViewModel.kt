@@ -9,7 +9,7 @@ import androidx.lifecycle.viewModelScope
 import cool.swise.hoplink.data.repository.DnsSummary
 import cool.swise.hoplink.data.repository.SettingsRepository
 import cool.swise.hoplink.data.settings.SettingsStore
-import cool.swise.hoplink.data.settings.SplitTunnelMode
+import cool.swise.hoplink.common.SplitTunnelMode
 import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.i18n.AppLanguage
 import cool.swise.hoplink.service.ProxyVpnService

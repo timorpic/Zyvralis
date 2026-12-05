@@ -65,9 +65,9 @@ import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.design.theme.fluidClickable
 import cool.swise.hoplink.design.theme.successColor
 import cool.swise.hoplink.service.VpnState
-import cool.swise.hoplink.ui.common.formatBytes
-import cool.swise.hoplink.ui.common.formatElapsed
-import cool.swise.hoplink.ui.common.formatRate
+import cool.swise.hoplink.common.formatBytes
+import cool.swise.hoplink.common.formatElapsed
+import cool.swise.hoplink.common.formatRate
 import kotlinx.coroutines.delay
 
 @Composable

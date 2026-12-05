@@ -47,8 +47,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.hoplink.data.repository.DnsSummary
-import cool.swise.hoplink.data.settings.SplitTunnelMode
-import cool.swise.hoplink.data.settings.TunStack
+import cool.swise.hoplink.common.SplitTunnelMode
+import cool.swise.hoplink.common.TunStack
 import cool.swise.hoplink.i18n.AppLanguage
 import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.design.component.ScreenScaffold

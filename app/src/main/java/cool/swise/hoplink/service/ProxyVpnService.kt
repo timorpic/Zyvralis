@@ -16,7 +16,7 @@ import android.text.format.Formatter
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import cool.swise.hoplink.R
-import cool.swise.hoplink.data.settings.SplitTunnelMode
+import cool.swise.hoplink.common.SplitTunnelMode
 import cool.swise.hoplink.mihomo.MihomoCore
 import kotlin.concurrent.thread
 import kotlinx.coroutines.flow.MutableStateFlow

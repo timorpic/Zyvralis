@@ -1,4 +1,4 @@
-package cool.swise.hoplink.ui.common
+package cool.swise.hoplink.common
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import cool.swise.hoplink.common.SplitTunnelMode
+import cool.swise.hoplink.common.TunStack
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -19,20 +21,6 @@ object ThemeMode {
     const val System = "system"
     const val Light = "light"
     const val Dark = "dark"
-}
-
-/** TUN stack passed to the core. */
-object TunStack {
-    const val System = "system"
-    const val Gvisor = "gvisor"
-    const val Mixed = "mixed"
-}
-
-/** How the VpnService decides which apps traverse the tunnel. */
-object SplitTunnelMode {
-    const val Off = "off"
-    const val Only = "only"
-    const val Bypass = "bypass"
 }
 
 /** Summary of the most recently finished VPN session. */
