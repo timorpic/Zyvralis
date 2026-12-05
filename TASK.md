@@ -2,15 +2,17 @@
 
 ## Current task
 
-- **Task**: 发布 `v2026.12.43`：修复设置页条目重叠与卡片灰白分层。
-- **Status**: `COMPLETED`。Actions `47545011393` 全绿，Release 已发布。
-- **Git branch**: `main`；tag `v2026.12.43` 已推送。
+- **Task**: 发布 `v2026.12.44`：纯图标底栏、滑动胶囊高亮、活动卡片高度收紧。
+- **Status**: `COMPLETED`。Actions `47550626376` 全绿，Release 已发布。
+- **Git branch**: `main`；tag `v2026.12.44` 已推送。
 - **Goal and acceptance criteria**:
-  - 设置入口在窄屏按行顺序排列，不再重叠。
-  - 卡片为不透明填充，无灰白分层或白色块。
+  - 底栏只显示图标，选中项为滑动的 40dp 胶囊玻璃高亮。
+  - 活动卡片柱状图 48dp、上下间距 8dp。
   - 验收：Actions 全绿，Release 资产可下载；显示效果待真机确认。
 ## Completed
 
+- 发布 `v2026.12.44`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.44`；附件 `hoplink-arm64-v8a.apk`（49,464,322 字节）、`hoplink-armeabi-v7a.apk`（49,822,464 字节）、`hoplink-debug.apk`（87,761,005 字节）。Actions `47550626376` 全绿，内核 AAR 复用生效。
+- 底栏改为纯图标，选中项为滑动的胶囊玻璃高亮；活动卡片柱状图降至 48dp、上下间距降至 8dp。
 - 发布 `v2026.12.43`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.43`；附件 `hoplink-arm64-v8a.apk`（49,464,710 字节）、`hoplink-armeabi-v7a.apk`（49,822,852 字节）、`hoplink-debug.apk`（87,761,845 字节）。Actions `47545011393` 全绿，内核 AAR 复用生效。
 - 修复设置页窄屏条目直接放在 `BoxWithConstraints` 中导致六行重叠的问题；卡片改为不透明填充，消除半透明填充叠阴影造成的灰白分层。
 - 发布 `v2026.12.42`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.42`；附件 `hoplink-arm64-v8a.apk`（49,465,258 字节）、`hoplink-armeabi-v7a.apk`（49,823,400 字节）、`hoplink-debug.apk`（87,761,921 字节）。Actions `47543082831` 全绿，内核 AAR 复用后跳过编译。
