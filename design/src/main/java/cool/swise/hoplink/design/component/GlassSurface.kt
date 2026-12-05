@@ -14,12 +14,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
  * Liquid-glass container: translucent gradient fill, bright top rim and a
- * soft sheen along the upper edge. Everything is clipped to [shape], so the
- * fill never paints a rectangular mask outside the rounded corners.
+ * soft sheen along the upper edge. The fill, sheen and border are clipped to
+ * [shape]. Pass [translucent] = false when the surface floats over scrolling
+ * content and text must not show through.
  *
  * Compose has no backdrop filter, so the glass is simulated with translucency
  * and rim lighting rather than a blurred copy of the content behind it.
@@ -30,18 +33,34 @@ fun GlassSurface(
     shape: Shape = MaterialTheme.shapes.large,
     tint: Color? = null,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    /** False for surfaces floating over scrolling content, where text must not show through. */
+    translucent: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val base = tint ?: MaterialTheme.colorScheme.surface
-    val fillTop = if (dark) base.copy(alpha = 0.74f) else base.copy(alpha = 0.82f)
-    val fillBottom = if (dark) base.copy(alpha = 0.58f) else base.copy(alpha = 0.70f)
+    val fillTop = when {
+        !translucent -> base
+        dark -> base.copy(alpha = 0.74f)
+        else -> base.copy(alpha = 0.82f)
+    }
+    val fillBottom = when {
+        !translucent -> base
+        dark -> base.copy(alpha = 0.58f)
+        else -> base.copy(alpha = 0.70f)
+    }
     val rimTop = if (dark) Color.White.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.95f)
     val rimBottom = if (dark) Color.White.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.55f)
-    val sheen = if (dark) Color.White.copy(alpha = 0.05f) else Color.White.copy(alpha = 0.32f)
+    val sheen = when {
+        !translucent && dark -> Color.White.copy(alpha = 0.04f)
+        !translucent -> Color.White.copy(alpha = 0.18f)
+        dark -> Color.White.copy(alpha = 0.05f)
+        else -> Color.White.copy(alpha = 0.32f)
+    }
 
     Box(
         modifier = modifier
+            .semantics { isTraversalGroup = true }
             .shadow(
                 elevation = if (dark) 6.dp else 10.dp,
                 shape = shape,

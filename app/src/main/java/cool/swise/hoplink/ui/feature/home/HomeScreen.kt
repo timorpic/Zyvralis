@@ -192,7 +192,8 @@ private fun HeaderActions(
 
     GlassSurface(
         modifier = modifier,
-        shape = RoundedCornerShape(percent = 50)
+        shape = RoundedCornerShape(percent = 50),
+        translucent = false
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AnimatedVisibility(
