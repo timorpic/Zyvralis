@@ -22,6 +22,9 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
@@ -41,7 +44,15 @@ jobs:
           echo "ANDROID_NDK_HOME=$SDK/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_ROOT=$SDK/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
+      - name: Restore core AAR
+        id: core-aar
+        uses: actions/cache@v4
+        with:
+          path: core/libs/hoplink-core.aar
+          key: core-aar-${{ runner.os }}-go1.27.4-ndk28.2-${{ hashFiles('core/go.mod', 'core/core.go', 'core/build.sh') }}
+
       - name: Build core AAR
+        if: steps.core-aar.outputs.cache-hit != 'true'
         run: |
           cd core
           ./build.sh libs
@@ -64,17 +75,14 @@ jobs:
           echo "ANDROID_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
           echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
 
-      - name: Unit tests
+      - name: Unit tests and debug APK
         run: |
           chmod +x ./gradlew
-          ./gradlew testDebugUnitTest --stacktrace
-
-      - name: Assemble debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace
+          ./gradlew testDebugUnitTest :app:assembleDebug --build-cache --stacktrace
 
       - name: Assemble release APK
         if: ${{ env.ANDROID_KEYSTORE_PATH }}
-        run: ./gradlew :app:assembleRelease --stacktrace
+        run: ./gradlew :app:assembleRelease --build-cache --stacktrace
 
       - name: Rename APKs
         run: |

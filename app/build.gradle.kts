@@ -81,6 +81,12 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+        // Compress native libraries in the APK. The Go core is ~70 MB stored;
+        // compressed it is ~23 MB, which halves the download with no runtime
+        // cost beyond the one-time install extraction.
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 }
 
