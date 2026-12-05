@@ -8,9 +8,11 @@
 package core
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"net"
+	"os"
 	"net/netip"
 	"path/filepath"
 	"strings"
@@ -67,6 +69,13 @@ func StartTun(callbacks Callbacks, fd int, configPath, optionsJSON string) strin
 	var options tunOptions
 	if err := json.Unmarshal([]byte(optionsJSON), &options); err != nil {
 		return "invalid tun options: " + err.Error()
+	}
+
+	// tsnet keeps cached login state; a stale unauthorized node makes it ignore
+	// the configured auth key. Force the key login whenever the profile has one.
+	if content, err := os.ReadFile(configPath); err == nil &&
+		bytes.Contains(content, []byte("auth-key")) {
+		_ = os.Setenv("TSNET_FORCE_LOGIN", "1")
 	}
 
 	// Install the protect hook before parsing: parsing may fetch GeoIP data or

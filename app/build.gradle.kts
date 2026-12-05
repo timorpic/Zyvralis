@@ -21,8 +21,8 @@ android {
         applicationId = "cool.swise.hoplink"
         minSdk = 26
         targetSdk = 37
-        versionCode = 20261224
-        versionName = "2026.12.24"
+        versionCode = 20261225
+        versionName = "2026.12.25"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
