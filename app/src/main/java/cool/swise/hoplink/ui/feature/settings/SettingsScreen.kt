@@ -259,7 +259,9 @@ private fun SettingsHub(
                         }
                     }
                 } else {
-                    HubEntries(entries, onOpenSection)
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        HubEntries(entries, onOpenSection)
+                    }
                 }
             }
         }

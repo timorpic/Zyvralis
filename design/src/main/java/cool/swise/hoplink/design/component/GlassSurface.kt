@@ -21,14 +21,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
- * Liquid-glass container: translucent gradient fill, a bright top rim and a
+ * Liquid-glass container: solid surface fill, a bright top rim and a
  * 1.5dp gloss along the top edge. The fill, border and gloss are clipped to
  * [shape]; the gloss is a hairline so it never reads as a white block over the
- * content. Pass [translucent] = false when the surface floats over scrolling
- * content and text must not show through.
+ * content. The fill stays opaque so the elevation shadow cannot show through.
  *
- * Compose has no backdrop filter, so the glass is simulated with translucency
- * and rim lighting rather than a blurred copy of the content behind it.
+ * Compose has no backdrop filter, so the glass is simulated with a glossy rim
+ * rather than a blurred copy of the content behind it.
  */
 @Composable
 fun GlassSurface(
@@ -36,22 +35,13 @@ fun GlassSurface(
     shape: Shape = MaterialTheme.shapes.large,
     tint: Color? = null,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    /** False for surfaces floating over scrolling content, where text must not show through. */
-    translucent: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val base = tint ?: MaterialTheme.colorScheme.surface
-    val fillTop = when {
-        !translucent -> base
-        dark -> base.copy(alpha = 0.74f)
-        else -> base.copy(alpha = 0.82f)
-    }
-    val fillBottom = when {
-        !translucent -> base
-        dark -> base.copy(alpha = 0.58f)
-        else -> base.copy(alpha = 0.70f)
-    }
+    // Opaque: a translucent fill over the elevation shadow reads as a white
+    // block on some ROMs. The glass look comes from the gloss and rim.
+    val fill = base
     val rimTop = if (dark) Color.White.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.95f)
     val rimBottom = if (dark) Color.White.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.55f)
 
@@ -64,7 +54,7 @@ fun GlassSurface(
                 clip = false
             )
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(fillTop, fillBottom)))
+            .background(fill)
             // A hairline gloss along the top edge. Drawn, not laid out, so it
             // never widens the surface (a fillMaxWidth child would stretch the
             // whole capsule to the parent width).
