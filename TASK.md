@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: Tailscale 修复（升级 mihomo Alpha 的 SystemPacketListener 修复）、Surge 首页、应用名 UID 解析、连接端口解析修复。
-- **Status**: `v2026.12.22` 构建中，等待设备复验 Tailscale。
+- **Status**: `v2026.12.23` 已构建（含 mihomo Alpha 的 Tailscale 修复、Surge 首页、UID 应用名、连接端口解析修复），等待设备复验。
 - **Git branch**: `main`，远端 `https://github.com/timorpic/hopLink.git`。
 - **Goal and acceptance criteria**:
   - GitHub Actions 用 gomobile 构建 mihomo AAR，并由 app 模块消费。
@@ -61,7 +61,8 @@
 - 功能对齐 CMFA 批次 7：桌面快捷方式、帮助入口、GeoIP/GeoSite 文件导入；Release `v2026.12.13`，Actions `47349585656` 全绿。
 - 首页实时上下行速率（每秒采样累计总量差分，1 秒刷新；全量快照每 3 秒）、电源按钮缩小；快照补齐会话累计量与开始时间，恢复上次会话记录；Release `v2026.12.14`，Actions `47353272951` 全绿。
 - 真机闪退修复：release 关闭 R8；日志 WebSocket 改用 http 升级；日志流异常自动重连；补 `go.**` JNI keep；ColorOS 风格动效。Release `v2026.12.19`，Actions `47380770476` 全绿。
-- 首页精简（移除配置/策略卡、整行启动按钮）、历史 Intent 防重放、cmfa 内核注入 Android 系统 DNS（`host:53`）、移除强制 bind-address、模式切换移至设置→内核。Release `v2026.12.20`，Actions `47391664659` 全绿（arm64 98,117,110 字节）。
+- 首页精简、历史 Intent 防重放、cmfa 内核注入 Android 系统 DNS（`host:53`）、移除强制 bind-address、模式切换移至设置→内核。Release `v2026.12.20`。
+- 首页按 Surge 6 重做（状态卡+右侧开关、活动卡 60 秒柱状图、网络卡、内核卡）、应用名 UID 解析、日志随连接后台采集、清除 interface-name/routing-mark、升级 mihomo Alpha（Tailscale SystemPacketListener 修复）、连接端口按字符串解析。Release `v2026.12.23`，Actions `47474460611` 全绿。
 - 安装包体积：按 ABI 拆分，`hoplink-arm64-v8a.apk` 98,130,614 字节、`hoplink-armeabi-v7a.apk` 93,441,300 字节；gobind 类迁移到 `cool.swise.hoplink.bridge.core` 命名空间；`hoplink-arm64-v8a.apk` 84,376,717 字节、`hoplink-armeabi-v7a.apk` 79,687,403 字节；Release `v2026.12.16`，Actions `47366323696` 全绿（`v2026.12.15` 因 gobind 导入路径少一层构建失败，未发布）。
 - Tailscale 节点兼容性核查：内核 mihomo v1.19.34 在 `netgo,with_gvisor,cmfa` 标签下已编入 Tailscale outbound（`adapter/parser.go` 注册 `type: tailscale`，构造阶段不联网），代理页按内核返回类型通用渲染，无需改动产品代码；真机用例见 `docs/testing.md`。限制：缺 `auth-key` 需交互登录、默认 `state-dir` 在多节点/多配置间共享、无 `exit-node` 时公网测速超时、状态目录不参与备份。
 
