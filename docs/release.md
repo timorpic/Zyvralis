@@ -20,7 +20,7 @@ Take the year from project metadata, a `RELEASE_DATE` value, or explicit user co
 - Only formal Releases/Tags increment `S`; ordinary commits do not.
 - Never trigger a release, create a tag, or push to the remote without explicit user authorization.
 - After a successful release build and merged PR, delete local temporary branches. Deleting remote branches requires explicit user authorization.
-- Release notes summarize by module or category (`Features`, `Bug Fixes`, `Performance`, `Documentation`); do not dump commit logs.
+- Release notes stay short: a handful of bullet points covering user-visible changes; do not dump commit logs or repeat the full feature list. Detailed records live in `TASK.md`.
 
 ## Version Progression
 

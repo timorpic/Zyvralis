@@ -1,5 +1,6 @@
 package cool.swise.hoplink.ui.feature.settings
 
+import cool.swise.hoplink.BuildConfig
 import cool.swise.hoplink.i18n.t
 
 import android.content.Intent
@@ -592,6 +593,7 @@ private fun KernelSection(
 ) {
     SectionCard(title = t("内核")) {
         Spacer(Modifier.height(Dimens.SmallSpacing))
+        StatusRow(title = t("hopLink 版本"), value = BuildConfig.VERSION_NAME)
         StatusRow(title = t("运行状态"), value = kernelStateLabel(state.kernelState))
         StatusRow(title = t("内核版本"), value = state.kernelVersion.ifEmpty { t("未运行") })
         StatusRow(title = t("当前配置"), value = state.profileName ?: t("未选择"))

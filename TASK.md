@@ -2,15 +2,16 @@
 
 ## Current task
 
-- **Task**: 全站卡片改为液态玻璃，首页右上角操作改为悬浮胶囊。
+- **Task**: 设置页显示 hopLink 当前版本；发布说明改为简短摘要；清理全部历史 Release 与 tag。
 - **Status**: 代码完成，待发布构建验证。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - 卡片使用半透明渐变填充、亮色上缘细边与柔和阴影，圆角外不出现矩形遮罩。
-  - 右上角操作脱离滚动内容，悬浮在内容之上；收起时不遮挡标题，展开时不透出下层文字。
-  - 验收：Actions 全绿，真机浅色/深色下卡片与胶囊显示正常。
+  - 设置 → 内核分区显示 hopLink 版本（`BuildConfig.VERSION_NAME`）。
+  - `docs/release-notes.md` 只保留几条用户可见变更。
+  - 历史 Release 与 tag 已全部删除。
+  - 验收：Actions 全绿，设置页版本号与安装包一致。
 
-- **Previous task**: 日志流按需开启，随 `v2026.12.35` 发布（构建 `47525068149`）；日志页开关、起始级别与头部布局已复审修复。
+- **Previous task**: 卡片液态玻璃、首页悬浮操作胶囊、R8 与内核库压缩，已提交待下一次发布验证。
 
 ## Completed
 

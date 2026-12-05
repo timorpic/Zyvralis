@@ -86,6 +86,7 @@ private val english = mapOf(
     "尚未导入配置" to "No profile imported",
     "本地文件" to "Local file",
     "远程订阅" to "Remote subscription",
+    "hopLink 版本" to "hopLink version",
     "代理模式" to "Proxy mode",
     "全局" to "Global",
     "直连" to "Direct",
