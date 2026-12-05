@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 架构降熵与模块化：把单模块 `app` 拆为 `app/data/service/core/common/design`，收敛重复的控制器配置、设置读取与格式化，并建立可执行的架构约束。
-- **Status**: `COMPLETED`。Actions `47485055284` 全绿（18m17s：全模块单元测试、Debug APK、Release APK、APK 上传）。设计系统批次另由 `47482700738` 验证。
+- **Status**: `COMPLETED`。最终 Actions `47487835026` 全绿（19m06s，commit `9bf9a54`：全模块单元测试、Debug/Release APK、APK 上传）。设计系统批次另由 `47482700738` 验证。
 - **Git branch**: `arch/governance`（worktree `.worktrees/arch-governance`），基于 `main@34e624d`。
 - **Goal and acceptance criteria**:
   - 六模块依赖图无环，跨模块引用必须显式声明依赖。
@@ -20,7 +20,8 @@
 - 策略组职责拆出为 `ProxyGroupRepository`，隧道仓库只负责启停、快照与会话。
 - 修复导入 GeoIP `.dat` 时写入错误文件名、且未清理 `GeoIP.dat` 导致新库不生效的问题。
 - 架构文档与 ADR：`docs/adr/0001-module-boundaries.md`、`docs/adr/0002-canonical-sources.md`；DESIGN/MEMORY/README 同步。
-- 全分支验证：Actions `47485055284` 全绿（commit `e5b9dd8`）。
+- 独立复审修复：导入的 GeoIP 库不再被启动时的内置库回填覆盖（新增 `GeoDataInstallerTest`）；配置校验与档案读取移出主线程；架构测试覆盖 `:design` 与 `DateFormat` API。
+- 全分支验证：Actions `47487835026` 全绿（commit `9bf9a54`，19m06s）。
 
 
 - Phase 1：模板初始化、文档、设计系统、五 Tab 导航、cnb 流水线；`cnb-1uc-1k8veijb2` 构建通过。
