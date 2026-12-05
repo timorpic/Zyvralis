@@ -151,6 +151,16 @@ class ProxyVpnService : VpnService() {
 
                 applySplitTunnel(builder, intent)
 
+                // Android allows one VPN at a time: establishing the TUN
+                // revokes whatever VPN is active. Validate the config and the
+                // JNI bridge first so a failing start does not disconnect the
+                // user's other VPN for nothing.
+                val validation = MihomoCore.validateConfig(configPath)
+                if (validation != null) {
+                    fail(validation)
+                    return@thread
+                }
+
                 val tun = builder.establish()
                 if (tun == null) {
                     fail(t("VPN 未获授权"))
