@@ -61,7 +61,7 @@ Gradle 模块依赖本身就是边界约束：跨模块访问必须显式声明�
 
 ## 构建与运行
 
-构建在 GitHub Actions 完成（`.github/workflows/android.yml`）：安装 JDK 17、Go 1.27.4 与 Android SDK/NDK，先在 `core` 目录执行 `./build.sh libs` 生成 `core/libs/hoplink-core.aar`（AAR 不入库），再执行 `./gradlew testDebugUnitTest`、`./gradlew :app:assembleDebug`，有签名密钥时执行 `./gradlew :app:assembleRelease`，上传 APK artifact；推送 `v*` 标签时创建 GitHub Release 并附带两个 APK。Release 签名密钥由仓库 Secrets 注入，不进入代码库。本机不执行编译、构建。
+构建在 GitHub Actions 完成（`.github/workflows/android.yml`）：安装 JDK 17、Go 1.27.4 与 Android SDK/NDK，先在 `core` 目录执行 `./build.sh libs` 生成 `core/libs/hoplink-core.aar`（AAR 不入库），再执行 `./gradlew testDebugUnitTest`、`./gradlew :app:assembleDebug`，有签名密钥时执行 `./gradlew :app:assembleRelease`，上传 APK artifact；仅推送 `v*` 发布标签时触发构建并创建 GitHub Release，附带两个 APK；`main` 推送不触发构建。Release 签名密钥由仓库 Secrets 注入，不进入代码库。本机不执行编译、构建。
 
 ## 安装
 

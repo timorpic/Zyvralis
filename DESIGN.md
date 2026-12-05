@@ -96,7 +96,7 @@ design, common → 无业务模块依赖
 
 ### 6.3 质量与验证命令
 
-- **执行原则**：本机不编译、不构建；全部在 CI 云原生构建执行（见 `.github/workflows/android.yml`）。
+- **执行原则**：本机不编译、不构建；CI 只在推送 `v*` 发布标签时触发构建与 Release（见 `.github/workflows/android.yml`），`main` 推送不构建。
 - 命令列表（CI 流水线内）：
   - 内核 AAR（Gradle 之前）：`cd core && ./build.sh libs`
   - 全模块单元测试：`./gradlew testDebugUnitTest`
