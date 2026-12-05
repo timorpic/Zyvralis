@@ -75,7 +75,7 @@ adb install -r hoplink-arm64-v8a.apk
 
 ## 已知限制
 
-- Release 按 ABI 拆分（arm64-v8a / armeabi-v7a），单包包含一套 mihomo 内核与内置 Geo 数据；release 关闭 R8 与资源压缩（开启后真机启动崩溃）。
+- Release 按 ABI 拆分（arm64-v8a / armeabi-v7a），单包包含一套 mihomo 内核与内置 Geo 数据；release 开启 R8（保留 gomobile 桥接与回调实现），内核库在 APK 内压缩存储，首次安装时由系统解压。
 - 旧版 Debug 签名与正式签名不兼容，从旧版升级需先卸载。
 - 外部控制 Intent（START/STOP/TOGGLE）与 `clash://` 安装链接对任何调用方开放，链接会直接导入其中的配置；只应在可信来源使用。
 - 地区标识根据节点名称推断，仅在有明确关键词时显示；无法识别时不显示。

@@ -2,19 +2,22 @@
 
 ## Current task
 
-- **Task**: 设置页显示 hopLink 当前版本；发布说明改为简短摘要；清理全部历史 Release 与 tag。
-- **Status**: 代码完成，待发布构建验证。
-- **Git branch**: `main`。
+- **Task**: 发布 `v2026.12.38`：液态玻璃、悬浮操作胶囊、日志按需开启、设置页版本、R8 与内核库压缩。
+- **Status**: `COMPLETED`。Actions `47533360599` 全绿，Release 已发布。
+- **Git branch**: `main`；tag `v2026.12.38` 已推送。
 - **Goal and acceptance criteria**:
-  - 设置 → 内核分区显示 hopLink 版本（`BuildConfig.VERSION_NAME`）。
-  - `docs/release-notes.md` 只保留几条用户可见变更。
-  - 历史 Release 与 tag 已全部删除。
-  - 验收：Actions 全绿，设置页版本号与安装包一致。
+  - Release 开启 R8 并压缩内核库，安装包显著减小。
+  - 设置 → 内核显示 hopLink 版本。
+  - 验收：Actions 全绿，Release 资产可下载；R8 运行时行为待真机回归（VPN 启停、日志、策略组）。
 
-- **Previous task**: 卡片液态玻璃、首页悬浮操作胶囊、R8 与内核库压缩，已提交待下一次发布验证。
+- **Previous task**: 设置页版本号、简短发布说明、清理全部历史 Release 与 tag（30 个 Release、36 个 tag）。
 
 ## Completed
 
+- 发布 `v2026.12.38`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.38`；附件 `hoplink-arm64-v8a.apk`（36,099,245 字节）、`hoplink-armeabi-v7a.apk`（36,457,067 字节）、`hoplink-debug.apk`（87,743,825 字节）。Actions `47533360599` 全绿。
+- Release 开启 R8 并保留 gomobile 桥接与回调实现；内核 `libgojni.so` 在 APK 内压缩（70MB → 约 23MB），arm64 包从约 94MB 降到 36MB。
+- CI 缓存内核 AAR（按 `core` 源码与 Go/NDK 版本）、Gradle 依赖与构建缓存；单测与 Debug 打包合并为一次 Gradle 调用。
+- 设置 → 内核新增 hopLink 版本；发布说明改为简短摘要；历史 30 个 Release 与 36 个 tag 已删除。
 - 发布 `v2026.12.34`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.34`；附件 `hoplink-arm64-v8a.apk`（98,382,554 字节）、`hoplink-armeabi-v7a.apk`（93,683,560 字节）、`hoplink-debug.apk`（175,389,113 字节）。tag 构建 `47521601044` 全绿。
 - 底栏移出 `Scaffold.bottomBar`，作为根 `Box` 中的覆盖层；各页面滚动内容增加 `Dimens.FloatingBarContentPadding`（96dp），最后一项可滚到浮层上方。
 - 移除底栏与首页顶部胶囊的阴影、选中 Tab 背景块，改为 1dp 中性细线 + 图标/文字变色，消除菜单栏矩形遮罩。
