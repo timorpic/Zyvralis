@@ -35,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.common.SplitTunnelMode
-import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
 
 private val Modes = listOf(

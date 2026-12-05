@@ -47,7 +47,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.data.repository.ConnectionUi
-import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.ui.common.AppIcon
 import cool.swise.hoplink.common.formatBytes

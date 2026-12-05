@@ -55,7 +55,6 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.successColor
 import cool.swise.hoplink.design.theme.syntaxLiteralColor

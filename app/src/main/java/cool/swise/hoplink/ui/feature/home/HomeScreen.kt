@@ -58,7 +58,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.hoplink.data.repository.KernelSnapshot
-import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.design.theme.fluidClickable
@@ -188,7 +187,7 @@ private fun StatusCard(state: HomeUiState, onToggle: () -> Unit) {
     val accent by animateColorAsState(
         targetValue = when (vpnState) {
             VpnState.Connected -> successColor()
-            VpnState.Starting, VpnState.Stopping -> BabyBluePalette.Blue400
+            VpnState.Starting, VpnState.Stopping -> MaterialTheme.colorScheme.primary
             VpnState.Failed -> MaterialTheme.colorScheme.error
             VpnState.Stopped -> MaterialTheme.colorScheme.outline
         },
