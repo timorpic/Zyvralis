@@ -26,9 +26,13 @@ class GeoDataInstaller @Inject constructor(
             if (!homeDir.isDirectory && !homeDir.mkdirs()) {
                 error(t("无法创建内核目录"))
             }
-            copyIfMissing("geo/geoip.metadb", File(homeDir, "geoip.metadb"))
+            // A user-imported database replaces the bundled one. Refilling an
+            // alternative here would silently shadow the import on the next start.
+            if (!hasGeoIpDatabase(homeDir)) {
+                copyIfMissing("geo/geoip.metadb", File(homeDir, "geoip.metadb"))
+                copyIfMissing("geo/geoip.dat", File(homeDir, "GeoIP.dat"))
+            }
             copyIfMissing("geo/geosite.dat", File(homeDir, "GeoSite.dat"))
-            copyIfMissing("geo/geoip.dat", File(homeDir, "GeoIP.dat"))
         }
     }
 
@@ -44,3 +48,11 @@ class GeoDataInstaller @Inject constructor(
         }
     }
 }
+
+/** Names the core can load a GeoIP database from, in either format. */
+private val GEOIP_DATABASES = listOf("geoip.metadb", "GeoIP.dat", "Country.mmdb", "geoip.db")
+
+internal fun hasGeoIpDatabase(homeDir: File): Boolean =
+    GEOIP_DATABASES.any { name ->
+        File(homeDir, name).let { it.isFile && it.length() > 0 }
+    }
