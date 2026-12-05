@@ -1,25 +1,20 @@
 package cool.swise.hoplink.ui.navigation
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -44,15 +40,12 @@ import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.design.theme.fluidPressable
 
 private val BarShape = RoundedCornerShape(28.dp)
-private val IndicatorShape = RoundedCornerShape(20.dp)
 private val BarHeight = 64.dp
-private val IndicatorHeight = 52.dp
 private val BarInset = 16.dp
-private val ItemInset = 4.dp
 
 /**
  * Surge-style floating tab bar: a rounded, elevated surface above the page
- * with a spring-driven selection pill that slides between tabs.
+ * with a circular highlight behind the selected icon.
  */
 @Composable
 internal fun FloatingNavigationBar(
@@ -68,7 +61,6 @@ internal fun FloatingNavigationBar(
         activeDestination?.let { lastActive = it }
     }
     val effective = activeDestination ?: lastActive
-    val destinations = RootDestination.entries
 
     Surface(
         modifier = modifier
@@ -76,67 +68,61 @@ internal fun FloatingNavigationBar(
             .navigationBarsPadding()
             .padding(horizontal = BarInset, vertical = 8.dp),
         shape = BarShape,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+        color = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 0.dp,
-        shadowElevation = 12.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        shadowElevation = 12.dp
     ) {
-        BoxWithConstraints(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(BarHeight)
-                .padding(horizontal = 8.dp)
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            val itemWidth = maxWidth / destinations.size.toFloat()
-            val index = destinations.indexOf(effective).coerceAtLeast(0)
-            val indicatorOffset by animateDpAsState(
-                targetValue = itemWidth * index.toFloat() + ItemInset,
-                animationSpec = Motion.fluid(),
-                label = "navIndicatorOffset"
-            )
-
-            Box(
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .offset(x = indicatorOffset)
-                    .width(itemWidth - ItemInset * 2f)
-                    .height(IndicatorHeight)
-                    .clip(IndicatorShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                destinations.forEach { destination ->
-                    val isActive = destination == effective
-                    val tint by animateColorAsState(
-                        targetValue = if (isActive) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+            RootDestination.entries.forEach { destination ->
+                val isActive = destination == effective
+                val tint by animateColorAsState(
+                    targetValue = if (isActive) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    animationSpec = Motion.fluid(),
+                    label = "navItemTint"
+                )
+                val circle by animateColorAsState(
+                    targetValue = if (isActive) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        Color.Transparent
+                    },
+                    animationSpec = Motion.fluid(),
+                    label = "navItemCircle"
+                )
+                val scale by animateFloatAsState(
+                    targetValue = if (isActive) 1.08f else 1f,
+                    animationSpec = Motion.fluid(),
+                    label = "navItemScale"
+                )
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .fluidPressable { onSelect(destination) }
+                        .semantics {
+                            selected = isActive
+                            role = Role.Tab
                         },
-                        animationSpec = Motion.fluid(),
-                        label = "navItemTint"
-                    )
-                    val scale by animateFloatAsState(
-                        targetValue = if (isActive) 1.08f else 1f,
-                        animationSpec = Motion.fluid(),
-                        label = "navItemScale"
-                    )
-                    Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .fluidPressable { onSelect(destination) }
-                            .semantics {
-                                selected = isActive
-                                role = Role.Tab
-                            },
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(circle),
+                        contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = if (isActive) {
@@ -153,14 +139,14 @@ internal fun FloatingNavigationBar(
                                     scaleY = scale
                                 }
                         )
-                        Spacer(Modifier.height(3.dp))
-                        Text(
-                            text = destination.label,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = tint,
-                            maxLines = 1
-                        )
                     }
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = destination.label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = tint,
+                        maxLines = 1
+                    )
                 }
             }
         }

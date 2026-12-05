@@ -45,6 +45,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,7 +56,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -155,9 +155,7 @@ private fun Header(
             Image(
                 painter = painterResource(R.drawable.logo),
                 contentDescription = null,
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                modifier = Modifier.size(44.dp)
             )
             Spacer(Modifier.width(Dimens.SmallSpacing))
             Column {
@@ -177,50 +175,60 @@ private fun Header(
                 )
             }
         }
-        AnimatedVisibility(
-            visible = expanded,
-            enter = fadeIn(tween(Motion.ShortMs)) + expandHorizontally(
-                animationSpec = tween(Motion.MediumMs),
-                expandFrom = Alignment.End
-            ),
-            exit = fadeOut(tween(Motion.ShortMs)) + shrinkHorizontally(
-                animationSpec = tween(Motion.ShortMs),
-                shrinkTowards = Alignment.End
-            )
+        Surface(
+            shape = RoundedCornerShape(percent = 50),
+            color = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            tonalElevation = 0.dp,
+            shadowElevation = 8.dp
         ) {
-            Row {
-                HeaderAction(Icons.Filled.Refresh, t("刷新")) {
-                    expanded = false
-                    onRefresh()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AnimatedVisibility(
+                    visible = expanded,
+                    enter = fadeIn(tween(Motion.ShortMs)) + expandHorizontally(
+                        animationSpec = tween(Motion.MediumMs),
+                        expandFrom = Alignment.End
+                    ),
+                    exit = fadeOut(tween(Motion.ShortMs)) + shrinkHorizontally(
+                        animationSpec = tween(Motion.ShortMs),
+                        shrinkTowards = Alignment.End
+                    )
+                ) {
+                    Row {
+                        HeaderAction(Icons.Filled.Refresh, t("刷新")) {
+                            expanded = false
+                            onRefresh()
+                        }
+                        HeaderAction(Icons.Filled.Rule, t("规则")) {
+                            expanded = false
+                            onNavigateRules()
+                        }
+                        HeaderAction(Icons.Filled.Article, t("日志")) {
+                            expanded = false
+                            onNavigateLogs()
+                        }
+                        HeaderAction(Icons.Filled.Settings, t("设置")) {
+                            expanded = false
+                            onNavigateSettings()
+                        }
+                    }
                 }
-                HeaderAction(Icons.Filled.Rule, t("规则")) {
-                    expanded = false
-                    onNavigateRules()
+                IconButton(onClick = { expanded = !expanded }) {
+                    AnimatedContent(
+                        targetState = expanded,
+                        transitionSpec = {
+                            fadeIn(tween(Motion.ShortMs)) togetherWith
+                                fadeOut(tween(Motion.ShortMs))
+                        },
+                        label = "headerMenuIcon"
+                    ) { open ->
+                        Icon(
+                            imageVector = if (open) Icons.Filled.Close else Icons.Filled.MoreHoriz,
+                            contentDescription = if (open) t("收起") else t("更多"),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
-                HeaderAction(Icons.Filled.Article, t("日志")) {
-                    expanded = false
-                    onNavigateLogs()
-                }
-                HeaderAction(Icons.Filled.Settings, t("设置")) {
-                    expanded = false
-                    onNavigateSettings()
-                }
-            }
-        }
-        IconButton(onClick = { expanded = !expanded }) {
-            AnimatedContent(
-                targetState = expanded,
-                transitionSpec = {
-                    fadeIn(tween(Motion.ShortMs)) togetherWith
-                        fadeOut(tween(Motion.ShortMs))
-                },
-                label = "headerMenuIcon"
-            ) { open ->
-                Icon(
-                    imageVector = if (open) Icons.Filled.Close else Icons.Filled.MoreHoriz,
-                    contentDescription = if (open) t("收起") else t("更多"),
-                    tint = MaterialTheme.colorScheme.primary
-                )
             }
         }
     }
