@@ -26,8 +26,12 @@ class ArchitectureTest {
 
     @Test
     fun dateFormattingUsesSharedFormatters() {
+        val canonical = File(
+            root,
+            "common/src/main/java/cool/swise/hoplink/common/Formatters.kt"
+        )
         val offenders = moduleSources()
-            .filter { it.name != "Formatters.kt" }
+            .filter { it != canonical }
             .filter {
                 val text = it.readText()
                 "SimpleDateFormat(" in text || "DateTimeFormatter" in text
