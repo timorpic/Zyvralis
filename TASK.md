@@ -2,16 +2,23 @@
 
 ## Current task
 
-- **Task**: Tailscale 修复（升级 mihomo Alpha 的 SystemPacketListener 修复）、Surge 首页、应用名 UID 解析、连接端口解析修复。
-- **Status**: `v2026.12.23` 已构建（含 mihomo Alpha 的 Tailscale 修复、Surge 首页、UID 应用名、连接端口解析修复），等待设备复验。
-- **Git branch**: `main`，远端 `https://github.com/timorpic/hopLink.git`。
+- **Task**: 架构降熵与模块化：把单模块 `app` 拆为 `app/data/service/core/common/design`，收敛重复的控制器配置、设置读取与格式化，并建立可执行的架构约束。
+- **Status**: `IN_PROGRESS`。设计系统模块已通过 Actions `47482700738`（17m24s，单测、Debug/Release APK 全绿）；其余模块拆分与规范化提交位于 `arch/governance`，等待全分支 Actions 验证。
+- **Git branch**: `arch/governance`（worktree `.worktrees/arch-governance`），基于 `main@34e624d`。
 - **Goal and acceptance criteria**:
-  - GitHub Actions 用 gomobile 构建 mihomo AAR，并由 app 模块消费。
-  - VpnService 建立 TUN 并把 fd 交给内核，启停与内核生命周期一致。
-  - External Controller 客户端与内核状态同步可用。
-  - 验收：Actions 构建全绿；真机 VPN 可启停并通过内核代理流量。
+  - 六模块依赖图无环，跨模块引用必须显式声明依赖。
+  - 控制器端点、设置快照、运行时配置、格式化与颜色 Token 各有唯一实现。
+  - 现有功能与对外契约保持不变。
+  - 验收：Actions 全模块单测、Debug/Release APK 全绿。
+
+## In progress
+
+- 批次 2-4：`:common` 抽取、`:core`/`:service`/`:data` 拆分、控制器/设置/格式化收敛与架构测试，等待全分支 Actions。
 
 ## Completed
+
+- 架构治理批次 1：抽出 `:design`；Actions `47482700738` 全绿（17m24s，单测、Debug/Release APK）。
+
 
 - Phase 1：模板初始化、文档、设计系统、五 Tab 导航、cnb 流水线；`cnb-1uc-1k8veijb2` 构建通过。
 - 产品与包名改为 hopLink（`cool.swise.hoplink`）；依赖升级到最新稳定组合（AGP 9.5.3 / Gradle 9.9.3 / Kotlin 2.5.0 / Hilt 2.61 / compileSdk 37.2）。

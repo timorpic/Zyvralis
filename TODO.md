@@ -2,16 +2,12 @@
 
 ## PENDING
 
-
-
-
-
-- P7-01 真机测试（按 `docs/testing.md` 执行）。
+- P8-03 全分支 CI 验证后执行真机回归：VPN 启停、策略组、订阅、连接、日志、应用分流、开机自启（按 `docs/testing.md`）。
 
 ## IN_PROGRESS
 
+- P8-02 架构治理：六模块拆分、控制器/设置/格式化单一实现、架构约束测试；`arch/governance` 等待全分支 Actions。
 - P7-29 Tailscale（升级 mihomo Alpha 修复）、Surge 首页、UID 应用名、连接端口解析；Release `v2026.12.23`，Actions `47474460611` 全绿。
-
 - P7-01 真机测试：VPN 启停、流量、策略组切换与测速已验证；Tailscale 在设备授权后正常。
 
 ## BLOCKED
@@ -20,6 +16,7 @@
 
 ## COMPLETED
 
+- P8-01 抽出 `:design` 模块并加入架构约束测试；Actions `47482700738` 全绿。
 - P7-28 首页精简与整行启停按钮、历史 Intent 防重放、cmfa 系统 DNS 注入；Release `v2026.12.20`，Actions `47391664659` 全绿。
 - P7-27 ColorOS 风格动效：按压回弹、页面转场、状态文字切换；Release `v2026.12.19`，Actions `47380770476` 全绿。
 - P7-26 真机闪退修复：release 关闭 R8、日志 WebSocket 地址与重连、go.** JNI keep；Release `v2026.12.19`。

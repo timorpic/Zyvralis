@@ -2,7 +2,7 @@
 
 基于 mihomo 内核的 Android 代理客户端，界面使用 Kotlin、Jetpack Compose、Material 3 与 MVVM 构建，代理能力由进程内的 mihomo 内核提供。
 
-当前处于 Phase 7 阶段：工程骨架、内核接入、VpnService、代理、配置、连接、日志、规则、设置与 YAML 编辑器均已实现，并完成生命周期与性能优化；真机 VPN 验证待完成。代理、连接、日志、规则与延迟数据均来自内核 API，内核不可用时展示真实错误与空状态。
+当前处于 Phase 7 阶段：工程骨架、内核接入、VpnService、代理、配置、连接、日志、规则、设置与 YAML 编辑器均已实现，并完成生命周期与性能优化。VPN 启停、流量、策略组切换与 Tailscale 已在真机验证，其余用例按 `docs/testing.md` 继续。代理、连接、日志、规则与延迟数据均来自内核 API，内核不可用时展示真实错误与空状态。
 
 ## 功能规划
 
@@ -38,20 +38,30 @@
 
 ## 目录结构
 
-单 Gradle 模块 `app`，`app/src/main/java/cool/swise/hoplink/` 下按包分层，依赖方向单向向下：
+工程为 6 个 Gradle 模块，依赖方向无环：
 
-- `ui/`：Compose 页面、导航、主题与通用组件；页面位于 `ui/feature/<name>/`（Screen + ViewModel）。
-- `data/`：代理、连接、日志、配置与设置的 Repository。
-- `mihomo/`：内核接入层，包含 Controller 客户端、内核生命周期与配置文件管理。
-- `service/`：VpnService、前台服务与通知。
-- `di/`：Hilt 模块。
-- `design/`：Design Tokens（`Color.kt`、`Type.kt`、`Shape.kt`、`Dimens.kt`）与可复用组件。
+- `:app`：应用外壳与界面。`MainActivity`、`HopLinkApp`、`ui/`（Compose 页面、ViewModel、导航、通用 UI 组件）、`receiver/`（BootReceiver）、`di/`（Hilt 组合根）、应用资源与 `AndroidManifest.xml`。
+- `:data`：数据与编排层。`data/repository/`（Proxy、Profile、Connection、Log、Rules、Providers、Settings 仓库）、`data/settings/SettingsStore`、`data/worker/`（订阅定时更新）、`RuntimeConfigFactory`。
+- `:service`：隧道服务。`ProxyVpnService`、`BypassRoutes`；自己的 `AndroidManifest.xml` 声明 VpnService 与前台服务权限，自带通知图标 `ic_stat_hoplink`。
+- `:core`：内核接入。Go 桥接 `core.go`、gomobile 构建脚本 `core/build.sh`、Kotlin 侧 `MihomoCore`、`MihomoApiClient`、`MihomoModels`、`MihomoConfigManager`、`MihomoLogClient`、`SubscriptionDownloader`、`GeoDataInstaller`、`YamlValidation`、`ConfigMerge`、`ProfileDisplay`；`src/main/assets/geo/` 下的 GeoIP/GeoSite 数据也归此模块。
+- `:common`：共享基础。`i18n/`（`t()` 与中英映射）、`common/Formatters.kt`、`common/TunnelOptions.kt`（`TunStack`、`SplitTunnelMode`）。
+- `:design`：设计系统。主题、色板、排版、形状、动效、间距 Token、共享 Compose 组件；`ArchitectureTest` 也在此模块。
 
-依赖方向为 `ui` → （`data`、`mihomo` 接口、`design`），`data` → `mihomo` + 存储，`service` → `mihomo`；UI 不直接构造 HTTP 请求。
+依赖方向：
+
+```text
+app  → design, common, core, service, data
+data → core, common, service
+service → core, common
+core → common
+design, common → 无业务模块依赖
+```
+
+Gradle 模块依赖本身就是边界约束：跨模块访问必须显式声明依赖。
 
 ## 构建与运行
 
-构建在 GitHub Actions 完成（`.github/workflows/android.yml`）：安装 JDK 17、Go 1.27.4 与 Android SDK/NDK，用 gomobile 构建 `app/libs/hoplink-core.aar`，执行 `:app:testDebugUnitTest`、`:app:assembleDebug` 与 `:app:assembleRelease`，上传 APK artifact；推送 `v*` 标签时创建 GitHub Release 并附带两个 APK。Release 签名密钥由仓库 Secrets 注入，不进入代码库。
+构建在 GitHub Actions 完成（`.github/workflows/android.yml`）：安装 JDK 17、Go 1.27.4 与 Android SDK/NDK，先在 `core` 目录执行 `./build.sh libs` 生成 `core/libs/hoplink-core.aar`（AAR 不入库），再执行 `./gradlew testDebugUnitTest`、`./gradlew :app:assembleDebug`，有签名密钥时执行 `./gradlew :app:assembleRelease`，上传 APK artifact；推送 `v*` 标签时创建 GitHub Release 并附带两个 APK。Release 签名密钥由仓库 Secrets 注入，不进入代码库。本机不执行编译、构建。
 
 ## 安装
 
@@ -65,12 +75,11 @@ adb install -r hoplink-arm64-v8a.apk
 
 ## 已知限制
 
-- 内核与 VPN 已接入并通过编译，尚未在真机验证启停与流量。
-- Release 按 ABI 拆分（arm64-v8a / armeabi-v7a），单包包含一套 mihomo 内核与内置 Geo 数据；release 构建已启用 R8 与资源压缩。
+- Release 按 ABI 拆分（arm64-v8a / armeabi-v7a），单包包含一套 mihomo 内核与内置 Geo 数据；release 关闭 R8 与资源压缩（开启后真机启动崩溃）。
 - 旧版 Debug 签名与正式签名不兼容，从旧版升级需先卸载。
 - 外部控制 Intent（START/STOP/TOGGLE）与 `clash://` 安装链接对任何调用方开放，链接会直接导入其中的配置；只应在可信来源使用。
 - 地区标识根据节点名称推断，仅在有明确关键词时显示；无法识别时不显示。
-- 真机 VPN 启停、流量与策略组切换验证尚未执行。
+- 应用分流、开机自启、连接列表与日志等其余真机用例尚未完成验证，清单见 `docs/testing.md`。
 - 自动更新只刷新配置文件；VPN 运行期间需手动重载配置或重连后生效。
 - DNS 以当前配置的 `dns` 段为准，设置页展示其摘要，修改需在 YAML 编辑器中完成。
 - 内核随应用版本发布，不提供独立的内核下载更新。
@@ -89,7 +98,9 @@ adb install -r hoplink-arm64-v8a.apk
 - [AGENTS.md](AGENTS.md)：仓库协作的硬规则与文档索引。
 - [TASK.md](TASK.md)：当前任务的目标、验收、执行记录与交接。
 - [TODO.md](TODO.md)：已确认任务列表与统一状态。
-- [DESIGN.md](DESIGN.md)：分层架构、内核边界、技术选型与 UI 规范。
+- [DESIGN.md](DESIGN.md)：模块架构、内核边界、技术选型与 UI 规范。
+- [docs/adr/0001-module-boundaries.md](docs/adr/0001-module-boundaries.md)：多模块边界决策。
+- [docs/adr/0002-canonical-sources.md](docs/adr/0002-canonical-sources.md)：控制器、设置与格式化的单一来源。
 - [docs/testing.md](docs/testing.md)：真机测试清单与记录表。
 - [docs/release-notes.md](docs/release-notes.md)：0.1.0 功能与已知限制。
 - [MEMORY.md](MEMORY.md)：项目背景、已确认决策与长期约束。

@@ -10,12 +10,17 @@
 ## 已确认决策
 
 - 技术栈：Kotlin + Jetpack Compose + Material 3 + MVVM + Coroutines/StateFlow + Navigation Compose + Hilt。
-- 架构：单模块 `app`，包级分层（ui / data / mihomo / service / design），依赖单向。
-- 内核集成：gomobile 编译 mihomo 为 AAR，进程内运行；VpnService 建立 TUN 后传 fd；External Controller 仅监听 `127.0.0.1`，Secret 运行时生成。
+- 架构：6 个 Gradle 模块（`:app`、`:data`、`:service`、`:core`、`:common`、`:design`），依赖图无环：`app → design, common, core, service, data`，`data → core, common, service`，`service → core, common`，`core → common`；`design` 与 `common` 不依赖其他业务模块。Gradle 模块依赖本身就是边界约束，跨模块访问必须显式声明依赖。
+- 内核集成：gomobile 编译 mihomo 为 AAR，进程内运行；VpnService 建立 TUN 后传 fd；External Controller 仅监听 `127.0.0.1`，Secret 运行时生成；`core/build.sh` 默认输出 `core/libs/hoplink-core.aar`，由 `:core` 消费，AAR 不入库。
+- 单一实现：External Controller 的地址与密钥由 `MihomoApiClient` 每次请求时通过注入的 `ControllerEndpoint` provider 解析，仓库不再各自 `configure()`。
+- 单一实现：`SettingsStore.snapshot: Flow<AppSettings>` 是持久化设置的唯一聚合来源，单项 Flow 由该快照派生；设置页写入直接调用 `SettingsStore`，`SettingsRepository` 只保留需要编排的行为（例如在线 patch、调度、导入导出）。
+- 单一实现：运行配置 YAML 由 `RuntimeConfigFactory` 统一组装，启动、重载与校验共用。
+- 单一实现：用户可见文案统一走 `:common` 的 `t()`；时间/流量格式化统一在 `common/Formatters.kt`。
+- 单一实现：颜色等设计 Token 只在 `:design` 定义，`ArchitectureTest` 扫描其他模块源码，出现 `Color(0x` 即失败。
 - 底部导航固定五个 Tab：首页 / 代理 / 配置 / 连接 / 设置；日志、规则、内核管理为二级页面。
 - 首页按 Surge 6 结构展示实时速率、60 秒柱状图与累计流量（不保留历史曲线数据）。
 - 主题色：Baby Blue 色板（见 DESIGN.md 6.1）。
-- 编译与构建只在 cnb 云原生构建执行，本机不安装 JDK/Android SDK、不构建。
+- 编译与构建只在 CI 云原生构建（GitHub Actions）执行，本机不安装 JDK/Android SDK、不构建。
 - 不提交、不推送，除非用户明确授权。
 - 设计稿 `desi.png` 仅作视觉参考；其首页流量卡片与需求冲突，以需求为准。
 

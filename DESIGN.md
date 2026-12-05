@@ -2,17 +2,23 @@
 
 ## 1. Architecture
 
-- **分层**：单 Gradle 模块 `app`，内部按包严格分层，依赖方向单向向下：
-  - `ui/`：Compose 页面、导航、主题、通用组件；只依赖 ViewModel 暴露的 StateFlow 与事件。
-  - `ui/viewmodel/`：页面状态与单向数据流，不直接持有 Android 组件（`AndroidViewModel` 仅用于需要 Context 的轻量能力）。
-  - `data/`：Repository（代理、连接、日志、配置、设置），负责数据聚合与状态同步。
-  - `mihomo/`：内核接入层。`MihomoApiClient`（HTTP/WebSocket）、`MihomoProcessManager`（进程与内核生命周期）、`MihomoConfigManager`（配置文件落盘与校验）。
-  - `service/`：`VpnService`、前台服务与通知，向内暴露内核控制接口。
-  - `di/`：Hilt 模块。
-  - `design/`：Design Tokens（`Color.kt` / `Type.kt` / `Shape.kt` / `Dimens.kt`）与可复用组件。
-- **数据流**：UI 事件 → ViewModel → Repository / 控制接口 → Mihomo External Controller → 轮询或 WebSocket → StateFlow → UI。
+- **模块**：工程拆为 6 个 Gradle 模块，依赖方向单向向下：
+  - `:app`：应用外壳与界面。`MainActivity`、`HopLinkApp`、`ui/`（Compose 页面、ViewModel、导航、通用 UI 组件）、`receiver/`（BootReceiver）、`di/`（Hilt 组合根）、应用资源与 `AndroidManifest.xml`。
+  - `:data`：数据与编排层。`data/repository/`（Proxy、Profile、Connection、Log、Rules、Providers、Settings 仓库）、`data/settings/SettingsStore`、`data/worker/`（订阅定时更新）、`RuntimeConfigFactory`。
+  - `:service`：隧道服务。`ProxyVpnService`、`BypassRoutes`；自己的 `AndroidManifest.xml` 声明 VpnService 与前台服务权限，自带通知图标 `ic_stat_hoplink`。
+  - `:core`：内核接入。Go 桥接 `core.go`、gomobile 构建脚本 `core/build.sh`、Kotlin 侧 `MihomoCore`、`MihomoApiClient`、`MihomoModels`、`MihomoConfigManager`、`MihomoLogClient`、`SubscriptionDownloader`、`GeoDataInstaller`、`YamlValidation`、`ConfigMerge`、`ProfileDisplay`；`src/main/assets/geo/` 下的 GeoIP/GeoSite 数据也归此模块。
+  - `:common`：共享基础。`i18n/`（`t()` 与中英映射）、`common/Formatters.kt`、`common/TunnelOptions.kt`（`TunStack`、`SplitTunnelMode`）。
+  - `:design`：设计系统。主题、色板、排版、形状、动效、间距 Token、共享 Compose 组件；`ArchitectureTest` 也在此模块。
+- **数据流**：UI 事件 → ViewModel → Repository / 控制接口 → Mihomo External Controller → 轮询或 WebSocket → StateFlow → UI；代理、连接、日志、规则等状态均由内核返回决定，不做乐观假造。
+- **单一实现**：
+  - External Controller 的地址与密钥由 `MihomoApiClient` 在每次请求时通过注入的 `ControllerEndpoint` provider 解析；仓库不再各自 `configure()`。
+  - `SettingsStore.snapshot: Flow<AppSettings>` 是持久化设置的唯一聚合来源；单项 Flow 由该快照派生。
+  - 设置页写入直接调用 `SettingsStore`；`SettingsRepository` 只保留需要编排的行为（例如在线 patch、调度、导入导出）。
+  - 运行配置 YAML 统一由 `RuntimeConfigFactory` 组装，启动、重载与校验共用。
+  - 用户可见文案统一走 `:common` 的 `t()`；时间/流量格式化统一在 `common/Formatters.kt`。
+  - 颜色等设计 Token 只在 `:design` 定义；`ArchitectureTest` 扫描其他模块源码，出现 `Color(0x` 即失败。
 - **内核边界**：mihomo 以 gomobile 编译的 AAR 在进程内运行。Go 桥接只暴露生命周期与控制接口：`StartTun(callbacks, fd, configPath, options)`、`StopTun`、`StartController`、`ReloadConfig`、`ValidateConfig`、`SetMode`、`SubscribeLogs`、`Version`、`Shutdown`。VpnService 建立 TUN 后把 fd 交给内核；其余数据（代理、连接、延迟、日志）由 External Controller（`127.0.0.1` + 持久化 Secret）提供。
-- **构建边界**：`core/` 用 `gomobile bind` 生成 `app/libs/hoplink-core.aar`，只在 cnb 流水线构建；AAR 不入库。
+- **构建边界**：`core/build.sh` 默认输出到 `core/libs/hoplink-core.aar`，`:core` 以 `files("libs/hoplink-core.aar")` 消费；AAR 不入库。
 
 ## 2. Tech Stack
 
@@ -31,20 +37,30 @@
 | YAML | SnakeYAML | 2.7 | 配置解析/校验；编辑器高亮为自实现（只做词法着色，不做 AST 重排） |
 | 内核 | mihomo（MetaCubeX） | v1.19.x | 官方内核，gomobile 构建 |
 | 图标 | Material Symbols / 项目内统一图标集 | — | 单一图标库，不混用 |
-| 构建环境 | cnb 云原生构建 | — | 本机不执行编译/构建 |
+| 构建环境 | CI 云原生构建 | — | 本机不执行编译/构建 |
 
 ## 3. Directories and Dependency Boundaries
 
-- `app/src/main/java/<pkg>/` 下按上述分层建包；每个页面一个 `ui/feature/<name>/` 目录（Screen + ViewModel）。
-- 新代码放置规则：页面逻辑进 `ui/feature`；跨页面数据进 `data`；内核契约进 `mihomo`；服务与通知进 `service`。
-- 依赖约束：`ui` → (`data`, `mihomo` 的接口, `design`)；`data` → `mihomo` + 存储；`service` → `mihomo`；禁止反向依赖，禁止 UI 直接构造 HTTP 请求。
+模块依赖图（无环）：
+
+```text
+app  → design, common, core, service, data
+data → core, common, service
+service → core, common
+core → common
+design, common → 无业务模块依赖
+```
+
+- 新代码按职责进入对应模块：页面与导航进 `:app`，数据与编排进 `:data`，隧道服务进 `:service`，内核契约进 `:core`，共享文案/格式化/隧道选项进 `:common`，主题与设计 Token 进 `:design`。
+- Gradle 模块依赖本身就是边界约束：跨模块访问必须显式声明依赖；禁止反向依赖或绕过边界。
+- `:app` 内每个页面一个 `ui/feature/<name>/` 目录（Screen + ViewModel）；UI 不直接构造 HTTP 请求。
 
 ## 4. Core Design Principles and Patterns
 
-- **架构原则**：单一真实数据源；UI 只渲染状态；内核状态由内核返回决定，不做乐观假造。
+- **架构原则**：单一真实数据源；UI 只渲染状态；内核状态由内核返回决定，不做乐观假造；同一行为只在一处实现。
 - **异常处理**：统一错误类型（网络超时、内核未就绪、配置非法、鉴权失败），一层转换为用户可读文案；只读请求在网络错误时重试一次；禁止静默吞异常。
 - **并发与状态**：内核生命周期、代理切换、测速、连接刷新各自持有独立协程作用域；连接列表按需节流刷新（间隔与快照 diff 由 Repository 处理，避免高频重组）。
-- **多语言**：中文文案作为源键，`i18n/Translations.kt` 提供英文映射；`LanguageState` 由设置页写入 DataStore，主界面按语言键整树重组，服务在启动时恢复语言。
+- **多语言**：中文文案作为源键，`common/i18n/Translations.kt` 提供英文映射，用户可见文案统一调用 `t()`；`LanguageState` 由设置页写入 DataStore，主界面按语言键整树重组，服务在启动时恢复语言并刷新通知。
 - **禁用假数据**：所有代理、连接、日志、延迟数据来自内核 API；内核不可用时展示真实错误与空状态。
 
 ## 5. Interfaces and Data Contracts
@@ -56,8 +72,8 @@
   - 连接：`GET /connections`、`DELETE /connections`、`DELETE /connections/{id}`
   - 日志：`WS /logs?level=debug`
   - 规则与维护：`GET /rules`、`POST /configs/geo`、`POST /cache/fakeip/flush`、`POST /cache/dns/flush`
-  - 所有请求带 `Authorization: Bearer <secret>`；Secret 运行时随机生成并存入内存，不硬编码、不入库明文。
-- **配置**：`profiles/` 存原始 YAML（不可变源），`profiles/` 存原始 YAML 与 `<id>.override.yaml`，`runtime/` 只存生效副本；编辑先写临时文件、校验通过后原子替换，保留备份。
+  - 所有请求带 `Authorization: Bearer <secret>`；Secret 首次运行时生成并保存在应用私有 DataStore，不硬编码。地址与密钥由 `MihomoApiClient` 每次请求时通过注入的 `ControllerEndpoint` provider 解析。
+- **配置**：`profiles/` 存原始 YAML（不可变源）与 `<id>.override.yaml`，`runtime/` 只存生效副本；运行配置 YAML 由 `RuntimeConfigFactory` 统一组装，启动、重载与校验共用。编辑先写临时文件、校验通过后原子替换，保留备份。
 
 ## 6. UI 与工程规范
 
@@ -72,15 +88,14 @@
 
 ### 6.2 代码规范
 
-- 颜色、字号、间距只用 Token，禁止硬编码字面量。
+- 颜色、字号、间距只用 Token，禁止硬编码字面量；颜色等设计 Token 只在 `:design` 定义，`ArchitectureTest` 扫描其他模块源码，出现 `Color(0x` 即失败。
 - 所有可点击元素必须有真实行为或明确禁用态；重要操作有失败反馈。
 - 空状态、加载态、错误态齐全；不用占位假数据填充。
 
 ### 6.3 质量与验证命令
 
-- **执行原则**：本机不编译、不构建；全部在 cnb 云原生构建执行（见 `.cnb.yml`）。
-- 命令列表（cnb 流水线内）：
-  - 类型检查/编译：`./gradlew :app:compileDebugKotlin`
-  - 单元测试：`./gradlew :app:testDebugUnitTest`
+- **执行原则**：本机不编译、不构建；全部在 CI 云原生构建执行（见 `.github/workflows/android.yml`）。
+- 命令列表（CI 流水线内）：
+  - 内核 AAR（Gradle 之前）：`cd core && ./build.sh libs`
+  - 全模块单元测试：`./gradlew testDebugUnitTest`
   - Debug APK：`./gradlew :app:assembleDebug`
-  - Lint：`./gradlew :app:lintDebug`
