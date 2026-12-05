@@ -188,6 +188,7 @@ class ProxyRepository @Inject constructor(
         } catch (e: Exception) {
             KernelSnapshot(
                 state = state,
+                mode = settings.proxyMode.first(),
                 profile = profile,
                 sessionStartedAt = ProxyVpnService.sessionStartedAt.value,
                 networkLabel = net.first,

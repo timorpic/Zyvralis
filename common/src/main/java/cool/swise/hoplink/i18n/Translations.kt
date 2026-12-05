@@ -317,6 +317,8 @@ private val english = mapOf(
     "关闭日志" to "Stop log stream",
     "日志流已关闭" to "Log stream is off",
     "自动滚动" to "Auto-scroll",
+    "更多操作" to "More actions",
+    "已关闭" to "Off",
     "已复制当前日志" to "Current logs copied",
     "复制日志" to "Copy logs",
     "导出日志" to "Export logs",

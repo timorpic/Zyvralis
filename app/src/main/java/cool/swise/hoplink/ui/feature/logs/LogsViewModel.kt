@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cool.swise.hoplink.data.repository.LogEntry
 import cool.swise.hoplink.data.repository.LogRepository
+import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.service.ProxyVpnService
 import cool.swise.hoplink.service.VpnState
 import cool.swise.hoplink.common.formatClock
@@ -20,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -46,7 +48,8 @@ data class LogsUiState(
 @HiltViewModel
 class LogsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val repository: LogRepository
+    private val repository: LogRepository,
+    private val settings: SettingsStore
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LogsUiState())
@@ -55,7 +58,16 @@ class LogsViewModel @Inject constructor(
     /** The stream only runs while the page is resumed and enabled. */
     private var visible = false
 
+    /** The level filter must match the kernel's configured level before streaming. */
+    private var levelReady = false
+
     init {
+        viewModelScope.launch {
+            val level = settings.logLevel.first()
+            _uiState.update { it.copy(level = level) }
+            levelReady = true
+            syncStream()
+        }
         viewModelScope.launch {
             repository.logs.collect { entries ->
                 _uiState.update { it.copy(entries = entries) }
@@ -86,6 +98,7 @@ class LogsViewModel @Inject constructor(
     }
 
     private fun syncStream() {
+        if (!levelReady) return
         val state = _uiState.value
         if (visible && state.connected && state.streamEnabled) {
             repository.start(state.level)

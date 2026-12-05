@@ -23,10 +23,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.VerticalAlignBottom
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,8 +41,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -82,6 +88,7 @@ fun LogsScreen(
         onPauseOrDispose { onVisibleChange(false) }
     }
     val snackbarHostState = remember { SnackbarHostState() }
+    var actionsExpanded by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -178,47 +185,75 @@ fun LogsScreen(
                         tint = if (state.autoScroll) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                IconButton(
-                    onClick = {
-                        if (state.entries.isEmpty()) return@IconButton
-                        clipboard.setText(
-                            AnnotatedString(
-                                state.visibleEntries.joinToString("\n") {
-                                    "${formatClock(it.receivedAt)} [${it.level}] ${it.payload}"
-                                }
-                            )
+                Box {
+                    IconButton(onClick = { actionsExpanded = true }) {
+                        Icon(Icons.Filled.MoreVert, contentDescription = t("更多操作"))
+                    }
+                    DropdownMenu(
+                        expanded = actionsExpanded,
+                        onDismissRequest = { actionsExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(t("复制日志")) },
+                            leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) },
+                            onClick = {
+                                actionsExpanded = false
+                                if (state.entries.isEmpty()) return@DropdownMenuItem
+                                clipboard.setText(
+                                    AnnotatedString(
+                                        state.visibleEntries.joinToString("\n") {
+                                            "${formatClock(it.receivedAt)} [${it.level}] ${it.payload}"
+                                        }
+                                    )
+                                )
+                                scope.launch { snackbarHostState.showSnackbar(t("已复制当前日志")) }
+                            }
                         )
-                        scope.launch { snackbarHostState.showSnackbar(t("已复制当前日志")) }
-                    }
-                ) {
-                    Icon(Icons.Filled.ContentCopy, contentDescription = t("复制日志"))
-                }
-                IconButton(
-                    onClick = {
-                        scope.launch {
-                            onExport()
-                                .onSuccess { uri ->
-                                    val intent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_STREAM, uri)
-                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                    }
-                                    context.startActivity(Intent.createChooser(intent, t("导出日志")))
+                        DropdownMenuItem(
+                            text = { Text(t("导出日志")) },
+                            leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
+                            onClick = {
+                                actionsExpanded = false
+                                scope.launch {
+                                    onExport()
+                                        .onSuccess { uri ->
+                                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                                type = "text/plain"
+                                                putExtra(Intent.EXTRA_STREAM, uri)
+                                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                            }
+                                            context.startActivity(
+                                                Intent.createChooser(intent, t("导出日志"))
+                                            )
+                                        }
+                                        .onFailure { e ->
+                                            snackbarHostState.showSnackbar(
+                                                e.message ?: t("导出失败")
+                                            )
+                                        }
                                 }
-                                .onFailure { e ->
-                                    snackbarHostState.showSnackbar(e.message ?: t("导出失败"))
-                                }
-                        }
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    t("清空日志"),
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Filled.DeleteSweep,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error
+                                )
+                            },
+                            onClick = {
+                                actionsExpanded = false
+                                onClear()
+                            }
+                        )
                     }
-                ) {
-                    Icon(Icons.Filled.Share, contentDescription = t("导出日志"))
-                }
-                IconButton(onClick = onClear) {
-                    Icon(
-                        imageVector = Icons.Filled.DeleteSweep,
-                        contentDescription = t("清空日志"),
-                        tint = MaterialTheme.colorScheme.error
-                    )
                 }
             }
 
