@@ -65,6 +65,6 @@ adb install -r hoplink-arm64-v8a.apk
 - 内核随应用版本发布，不提供独立内核下载更新。
 - 内核开启进程解析以显示连接所属应用；无法解析或不可见的包显示进程名与字母占位图标。
 - `cmfa` 构建通过 Android 注入的系统 DNS 兜底；配置自带 nameserver 时使用配置的解析器。
-- Tailscale 节点仍需在 tailnet 中获授权：auth-key 需为预授权密钥，或在 Tailscale 管理后台批准该设备。
+- Tailscale 节点需在 tailnet 中获授权：auth-key 需为预授权密钥，或在 Tailscale 管理后台批准设备（已验证授权后连接正常）。
 - 从旧版 Debug 签名升级需先卸载，签名不同无法覆盖安装。
 - 外部控制 Intent 与安装链接可由任何应用或网页触发：TOGGLE/START/STOP 直接切换 VPN，链接会导入其中指定的配置（当前无选中配置时会自动选中）。只应在可信来源使用。
