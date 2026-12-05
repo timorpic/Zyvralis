@@ -18,6 +18,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -61,6 +62,10 @@ data class KernelSnapshot(
     val uploadTotal: Long = 0,
     val downloadTotal: Long = 0,
     val sessionStartedAt: Long? = null,
+    val connectionCount: Int = 0,
+    val networkLabel: String = "",
+    val localIp: String = "",
+    val gateway: String = "",
     val error: String? = null
 )
 
@@ -70,7 +75,8 @@ class ProxyRepository @Inject constructor(
     private val settings: SettingsStore,
     private val api: MihomoApiClient,
     private val configManager: MihomoConfigManager,
-    private val geoData: GeoDataInstaller
+    private val geoData: GeoDataInstaller,
+    private val logRepository: LogRepository
 ) {
 
     val state: Flow<VpnState> = ProxyVpnService.state
@@ -102,6 +108,24 @@ class ProxyRepository @Inject constructor(
     /** Port the running tunnel exposed to the system proxy, 0 when none. */
     @Volatile
     private var activeHttpProxyPort: Int = 0
+
+    private val logScope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
+    )
+
+    init {
+        // Kernel logs stream for the whole session, so a log export after the
+        // fact contains what happened before the logs page was opened.
+        logScope.launch {
+            ProxyVpnService.state.collect { state ->
+                if (state == VpnState.Connected) {
+                    logRepository.start(settings.logLevel.first())
+                } else if (state == VpnState.Stopped || state == VpnState.Failed) {
+                    logRepository.stop()
+                }
+            }
+        }
+    }
 
     suspend fun start(): Result<Unit> {
         val profile = activeProfile()
@@ -188,11 +212,15 @@ class ProxyRepository @Inject constructor(
         val profile = activeProfile()
         val error = ProxyVpnService.lastError.value
 
+        val net = networkDetails()
         if (state != VpnState.Connected) {
             return KernelSnapshot(
                 state = state,
                 mode = settings.proxyMode.first(),
                 profile = profile,
+                networkLabel = net.first,
+                localIp = net.second,
+                gateway = net.third,
                 error = error
             )
         }
@@ -211,6 +239,10 @@ class ProxyRepository @Inject constructor(
                 uploadTotal = connections.uploadTotal,
                 downloadTotal = connections.downloadTotal,
                 sessionStartedAt = ProxyVpnService.sessionStartedAt.value,
+                connectionCount = connections.connections.size,
+                networkLabel = net.first,
+                localIp = net.second,
+                gateway = net.third,
                 error = error
             )
         } catch (e: Exception) {
@@ -229,6 +261,31 @@ class ProxyRepository @Inject constructor(
         val connections = api.connections()
         connections.uploadTotal to connections.downloadTotal
     }.getOrNull()
+
+    /** Active network label, IPv4 address and default gateway. */
+    private fun networkDetails(): Triple<String, String, String> {
+        val manager = context.getSystemService(android.net.ConnectivityManager::class.java)
+            ?: return Triple("", "", "")
+        val network = manager.activeNetwork ?: return Triple("", "", "")
+        val capabilities = manager.getNetworkCapabilities(network)
+        val label = when {
+            capabilities?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true ->
+                "Wi-Fi"
+            capabilities?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) == true ->
+                t("移动网络")
+            capabilities?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) == true ->
+                t("以太网")
+            else -> t("未知网络")
+        }
+        val link = manager.getLinkProperties(network)
+        val local = link?.linkAddresses
+            ?.firstOrNull { it.address is java.net.Inet4Address }
+            ?.address?.hostAddress.orEmpty()
+        val gateway = link?.routes
+            ?.firstOrNull { it.isDefaultRoute && it.gateway is java.net.Inet4Address }
+            ?.gateway?.hostAddress.orEmpty()
+        return Triple(label, local, gateway)
+    }
 
     suspend fun setMode(mode: String): Result<Unit> = runCatching {
         configureApi()

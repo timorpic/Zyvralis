@@ -50,9 +50,6 @@ class LogsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(LogsUiState())
     val uiState: StateFlow<LogsUiState> = _uiState.asStateFlow()
 
-    /** The stream only runs while the screen is resumed. */
-    private var visible = false
-
     init {
         viewModelScope.launch {
             repository.logs.collect { entries ->
@@ -66,31 +63,19 @@ class LogsViewModel @Inject constructor(
         }
         viewModelScope.launch {
             ProxyVpnService.state.collect { state ->
-                val connected = state == VpnState.Connected
-                _uiState.update { it.copy(connected = connected) }
-                if (connected && visible) {
-                    repository.start(_uiState.value.level)
-                } else {
-                    repository.stop()
-                }
+                _uiState.update { it.copy(connected = state == VpnState.Connected) }
             }
         }
     }
 
     fun setVisible(value: Boolean) {
-        if (visible == value) return
-        visible = value
-        if (value && _uiState.value.connected) {
-            repository.start(_uiState.value.level)
-        } else if (!value) {
-            repository.stop()
-        }
+        // The stream runs with the tunnel, not with this screen.
     }
 
     fun setLevel(level: String) {
         if (_uiState.value.level == level) return
         _uiState.update { it.copy(level = level) }
-        if (_uiState.value.connected && visible) {
+        if (_uiState.value.connected) {
             repository.start(level)
         }
     }
@@ -127,8 +112,4 @@ class LogsViewModel @Inject constructor(
         _uiState.update { it.copy(message = null) }
     }
 
-    override fun onCleared() {
-        repository.stop()
-        super.onCleared()
-    }
 }

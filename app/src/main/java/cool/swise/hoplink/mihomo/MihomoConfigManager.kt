@@ -335,6 +335,9 @@ class MihomoConfigManager(private val context: Context) {
         runtimeConfig["allow-lan"] = allowLan
         runtimeConfig["ipv6"] = ipv6
         runtimeConfig["log-level"] = logLevel
+        // Desktop-only binding controls; CMFA clears them on Android too.
+        runtimeConfig.remove("interface-name")
+        runtimeConfig.remove("routing-mark")
         if (httpProxyPort != null) {
             runtimeConfig["mixed-port"] = httpProxyPort
         }

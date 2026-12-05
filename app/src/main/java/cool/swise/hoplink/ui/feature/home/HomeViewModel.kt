@@ -24,6 +24,8 @@ data class HomeUiState(
     val lastSession: SessionSummary? = null,
     val uploadRate: Long = 0,
     val downloadRate: Long = 0,
+    /** Per-second (download, upload) samples for the activity chart, oldest first. */
+    val rateHistory: List<Pair<Long, Long>> = emptyList(),
     val isRefreshing: Boolean = false,
     val pendingPermission: Boolean = false,
     val message: String? = null
@@ -122,6 +124,11 @@ class HomeViewModel @Inject constructor(
                 snapshot = snapshot,
                 uploadRate = uploadRate,
                 downloadRate = downloadRate,
+                rateHistory = if (connected) {
+                    (it.rateHistory + (downloadRate to uploadRate)).takeLast(HISTORY_SIZE)
+                } else {
+                    emptyList()
+                },
                 isRefreshing = false
             )
         }
@@ -224,7 +231,9 @@ class HomeViewModel @Inject constructor(
                     sessionStartedAt = ProxyVpnService.sessionStartedAt.value
                 ),
                 uploadRate = uploadRate,
-                downloadRate = downloadRate
+                downloadRate = downloadRate,
+                rateHistory = (it.rateHistory + (downloadRate to uploadRate))
+                    .takeLast(HISTORY_SIZE)
             )
         }
     }
@@ -245,5 +254,6 @@ class HomeViewModel @Inject constructor(
     private companion object {
         const val POLL_INTERVAL_MS = 1_000L
         const val FULL_REFRESH_TICKS = 3
+        const val HISTORY_SIZE = 60
     }
 }

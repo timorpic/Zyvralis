@@ -338,5 +338,6 @@ data class ConnectionMetadata(
     @SerialName("destinationIP") val destinationIp: String = "",
     @SerialName("destinationPort") val destinationPort: Int = 0,
     @SerialName("sourceIP") val sourceIp: String = "",
+    @SerialName("sourcePort") val sourcePort: Int = 0,
     @SerialName("processPath") val processPath: String = ""
 )

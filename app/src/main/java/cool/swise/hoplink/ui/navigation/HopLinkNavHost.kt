@@ -224,6 +224,13 @@ fun HopLinkNavHost(
                     onNavigateRules = {
                         navController.navigate(RULES_ROUTE) { launchSingleTop = true }
                     },
+                    onNavigateConnections = {
+                        navController.navigate(RootDestination.Connections.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                     onVisibleChange = viewModel::setVisible,
                     onMessageShown = viewModel::consumeMessage
                 )
