@@ -19,10 +19,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
- * Liquid-glass container: translucent gradient fill, bright top rim and a
- * soft sheen along the upper edge. The fill, sheen and border are clipped to
- * [shape]. Pass [translucent] = false when the surface floats over scrolling
- * content and text must not show through.
+ * Liquid-glass container: translucent gradient fill and a bright top rim.
+ * The fill and border are clipped to [shape]. A sheen overlay is deliberately
+ * omitted: on device it reads as a white block over the card content. Pass
+ * [translucent] = false when the surface floats over scrolling content and
+ * text must not show through.
  *
  * Compose has no backdrop filter, so the glass is simulated with translucency
  * and rim lighting rather than a blurred copy of the content behind it.
@@ -51,12 +52,6 @@ fun GlassSurface(
     }
     val rimTop = if (dark) Color.White.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.95f)
     val rimBottom = if (dark) Color.White.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.55f)
-    val sheen = when {
-        !translucent && dark -> Color.White.copy(alpha = 0.04f)
-        !translucent -> Color.White.copy(alpha = 0.18f)
-        dark -> Color.White.copy(alpha = 0.05f)
-        else -> Color.White.copy(alpha = 0.32f)
-    }
 
     Box(
         modifier = modifier
@@ -74,16 +69,6 @@ fun GlassSurface(
                 shape = shape
             )
     ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to sheen,
-                        0.45f to Color.Transparent
-                    )
-                )
-        )
         CompositionLocalProvider(LocalContentColor provides contentColor) {
             Box { content() }
         }
