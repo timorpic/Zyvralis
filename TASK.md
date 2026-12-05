@@ -2,15 +2,21 @@
 
 ## Current task
 
-- **Task**: 升级 mihomo 至 Alpha `8800161758a6`（2026-12-04）并发布 `v2026.12.33`。
-- **Status**: `COMPLETED`。Actions `47518281535` 全绿（内核 AAR、全模块单测、Debug/Release APK、Release 发布）。
-- **Git branch**: `main`；tag `v2026.12.33` 已推送。
+- **Task**: 底栏改为真正的覆盖式悬浮、消除菜单遮罩、透明化首页 logo，并发布 `v2026.12.34`。
+- **Status**: `COMPLETED`。Actions `47521601044` 全绿（内核 AAR、全模块单测、Debug/Release APK、Release 发布）。
+- **Git branch**: `main`；tag `v2026.12.34` 已推送。
 - **Goal and acceptance criteria**:
-  - gomobile AAR 用最新 Alpha 构建通过。
-  - 配置格式与 External Controller 接口不变。
+  - 底栏脱离 `Scaffold.bottomBar` 覆盖在内容之上，滚动内容可穿到其下方。
+  - 底栏与顶部胶囊无阴影、无选中背景块，不出现矩形遮罩。
+  - 首页 logo 白色背景透明，浅色/深色主题下与页面背景一致。
   - 验收：Actions 全绿，Release 资产可下载。
 
 ## Completed
+
+- 发布 `v2026.12.34`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.34`；附件 `hoplink-arm64-v8a.apk`（98,382,554 字节）、`hoplink-armeabi-v7a.apk`（93,683,560 字节）、`hoplink-debug.apk`（175,389,113 字节）。tag 构建 `47521601044` 全绿。
+- 底栏移出 `Scaffold.bottomBar`，作为根 `Box` 中的覆盖层；各页面滚动内容增加 `Dimens.FloatingBarContentPadding`（96dp），最后一项可滚到浮层上方。
+- 移除底栏与首页顶部胶囊的阴影、选中 Tab 背景块，改为 1dp 中性细线 + 图标/文字变色，消除菜单栏矩形遮罩。
+- 首页 logo 的白色背景处理为透明（RGBA），自适应启动图标仍保留白色背景层并收进 108dp 安全区。
 
 - 内核从 Alpha `87e08489b701`（2026-11-27）升级到 `8800161758a6`（2026-12-04），`go.mod` 伪版本 `v1.19.35-0.20261204235112-8800161758a6`；包含 Hysteria 分片重置、XHTTP HTTP/2 接收窗口、WebSocket 升级校验、DNS 连接重置清理、sniffer 空连接缓存与 TUIC ECH 修复。
 - 发布 `v2026.12.33`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.33`；附件 `hoplink-arm64-v8a.apk`（98,455,998 字节）、`hoplink-armeabi-v7a.apk`（93,757,004 字节）、`hoplink-debug.apk`（175,378,453 字节）。tag 构建 `47518281535` 全绿。
