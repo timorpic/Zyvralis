@@ -4,7 +4,7 @@
 
 - **Task**: 架构降熵与模块化：把单模块 `app` 拆为 `app/data/service/core/common/design`，收敛重复的控制器配置、设置读取与格式化，并建立可执行的架构约束。
 - **Status**: `COMPLETED`。最终 Actions `47487835026` 全绿（19m06s，commit `9bf9a54`：全模块单元测试、Debug/Release APK、APK 上传）。设计系统批次另由 `47482700738` 验证。
-- **Git branch**: `arch/governance`（worktree `.worktrees/arch-governance`），基于 `main@34e624d`。
+- **Git branch**: `main`（已合并）；临时分支 `arch/governance` 与 worktree 已删除。
 - **Goal and acceptance criteria**:
   - 六模块依赖图无环，跨模块引用必须显式声明依赖。
   - 控制器端点、设置快照、运行时配置、格式化与颜色 Token 各有唯一实现。
@@ -22,6 +22,7 @@
 - 架构文档与 ADR：`docs/adr/0001-module-boundaries.md`、`docs/adr/0002-canonical-sources.md`；DESIGN/MEMORY/README 同步。
 - 独立复审修复：导入的 GeoIP 库不再被启动时的内置库回填覆盖（新增 `GeoDataInstallerTest`）；配置校验与档案读取移出主线程；架构测试覆盖 `:design` 与 `DateFormat` API。
 - 全分支验证：Actions `47487835026` 全绿（commit `9bf9a54`，19m06s）。
+- 合并到 `main` 并发布 `v2026.12.29`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.29`；附件 `hoplink-arm64-v8a.apk`（98,304,514 字节）、`hoplink-armeabi-v7a.apk`（93,605,344 字节）、`hoplink-debug.apk`（175,194,472 字节）。tag 构建 `47493847515` 的编译、测试与 APK 打包全绿。
 
 
 - Phase 1：模板初始化、文档、设计系统、五 Tab 导航、cnb 流水线；`cnb-1uc-1k8veijb2` 构建通过。
@@ -80,6 +81,7 @@
 
 ## Pending
 
+- Release 工作流的 `Publish GitHub release` 步骤在草稿创建并上传资产后退出；`v2026.12.29` 已由草稿手动发布，后续 tag 发布需留意该步骤并按需补发布。
 - 架构重构后的真机回归：VPN 启停、策略组、订阅、连接列表与应用图标、日志、应用分流、开机自启（按 `docs/testing.md` 执行并填写记录）。
 - Tailscale 真机验收：按 `docs/testing.md` 的 Tailscale 节点用例执行。
 
