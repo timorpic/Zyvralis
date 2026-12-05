@@ -35,8 +35,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -60,6 +58,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.data.repository.ProfileItem
+import cool.swise.hoplink.design.component.GlassCard
+import cool.swise.hoplink.design.theme.fluidPressable
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.mihomo.Profile
 import cool.swise.hoplink.mihomo.ProfileSourceType
@@ -179,12 +179,11 @@ fun ProfilesScreen(
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             } else if (state.items.isEmpty()) {
-                Card(
+                GlassCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = Dimens.SectionSpacing),
-                    shape = MaterialTheme.shapes.medium,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    shape = MaterialTheme.shapes.medium
                 ) {
                     Text(
                         text = t("还没有配置，从 URL 或本地文件导入一份 YAML。"),
@@ -354,11 +353,6 @@ private fun ProfileCard(
 ) {
     val profile = item.profile
     val selected = item.selected
-    val container = if (selected) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
     val contentColor = if (selected) {
         MaterialTheme.colorScheme.onPrimaryContainer
     } else {
@@ -371,12 +365,11 @@ private fun ProfileCard(
     }
     val actionColor = if (selected) contentColor else MaterialTheme.colorScheme.primary
 
-    Card(
-        onClick = onSelect,
-        modifier = Modifier.fillMaxWidth(),
+    GlassCard(
+        modifier = Modifier.fillMaxWidth().fluidPressable { onSelect() },
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = container),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        tint = if (selected) MaterialTheme.colorScheme.primaryContainer else null,
+        contentColor = contentColor
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(Dimens.CardPadding)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -3,10 +3,13 @@ package cool.swise.hoplink.ui.feature.home
 import cool.swise.hoplink.i18n.t
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -28,12 +31,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Article
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,10 +57,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.hoplink.data.repository.KernelSnapshot
+import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.design.theme.fluidClickable
@@ -131,6 +137,8 @@ private fun Header(
     onNavigateRules: () -> Unit,
     onRefresh: () -> Unit
 ) {
+    var expanded by remember { mutableStateOf(false) }
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -139,42 +147,79 @@ private fun Header(
             Text(
                 text = "hopLink",
                 style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onBackground
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = t("本地代理客户端"),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
-        IconButton(onClick = onRefresh) {
-            Icon(
-                imageVector = Icons.Filled.Refresh,
-                contentDescription = t("刷新"),
-                tint = MaterialTheme.colorScheme.primary
+        AnimatedVisibility(
+            visible = expanded,
+            enter = fadeIn(tween(Motion.ShortMs)) + expandHorizontally(
+                animationSpec = tween(Motion.MediumMs),
+                expandFrom = Alignment.End
+            ),
+            exit = fadeOut(tween(Motion.ShortMs)) + shrinkHorizontally(
+                animationSpec = tween(Motion.ShortMs),
+                shrinkTowards = Alignment.End
             )
+        ) {
+            Row {
+                HeaderAction(Icons.Filled.Refresh, t("刷新")) {
+                    expanded = false
+                    onRefresh()
+                }
+                HeaderAction(Icons.Filled.Rule, t("规则")) {
+                    expanded = false
+                    onNavigateRules()
+                }
+                HeaderAction(Icons.Filled.Article, t("日志")) {
+                    expanded = false
+                    onNavigateLogs()
+                }
+                HeaderAction(Icons.Filled.Settings, t("设置")) {
+                    expanded = false
+                    onNavigateSettings()
+                }
+            }
         }
-        IconButton(onClick = onNavigateRules) {
-            Icon(
-                imageVector = Icons.Filled.Rule,
-                contentDescription = t("规则"),
-                tint = MaterialTheme.colorScheme.primary
-            )
+        IconButton(onClick = { expanded = !expanded }) {
+            AnimatedContent(
+                targetState = expanded,
+                transitionSpec = {
+                    fadeIn(tween(Motion.ShortMs)) togetherWith
+                        fadeOut(tween(Motion.ShortMs))
+                },
+                label = "headerMenuIcon"
+            ) { open ->
+                Icon(
+                    imageVector = if (open) Icons.Filled.Close else Icons.Filled.MoreHoriz,
+                    contentDescription = if (open) t("收起") else t("更多"),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
         }
-        IconButton(onClick = onNavigateLogs) {
-            Icon(
-                imageVector = Icons.Filled.Article,
-                contentDescription = t("日志"),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
-        IconButton(onClick = onNavigateSettings) {
-            Icon(
-                imageVector = Icons.Filled.Settings,
-                contentDescription = t("设置"),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
+    }
+}
+
+@Composable
+private fun HeaderAction(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit
+) {
+    IconButton(onClick = onClick) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = MaterialTheme.colorScheme.primary
+        )
     }
 }
 
@@ -212,11 +257,9 @@ private fun StatusCard(state: HomeUiState, onToggle: () -> Unit) {
     }
     val timer = if (startedAt != null) formatElapsed(now - startedAt) else "00:00:00"
 
-    Card(
+    GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = MaterialTheme.shapes.large
     ) {
         Row(
             modifier = Modifier
@@ -294,13 +337,11 @@ private fun StatusCard(state: HomeUiState, onToggle: () -> Unit) {
 
 @Composable
 private fun ActivityCard(state: HomeUiState, onOpen: () -> Unit) {
-    Card(
+    GlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onOpen),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = MaterialTheme.shapes.large
     ) {
         Column(
             modifier = Modifier
@@ -439,11 +480,9 @@ private fun RateChart(
 
 @Composable
 private fun NetworkCard(snapshot: KernelSnapshot) {
-    Card(
+    GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = MaterialTheme.shapes.large
     ) {
         Column(
             modifier = Modifier
@@ -489,11 +528,9 @@ private fun NetworkRow(label: String, value: String) {
 
 @Composable
 private fun KernelCard(snapshot: KernelSnapshot) {
-    Card(
+    GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = MaterialTheme.shapes.large
     ) {
         Column(
             modifier = Modifier

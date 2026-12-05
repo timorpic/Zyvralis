@@ -20,8 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -47,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.data.repository.ConnectionUi
+import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.ui.common.AppIcon
 import cool.swise.hoplink.common.formatBytes
@@ -361,12 +360,11 @@ private fun DetailRow(label: String, value: String) {
 
 @Composable
 private fun EmptyCard(text: String) {
-    Card(
+    GlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = Dimens.SectionSpacing),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        shape = MaterialTheme.shapes.medium
     ) {
         Text(
             text = text,

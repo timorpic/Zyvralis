@@ -192,6 +192,7 @@ private val english = mapOf(
     "按延迟排序" to "Sort by latency",
     "没有匹配的节点" to "No matching nodes",
     "未选择节点" to "No node selected",
+    "更多" to "More",
     "收起" to "Collapse",
     "展开" to "Expand",
     "该策略组由内核自动维护，不能手动选择" to "This group is managed automatically by the core",
