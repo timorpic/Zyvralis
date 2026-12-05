@@ -15,7 +15,6 @@ import android.os.ParcelFileDescriptor
 import android.text.format.Formatter
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import cool.swise.hoplink.R
 import cool.swise.hoplink.common.SplitTunnelMode
 import cool.swise.hoplink.mihomo.MihomoCore
 import kotlin.concurrent.thread
@@ -418,7 +417,7 @@ class ProxyVpnService : VpnService() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_hoplink)
             .setContentTitle(t("hopLink 正在运行"))
             .setContentText(trafficText ?: t("点击打开应用"))
             .setOngoing(true)

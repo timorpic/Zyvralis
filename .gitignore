@@ -19,4 +19,4 @@ captures/
 !debug.keystore
 
 # gomobile artifacts
-app/libs/*.aar
+core/libs/*.aar

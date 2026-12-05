@@ -3,7 +3,7 @@
 # Requires Go, JDK 17+, Android SDK and NDK.
 set -eu
 
-OUT_DIR=${1:-../app/libs}
+OUT_DIR=${1:-libs}
 mkdir -p "$OUT_DIR"
 
 export GO111MODULE=on

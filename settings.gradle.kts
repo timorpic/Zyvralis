@@ -24,3 +24,6 @@ rootProject.name = "hopLink"
 include(":app")
 include(":design")
 include(":common")
+include(":core")
+include(":service")
+include(":data")

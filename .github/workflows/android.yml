@@ -46,8 +46,8 @@ jobs:
       - name: Build core AAR
         run: |
           cd core
-          ./build.sh ../app/libs
-          ls -lh ../app/libs
+          ./build.sh libs
+          ls -lh libs
 
       - name: Decode release keystore
         env:
