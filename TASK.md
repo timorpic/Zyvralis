@@ -2,18 +2,18 @@
 
 ## Current task
 
-- **Task**: 修复白色遮罩、图标裁切与底栏描边；选中 Tab 圆形高亮、顶部操作胶囊；CI 只在发布 tag 构建；发布 `v2026.12.32`。
-- **Status**: `COMPLETED`。Actions `47516415171` 全绿（编译、全模块单测、Debug/Release APK、Release 发布）。
-- **Git branch**: `main`；tag `v2026.12.32` 已推送。
+- **Task**: 升级 mihomo 至 Alpha `8800161758a6`（2026-12-04）并发布 `v2026.12.33`。
+- **Status**: `COMPLETED`。Actions `47518281535` 全绿（内核 AAR、全模块单测、Debug/Release APK、Release 发布）。
+- **Git branch**: `main`；tag `v2026.12.33` 已推送。
 - **Goal and acceptance criteria**:
-  - 卡片、底栏与顶部胶囊不再出现白色矩形遮罩。
-  - 自适应启动图标与首页 logo 完整显示。
-  - 底栏无描边、选中态为圆形高亮；顶部操作收起为圆形、展开为圆角胶囊。
-  - 只有推送 `v*` 发布标签才触发 CI 构建。
+  - gomobile AAR 用最新 Alpha 构建通过。
+  - 配置格式与 External Controller 接口不变。
   - 验收：Actions 全绿，Release 资产可下载。
 
 ## Completed
 
+- 内核从 Alpha `87e08489b701`（2026-11-27）升级到 `8800161758a6`（2026-12-04），`go.mod` 伪版本 `v1.19.35-0.20261204235112-8800161758a6`；包含 Hysteria 分片重置、XHTTP HTTP/2 接收窗口、WebSocket 升级校验、DNS 连接重置清理、sniffer 空连接缓存与 TUIC ECH 修复。
+- 发布 `v2026.12.33`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.33`；附件 `hoplink-arm64-v8a.apk`（98,455,998 字节）、`hoplink-armeabi-v7a.apk`（93,757,004 字节）、`hoplink-debug.apk`（175,378,453 字节）。tag 构建 `47518281535` 全绿。
 - 修复卡片/悬浮底栏/顶部胶囊的白色矩形遮罩：移除半透明填充与高光层，改为不透明面 + 白色细边 + 柔和阴影。
 - 自适应启动图标内容收进 108dp 安全区；首页 logo 去掉圆角裁剪，完整显示。
 - 底栏去掉青色外描边；选中 Tab 改为 36dp 圆形高亮；首页右上角操作收进圆形按钮，展开为圆角胶囊。
