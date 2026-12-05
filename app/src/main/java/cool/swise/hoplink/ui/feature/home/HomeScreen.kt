@@ -59,6 +59,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
@@ -96,6 +98,8 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val density = LocalDensity.current
+    var headerHeight by remember { mutableStateOf(Dimens.HeaderContentPadding) }
 
     LifecycleResumeEffect(Unit) {
         onVisibleChange(true)
@@ -125,7 +129,7 @@ fun HomeScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.ItemSpacing)
-                    .padding(top = Dimens.HeaderContentPadding)
+                    .padding(top = headerHeight)
                     .padding(bottom = Dimens.FloatingBarContentPadding),
                 verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)
             ) {
@@ -140,17 +144,19 @@ fun HomeScreen(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
+                    .onGloballyPositioned { coordinates ->
+                        val measured = with(density) { coordinates.size.height.toDp() }
+                        if (measured != headerHeight) headerHeight = measured
+                    }
             ) {
                 Box(
                     modifier = Modifier
                         .matchParentSize()
                         .background(
                             Brush.verticalGradient(
-                                listOf(
-                                    MaterialTheme.colorScheme.background,
-                                    MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
-                                    MaterialTheme.colorScheme.background.copy(alpha = 0f)
-                                )
+                                0f to MaterialTheme.colorScheme.background,
+                                0.75f to MaterialTheme.colorScheme.background.copy(alpha = 0.95f),
+                                1f to MaterialTheme.colorScheme.background.copy(alpha = 0f)
                             )
                         )
                 )
@@ -165,15 +171,20 @@ fun HomeScreen(
                 ) {
                     Header(
                         mode = state.snapshot.mode,
-                        modifier = Modifier.weight(1f)
-                    )
-                    HeaderActions(
-                        onNavigateSettings = onNavigateSettings,
-                        onNavigateLogs = onNavigateLogs,
-                        onNavigateRules = onNavigateRules,
-                        onRefresh = onRefresh
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 56.dp)
                     )
                 }
+                HeaderActions(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(end = Dimens.ScreenPadding),
+                    onNavigateSettings = onNavigateSettings,
+                    onNavigateLogs = onNavigateLogs,
+                    onNavigateRules = onNavigateRules,
+                    onRefresh = onRefresh
+                )
             }
         }
     }

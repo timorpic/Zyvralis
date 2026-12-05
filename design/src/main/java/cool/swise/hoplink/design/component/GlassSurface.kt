@@ -22,11 +22,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
- * Liquid-glass container: translucent gradient fill and a bright top rim.
- * The fill and border are clipped to [shape]. A sheen overlay is deliberately
- * omitted: on device it reads as a white block over the card content. Pass
- * [translucent] = false when the surface floats over scrolling content and
- * text must not show through.
+ * Liquid-glass container: translucent gradient fill, a bright top rim and a
+ * 1.5dp gloss along the top edge. The fill, border and gloss are clipped to
+ * [shape]; the gloss is a hairline so it never reads as a white block over the
+ * content. Pass [translucent] = false when the surface floats over scrolling
+ * content and text must not show through.
  *
  * Compose has no backdrop filter, so the glass is simulated with translucency
  * and rim lighting rather than a blurred copy of the content behind it.
