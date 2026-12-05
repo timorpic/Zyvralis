@@ -462,16 +462,16 @@ private fun ActivityCard(state: HomeUiState, onOpen: () -> Unit) {
                     modifier = Modifier.weight(1f)
                 )
             }
-            Spacer(Modifier.height(Dimens.ItemSpacing))
+            Spacer(Modifier.height(Dimens.SmallSpacing))
             RateChart(
                 history = state.rateHistory,
                 downColor = MaterialTheme.colorScheme.primary,
                 upColor = uploadColor(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp)
+                    .height(48.dp)
             )
-            Spacer(Modifier.height(Dimens.ItemSpacing))
+            Spacer(Modifier.height(Dimens.SmallSpacing))
             Row(modifier = Modifier.fillMaxWidth()) {
                 StatColumn(
                     label = t("累计下行"),
