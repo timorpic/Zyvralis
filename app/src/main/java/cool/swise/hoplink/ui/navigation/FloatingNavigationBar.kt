@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -91,9 +89,9 @@ internal fun FloatingNavigationBar(
         ) {
             val itemWidth = (maxWidth - 16.dp) / RootDestination.entries.size
             val selectedIndex = RootDestination.entries.indexOf(effective).coerceAtLeast(0)
-            val highlightWidth = minOf(itemWidth - 8.dp, 96.dp)
-            val highlightHeight = BarHeight - 8.dp
-            val highlightShape = RoundedCornerShape(16.dp)
+            val highlightWidth = minOf(itemWidth - 8.dp, 64.dp)
+            val highlightHeight = 40.dp
+            val highlightShape = RoundedCornerShape(percent = 50)
             val highlightX by animateDpAsState(
                 targetValue = 8.dp + itemWidth * selectedIndex + (itemWidth - highlightWidth) / 2,
                 animationSpec = Motion.fluid(),
@@ -158,32 +156,20 @@ internal fun FloatingNavigationBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Box(
-                        modifier = Modifier.size(36.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = if (isActive) {
-                                destination.selectedIcon
-                            } else {
-                                destination.unselectedIcon
-                            },
-                            contentDescription = destination.label,
-                            tint = tint,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .graphicsLayer {
-                                    scaleX = scale
-                                    scaleY = scale
-                                }
-                        )
-                    }
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        text = destination.label,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = tint,
-                        maxLines = 1
+                    Icon(
+                        imageVector = if (isActive) {
+                            destination.selectedIcon
+                        } else {
+                            destination.unselectedIcon
+                        },
+                        contentDescription = destination.label,
+                        tint = tint,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                            }
                     )
                 }
             }
