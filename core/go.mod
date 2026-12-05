@@ -3,7 +3,7 @@ module hoplink/core
 go 1.24.0
 
 require (
-	github.com/metacubex/mihomo v1.19.35-0.20261127151454-87e08489b701
+	github.com/metacubex/mihomo v1.19.35-0.20261204235112-8800161758a6
 	golang.org/x/mobile v0.0.0-20261202152028-1141fba19917
 )
 

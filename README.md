@@ -32,7 +32,7 @@
 | 导航 | Navigation Compose 2.10.2 |
 | 依赖注入 | Hilt 2.61 |
 | 网络 | OkHttp 5.5.1（HTTP + WebSocket） |
-| 内核 | mihomo v1.19.34，gomobile AAR |
+| 内核 | mihomo Alpha `8800161758a6`（2026-12-04），gomobile AAR |
 | SDK | compileSdk 37.2 / targetSdk 37，minSdk 26 |
 | 其他 | kotlinx-serialization、DataStore、SnakeYAML |
 

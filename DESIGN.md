@@ -35,7 +35,7 @@
 | 序列化 | kotlinx-serialization | 与 Kotlin 对齐 | DTO 解析 |
 | 本地存储 | DataStore (Preferences) + 文件目录 | 最新稳定 | 轻量设置 + 配置文件存储 |
 | YAML | SnakeYAML | 2.7 | 配置解析/校验；编辑器高亮为自实现（只做词法着色，不做 AST 重排） |
-| 内核 | mihomo（MetaCubeX） | v1.19.x | 官方内核，gomobile 构建 |
+| 内核 | mihomo（MetaCubeX） | v1.19.35 Alpha `8800161758a6` | 官方内核，gomobile 构建 |
 | 图标 | Material Symbols / 项目内统一图标集 | — | 单一图标库，不混用 |
 | 构建环境 | CI 云原生构建 | — | 本机不执行编译/构建 |
 
