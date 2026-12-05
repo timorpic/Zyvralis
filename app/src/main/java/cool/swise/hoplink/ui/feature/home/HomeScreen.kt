@@ -154,7 +154,7 @@ private fun Header(
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = t("基于 mihomo 内核"),
+                text = t("本地代理客户端"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -550,7 +550,7 @@ private fun KernelCard(snapshot: KernelSnapshot) {
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            NetworkRow(label = t("mihomo 版本"), value = snapshot.version.ifEmpty { t("未运行") })
+            NetworkRow(label = t("内核版本"), value = snapshot.version.ifEmpty { t("未运行") })
             NetworkRow(
                 label = t("运行状态"),
                 value = when (snapshot.state) {

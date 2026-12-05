@@ -287,7 +287,7 @@ class ProxyVpnService : VpnService() {
             t("代理服务"),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = t("Mihomo 内核运行状态")
+            description = t("代理运行状态")
             setShowBadge(false)
         }
         manager.createNotificationChannel(channel)

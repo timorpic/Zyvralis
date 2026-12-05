@@ -459,7 +459,7 @@ private fun NetworkSection(
         )
         SwitchRow(
             title = t("DNS 劫持"),
-            subtitle = t("把发往任意服务器的 DNS 查询重定向到 mihomo；关闭后仅虚拟 DNS 地址生效"),
+            subtitle = t("把发往任意服务器的 DNS 查询重定向到本地内核；关闭后仅虚拟 DNS 地址生效"),
             checked = state.dnsHijacking,
             onChange = onDnsHijackChange
         )
@@ -593,7 +593,7 @@ private fun KernelSection(
     SectionCard(title = t("内核")) {
         Spacer(Modifier.height(Dimens.SmallSpacing))
         StatusRow(title = t("运行状态"), value = kernelStateLabel(state.kernelState))
-        StatusRow(title = t("mihomo 版本"), value = state.kernelVersion.ifEmpty { t("未运行") })
+        StatusRow(title = t("内核版本"), value = state.kernelVersion.ifEmpty { t("未运行") })
         StatusRow(title = t("当前配置"), value = state.profileName ?: t("未选择"))
         Text(
             text = t("代理模式"),
