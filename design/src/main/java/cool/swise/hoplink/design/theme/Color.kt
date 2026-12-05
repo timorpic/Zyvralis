@@ -76,6 +76,9 @@ private val DarkColors = darkColorScheme(
 object SemanticColors {
     val Warning = Color(0xFFB45309)
     val Success = Color(0xFF15803D)
+    val Upload = Color(0xFFD97706)
+    val SyntaxString = Color(0xFF15803D)
+    val SyntaxLiteral = Color(0xFFB45309)
 }
 
 @Composable
@@ -86,6 +89,15 @@ fun warningColor(): Color = if (isDark()) Color(0xFFFBBF24) else SemanticColors.
 
 @Composable
 fun successColor(): Color = if (isDark()) Color(0xFF4ADE80) else SemanticColors.Success
+
+@Composable
+fun uploadColor(): Color = if (isDark()) Color(0xFFFBBF24) else SemanticColors.Upload
+
+@Composable
+fun syntaxStringColor(): Color = if (isDark()) Color(0xFF4ADE80) else SemanticColors.SyntaxString
+
+@Composable
+fun syntaxLiteralColor(): Color = if (isDark()) Color(0xFFFBBF24) else SemanticColors.SyntaxLiteral
 
 val LightColorScheme = LightColors
 val DarkColorScheme = DarkColors

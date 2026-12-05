@@ -66,7 +66,6 @@ class ConnectionRepository @Inject constructor(
 
 
     suspend fun load(): Result<List<ConnectionUi>> = runCatching {
-        configure()
         val proxyPort = if (settings.systemProxy.first()) settings.systemProxyPort.first() else 0
         withContext(Dispatchers.IO) {
             api.connections().connections.map { it.toUi(proxyPort) }
@@ -74,17 +73,11 @@ class ConnectionRepository @Inject constructor(
     }
 
     suspend fun close(id: String): Result<Unit> = runCatching {
-        configure()
         api.closeConnection(id)
     }
 
     suspend fun closeAll(): Result<Unit> = runCatching {
-        configure()
         api.closeAllConnections()
-    }
-
-    private suspend fun configure() {
-        api.configure(settings.ensureControllerPort(), settings.ensureControllerSecret())
     }
 
     private fun ConnectionEntry.toUi(proxyPort: Int): ConnectionUi {

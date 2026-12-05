@@ -11,6 +11,7 @@ plugins {
 
 allprojects {
     tasks.withType<Test>().configureEach {
+        systemProperty("rootDir", rootDir.absolutePath)
         testLogging {
             exceptionFormat = TestExceptionFormat.FULL
             events("failed", "skipped")

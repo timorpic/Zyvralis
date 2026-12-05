@@ -68,10 +68,6 @@ class LogsViewModel @Inject constructor(
         }
     }
 
-    fun setVisible(value: Boolean) {
-        // The stream runs with the tunnel, not with this screen.
-    }
-
     fun setLevel(level: String) {
         if (_uiState.value.level == level) return
         _uiState.update { it.copy(level = level) }

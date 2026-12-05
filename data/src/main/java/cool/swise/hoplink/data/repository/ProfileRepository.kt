@@ -32,7 +32,8 @@ class ProfileRepository @Inject constructor(
     private val settings: SettingsStore,
     private val configManager: MihomoConfigManager,
     private val proxyRepository: ProxyRepository,
-    private val geoData: GeoDataInstaller
+    private val geoData: GeoDataInstaller,
+    private val runtimeConfig: RuntimeConfigFactory
 ) {
 
     val items: Flow<List<ProfileItem>> = combine(settings.selectedProfileId, ProfileIndexEvents.revision) { selectedId, _ ->
@@ -99,16 +100,11 @@ class ProfileRepository @Inject constructor(
     ) = withContext(Dispatchers.IO) {
         configManager.validateYaml(content)?.let { error(it) }
         geoData.ensure(configManager.homeDirectory).getOrThrow()
-        val runtime = configManager.prepareRuntimeConfigFromContent(
+        val runtime = runtimeConfig.prepareFromContent(
             content = content,
-            controllerPort = settings.ensureControllerPort(),
-            controllerSecret = settings.ensureControllerSecret(),
-            allowLan = settings.allowLan.first(),
-            ipv6 = settings.ipv6Enabled.first(),
-            logLevel = settings.logLevel.first(),
             runtimeFile = configManager.validationRuntimeFile(runtimeKey),
             override = override
-        ).getOrThrow()
+        )
         MihomoCore.validateConfig(runtime.absolutePath)?.let { error(it) }
     }
 
@@ -327,22 +323,12 @@ class ProfileRepository @Inject constructor(
 
     /** Parses the runtime configuration with the core, catching invalid YAML early. */
     suspend fun validate(profile: Profile): Result<Unit> = runCatching {
-        withContext(Dispatchers.IO) {
-            val content = configManager.readProfileContent(profile) ?: error(t("配置文件不存在"))
-            configManager.validateYaml(content)?.let { error(it) }
-            geoData.ensure(configManager.homeDirectory).getOrThrow()
-
-            val runtime = configManager.prepareRuntimeConfig(
-                profile = profile,
-                controllerPort = settings.ensureControllerPort(),
-                controllerSecret = settings.ensureControllerSecret(),
-                allowLan = settings.allowLan.first(),
-                ipv6 = settings.ipv6Enabled.first(),
-                logLevel = settings.logLevel.first(),
-                runtimeFile = configManager.validationRuntimeFile(profile.id)
-            ).getOrThrow()
-            MihomoCore.validateConfig(runtime.absolutePath)?.let { error(it) }
-        }
+        val content = configManager.readProfileContent(profile) ?: error(t("配置文件不存在"))
+        validateWithCore(
+            content = content,
+            runtimeKey = profile.id,
+            override = configManager.overrideMap(profile)
+        )
     }
 
     private fun queryDisplayName(uri: Uri): String {

@@ -1,6 +1,8 @@
 package cool.swise.hoplink.di
 
 import android.content.Context
+import cool.swise.hoplink.data.settings.SettingsStore
+import cool.swise.hoplink.mihomo.ControllerEndpoint
 import cool.swise.hoplink.mihomo.MihomoApiClient
 import cool.swise.hoplink.mihomo.MihomoConfigManager
 import dagger.Module
@@ -16,7 +18,13 @@ object MihomoModule {
 
     @Provides
     @Singleton
-    fun provideMihomoApiClient(): MihomoApiClient = MihomoApiClient()
+    fun provideMihomoApiClient(settings: SettingsStore): MihomoApiClient =
+        MihomoApiClient {
+            ControllerEndpoint(
+                port = settings.ensureControllerPort(),
+                secret = settings.ensureControllerSecret()
+            )
+        }
 
     @Provides
     @Singleton

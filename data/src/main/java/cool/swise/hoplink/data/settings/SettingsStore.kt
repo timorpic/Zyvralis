@@ -13,6 +13,7 @@ import cool.swise.hoplink.common.TunStack
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -22,6 +23,27 @@ object ThemeMode {
     const val Light = "light"
     const val Dark = "dark"
 }
+
+/** Every persisted setting, read as one snapshot. */
+data class AppSettings(
+    val selectedProfileId: String? = null,
+    val allowLan: Boolean = false,
+    val ipv6: Boolean = true,
+    val proxyMode: String = "rule",
+    val logLevel: String = "info",
+    val language: String = "system",
+    val themeMode: String = ThemeMode.System,
+    val autoStart: Boolean = false,
+    val splitTunnelMode: String = SplitTunnelMode.Off,
+    val splitTunnelApps: Set<String> = emptySet(),
+    val bypassPrivateNetwork: Boolean = true,
+    val dnsHijacking: Boolean = true,
+    val allowBypass: Boolean = true,
+    val tunStack: String = TunStack.Gvisor,
+    val updateIntervalHours: Int = 6,
+    val systemProxy: Boolean = true,
+    val dynamicNotification: Boolean = true
+)
 
 /** Summary of the most recently finished VPN session. */
 data class SessionSummary(
@@ -36,13 +58,53 @@ class SettingsStore @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) {
 
+    /** One emission per persisted change; the settings screen renders this directly. */
+    val snapshot: Flow<AppSettings> = dataStore.data.map { prefs ->
+        AppSettings(
+            selectedProfileId = prefs[KEY_SELECTED_PROFILE],
+            allowLan = prefs[KEY_ALLOW_LAN] ?: false,
+            ipv6 = prefs[KEY_IPV6] ?: true,
+            proxyMode = prefs[KEY_MODE] ?: "rule",
+            logLevel = prefs[KEY_LOG_LEVEL] ?: "info",
+            language = prefs[KEY_LANGUAGE] ?: "system",
+            themeMode = prefs[KEY_THEME_MODE] ?: ThemeMode.System,
+            autoStart = prefs[KEY_AUTO_START] ?: false,
+            splitTunnelMode = prefs[KEY_SPLIT_MODE] ?: SplitTunnelMode.Off,
+            splitTunnelApps = prefs[KEY_SPLIT_APPS] ?: emptySet(),
+            bypassPrivateNetwork = prefs[KEY_BYPASS_PRIVATE] ?: true,
+            dnsHijacking = prefs[KEY_DNS_HIJACK] ?: true,
+            allowBypass = prefs[KEY_ALLOW_BYPASS] ?: true,
+            tunStack = prefs[KEY_TUN_STACK] ?: TunStack.Gvisor,
+            updateIntervalHours = prefs[KEY_UPDATE_INTERVAL] ?: 6,
+            systemProxy = prefs[KEY_SYSTEM_PROXY] ?: true,
+            dynamicNotification = prefs[KEY_DYNAMIC_NOTIFICATION] ?: true
+        )
+    }
+
     val controllerPort: Flow<Int> = dataStore.data.map { it[KEY_CONTROLLER_PORT] ?: 0 }
-    val selectedProfileId: Flow<String?> = dataStore.data.map { it[KEY_SELECTED_PROFILE] }
-    val allowLan: Flow<Boolean> = dataStore.data.map { it[KEY_ALLOW_LAN] ?: false }
-    val ipv6Enabled: Flow<Boolean> = dataStore.data.map { it[KEY_IPV6] ?: true }
-    val proxyMode: Flow<String> = dataStore.data.map { it[KEY_MODE] ?: "rule" }
-    val logLevel: Flow<String> = dataStore.data.map { it[KEY_LOG_LEVEL] ?: "info" }
-    val language: Flow<String> = dataStore.data.map { it[KEY_LANGUAGE] ?: "system" }
+    val selectedProfileId: Flow<String?> =
+        snapshot.map { it.selectedProfileId }.distinctUntilChanged()
+    val allowLan: Flow<Boolean> = snapshot.map { it.allowLan }.distinctUntilChanged()
+    val ipv6Enabled: Flow<Boolean> = snapshot.map { it.ipv6 }.distinctUntilChanged()
+    val proxyMode: Flow<String> = snapshot.map { it.proxyMode }.distinctUntilChanged()
+    val logLevel: Flow<String> = snapshot.map { it.logLevel }.distinctUntilChanged()
+    val language: Flow<String> = snapshot.map { it.language }.distinctUntilChanged()
+    val themeMode: Flow<String> = snapshot.map { it.themeMode }.distinctUntilChanged()
+    val autoStart: Flow<Boolean> = snapshot.map { it.autoStart }.distinctUntilChanged()
+    val splitTunnelMode: Flow<String> =
+        snapshot.map { it.splitTunnelMode }.distinctUntilChanged()
+    val splitTunnelApps: Flow<Set<String>> =
+        snapshot.map { it.splitTunnelApps }.distinctUntilChanged()
+    val bypassPrivateNetwork: Flow<Boolean> =
+        snapshot.map { it.bypassPrivateNetwork }.distinctUntilChanged()
+    val dnsHijacking: Flow<Boolean> = snapshot.map { it.dnsHijacking }.distinctUntilChanged()
+    val allowBypass: Flow<Boolean> = snapshot.map { it.allowBypass }.distinctUntilChanged()
+    val tunStack: Flow<String> = snapshot.map { it.tunStack }.distinctUntilChanged()
+    val updateIntervalHours: Flow<Int> =
+        snapshot.map { it.updateIntervalHours }.distinctUntilChanged()
+    val systemProxy: Flow<Boolean> = snapshot.map { it.systemProxy }.distinctUntilChanged()
+    val dynamicNotification: Flow<Boolean> =
+        snapshot.map { it.dynamicNotification }.distinctUntilChanged()
     val lastSession: Flow<SessionSummary?> = dataStore.data.map { prefs ->
         val startedAt = prefs[KEY_LAST_SESSION_AT] ?: return@map null
         SessionSummary(
@@ -52,21 +114,7 @@ class SettingsStore @Inject constructor(
             download = prefs[KEY_LAST_SESSION_DOWNLOAD] ?: 0
         )
     }
-    val themeMode: Flow<String> = dataStore.data.map { it[KEY_THEME_MODE] ?: ThemeMode.System }
-    val autoStart: Flow<Boolean> = dataStore.data.map { it[KEY_AUTO_START] ?: false }
-    val splitTunnelMode: Flow<String> = dataStore.data.map { it[KEY_SPLIT_MODE] ?: SplitTunnelMode.Off }
-    val splitTunnelApps: Flow<Set<String>> =
-        dataStore.data.map { it[KEY_SPLIT_APPS] ?: emptySet() }
-    val bypassPrivateNetwork: Flow<Boolean> =
-        dataStore.data.map { it[KEY_BYPASS_PRIVATE] ?: true }
-    val dnsHijacking: Flow<Boolean> = dataStore.data.map { it[KEY_DNS_HIJACK] ?: true }
-    val allowBypass: Flow<Boolean> = dataStore.data.map { it[KEY_ALLOW_BYPASS] ?: true }
-    val tunStack: Flow<String> = dataStore.data.map { it[KEY_TUN_STACK] ?: TunStack.Gvisor }
-    val updateIntervalHours: Flow<Int> = dataStore.data.map { it[KEY_UPDATE_INTERVAL] ?: 6 }
-    val systemProxy: Flow<Boolean> = dataStore.data.map { it[KEY_SYSTEM_PROXY] ?: true }
     val systemProxyPort: Flow<Int> = dataStore.data.map { it[KEY_SYSTEM_PROXY_PORT] ?: 0 }
-    val dynamicNotification: Flow<Boolean> =
-        dataStore.data.map { it[KEY_DYNAMIC_NOTIFICATION] ?: true }
 
     suspend fun setSelectedProfile(id: String?) {
         dataStore.edit { prefs ->
@@ -178,8 +226,6 @@ class SettingsStore @Inject constructor(
         dataStore.edit { it[KEY_CONTROLLER_PORT] = port }
         return port
     }
-
-    /** Directory that holds imported profiles and the generated runtime config. */
 
     private companion object {
         val KEY_CONTROLLER_PORT = intPreferencesKey("controller_port")

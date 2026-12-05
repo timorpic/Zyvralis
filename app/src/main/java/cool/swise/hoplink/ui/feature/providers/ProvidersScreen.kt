@@ -1,5 +1,6 @@
 package cool.swise.hoplink.ui.feature.providers
 
+import cool.swise.hoplink.common.formatShortDateTime
 import cool.swise.hoplink.i18n.t
 
 import androidx.compose.foundation.layout.Arrangement
@@ -197,9 +198,9 @@ private fun ProviderCard(
                                 t("%d 个节点", item.proxyCount)
                             }
                         )
-                        if (item.updatedAt.isNotEmpty()) {
+                        if (item.updatedAt > 0) {
                             append(" · ")
-                            append(t("更新于 %s", item.updatedAt))
+                            append(t("更新于 %s", formatShortDateTime(item.updatedAt)))
                         }
                     },
                     style = MaterialTheme.typography.labelMedium,

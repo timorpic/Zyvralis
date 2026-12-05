@@ -76,6 +76,7 @@ class ProxyRepository @Inject constructor(
     private val api: MihomoApiClient,
     private val configManager: MihomoConfigManager,
     private val geoData: GeoDataInstaller,
+    private val runtimeConfig: RuntimeConfigFactory,
     private val logRepository: LogRepository
 ) {
 
@@ -127,37 +128,21 @@ class ProxyRepository @Inject constructor(
         }
     }
 
-    suspend fun start(): Result<Unit> {
-        val profile = activeProfile()
-            ?: return Result.failure(IllegalStateException(t("请先导入并选择配置")))
+    suspend fun start(): Result<Unit> = runCatching {
+        val profile = activeProfile() ?: error(t("请先导入并选择配置"))
 
         geoData.ensure(configManager.homeDirectory).getOrThrow()
 
         val port = settings.ensureControllerPort()
         val secret = settings.ensureControllerSecret()
-        val allowLan = settings.allowLan.first()
-        val ipv6 = settings.ipv6Enabled.first()
-        val splitMode = settings.splitTunnelMode.first()
-        val splitPackages = settings.splitTunnelApps.first()
-        val tunStack = settings.tunStack.first()
-        val bypassPrivateNetwork = settings.bypassPrivateNetwork.first()
-        val dnsHijacking = settings.dnsHijacking.first()
-        val allowBypass = settings.allowBypass.first()
-        val systemProxy = settings.systemProxy.first() &&
+        val current = settings.snapshot.first()
+        val ipv6 = current.ipv6
+        val systemProxy = current.systemProxy &&
             android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q
         val httpProxyPort = if (systemProxy) settings.ensureSystemProxyPort() else null
 
-        val runtime = configManager.prepareRuntimeConfig(
-            profile = profile,
-            controllerPort = port,
-            controllerSecret = secret,
-            allowLan = allowLan,
-            ipv6 = ipv6,
-            logLevel = settings.logLevel.first(),
-            httpProxyPort = httpProxyPort
-        ).getOrElse { return Result.failure(it) }
+        val runtime = runtimeConfig.prepare(profile, httpProxyPort)
 
-        api.configure(port, secret)
         context.startForegroundService(
             ProxyVpnService.startIntent(
                 context = context,
@@ -165,18 +150,18 @@ class ProxyRepository @Inject constructor(
                 controllerPort = port,
                 controllerSecret = secret,
                 ipv6 = ipv6,
-                splitTunnelMode = splitMode,
-                splitTunnelPackages = splitPackages,
-                tunStack = tunStack,
-                bypassPrivateNetwork = bypassPrivateNetwork,
-                dnsHijacking = dnsHijacking,
-                allowBypass = allowBypass,
+                splitTunnelMode = current.splitTunnelMode,
+                splitTunnelPackages = current.splitTunnelApps,
+                tunStack = current.tunStack,
+                bypassPrivateNetwork = current.bypassPrivateNetwork,
+                dnsHijacking = current.dnsHijacking,
+                allowBypass = current.allowBypass,
                 httpProxyPort = httpProxyPort ?: 0,
-                dynamicNotification = settings.dynamicNotification.first()
+                dynamicNotification = current.dynamicNotification
             )
         )
         activeHttpProxyPort = httpProxyPort ?: 0
-        return Result.success(Unit)
+        Unit
     }
 
     fun stop() {
@@ -225,7 +210,6 @@ class ProxyRepository @Inject constructor(
             )
         }
 
-        configureApi()
 
         return try {
             val proxies = api.proxies()
@@ -261,7 +245,6 @@ class ProxyRepository @Inject constructor(
     /** Cumulative totals only, so the home screen can sample rates every second. */
     suspend fun trafficTotals(): Pair<Long, Long>? = runCatching {
         if (ProxyVpnService.state.value != VpnState.Connected) return@runCatching null
-        configureApi()
         val connections = api.connections()
         connections.uploadTotal to connections.downloadTotal
     }.getOrNull()
@@ -292,14 +275,12 @@ class ProxyRepository @Inject constructor(
     }
 
     suspend fun setMode(mode: String): Result<Unit> = runCatching {
-        configureApi()
         api.setMode(mode)
         settings.setProxyMode(mode)
     }
 
     /** Reads every strategy group and its members from the core. */
     suspend fun loadProxyGroups(): Result<List<ProxyGroupUi>> = runCatching {
-        configureApi()
         val proxies = api.proxies()
         proxies.entries
             .filter { (_, entry) -> entry.isGroup }
@@ -330,13 +311,11 @@ class ProxyRepository @Inject constructor(
 
     /** Switches the selected node of a Selector group. */
     suspend fun selectNode(group: String, node: String): Result<Unit> = runCatching {
-        configureApi()
         api.selectProxy(group, node)
     }
 
     /** Asks the core to health-check one group. */
     suspend fun testGroup(name: String): Result<Unit> = runCatching {
-        configureApi()
         api.testGroupDelay(name, DELAY_TEST_URL, DELAY_TIMEOUT_MS)
     }
 
@@ -353,27 +332,14 @@ class ProxyRepository @Inject constructor(
         Unit
     }
 
-    private suspend fun configureApi() {
-        api.configure(settings.ensureControllerPort(), settings.ensureControllerSecret())
-    }
-
     /** Re-applies the selected profile's runtime config to the running core. */
     suspend fun reloadProfile(): Result<Unit> = runCatching {
         check(ProxyVpnService.state.value == VpnState.Connected) { t("内核未运行") }
         val profile = activeProfile() ?: error(t("未选择配置"))
-        val port = settings.ensureControllerPort()
         // Reuse the port the tunnel was established with: the VpnService system
         // proxy is fixed at connect time, so reloading must not unbind it.
         val httpProxyPort = activeHttpProxyPort.takeIf { it > 0 }
-        val runtime = configManager.prepareRuntimeConfig(
-            profile = profile,
-            controllerPort = port,
-            controllerSecret = settings.ensureControllerSecret(),
-            allowLan = settings.allowLan.first(),
-            ipv6 = settings.ipv6Enabled.first(),
-            logLevel = settings.logLevel.first(),
-            httpProxyPort = httpProxyPort
-        ).getOrThrow()
+        val runtime = runtimeConfig.prepare(profile, httpProxyPort)
 
         MihomoCore.reloadConfig(runtime.absolutePath)?.let { error(it) }
     }

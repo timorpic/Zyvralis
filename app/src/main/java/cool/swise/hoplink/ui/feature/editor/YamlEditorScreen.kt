@@ -42,7 +42,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -59,6 +58,8 @@ import androidx.compose.ui.unit.sp
 import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.successColor
+import cool.swise.hoplink.design.theme.syntaxLiteralColor
+import cool.swise.hoplink.design.theme.syntaxStringColor
 import cool.swise.hoplink.design.theme.warningColor
 
 private val EditorTextStyle = TextStyle(
@@ -117,11 +118,10 @@ fun YamlEditorScreen(
         }
     }
 
-    val darkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val keyColor = MaterialTheme.colorScheme.primary
     val commentColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val stringColor = if (darkTheme) Color(0xFF4ADE80) else Color(0xFF15803D)
-    val literalColor = if (darkTheme) Color(0xFFFBBF24) else Color(0xFFB45309)
+    val stringColor = syntaxStringColor()
+    val literalColor = syntaxLiteralColor()
     val matchBackground = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
     val highlighter = remember(state.query, keyColor, commentColor, stringColor, literalColor, matchBackground) {
         YamlHighlighter(

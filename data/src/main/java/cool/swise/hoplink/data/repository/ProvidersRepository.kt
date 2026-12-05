@@ -1,11 +1,8 @@
 package cool.swise.hoplink.data.repository
 
-import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.mihomo.MihomoApiClient
 import cool.swise.hoplink.mihomo.ProviderEntry
 import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -13,7 +10,7 @@ import javax.inject.Singleton
 data class ProviderItem(
     val name: String,
     val vehicleType: String,
-    val updatedAt: String,
+    val updatedAt: Long,
     val ruleCount: Int,
     val proxyCount: Int,
     val isRule: Boolean
@@ -31,14 +28,10 @@ data class ProviderSnapshot(
 /** Reads and refreshes the proxy/rule providers loaded by the core. */
 @Singleton
 class ProvidersRepository @Inject constructor(
-    private val api: MihomoApiClient,
-    private val settings: SettingsStore
+    private val api: MihomoApiClient
 ) {
 
-    private val timeFormatter = DateTimeFormatter.ofPattern("MM-dd HH:mm")
-
     suspend fun load(): ProviderSnapshot {
-        configure()
         val proxies = api.proxyProviders().values.map { it.toItem(isRule = false) }
         val rules = api.ruleProviders().values.map { it.toItem(isRule = true) }
         return ProviderSnapshot(
@@ -48,35 +41,20 @@ class ProvidersRepository @Inject constructor(
     }
 
     suspend fun update(item: ProviderItem) {
-        configure()
         api.updateProvider(item.name, rule = item.isRule)
     }
 
     suspend fun healthCheck(item: ProviderItem) {
-        configure()
         if (!item.isRule) api.healthCheckProvider(item.name)
-    }
-
-    private suspend fun configure() {
-        api.configure(
-            settings.ensureControllerPort(),
-            settings.ensureControllerSecret()
-        )
     }
 
     private fun ProviderEntry.toItem(isRule: Boolean) = ProviderItem(
         name = name,
         vehicleType = vehicleType,
-        updatedAt = formatTime(updatedAt),
+        updatedAt = runCatching { Instant.parse(updatedAt).toEpochMilli() }.getOrDefault(0L),
         ruleCount = ruleCount,
         proxyCount = proxies.size,
         isRule = isRule
     )
 
-    private fun formatTime(raw: String): String {
-        if (raw.isBlank()) return ""
-        return runCatching {
-            Instant.parse(raw).atZone(ZoneId.systemDefault()).format(timeFormatter)
-        }.getOrDefault(raw)
-    }
 }

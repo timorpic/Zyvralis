@@ -38,7 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -71,7 +70,6 @@ fun LogsScreen(
     onToggleAutoScroll: () -> Unit,
     onClear: () -> Unit,
     onExport: suspend () -> Result<android.net.Uri>,
-    onVisibleChange: (Boolean) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -80,11 +78,6 @@ fun LogsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
-
-    LifecycleResumeEffect(Unit) {
-        onVisibleChange(true)
-        onPauseOrDispose { onVisibleChange(false) }
-    }
 
     val lastEntryId = state.visibleEntries.lastOrNull()?.id
     LaunchedEffect(lastEntryId, state.autoScroll) {

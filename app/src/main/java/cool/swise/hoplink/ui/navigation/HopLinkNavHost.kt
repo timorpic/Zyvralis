@@ -307,7 +307,6 @@ fun HopLinkNavHost(
                     onToggleAutoScroll = viewModel::toggleAutoScroll,
                     onClear = viewModel::clear,
                     onExport = viewModel::export,
-                    onVisibleChange = viewModel::setVisible,
                     onBack = { navController.popBackStack() }
                 )
             }

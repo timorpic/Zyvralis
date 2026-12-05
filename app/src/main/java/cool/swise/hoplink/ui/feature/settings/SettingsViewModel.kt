@@ -10,6 +10,7 @@ import cool.swise.hoplink.data.repository.DnsSummary
 import cool.swise.hoplink.data.repository.SettingsRepository
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.common.SplitTunnelMode
+import cool.swise.hoplink.common.TunStack
 import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.i18n.AppLanguage
 import cool.swise.hoplink.service.ProxyVpnService
@@ -20,7 +21,6 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -39,7 +39,7 @@ data class SettingsUiState(
     val bypassPrivateNetwork: Boolean = true,
     val dnsHijacking: Boolean = true,
     val allowBypass: Boolean = true,
-    val tunStack: String = "gvisor",
+    val tunStack: String = TunStack.Gvisor,
     val updateIntervalHours: Int = 6,
     val systemProxy: Boolean = true,
     val dynamicNotification: Boolean = true,
@@ -66,70 +66,27 @@ class SettingsViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            combine(
-                settings.themeMode,
-                settings.autoStart,
-                settings.allowLan,
-                settings.ipv6Enabled,
-                settings.logLevel
-            ) { themeMode, autoStart, allowLan, ipv6, logLevel ->
-                SettingsValues(themeMode, autoStart, allowLan, ipv6, logLevel)
-            }
-                .combine(settings.splitTunnelMode) { values, mode ->
-                    values.copy(splitMode = mode)
+            settings.snapshot.collect { values ->
+                _uiState.update {
+                    it.copy(
+                        themeMode = values.themeMode,
+                        language = values.language,
+                        autoStart = values.autoStart,
+                        allowLan = values.allowLan,
+                        ipv6 = values.ipv6,
+                        logLevel = values.logLevel,
+                        splitMode = values.splitTunnelMode,
+                        splitApps = values.splitTunnelApps,
+                        bypassPrivateNetwork = values.bypassPrivateNetwork,
+                        dnsHijacking = values.dnsHijacking,
+                        allowBypass = values.allowBypass,
+                        tunStack = values.tunStack,
+                        updateIntervalHours = values.updateIntervalHours,
+                        systemProxy = values.systemProxy,
+                        mode = values.proxyMode,
+                        dynamicNotification = values.dynamicNotification
+                    )
                 }
-                .combine(settings.splitTunnelApps) { values, apps ->
-                    values.copy(splitApps = apps)
-                }
-                .combine(settings.bypassPrivateNetwork) { values, enabled ->
-                    values.copy(bypassPrivateNetwork = enabled)
-                }
-                .combine(settings.dnsHijacking) { values, enabled ->
-                    values.copy(dnsHijacking = enabled)
-                }
-                .combine(settings.allowBypass) { values, enabled ->
-                    values.copy(allowBypass = enabled)
-                }
-                .combine(settings.tunStack) { values, stack ->
-                    values.copy(tunStack = stack)
-                }
-                .combine(settings.updateIntervalHours) { values, hours ->
-                    values.copy(updateIntervalHours = hours)
-                }
-                .combine(settings.systemProxy) { values, enabled ->
-                    values.copy(systemProxy = enabled)
-                }
-                .combine(settings.proxyMode) { values, mode ->
-                    values.copy(mode = mode)
-                }
-                .combine(settings.dynamicNotification) { values, enabled ->
-                    values.copy(dynamicNotification = enabled)
-                }
-                .collect { values ->
-                    _uiState.update {
-                        it.copy(
-                            themeMode = values.themeMode,
-                            autoStart = values.autoStart,
-                            allowLan = values.allowLan,
-                            ipv6 = values.ipv6,
-                            logLevel = values.logLevel,
-                            splitMode = values.splitMode,
-                            splitApps = values.splitApps,
-                            bypassPrivateNetwork = values.bypassPrivateNetwork,
-                            dnsHijacking = values.dnsHijacking,
-                            allowBypass = values.allowBypass,
-                            tunStack = values.tunStack,
-                            updateIntervalHours = values.updateIntervalHours,
-                            systemProxy = values.systemProxy,
-                            mode = values.mode,
-                            dynamicNotification = values.dynamicNotification
-                        )
-                    }
-                }
-        }
-        viewModelScope.launch {
-            settings.language.collect { tag ->
-                _uiState.update { it.copy(language = tag) }
             }
         }
         viewModelScope.launch {
@@ -162,15 +119,15 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setThemeMode(mode: String) {
-        viewModelScope.launch { repository.setThemeMode(mode) }
+        viewModelScope.launch { settings.setThemeMode(mode) }
     }
 
     fun setAutoStart(enabled: Boolean) {
-        viewModelScope.launch { repository.setAutoStart(enabled) }
+        viewModelScope.launch { settings.setAutoStart(enabled) }
     }
 
     fun setLanguage(tag: String) {
-        viewModelScope.launch { repository.setLanguage(tag) }
+        viewModelScope.launch { settings.setLanguage(tag) }
     }
 
     fun setAllowLan(enabled: Boolean) = applyToggle {
@@ -178,23 +135,23 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setIpv6(enabled: Boolean) {
-        viewModelScope.launch { repository.setIpv6(enabled) }
+        viewModelScope.launch { settings.setIpv6(enabled) }
     }
 
     fun setBypassPrivateNetwork(enabled: Boolean) {
-        viewModelScope.launch { repository.setBypassPrivateNetwork(enabled) }
+        viewModelScope.launch { settings.setBypassPrivateNetwork(enabled) }
     }
 
     fun setDnsHijacking(enabled: Boolean) {
-        viewModelScope.launch { repository.setDnsHijacking(enabled) }
+        viewModelScope.launch { settings.setDnsHijacking(enabled) }
     }
 
     fun setAllowBypass(enabled: Boolean) {
-        viewModelScope.launch { repository.setAllowBypass(enabled) }
+        viewModelScope.launch { settings.setAllowBypass(enabled) }
     }
 
     fun setTunStack(stack: String) {
-        viewModelScope.launch { repository.setTunStack(stack) }
+        viewModelScope.launch { settings.setTunStack(stack) }
     }
 
     fun setUpdateInterval(hours: Int) {
@@ -202,7 +159,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setSystemProxy(enabled: Boolean) {
-        viewModelScope.launch { repository.setSystemProxy(enabled) }
+        viewModelScope.launch { settings.setSystemProxy(enabled) }
     }
 
     fun setMode(mode: String) {
@@ -215,7 +172,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setDynamicNotification(enabled: Boolean) {
-        viewModelScope.launch { repository.setDynamicNotification(enabled) }
+        viewModelScope.launch { settings.setDynamicNotification(enabled) }
     }
 
     fun importGeo(uri: Uri, geoSite: Boolean) {
@@ -335,21 +292,4 @@ class SettingsViewModel @Inject constructor(
         _uiState.update { it.copy(dns = summary) }
     }
 
-    private data class SettingsValues(
-        val themeMode: String,
-        val autoStart: Boolean,
-        val allowLan: Boolean,
-        val ipv6: Boolean,
-        val logLevel: String,
-        val splitMode: String = SplitTunnelMode.Off,
-        val splitApps: Set<String> = emptySet(),
-        val bypassPrivateNetwork: Boolean = true,
-        val dnsHijacking: Boolean = true,
-        val allowBypass: Boolean = true,
-        val tunStack: String = "gvisor",
-        val updateIntervalHours: Int = 6,
-        val systemProxy: Boolean = true,
-        val mode: String = "rule",
-        val dynamicNotification: Boolean = true
-    )
 }

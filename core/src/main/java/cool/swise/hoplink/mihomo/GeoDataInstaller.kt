@@ -1,6 +1,7 @@
 package cool.swise.hoplink.mihomo
 
 import android.content.Context
+import cool.swise.hoplink.i18n.t
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
@@ -23,7 +24,7 @@ class GeoDataInstaller @Inject constructor(
     suspend fun ensure(homeDir: File): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             if (!homeDir.isDirectory && !homeDir.mkdirs()) {
-                error("无法创建内核目录")
+                error(t("无法创建内核目录"))
             }
             copyIfMissing("geo/geoip.metadb", File(homeDir, "geoip.metadb"))
             copyIfMissing("geo/geosite.dat", File(homeDir, "GeoSite.dat"))

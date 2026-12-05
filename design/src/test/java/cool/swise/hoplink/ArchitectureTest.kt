@@ -1,0 +1,48 @@
+package cool.swise.hoplink
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/**
+ * Contract checks for repository-wide architecture rules that Gradle cannot
+ * express. Module boundaries themselves are enforced by the dependency graph.
+ */
+class ArchitectureTest {
+
+    private val root = File(
+        System.getProperty("rootDir") ?: error("rootDir system property is not set")
+    )
+
+    @Test
+    fun colorsOnlyComeFromDesignTokens() {
+        val offenders = moduleSources()
+            .filter { it.readText().contains("Color(0x") }
+            .map { it.relativeTo(root).path }
+            .sorted()
+
+        assertEquals(emptyList<String>(), offenders)
+    }
+
+    @Test
+    fun dateFormattingUsesSharedFormatters() {
+        val offenders = moduleSources()
+            .filter { it.name != "Formatters.kt" }
+            .filter {
+                val text = it.readText()
+                "SimpleDateFormat(" in text || "DateTimeFormatter" in text
+            }
+            .map { it.relativeTo(root).path }
+            .sorted()
+
+        assertEquals(emptyList<String>(), offenders)
+    }
+
+    private fun moduleSources(): List<File> =
+        listOf("app", "common", "core", "data", "service")
+            .map { File(root, "$it/src") }
+            .filter { it.isDirectory }
+            .flatMap { dir ->
+                dir.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
+            }
+}

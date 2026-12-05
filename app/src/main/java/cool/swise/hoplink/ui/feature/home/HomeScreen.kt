@@ -54,7 +54,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -64,6 +63,7 @@ import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.design.theme.fluidClickable
 import cool.swise.hoplink.design.theme.successColor
+import cool.swise.hoplink.design.theme.uploadColor
 import cool.swise.hoplink.service.VpnState
 import cool.swise.hoplink.common.formatBytes
 import cool.swise.hoplink.common.formatElapsed
@@ -332,7 +332,7 @@ private fun ActivityCard(state: HomeUiState, onOpen: () -> Unit) {
                 RateColumn(
                     label = t("上行"),
                     value = formatRate(state.uploadRate),
-                    color = upColor(),
+                    color = uploadColor(),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -340,7 +340,7 @@ private fun ActivityCard(state: HomeUiState, onOpen: () -> Unit) {
             RateChart(
                 history = state.rateHistory,
                 downColor = MaterialTheme.colorScheme.primary,
-                upColor = upColor(),
+                upColor = uploadColor(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(64.dp)
@@ -526,12 +526,6 @@ private fun KernelCard(snapshot: KernelSnapshot) {
             }
         }
     }
-}
-
-@Composable
-private fun upColor(): Color {
-    val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    return if (light) Color(0xFFD97706) else Color(0xFFFBBF24)
 }
 
 private fun modeLabel(mode: String): String = when (mode.lowercase()) {

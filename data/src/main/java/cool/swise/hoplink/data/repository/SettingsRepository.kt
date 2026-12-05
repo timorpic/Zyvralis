@@ -49,52 +49,15 @@ class SettingsRepository @Inject constructor(
     private val configManager: MihomoConfigManager
 ) {
 
-    suspend fun setThemeMode(mode: String) = settings.setThemeMode(mode)
-
-    suspend fun setAutoStart(enabled: Boolean) = settings.setAutoStart(enabled)
-
-    suspend fun setLanguage(tag: String) = settings.setLanguage(tag)
-
     suspend fun setAllowLan(enabled: Boolean): Result<Unit> = runCatching {
         settings.setAllowLan(enabled)
         if (ProxyVpnService.state.value == VpnState.Connected) {
-            configureApi()
             api.patchConfig(buildJsonObject { put("allow-lan", enabled) }.toString())
         }
     }
 
-    /** The TUN address is created at connect time, so IPv6 only applies on the next start. */
-    suspend fun setIpv6(enabled: Boolean) {
-        settings.setIpv6(enabled)
-    }
-
-    /** TUN routes are built when the tunnel is established. */
-    suspend fun setBypassPrivateNetwork(enabled: Boolean) {
-        settings.setBypassPrivateNetwork(enabled)
-    }
-
-    suspend fun setDnsHijacking(enabled: Boolean) {
-        settings.setDnsHijacking(enabled)
-    }
-
-    suspend fun setAllowBypass(enabled: Boolean) {
-        settings.setAllowBypass(enabled)
-    }
-
-    suspend fun setTunStack(stack: String) {
-        settings.setTunStack(stack)
-    }
-
     /** Switches rule/global/direct and mirrors the choice for the UI. */
     suspend fun setProxyMode(mode: String): Result<Unit> = proxyRepository.setMode(mode)
-
-    suspend fun setSystemProxy(enabled: Boolean) {
-        settings.setSystemProxy(enabled)
-    }
-
-    suspend fun setDynamicNotification(enabled: Boolean) {
-        settings.setDynamicNotification(enabled)
-    }
 
     /** Copies a geo database from the picker into the core home. */
     suspend fun importGeoFile(uri: Uri, geoSite: Boolean): Result<String> =
@@ -154,7 +117,6 @@ class SettingsRepository @Inject constructor(
     suspend fun setLogLevel(level: String): Result<Unit> = runCatching {
         settings.setLogLevel(level)
         if (ProxyVpnService.state.value == VpnState.Connected) {
-            configureApi()
             api.patchConfig(buildJsonObject { put("log-level", level) }.toString())
         }
     }
@@ -232,11 +194,6 @@ class SettingsRepository @Inject constructor(
 
     private suspend fun ensureConnected() {
         if (ProxyVpnService.state.value != VpnState.Connected) error(t("请先连接 VPN"))
-        configureApi()
-    }
-
-    private suspend fun configureApi() {
-        api.configure(settings.ensureControllerPort(), settings.ensureControllerSecret())
     }
 
     private fun Any?.asStringList(): List<String> = when (this) {

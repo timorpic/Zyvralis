@@ -1,5 +1,6 @@
 package cool.swise.hoplink.ui.feature.profiles
 
+import cool.swise.hoplink.common.formatDateTime
 import cool.swise.hoplink.mihomo.displayName
 import cool.swise.hoplink.i18n.t
 
@@ -63,9 +64,6 @@ import cool.swise.hoplink.design.theme.BabyBluePalette
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.mihomo.Profile
 import cool.swise.hoplink.mihomo.ProfileSourceType
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun ProfilesScreen(
@@ -417,7 +415,10 @@ private fun ProfileCard(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = t("更新于 %s", formatTime(profile.updatedAt)),
+                text = t(
+                    "更新于 %s",
+                    if (profile.updatedAt > 0) formatDateTime(profile.updatedAt) else t("未知")
+                ),
                 style = MaterialTheme.typography.labelMedium,
                 color = secondaryColor
             )
@@ -502,7 +503,3 @@ private fun ProfileCard(
     }
 }
 
-private fun formatTime(timestamp: Long): String {
-    if (timestamp <= 0) return t("未知")
-    return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(timestamp))
-}
