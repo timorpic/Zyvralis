@@ -162,7 +162,7 @@ fun HomeScreen(
                         .background(
                             Brush.verticalGradient(
                                 0f to MaterialTheme.colorScheme.background,
-                                0.75f to MaterialTheme.colorScheme.background.copy(alpha = 0.95f),
+                                0.8f to MaterialTheme.colorScheme.background,
                                 1f to MaterialTheme.colorScheme.background.copy(alpha = 0f)
                             )
                         )

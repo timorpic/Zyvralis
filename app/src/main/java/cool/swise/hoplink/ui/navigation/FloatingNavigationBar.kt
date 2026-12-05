@@ -91,8 +91,9 @@ internal fun FloatingNavigationBar(
         ) {
             val itemWidth = (maxWidth - 16.dp) / RootDestination.entries.size
             val selectedIndex = RootDestination.entries.indexOf(effective).coerceAtLeast(0)
-            val highlightWidth = 56.dp
-            val highlightShape = RoundedCornerShape(percent = 50)
+            val highlightWidth = minOf(itemWidth - 8.dp, 96.dp)
+            val highlightHeight = BarHeight - 8.dp
+            val highlightShape = RoundedCornerShape(16.dp)
             val highlightX by animateDpAsState(
                 targetValue = 8.dp + itemWidth * selectedIndex + (itemWidth - highlightWidth) / 2,
                 animationSpec = Motion.fluid(),
@@ -109,7 +110,7 @@ internal fun FloatingNavigationBar(
                     .align(Alignment.CenterStart)
                     .offset(x = highlightX)
                     .width(highlightWidth)
-                    .height(40.dp)
+                    .height(highlightHeight)
                     .clip(highlightShape)
                     .background(
                         Brush.verticalGradient(
