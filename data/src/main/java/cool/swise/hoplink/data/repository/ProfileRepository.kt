@@ -108,14 +108,21 @@ class ProfileRepository @Inject constructor(
         MihomoCore.validateConfig(runtime.absolutePath)?.let { error(it) }
     }
 
+    /** Reads a profile and its override off the caller's thread. */
+    private suspend fun readForValidation(profile: Profile): Pair<String, Map<*, *>?> =
+        withContext(Dispatchers.IO) {
+            val content = configManager.readProfileContent(profile)
+                ?: error(t("配置文件不存在"))
+            content to configManager.overrideMap(profile)
+        }
+
     /** Switches the active profile, reloading the core when it is running. */
     suspend fun select(profile: Profile): Result<Unit> = runCatching {
-        val content = configManager.readProfileContent(profile)
-            ?: error(t("配置文件不存在"))
+        val (content, override) = readForValidation(profile)
         validateWithCore(
             content = content,
             runtimeKey = profile.id,
-            override = configManager.overrideMap(profile)
+            override = override
         )
 
         val previous = settings.selectedProfileId.first()
@@ -323,11 +330,11 @@ class ProfileRepository @Inject constructor(
 
     /** Parses the runtime configuration with the core, catching invalid YAML early. */
     suspend fun validate(profile: Profile): Result<Unit> = runCatching {
-        val content = configManager.readProfileContent(profile) ?: error(t("配置文件不存在"))
+        val (content, override) = readForValidation(profile)
         validateWithCore(
             content = content,
             runtimeKey = profile.id,
-            override = configManager.overrideMap(profile)
+            override = override
         )
     }
 

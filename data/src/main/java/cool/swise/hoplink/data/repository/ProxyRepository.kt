@@ -17,9 +17,11 @@ import cool.swise.hoplink.service.VpnState
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 
 /** The selected strategy group and its current node, as reported by the core. */
@@ -58,9 +60,9 @@ class ProxyRepository @Inject constructor(
     val mode: Flow<String> = settings.proxyMode
     val lastSession: Flow<SessionSummary?> = settings.lastSession
 
-    suspend fun activeProfile(): Profile? {
-        val id = settings.selectedProfileId.first() ?: return null
-        return configManager.listProfiles().firstOrNull { it.id == id }
+    suspend fun activeProfile(): Profile? = withContext(Dispatchers.IO) {
+        val id = settings.selectedProfileId.first() ?: return@withContext null
+        configManager.listProfiles().firstOrNull { it.id == id }
     }
 
     /** Ensures at least one selectable profile exists before the first start. */
