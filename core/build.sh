@@ -22,14 +22,15 @@ fi
 
 gomobile init
 
-# netgo avoids the cgo resolver, which does not build against NDK 28+ (socklen_t
-# changed width). with_gvisor enables the gVisor TUN stack. cmfa switches
-# sing-tun's Android package manager to a no-op instead of reading
-# /data/system/packages.xml, which is not readable by normal apps.
+# The cgo resolver is kept enabled (no netgo): on Android the pure-Go resolver
+# has no resolv.conf, and Tailscale resolves its control plane through Go's
+# resolver. with_gvisor enables the gVisor TUN stack. cmfa switches sing-tun's
+# Android package manager to a no-op instead of reading /data/system/packages.xml,
+# which is not readable by normal apps.
 gomobile bind \
   -target=android/arm64,android/arm \
   -androidapi 26 \
-  -tags netgo,with_gvisor,cmfa \
+  -tags with_gvisor,cmfa \
   -ldflags="-s -w" \
   -javapkg=cool.swise.hoplink.bridge \
   -o "$OUT_DIR/hoplink-core.aar" \
