@@ -179,15 +179,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun onUpdateSubscription() {
-        viewModelScope.launch {
-            repository.reloadProfile()
-                .onSuccess { _uiState.update { it.copy(message = t("配置已重新加载")) } }
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("重载失败")) } }
-            refresh()
-        }
-    }
-
     fun consumeMessage() {
         _uiState.update { it.copy(message = null) }
     }

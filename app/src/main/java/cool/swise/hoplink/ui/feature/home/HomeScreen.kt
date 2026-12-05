@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -76,9 +75,7 @@ fun HomeScreen(
     state: HomeUiState,
     onToggle: () -> Unit,
     onRefresh: () -> Unit,
-    onUpdateSubscription: () -> Unit,
     onNavigateSettings: () -> Unit,
-    onNavigateProxy: () -> Unit,
     onNavigateLogs: () -> Unit,
     onNavigateRules: () -> Unit,
     onNavigateConnections: () -> Unit,
@@ -116,7 +113,6 @@ fun HomeScreen(
         ) {
             Header(
                 onNavigateSettings = onNavigateSettings,
-                onNavigateProxy = onNavigateProxy,
                 onNavigateLogs = onNavigateLogs,
                 onNavigateRules = onNavigateRules,
                 onRefresh = onRefresh
@@ -124,12 +120,6 @@ fun HomeScreen(
             StatusCard(state = state, onToggle = onToggle)
             ActivityCard(state = state, onOpen = onNavigateConnections)
             NetworkCard(snapshot = state.snapshot)
-            QuickActions(
-                connected = state.snapshot.state == VpnState.Connected,
-                onUpdateSubscription = onUpdateSubscription,
-                onRefresh = onRefresh,
-                onNavigateProxy = onNavigateProxy
-            )
             KernelCard(snapshot = state.snapshot)
         }
     }
@@ -138,7 +128,6 @@ fun HomeScreen(
 @Composable
 private fun Header(
     onNavigateSettings: () -> Unit,
-    onNavigateProxy: () -> Unit,
     onNavigateLogs: () -> Unit,
     onNavigateRules: () -> Unit,
     onRefresh: () -> Unit
@@ -496,38 +485,6 @@ private fun NetworkRow(label: String, value: String) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-    }
-}
-
-@Composable
-private fun QuickActions(
-    connected: Boolean,
-    onUpdateSubscription: () -> Unit,
-    onRefresh: () -> Unit,
-    onNavigateProxy: () -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
-        ) {
-            FilledTonalButton(
-                onClick = onUpdateSubscription,
-                enabled = connected,
-                modifier = Modifier.weight(1f)
-            ) { Text(t("重载配置")) }
-
-            FilledTonalButton(
-                onClick = onRefresh,
-                modifier = Modifier.weight(1f)
-            ) { Text(t("刷新状态")) }
-        }
-
-        FilledTonalButton(
-            onClick = onNavigateProxy,
-            enabled = connected,
-            modifier = Modifier.fillMaxWidth()
-        ) { Text(t("节点测速")) }
     }
 }
 
