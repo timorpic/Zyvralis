@@ -16,7 +16,7 @@ class ArchitectureTest {
 
     @Test
     fun colorsOnlyComeFromDesignTokens() {
-        val offenders = moduleSources()
+        val offenders = moduleSources(includeDesign = false)
             .filter { it.readText().contains("Color(0x") }
             .map { it.relativeTo(root).path }
             .sorted()
@@ -34,7 +34,10 @@ class ArchitectureTest {
             .filter { it != canonical }
             .filter {
                 val text = it.readText()
-                "SimpleDateFormat(" in text || "DateTimeFormatter" in text
+                "SimpleDateFormat(" in text ||
+                    "DateTimeFormatter" in text ||
+                    "android.text.format.DateFormat" in text ||
+                    "DateFormat.get" in text
             }
             .map { it.relativeTo(root).path }
             .sorted()
@@ -42,9 +45,10 @@ class ArchitectureTest {
         assertEquals(emptyList<String>(), offenders)
     }
 
-    private fun moduleSources(): List<File> =
-        listOf("app", "common", "core", "data", "service")
-            .map { File(root, "$it/src") }
+    private fun moduleSources(includeDesign: Boolean = true): List<File> =
+        (listOf("app", "common", "core", "data", "service") +
+            if (includeDesign) listOf("design") else emptyList())
+            .map { File(root, "$it/src/main") }
             .filter { it.isDirectory }
             .flatMap { dir ->
                 dir.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
