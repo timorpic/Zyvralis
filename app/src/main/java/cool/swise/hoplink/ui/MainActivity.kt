@@ -1,12 +1,12 @@
 package cool.swise.hoplink.ui
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
@@ -16,11 +16,10 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -54,6 +53,9 @@ class MainActivity : ComponentActivity() {
     lateinit var proxy: ProxyRepository
 
     private var pendingStart = false
+
+    /** Set from Compose so window-focus callbacks can reapply the bar appearance. */
+    private var appDarkTheme: Boolean? = null
 
     private val vpnConsent = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -92,13 +94,10 @@ class MainActivity : ComponentActivity() {
             }
             // The app theme can differ from the system mode; system bar icons must
             // follow the resolved theme or light content sits on a light background.
-            val view = LocalView.current
-            SideEffect {
-                val window = (view.context as? Activity)?.window ?: return@SideEffect
-                WindowCompat.getInsetsController(window, view).apply {
-                    isAppearanceLightStatusBars = !darkTheme
-                    isAppearanceLightNavigationBars = !darkTheme
-                }
+            DisposableEffect(darkTheme) {
+                appDarkTheme = darkTheme
+                applySystemBarAppearance()
+                onDispose { }
             }
             val languageMode by settings.language.collectAsStateWithLifecycle(
                 initialValue = LanguageState.current.tag
@@ -116,6 +115,35 @@ class MainActivity : ComponentActivity() {
                     HopLinkNavHost(navController = rememberNavController())
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applySystemBarAppearance()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) applySystemBarAppearance()
+    }
+
+    /** Window themes can reset the bars when the window is attached or focused. */
+    @Suppress("DEPRECATION")
+    private fun applySystemBarAppearance() {
+        val darkTheme = appDarkTheme ?: return
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !darkTheme
+            isAppearanceLightNavigationBars = !darkTheme
+        }
+        // Some OEM status bars follow the legacy flags instead of the controller.
+        val lightStatus = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        val lightNavigation = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val decor = window.decorView
+        decor.systemUiVisibility = if (darkTheme) {
+            decor.systemUiVisibility and lightStatus.inv() and lightNavigation.inv()
+        } else {
+            decor.systemUiVisibility or lightStatus or lightNavigation
         }
     }
 
