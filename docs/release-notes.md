@@ -4,11 +4,14 @@
 
 ## 本次更新
 
-### 内核
+### Features
 
-- 升级到 mihomo Alpha `8800161758a6`（2026-12-04），包含 Hysteria 分片重置、XHTTP HTTP/2 接收窗口配置、WebSocket 升级校验、DNS 连接重置清理、sniffer 空连接缓存与 TUIC ECH 选项等修复。
-- 稳定版仍为 v1.19.34；继续使用 Alpha 以保留 Tailscale 的 SystemPacketListener 修复。
-- 配置格式与 External Controller 接口不变。
+- 底栏改为真正的覆盖式悬浮：移出 `Scaffold.bottomBar`，内容可滚到它下方；各页面滚动内容增加 96dp 底部留白，最后一项仍能滚到浮层上方。
+
+### Bug Fixes
+
+- 移除底栏与顶部胶囊的阴影及选中 Tab 背景块，改用 1dp 中性细线与图标/文字变色，消除菜单栏遮罩。
+- 首页 logo 的白色背景改为透明，浅色与深色主题下都与页面背景一致；启动图标保持白色背景层。
 
 ## 功能
 
