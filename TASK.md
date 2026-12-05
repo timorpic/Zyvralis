@@ -2,15 +2,17 @@
 
 ## Current task
 
-- **Task**: 发布 `v2026.12.42`：大屏双栏、头部固定、底栏玻璃高亮、卡片细高光与高光撑宽修复。
-- **Status**: `COMPLETED`。Actions `47543082831` 全绿，Release 已发布；内核 AAR 跨 tag 复用生效。
-- **Git branch**: `main`；tag `v2026.12.42` 已推送（`v2026.12.41` 因头部缺陷取消，未发布）。
+- **Task**: 发布 `v2026.12.43`：修复设置页条目重叠与卡片灰白分层。
+- **Status**: `COMPLETED`。Actions `47545011393` 全绿，Release 已发布。
+- **Git branch**: `main`；tag `v2026.12.43` 已推送。
 - **Goal and acceptance criteria**:
-  - 宽度 ≥600dp 时首页卡片与设置入口双栏；窄屏保持单栏。
-  - 顶部胶囊不再被高光撑成全宽，logo/标题正常显示。
-  - 验收：Actions 全绿，Release 资产可下载；大屏与头部显示待真机确认。
+  - 设置入口在窄屏按行顺序排列，不再重叠。
+  - 卡片为不透明填充，无灰白分层或白色块。
+  - 验收：Actions 全绿，Release 资产可下载；显示效果待真机确认。
 ## Completed
 
+- 发布 `v2026.12.43`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.43`；附件 `hoplink-arm64-v8a.apk`（49,464,710 字节）、`hoplink-armeabi-v7a.apk`（49,822,852 字节）、`hoplink-debug.apk`（87,761,845 字节）。Actions `47545011393` 全绿，内核 AAR 复用生效。
+- 修复设置页窄屏条目直接放在 `BoxWithConstraints` 中导致六行重叠的问题；卡片改为不透明填充，消除半透明填充叠阴影造成的灰白分层。
 - 发布 `v2026.12.42`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.42`；附件 `hoplink-arm64-v8a.apk`（49,465,258 字节）、`hoplink-armeabi-v7a.apk`（49,823,400 字节）、`hoplink-debug.apk`（87,761,921 字节）。Actions `47543082831` 全绿，内核 AAR 复用后跳过编译。
 - 修复卡片顶部高光用 `fillMaxWidth` 子节点撑宽 `GlassSurface`、导致顶部胶囊全宽并遮住 logo 的问题；高光改为 `drawBehind` 绘制。
 - 大屏 ≥600dp 时首页卡片与设置入口改为双栏（`AdaptiveTwoColumn`）；内核 AAR 改为按源码哈希的 artifact 跨 tag 复用。
