@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.data.repository.RuleUi
 import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 
 @Composable
 fun RulesScreen(
@@ -63,7 +64,7 @@ fun RulesScreen(
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.snackbarAboveFloatingBar()) }
     ) { padding ->
         Column(
             modifier = Modifier

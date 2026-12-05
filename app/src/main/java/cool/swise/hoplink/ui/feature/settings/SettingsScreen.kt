@@ -55,6 +55,7 @@ import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.design.component.ScreenScaffold
 import cool.swise.hoplink.design.component.SectionCard
 import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.design.theme.fluidClickable
 import cool.swise.hoplink.service.VpnState
 
@@ -157,7 +158,7 @@ fun SettingsScreen(
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.snackbarAboveFloatingBar()) }
     ) { padding ->
         val contentModifier = Modifier.padding(padding)
         if (section == null) {

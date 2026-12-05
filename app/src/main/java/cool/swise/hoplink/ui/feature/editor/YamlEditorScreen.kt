@@ -56,6 +56,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.design.theme.successColor
 import cool.swise.hoplink.design.theme.syntaxLiteralColor
 import cool.swise.hoplink.design.theme.syntaxStringColor
@@ -136,7 +137,7 @@ fun YamlEditorScreen(
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.snackbarAboveFloatingBar()) }
     ) { padding ->
         Column(
             modifier = Modifier

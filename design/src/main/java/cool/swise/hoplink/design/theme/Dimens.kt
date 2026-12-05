@@ -1,5 +1,8 @@
 package cool.swise.hoplink.design.theme
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 object Dimens {
@@ -13,3 +16,7 @@ object Dimens {
     /** Bottom inset for scroll content under the floating navigation bar. */
     val FloatingBarContentPadding = 96.dp
 }
+
+/** Lifts snackbars above the floating navigation bar and the system nav inset. */
+fun Modifier.snackbarAboveFloatingBar(): Modifier =
+    padding(bottom = Dimens.FloatingBarContentPadding).navigationBarsPadding()

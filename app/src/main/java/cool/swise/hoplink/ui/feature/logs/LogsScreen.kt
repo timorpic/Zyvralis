@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.hoplink.data.repository.LogEntry
 import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.design.theme.successColor
 import cool.swise.hoplink.design.theme.warningColor
 import cool.swise.hoplink.common.formatClock
@@ -109,7 +110,7 @@ fun LogsScreen(
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.snackbarAboveFloatingBar()) }
     ) { padding ->
         Column(
             modifier = Modifier

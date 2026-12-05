@@ -35,6 +35,7 @@ import cool.swise.hoplink.data.repository.busyKey
 import cool.swise.hoplink.design.component.ScreenScaffold
 import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 
 @Composable
 fun ProvidersScreen(
@@ -59,7 +60,7 @@ fun ProvidersScreen(
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.snackbarAboveFloatingBar()) }
     ) { padding ->
         ScreenScaffold(
             title = t("提供者"),

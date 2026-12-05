@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.data.repository.ConnectionUi
 import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.ui.common.AppIcon
 import cool.swise.hoplink.common.formatBytes
 import cool.swise.hoplink.common.formatDateTime
@@ -87,7 +88,7 @@ fun ConnectionsScreen(
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.snackbarAboveFloatingBar()) }
     ) { padding ->
         Column(
             modifier = Modifier

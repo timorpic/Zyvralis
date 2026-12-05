@@ -70,6 +70,7 @@ import cool.swise.hoplink.data.repository.KernelSnapshot
 import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.component.GlassSurface
 import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.design.theme.fluidClickable
 import cool.swise.hoplink.design.theme.successColor
@@ -111,7 +112,7 @@ fun HomeScreen(
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.snackbarAboveFloatingBar()) }
     ) { padding ->
         Box(
             modifier = Modifier

@@ -53,6 +53,7 @@ import cool.swise.hoplink.data.repository.ProxyGroupUi
 import cool.swise.hoplink.data.repository.ProxyNodeUi
 import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 
 @Composable
 fun ProxyScreen(
@@ -82,7 +83,7 @@ fun ProxyScreen(
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.snackbarAboveFloatingBar()) }
     ) { padding ->
         Column(
             modifier = Modifier

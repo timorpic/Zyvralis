@@ -61,6 +61,7 @@ import cool.swise.hoplink.data.repository.ProfileItem
 import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.theme.fluidPressable
 import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.mihomo.Profile
 import cool.swise.hoplink.mihomo.ProfileSourceType
 
@@ -112,7 +113,7 @@ fun ProfilesScreen(
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.snackbarAboveFloatingBar()) }
     ) { padding ->
         Column(
             modifier = Modifier

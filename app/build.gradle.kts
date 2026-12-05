@@ -20,8 +20,8 @@ android {
         applicationId = "cool.swise.hoplink"
         minSdk = 26
         targetSdk = 37
-        versionCode = 20261238
-        versionName = "2026.12.38"
+        versionCode = 20261239
+        versionName = "2026.12.39"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -56,10 +56,10 @@ android {
 
     buildTypes {
         release {
-            // R8 removes the unused icon set and trims the Compose dependency
-            // graph. The gomobile bridge and callback implementations are kept
-            // by app/proguard-rules.pro; resource shrinking stays off.
-            isMinifyEnabled = true
+            // R8 shrinks the dex but the tunnel failed to start on device even
+            // with the gomobile bridge kept; leave it off until the runtime
+            // error is identified. The native core is still compressed.
+            isMinifyEnabled = false
             isShrinkResources = false
             // Only bind when the keystore is available; otherwise the release
             // stays unsigned instead of failing the build.
