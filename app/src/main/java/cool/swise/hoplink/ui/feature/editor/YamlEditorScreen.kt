@@ -306,6 +306,7 @@ fun YamlEditorScreen(
                         .fillMaxSize()
                         .verticalScroll(scrollState)
                         .padding(horizontal = Dimens.SmallSpacing, vertical = Dimens.SmallSpacing)
+                        .padding(bottom = Dimens.FloatingBarContentPadding)
                 ) {
                     LineNumbers(fieldValue.text)
                     BasicTextField(

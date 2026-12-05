@@ -53,6 +53,7 @@ fun ScreenScaffold(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = Dimens.ScreenPadding)
             .padding(top = Dimens.SectionSpacing)
+            .padding(bottom = Dimens.FloatingBarContentPadding)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

@@ -159,7 +159,7 @@ fun RulesScreen(
                         verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
                         contentPadding = PaddingValues(
                             top = Dimens.SmallSpacing,
-                            bottom = Dimens.SectionSpacing
+                            bottom = Dimens.FloatingBarContentPadding
                         )
                     ) {
                         items(state.visibleRules, key = { it.index }) { rule ->

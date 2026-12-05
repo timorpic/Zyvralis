@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -60,6 +61,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -118,7 +120,8 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.ItemSpacing),
+                .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.ItemSpacing)
+                .padding(bottom = Dimens.FloatingBarContentPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)
         ) {
             Header(
@@ -143,6 +146,8 @@ private fun Header(
     onRefresh: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val hairline = if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.08f)
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -180,7 +185,8 @@ private fun Header(
             color = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface,
             tonalElevation = 0.dp,
-            shadowElevation = 8.dp
+            shadowElevation = 0.dp,
+            border = BorderStroke(1.dp, hairline)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AnimatedVisibility(

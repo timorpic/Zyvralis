@@ -160,7 +160,7 @@ fun ConnectionsScreen(
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                                bottom = Dimens.SectionSpacing
+                                bottom = Dimens.FloatingBarContentPadding
                             )
                         ) {
                             items(state.visibleItems, key = { it.id }) { item ->

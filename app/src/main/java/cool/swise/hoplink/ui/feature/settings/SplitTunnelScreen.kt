@@ -146,7 +146,7 @@ fun SplitTunnelScreen(
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                         contentPadding = PaddingValues(
                             top = Dimens.SmallSpacing,
-                            bottom = Dimens.SectionSpacing
+                            bottom = Dimens.FloatingBarContentPadding
                         )
                     ) {
                         items(state.visibleApps, key = { it.packageName }) { app ->

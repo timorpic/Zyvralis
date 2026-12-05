@@ -241,7 +241,7 @@ fun LogsScreen(
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(
                             top = Dimens.SmallSpacing,
-                            bottom = Dimens.SectionSpacing
+                            bottom = Dimens.FloatingBarContentPadding
                         )
                     ) {
                         items(state.visibleEntries, key = { it.id }) { entry ->

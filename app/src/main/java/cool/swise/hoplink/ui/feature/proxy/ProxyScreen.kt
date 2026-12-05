@@ -215,7 +215,7 @@ private fun ConnectedContent(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        bottom = Dimens.SectionSpacing
+                        bottom = Dimens.FloatingBarContentPadding
                     )
                 ) {
                     items(state.visibleGroups, key = { it.name }) { group ->

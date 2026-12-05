@@ -88,36 +88,31 @@ fun HopLinkNavHost(
     val inSettingsSection = currentRoute?.startsWith(SETTINGS_SECTION_ROUTE) == true
     val activeDestination = RootDestination.entries.firstOrNull { it.route == currentRoute }
         ?: if (inSettingsSection) RootDestination.Settings else null
+    val onSelectDestination: (RootDestination) -> Unit = { destination ->
+        val inSettings = destination == RootDestination.Settings && inSettingsSection
+        if (inSettings) {
+            // Return to the settings hub instead of doing nothing.
+            navController.popBackStack(
+                RootDestination.Settings.route,
+                inclusive = false
+            )
+        } else if (currentRoute != destination.route) {
+            navController.navigate(destination.route) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
 
     Scaffold(
         modifier = modifier
             .fillMaxSize()
             .imePadding(),
         containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets(0),
-        bottomBar = {
-            FloatingNavigationBar(
-                activeDestination = activeDestination,
-                onSelect = { destination ->
-                    val inSettings = destination == RootDestination.Settings && inSettingsSection
-                    if (inSettings) {
-                        // Return to the settings hub instead of doing nothing.
-                        navController.popBackStack(
-                            RootDestination.Settings.route,
-                            inclusive = false
-                        )
-                    } else if (currentRoute != destination.route) {
-                        navController.navigate(destination.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }
-                }
-            )
-        }
+        contentWindowInsets = WindowInsets(0)
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -344,6 +339,18 @@ fun HopLinkNavHost(
                 )
             }
         }
+
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .widthIn(max = 720.dp)
+                    .fillMaxWidth()
+            ) {
+                FloatingNavigationBar(
+                    activeDestination = activeDestination,
+                    onSelect = onSelectDestination
+                )
+            }
         }
     }
 }

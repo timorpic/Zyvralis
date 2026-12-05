@@ -198,7 +198,7 @@ fun ProfilesScreen(
                     verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
                         top = Dimens.SmallSpacing,
-                        bottom = Dimens.SectionSpacing
+                        bottom = Dimens.FloatingBarContentPadding
                     )
                 ) {
                     items(state.items, key = { it.profile.id }) { item ->

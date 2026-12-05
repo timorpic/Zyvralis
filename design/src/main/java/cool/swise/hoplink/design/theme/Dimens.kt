@@ -9,4 +9,7 @@ object Dimens {
     val SmallSpacing = 8.dp
     val CardPadding = 16.dp
     val NavigationIconSize = 24.dp
+
+    /** Bottom inset for scroll content under the floating navigation bar. */
+    val FloatingBarContentPadding = 96.dp
 }
