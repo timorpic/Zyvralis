@@ -2,15 +2,16 @@
 
 ## Current task
 
-- **Task**: 发布 `v2026.12.54`：Native 玻璃统一、haze 背景模糊、字体与胶囊统一。
-- **Status**: `COMPLETED`。Actions `47632152192` 全绿，Release 已发布。
-- **Git branch**: `main`；tag `v2026.12.54` 已推送。
+- **Task**: 发布 `v2026.12.55`：统一行距、首页时长减半、测速地址与取消提示修复。
+- **Status**: `COMPLETED`。Actions `47635778381` 全绿，Release 已发布。
+- **Git branch**: `main`；tag `v2026.12.55` 已推送。
 - **Goal and acceptance criteria**:
-  - 底栏 haze 模糊、玻璃不越界、mist 无硬边。
-  - 胶囊单行 13sp 并自动换行，不再超出屏幕。
-  - 列表文字统一 15sp；只发布正式包。
+  - 行距 12dp、面板间距 14dp 全站一致。
+  - 会话时长 48sp；测速用 cp.cloudflare；取消更新不再报错；深色主按钮墨色文字。
 ## Completed
 
+- 发布 `v2026.12.55`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.55`；附件 `hoplink-arm64-v8a.apk`（49,705,883 字节）、`hoplink-armeabi-v7a.apk`（50,063,689 字节）。Actions `47635778381` 全绿。
+- 首页会话时长 96sp → 48sp；全站行距统一 12dp、面板间距 14dp；测速地址改为 `http://cp.cloudflare.com/generate_204`；取消订阅更新不再持久化 `CancellationException`；深色主按钮文字改为墨色。
 - 发布 `v2026.12.54`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.54`；附件 `hoplink-arm64-v8a.apk`（49,705,711 字节）、`hoplink-armeabi-v7a.apk`（50,063,509 字节）。Actions `47632152192` 全绿。
 - 底栏接入 haze 2.2.0 背景模糊；玻璃背景限定在胶囊内；mist 渐变终点修正；所有卡片统一 `GlassSurface` 与 26dp 圆角。
 - 新增 `NativeFilterChip`（28dp、13sp、单行），筛选行改为 `FlowRow` 自动换行；设置/配置等行级文字统一 15sp。
