@@ -36,10 +36,11 @@ fun GlassSurface(
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val palette = if (dark) NativeTokens.Dark else NativeTokens.Light
+    // Opaque fill: a translucent panel lets the elevation shadow bleed through
+    // near its edges, which reads as a white block over a grey frame.
     val fill = tint ?: when {
-        clear -> palette.glassClear
-        dark -> palette.glass
-        else -> palette.glass.copy(alpha = 0.78f)
+        clear -> palette.glassClearSolid
+        else -> palette.glassSolid
     }
     val rimTop = if (dark) palette.rim else Color.White.copy(alpha = 0.95f)
     val rimBottom = if (dark) Color.White.copy(alpha = 0.04f) else Color.White.copy(alpha = 0.25f)

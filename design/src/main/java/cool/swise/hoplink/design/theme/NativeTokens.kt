@@ -27,6 +27,8 @@ object NativeTokens {
         val mist: Color,
         val glass: Color,
         val glassClear: Color,
+        val glassSolid: Color,
+        val glassClearSolid: Color,
         val rim: Color,
         val error: Color,
         val success: Color
@@ -44,6 +46,8 @@ object NativeTokens {
         mist = Color(0xFFDCE5EB),
         glass = Color.White.copy(alpha = 0.72f),
         glassClear = Color.White.copy(alpha = 0.50f),
+        glassSolid = Color(0xFFFBFBFA),
+        glassClearSolid = Color(0xFFF8F8F7),
         rim = Color.White,
         error = Color(0xFFC2452D),
         success = Color(0xFF3F7D58)
@@ -61,6 +65,8 @@ object NativeTokens {
         mist = Color(0xFF141A20),
         glass = Color(0xFF2C2C30).copy(alpha = 0.60f),
         glassClear = Color(0xFF2C2C30).copy(alpha = 0.40f),
+        glassSolid = Color(0xFF26262A),
+        glassClearSolid = Color(0xFF202024),
         rim = Color.White.copy(alpha = 0.18f),
         error = Color(0xFFE0694F),
         success = Color(0xFF7FB08F)
