@@ -251,7 +251,7 @@ private fun ConnectionRow(item: ConnectionUi, now: Long, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = Dimens.ItemSpacing)
+            .padding(vertical = Dimens.RowSpacing)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AppIcon(packageName = item.packageName, appName = item.appLabel)

@@ -163,7 +163,7 @@ fun RulesScreen(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing),
                         contentPadding = PaddingValues(
                             top = Dimens.SmallSpacing,
                             bottom = Dimens.FloatingBarContentPadding
@@ -196,7 +196,7 @@ private fun RuleRow(rule: RuleUi) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(Dimens.ItemSpacing)
+            .padding(Dimens.RowSpacing)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(

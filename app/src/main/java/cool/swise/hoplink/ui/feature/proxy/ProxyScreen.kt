@@ -354,7 +354,7 @@ private fun NodeRow(node: ProxyNodeUi, selectable: Boolean, onClick: () -> Unit)
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = selectable, onClick = onClick)
-            .padding(horizontal = Dimens.CardPadding, vertical = 10.dp),
+            .padding(horizontal = Dimens.CardPadding, vertical = Dimens.RowSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RegionLabel(Regions.infer(node.name))

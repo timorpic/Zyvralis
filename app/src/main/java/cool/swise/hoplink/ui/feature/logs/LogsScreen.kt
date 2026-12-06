@@ -315,7 +315,7 @@ fun LogsScreen(
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalArrangement = Arrangement.spacedBy(0.dp),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(
                             top = Dimens.SmallSpacing,
                             bottom = Dimens.FloatingBarContentPadding
@@ -336,7 +336,7 @@ private fun LogRow(entry: LogEntry) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 3.dp),
+            .padding(vertical = Dimens.RowSpacing),
         verticalAlignment = Alignment.Top
     ) {
         Text(

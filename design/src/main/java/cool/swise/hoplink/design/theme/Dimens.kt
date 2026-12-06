@@ -7,10 +7,12 @@ import androidx.compose.ui.unit.dp
 
 object Dimens {
     val ScreenPadding = 16.dp
-    val SectionSpacing = 20.dp
+    val SectionSpacing = 14.dp
     val ItemSpacing = 14.dp
     val SmallSpacing = 8.dp
     val CardPadding = 18.dp
+    /** Vertical padding shared by every list row. */
+    val RowSpacing = 12.dp
     val NavigationIconSize = 24.dp
 
     /** Bottom inset for scroll content under the floating navigation bar. */

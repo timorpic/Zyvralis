@@ -149,7 +149,7 @@ fun SplitTunnelScreen(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalArrangement = Arrangement.spacedBy(0.dp),
                         contentPadding = PaddingValues(
                             top = Dimens.SmallSpacing,
                             bottom = Dimens.FloatingBarContentPadding
@@ -173,7 +173,7 @@ private fun AppRow(app: AppItem, onToggle: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp),
+            .padding(vertical = Dimens.RowSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(

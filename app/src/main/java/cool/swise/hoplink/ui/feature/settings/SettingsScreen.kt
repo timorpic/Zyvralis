@@ -783,7 +783,7 @@ private fun HubRow(title: String, summary: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .fluidClickable(onClick = onClick)
-            .padding(vertical = Dimens.ItemSpacing),
+            .padding(vertical = Dimens.RowSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -841,7 +841,7 @@ private fun SwitchRow(
         modifier = Modifier
             .fillMaxWidth()
             .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
-            .padding(vertical = Dimens.SmallSpacing),
+            .padding(vertical = Dimens.RowSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -871,7 +871,7 @@ private fun StatusRow(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(vertical = Dimens.SmallSpacing),
+            .padding(vertical = Dimens.RowSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -898,7 +898,7 @@ private fun ActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = Dimens.SmallSpacing),
+            .padding(vertical = Dimens.RowSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
