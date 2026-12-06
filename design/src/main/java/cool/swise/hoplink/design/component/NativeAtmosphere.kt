@@ -25,12 +25,17 @@ fun NativeAtmosphere(modifier: Modifier = Modifier) {
 
     Canvas(modifier = modifier.fillMaxSize()) {
         drawRect(color = palette.canvas)
+        val mistHeight = 330.dp.toPx()
         drawRect(
             brush = Brush.verticalGradient(
                 0f to palette.mist.copy(alpha = if (dark) 0.72f else 0.90f),
-                1f to palette.mist.copy(alpha = 0f)
+                1f to palette.mist.copy(alpha = 0f),
+                // Pin the gradient to the drawn strip; otherwise it spans the
+                // whole canvas and ends on a hard edge at the strip's bottom.
+                startY = 0f,
+                endY = mistHeight
             ),
-            size = Size(size.width, 330.dp.toPx())
+            size = Size(size.width, mistHeight)
         )
         drawRect(
             brush = Brush.radialGradient(
