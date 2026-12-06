@@ -65,7 +65,7 @@ Gradle 模块依赖本身就是边界约束：跨模块访问必须显式声明�
 
 ## 安装
 
-构建产物按 ABI 拆分，正式签名的 `hoplink-arm64-v8a.apk`（绝大多数设备）与 `hoplink-armeabi-v7a.apk`（32 位设备），以及调试签名的通用包 `hoplink-debug.apk`，可从 [Releases](https://github.com/timorpic/hopLink/releases) 页面或 Actions 的 `hoplink-apks` artifact 下载。不确定架构时执行 `adb shell getprop ro.product.cpu.abi`，arm64 设备安装 arm64 包：
+构建产物按 ABI 拆分，正式签名的 `hoplink-arm64-v8a.apk`（绝大多数设备）与 `hoplink-armeabi-v7a.apk`（32 位设备），可从 [Releases](https://github.com/timorpic/hopLink/releases) 页面下载。不确定架构时执行 `adb shell getprop ro.product.cpu.abi`，arm64 设备安装 arm64 包：
 
 ```bash
 adb install -r hoplink-arm64-v8a.apk

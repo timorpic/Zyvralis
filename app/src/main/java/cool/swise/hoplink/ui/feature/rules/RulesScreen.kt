@@ -177,7 +177,6 @@ fun RulesScreen(
             }
         }
     }
-    }
 }
 
 @Composable

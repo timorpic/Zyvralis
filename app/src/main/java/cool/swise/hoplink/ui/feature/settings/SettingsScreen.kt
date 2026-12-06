@@ -587,9 +587,7 @@ private fun SubscriptionSection(
                             onUpdateIntervalChange(hours)
                         }
                     },
-                    label = {
-                        Text(if (hours == 0) t("关闭") else t("每 %d 小时", hours))
-                    }
+                    label = if (hours == 0) t("关闭") else t("每 %d 小时", hours)
                 )
             }
         }
