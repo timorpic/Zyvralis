@@ -371,6 +371,7 @@ private val english = mapOf(
     "高级" to "Advanced",
     "规则列表" to "Rules",
     "查看" to "View",
+    "运行日志" to "Runtime logs",
     "更新 GeoIP / GeoSite" to "Update GeoIP / GeoSite",
     "清空 Fake-IP 缓存" to "Flush Fake-IP cache",
     "清空 DNS 缓存" to "Flush DNS cache",

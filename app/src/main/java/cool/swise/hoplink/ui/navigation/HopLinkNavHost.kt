@@ -406,6 +406,7 @@ private fun SettingsDestination(navController: NavHostController, section: Setti
         onExportBackup = viewModel::exportBackup,
         onImportBackup = viewModel::importBackup,
         onNavigateRules = { navController.navigate(RULES_ROUTE) },
+        onNavigateLogs = { navController.navigate(LOG_ROUTE) { launchSingleTop = true } },
         onSaveDns = viewModel::saveDns,
         onSaveOverride = viewModel::saveOverrideSettings,
         onImportGeo = viewModel::importGeo,

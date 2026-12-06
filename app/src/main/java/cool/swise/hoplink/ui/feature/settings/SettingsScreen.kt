@@ -159,6 +159,7 @@ fun SettingsScreen(
     onExportBackup: (Uri) -> Unit,
     onImportBackup: (Uri) -> Unit,
     onNavigateRules: () -> Unit,
+    onNavigateLogs: () -> Unit,
     onSaveDns: (String, List<String>, List<String>, String) -> Unit,
     onSaveOverride: (Boolean, Boolean, String, Boolean, Boolean) -> Unit,
     onImportGeo: (Uri, Boolean) -> Unit,
@@ -229,6 +230,7 @@ fun SettingsScreen(
                 onExportBackup = onExportBackup,
                 onImportBackup = onImportBackup,
                 onNavigateRules = onNavigateRules,
+                onNavigateLogs = onNavigateLogs,
                 onSaveDns = onSaveDns,
                 onSaveOverride = onSaveOverride,
                 onImportGeo = onImportGeo,
@@ -350,6 +352,7 @@ private fun SettingsDetail(
     onExportBackup: (Uri) -> Unit,
     onImportBackup: (Uri) -> Unit,
     onNavigateRules: () -> Unit,
+    onNavigateLogs: () -> Unit,
     onSaveDns: (String, List<String>, List<String>, String) -> Unit,
     onSaveOverride: (Boolean, Boolean, String, Boolean, Boolean) -> Unit,
     onImportGeo: (Uri, Boolean) -> Unit,
@@ -412,6 +415,7 @@ private fun SettingsDetail(
             SettingsSection.Advanced -> AdvancedSection(
                 state = state,
                 onNavigateRules = onNavigateRules,
+                onNavigateLogs = onNavigateLogs,
                 onUpdateGeo = onUpdateGeo,
                 onFlushFakeIp = onFlushFakeIp,
                 onFlushDns = onFlushDns,
@@ -1112,6 +1116,7 @@ private fun KernelSection(
 private fun AdvancedSection(
     state: SettingsUiState,
     onNavigateRules: () -> Unit,
+    onNavigateLogs: () -> Unit,
     onUpdateGeo: () -> Unit,
     onFlushFakeIp: () -> Unit,
     onFlushDns: () -> Unit,
@@ -1137,6 +1142,7 @@ private fun AdvancedSection(
 
     SectionCard(title = t("规则与数据")) {
         StatusRow(title = t("规则列表"), value = t("查看"), onClick = onNavigateRules)
+        StatusRow(title = t("运行日志"), value = t("查看"), onClick = onNavigateLogs)
         StatusRow(
             title = t("导入 GeoIP 数据库"),
             value = t("选择"),

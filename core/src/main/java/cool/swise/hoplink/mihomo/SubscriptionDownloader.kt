@@ -74,7 +74,8 @@ object SubscriptionDownloader {
             val value = part.substring(index + 1).trim().toLongOrNull() ?: return@mapNotNull null
             key to value
         }.toMap()
-        if (values.isEmpty()) return null
+        val keys = setOf("upload", "download", "total", "expire")
+        if (values.keys.none { it in keys }) return null
         return SubscriptionInfo(
             upload = values["upload"] ?: 0,
             download = values["download"] ?: 0,
