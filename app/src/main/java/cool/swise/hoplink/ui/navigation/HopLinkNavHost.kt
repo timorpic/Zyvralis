@@ -44,8 +44,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import cool.swise.hoplink.design.component.NativeAtmosphere
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.ui.feature.connections.ConnectionsScreen
 import cool.swise.hoplink.ui.feature.connections.ConnectionsViewModel
@@ -91,7 +89,6 @@ fun HopLinkNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier
 ) {
-    val hazeState = rememberHazeState()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val inSettingsSection = currentRoute?.startsWith(SETTINGS_SECTION_ROUTE) == true
@@ -139,8 +136,7 @@ fun HopLinkNavHost(
             modifier = Modifier
                 .widthIn(max = 720.dp)
                 .fillMaxWidth()
-                .fillMaxHeight()
-                .hazeSource(hazeState),
+                .fillMaxHeight(),
             // Screens share one transparent atmosphere, so cross-fading them
             // composites both at once. Switch instantly instead of ghosting.
             enterTransition = { EnterTransition.None },
@@ -363,7 +359,6 @@ fun HopLinkNavHost(
                 FloatingNavigationBar(
                     activeDestination = activeDestination,
                     onSelect = onSelectDestination,
-                    hazeState = hazeState
                 )
             }
         }

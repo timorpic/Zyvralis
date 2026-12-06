@@ -44,11 +44,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.design.component.nativeShadow
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazeSourceRetention
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.hazeBlur
 import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.design.theme.NativeTokens
 import cool.swise.hoplink.design.theme.fluidPressable
@@ -66,7 +61,6 @@ private val PillInset = 4.dp
 internal fun FloatingNavigationBar(
     activeDestination: RootDestination?,
     onSelect: (RootDestination) -> Unit,
-    hazeState: HazeState,
     modifier: Modifier = Modifier
 ) {
     var lastActive by rememberSaveable {
@@ -78,7 +72,6 @@ internal fun FloatingNavigationBar(
     val effective = activeDestination ?: lastActive
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val palette = if (dark) NativeTokens.Dark else NativeTokens.Light
-    val blurStyle = remember { HazeBlurStyle { blurRadius(24.dp) } }
     val rimTop = if (dark) palette.rim else Color.White.copy(alpha = 0.95f)
     val rimBottom = if (dark) Color.White.copy(alpha = 0.04f) else Color.White.copy(alpha = 0.25f)
 
@@ -101,10 +94,6 @@ internal fun FloatingNavigationBar(
                     color = palette.shadow
                 )
                 .clip(BarShape)
-                .hazeBlur(input = HazeInput.Sources(
-                    hazeState,
-                    retention = HazeSourceRetention.ClearWhenUnavailable
-                ), style = blurStyle)
                 .background(if (dark) palette.glass else palette.glass.copy(alpha = 0.62f))
                 .border(
                     width = 0.5.dp,
