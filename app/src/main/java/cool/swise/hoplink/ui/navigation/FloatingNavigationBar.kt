@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.design.component.nativeShadow
 import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeSourceRetention
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.hazeBlur
@@ -100,7 +101,10 @@ internal fun FloatingNavigationBar(
                     color = palette.shadow
                 )
                 .clip(BarShape)
-                .hazeBlur(input = HazeInput.Sources(hazeState), style = blurStyle)
+                .hazeBlur(input = HazeInput.Sources(
+                    hazeState,
+                    retention = HazeSourceRetention.ClearWhenUnavailable
+                ), style = blurStyle)
                 .background(if (dark) palette.glass else palette.glass.copy(alpha = 0.62f))
                 .border(
                     width = 0.5.dp,
