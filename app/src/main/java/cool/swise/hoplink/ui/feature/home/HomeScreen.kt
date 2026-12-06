@@ -147,6 +147,8 @@ private fun Toolbar(
     onNavigateRules: () -> Unit,
     onRefresh: () -> Unit
 ) {
+    var tapCount by remember { mutableStateOf(0) }
+    var lastTapAt by remember { mutableStateOf(0L) }
     Box(modifier = Modifier.fillMaxWidth()) {
         GlassSurface(
             modifier = Modifier.pointerInput(Unit) {

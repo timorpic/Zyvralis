@@ -536,6 +536,7 @@ private fun NetworkSection(
                 )
             }
         }
+        Spacer(Modifier.height(Dimens.SmallSpacing))
         Text(
             text = t("旁路私有网络、DNS 劫持、允许绕过 VPN、TUN 栈与 IPv6 在下次连接时生效。"),
             style = MaterialTheme.typography.labelMedium,
@@ -668,12 +669,13 @@ private fun KernelSection(
                 )
             }
         }
+        Spacer(Modifier.height(Dimens.SmallSpacing))
         Text(
             text = t("内核随应用版本发布，更新应用即更新内核。"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(Dimens.ItemSpacing))
         ActionRow(
             title = t("重启内核"),
             enabled = state.kernelState == VpnState.Connected && !state.busy,

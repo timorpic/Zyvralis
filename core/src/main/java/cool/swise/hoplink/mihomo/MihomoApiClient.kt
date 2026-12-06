@@ -59,6 +59,12 @@ class MihomoApiClient(
         .readTimeout(120, TimeUnit.SECONDS)
         .build()
 
+    // A group delay test probes every node in the group; provider-backed
+    // groups easily exceed the 8s API timeout.
+    private val testClient = client.newBuilder()
+        .readTimeout(30, TimeUnit.SECONDS)
+        .build()
+
     suspend fun version(): String = get("/version", VersionResponse.serializer()).version
 
     suspend fun config(): GeneralConfig = get("/configs", GeneralConfig.serializer())
@@ -132,7 +138,8 @@ class MihomoApiClient(
     suspend fun testGroupDelay(group: String, url: String, timeoutMs: Int): Map<String, Long> {
         val response = get(
             "/group/${group.encodePath()}/delay?url=${url.encodeQuery()}&timeout=$timeoutMs",
-            DelayResponse.serializer()
+            DelayResponse.serializer(),
+            testClient
         )
         return response.delays
     }
@@ -140,13 +147,18 @@ class MihomoApiClient(
     suspend fun testNodeDelay(name: String, url: String, timeoutMs: Int): Long {
         val response = get(
             "/proxies/${name.encodePath()}/delay?url=${url.encodeQuery()}&timeout=$timeoutMs",
-            ProxyDelayResponse.serializer()
+            ProxyDelayResponse.serializer(),
+            testClient
         )
         return response.delay
     }
 
-    private suspend fun <T> get(path: String, serializer: DeserializationStrategy<T>): T {
-        val response = request(path, retries = 1) { get() }
+    private suspend fun <T> get(
+        path: String,
+        serializer: DeserializationStrategy<T>,
+        httpClient: OkHttpClient = client
+    ): T {
+        val response = request(path, httpClient, retries = 1) { get() }
         return decode(response, serializer)
     }
 
