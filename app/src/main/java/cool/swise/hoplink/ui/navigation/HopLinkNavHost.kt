@@ -1,6 +1,7 @@
 package cool.swise.hoplink.ui.navigation
 
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -140,22 +141,12 @@ fun HopLinkNavHost(
                 .fillMaxWidth()
                 .fillMaxHeight()
                 .hazeSource(hazeState),
-            // Short, soft transitions: content never jumps into place.
-            enterTransition = {
-                fadeIn(tween(Motion.MediumMs)) +
-                    slideInHorizontally(tween(Motion.MediumMs)) { it / 24 } +
-                    scaleIn(tween(Motion.MediumMs), initialScale = 0.985f)
-            },
-            exitTransition = { fadeOut(tween(Motion.ShortMs)) },
-            popEnterTransition = {
-                fadeIn(tween(Motion.ShortMs)) +
-                    scaleIn(tween(Motion.ShortMs), initialScale = 0.985f)
-            },
-            popExitTransition = {
-                fadeOut(tween(Motion.ShortMs)) +
-                    slideOutHorizontally(tween(Motion.ShortMs)) { it / 24 } +
-                    scaleOut(tween(Motion.ShortMs), targetScale = 0.985f)
-            }
+            // Screens share one transparent atmosphere, so cross-fading them
+            // composites both at once. Switch instantly instead of ghosting.
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { ExitTransition.None }
         ) {
             composable(RootDestination.Home.route) {
                 val viewModel: HomeViewModel = hiltViewModel()
