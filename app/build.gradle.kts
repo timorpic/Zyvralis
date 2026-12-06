@@ -110,6 +110,8 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.haze)
+    implementation(libs.haze.blur)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
