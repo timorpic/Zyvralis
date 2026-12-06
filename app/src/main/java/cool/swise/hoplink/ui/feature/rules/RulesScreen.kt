@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.data.repository.RuleUi
+import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 
@@ -172,6 +173,7 @@ fun RulesScreen(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -187,10 +189,10 @@ private fun CenteredHint(text: String) {
 
 @Composable
 private fun RuleRow(rule: RuleUi) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
             .padding(Dimens.ItemSpacing)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -249,4 +251,5 @@ private fun RuleRow(rule: RuleUi) {
             }
         }
     }
+}
 }

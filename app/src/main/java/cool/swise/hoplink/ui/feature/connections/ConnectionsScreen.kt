@@ -134,7 +134,7 @@ fun ConnectionsScreen(
                         .padding(top = Dimens.SmallSpacing),
                     placeholder = { Text(t("搜索域名、IP、应用或规则")) },
                     singleLine = true,
-                    shape = MaterialTheme.shapes.medium
+                    shape = MaterialTheme.shapes.large
                 )
 
                 Row(
@@ -366,7 +366,7 @@ private fun EmptyCard(text: String) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = Dimens.SectionSpacing),
-        shape = MaterialTheme.shapes.medium
+        shape = MaterialTheme.shapes.large
     ) {
         Text(
             text = text,

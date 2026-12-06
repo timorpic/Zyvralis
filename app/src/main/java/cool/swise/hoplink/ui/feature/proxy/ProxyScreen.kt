@@ -179,7 +179,7 @@ private fun ConnectedContent(
                 Icon(Icons.Filled.Search, contentDescription = null)
             },
             singleLine = true,
-            shape = MaterialTheme.shapes.medium
+            shape = MaterialTheme.shapes.large
         )
 
         Row(
@@ -260,7 +260,7 @@ private fun GroupCard(
 ) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium
+        shape = MaterialTheme.shapes.large
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -437,7 +437,7 @@ private fun EmptyCard(text: String) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = Dimens.SectionSpacing),
-        shape = MaterialTheme.shapes.medium
+        shape = MaterialTheme.shapes.large
     ) {
         Text(
             text = text,

@@ -185,7 +185,7 @@ fun ProfilesScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = Dimens.SectionSpacing),
-                    shape = MaterialTheme.shapes.medium
+                    shape = MaterialTheme.shapes.large
                 ) {
                     Text(
                         text = t("还没有配置，从 URL 或本地文件导入一份 YAML。"),
@@ -369,7 +369,7 @@ private fun ProfileCard(
 
     GlassCard(
         modifier = Modifier.fillMaxWidth().fluidPressable { onSelect() },
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.large,
         tint = if (selected) MaterialTheme.colorScheme.secondaryContainer else null,
         contentColor = contentColor
     ) {

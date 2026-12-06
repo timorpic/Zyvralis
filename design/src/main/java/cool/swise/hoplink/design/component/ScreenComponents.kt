@@ -24,7 +24,7 @@ fun SectionCard(
 ) {
     GlassCard(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium
+        shape = MaterialTheme.shapes.large
     ) {
         Column(modifier = Modifier.padding(Dimens.CardPadding)) {
             Text(
