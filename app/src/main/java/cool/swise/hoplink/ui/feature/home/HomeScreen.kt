@@ -54,7 +54,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -123,17 +122,30 @@ fun HomeScreen(
             )
         }
     ) { padding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
         ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimens.ScreenPadding)
+                    .padding(top = Dimens.SmallSpacing)
+            ) {
+                Toolbar(
+                    onNavigateLogs = onNavigateLogs,
+                    onNavigateRules = onNavigateRules,
+                    onRefresh = onRefresh
+                )
+            }
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .weight(1f)
+                    .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = Dimens.ScreenPadding)
-                    .padding(top = Dimens.HeaderContentPadding)
+                    .padding(top = Dimens.SmallSpacing)
                     .padding(bottom = Dimens.FloatingBarContentPadding)
             ) {
                 AdaptiveTwoColumn(
@@ -145,33 +157,6 @@ fun HomeScreen(
                         NetworkPanel(snapshot = state.snapshot)
                         KernelPanel(snapshot = state.snapshot)
                     }
-                )
-            }
-
-            // Content fades under the pinned header instead of colliding with it.
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(Dimens.HeaderContentPadding)
-                    .background(
-                        Brush.verticalGradient(
-                            0f to Color.Transparent,
-                            0.35f to MaterialTheme.colorScheme.background.copy(alpha = 0.55f),
-                            0.75f to MaterialTheme.colorScheme.background.copy(alpha = 0.94f),
-                            1f to MaterialTheme.colorScheme.background
-                        )
-                    )
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Dimens.ScreenPadding)
-                    .padding(top = Dimens.SmallSpacing)
-            ) {
-                Toolbar(
-                    onNavigateLogs = onNavigateLogs,
-                    onNavigateRules = onNavigateRules,
-                    onRefresh = onRefresh
                 )
             }
         }
