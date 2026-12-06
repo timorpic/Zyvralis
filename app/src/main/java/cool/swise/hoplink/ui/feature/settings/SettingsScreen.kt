@@ -5,6 +5,8 @@ package cool.swise.hoplink.ui.feature.settings
 import cool.swise.hoplink.BuildConfig
 import cool.swise.hoplink.i18n.t
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -12,11 +14,8 @@ import android.net.Uri as AndroidUri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,14 +24,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,16 +55,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import cool.swise.hoplink.data.repository.DnsSummary
 import cool.swise.hoplink.common.SplitTunnelMode
 import cool.swise.hoplink.common.TunStack
 import cool.swise.hoplink.i18n.AppLanguage
 import cool.swise.hoplink.data.settings.ThemeMode
+import cool.swise.hoplink.design.component.AdaptiveTwoColumn
 import cool.swise.hoplink.design.component.ScreenScaffold
 import cool.swise.hoplink.design.component.SectionCard
-import cool.swise.hoplink.design.component.TwoColumnBreakpoint
 import cool.swise.hoplink.design.component.NativeFilterChip
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
@@ -75,7 +78,6 @@ enum class SettingsSection(val key: String, val title: String) {
     Appearance("appearance", "外观与语言"),
     Network("network", "启动与网络"),
     Subscriptions("subscriptions", "订阅"),
-    Dns("dns", "DNS"),
     Kernel("kernel", "内核"),
     Advanced("advanced", "高级"),
     Override("override", "覆写");
@@ -94,6 +96,7 @@ private val ThemeOptions = listOf(
 private val LanguageOptions = listOf(
     AppLanguage.System.tag to "跟随系统",
     AppLanguage.Chinese.tag to "简体中文",
+    AppLanguage.ChineseTraditional.tag to "繁體中文",
     AppLanguage.English.tag to "English"
 )
 
@@ -102,6 +105,9 @@ private val TunStackOptions = listOf(
     TunStack.Gvisor to "gVisor",
     TunStack.Mixed to "混合"
 )
+
+private val MtuOptions = listOf(1280, 1500, 9000)
+private val UdpTimeoutOptions = listOf(0, 60, 120, 300)
 
 private val UpdateIntervalOptions = listOf(0, 3, 6, 12, 24)
 
@@ -133,7 +139,14 @@ fun SettingsScreen(
     onDnsHijackChange: (Boolean) -> Unit,
     onAllowBypassChange: (Boolean) -> Unit,
     onTunStackChange: (String) -> Unit,
+    onTunMtuChange: (Int) -> Unit,
+    onTunUdpTimeoutChange: (Int) -> Unit,
+    onControllerPortChange: (Int) -> Unit,
+    onMixedPortChange: (Int) -> Unit,
+    onControllerLanAccessChange: (Boolean) -> Unit,
+    onRegenerateControllerSecret: () -> Unit,
     onUpdateIntervalChange: (Int) -> Unit,
+    onSubscriptionUserAgentChange: (String) -> Unit,
     onSystemProxyChange: (Boolean) -> Unit,
     onDynamicNotificationChange: (Boolean) -> Unit,
     onLogLevelChange: (String) -> Unit,
@@ -146,7 +159,6 @@ fun SettingsScreen(
     onExportBackup: (Uri) -> Unit,
     onImportBackup: (Uri) -> Unit,
     onNavigateRules: () -> Unit,
-    onOpenEditor: (String) -> Unit,
     onSaveDns: (String, List<String>, List<String>, String) -> Unit,
     onSaveOverride: (Boolean, Boolean, String, Boolean, Boolean) -> Unit,
     onImportGeo: (Uri, Boolean) -> Unit,
@@ -197,7 +209,14 @@ fun SettingsScreen(
                 onDnsHijackChange = onDnsHijackChange,
                 onAllowBypassChange = onAllowBypassChange,
                 onTunStackChange = onTunStackChange,
+                onTunMtuChange = onTunMtuChange,
+                onTunUdpTimeoutChange = onTunUdpTimeoutChange,
+                onControllerPortChange = onControllerPortChange,
+                onMixedPortChange = onMixedPortChange,
+                onControllerLanAccessChange = onControllerLanAccessChange,
+                onRegenerateControllerSecret = onRegenerateControllerSecret,
                 onUpdateIntervalChange = onUpdateIntervalChange,
+                onSubscriptionUserAgentChange = onSubscriptionUserAgentChange,
                 onSystemProxyChange = onSystemProxyChange,
                 onDynamicNotificationChange = onDynamicNotificationChange,
                 onLogLevelChange = onLogLevelChange,
@@ -210,7 +229,6 @@ fun SettingsScreen(
                 onExportBackup = onExportBackup,
                 onImportBackup = onImportBackup,
                 onNavigateRules = onNavigateRules,
-                onOpenEditor = onOpenEditor,
                 onSaveDns = onSaveDns,
                 onSaveOverride = onSaveOverride,
                 onImportGeo = onImportGeo,
@@ -258,21 +276,24 @@ private fun SettingsHub(
     )
 
     ScreenScaffold(title = t("设置"), modifier = modifier) {
-        SectionCard(title = t("外观")) {
-            HubEntries(listOf(entries[0]), onOpenSection)
-        }
-        Spacer(Modifier.height(Dimens.ItemSpacing))
-        SectionCard(title = t("连接")) {
-            HubEntries(listOf(entries[1]), onOpenSection)
-        }
-        Spacer(Modifier.height(Dimens.ItemSpacing))
-        SectionCard(title = t("订阅")) {
-            HubEntries(listOf(entries[2]), onOpenSection)
-        }
-        Spacer(Modifier.height(Dimens.ItemSpacing))
-        SectionCard(title = t("内核与工具")) {
-            HubEntries(entries.subList(3, 6), onOpenSection)
-        }
+        AdaptiveTwoColumn(
+            left = {
+                SectionCard(title = t("外观")) {
+                    HubEntries(listOf(entries[0]), onOpenSection)
+                }
+                SectionCard(title = t("连接")) {
+                    HubEntries(listOf(entries[1]), onOpenSection)
+                }
+            },
+            right = {
+                SectionCard(title = t("订阅")) {
+                    HubEntries(listOf(entries[2]), onOpenSection)
+                }
+                SectionCard(title = t("内核与工具")) {
+                    HubEntries(entries.subList(3, 6), onOpenSection)
+                }
+            }
+        )
         Spacer(Modifier.height(Dimens.SectionSpacing))
     }
 }
@@ -309,7 +330,14 @@ private fun SettingsDetail(
     onDnsHijackChange: (Boolean) -> Unit,
     onAllowBypassChange: (Boolean) -> Unit,
     onTunStackChange: (String) -> Unit,
+    onTunMtuChange: (Int) -> Unit,
+    onTunUdpTimeoutChange: (Int) -> Unit,
+    onControllerPortChange: (Int) -> Unit,
+    onMixedPortChange: (Int) -> Unit,
+    onControllerLanAccessChange: (Boolean) -> Unit,
+    onRegenerateControllerSecret: () -> Unit,
     onUpdateIntervalChange: (Int) -> Unit,
+    onSubscriptionUserAgentChange: (String) -> Unit,
     onSystemProxyChange: (Boolean) -> Unit,
     onDynamicNotificationChange: (Boolean) -> Unit,
     onLogLevelChange: (String) -> Unit,
@@ -322,7 +350,6 @@ private fun SettingsDetail(
     onExportBackup: (Uri) -> Unit,
     onImportBackup: (Uri) -> Unit,
     onNavigateRules: () -> Unit,
-    onOpenEditor: (String) -> Unit,
     onSaveDns: (String, List<String>, List<String>, String) -> Unit,
     onSaveOverride: (Boolean, Boolean, String, Boolean, Boolean) -> Unit,
     onImportGeo: (Uri, Boolean) -> Unit,
@@ -357,17 +384,19 @@ private fun SettingsDetail(
                 onDnsHijackChange = onDnsHijackChange,
                 onAllowBypassChange = onAllowBypassChange,
                 onTunStackChange = onTunStackChange,
+                onTunMtuChange = onTunMtuChange,
+                onTunUdpTimeoutChange = onTunUdpTimeoutChange,
+                onControllerPortChange = onControllerPortChange,
+                onMixedPortChange = onMixedPortChange,
+                onControllerLanAccessChange = onControllerLanAccessChange,
+                onRegenerateControllerSecret = onRegenerateControllerSecret,
                 onSystemProxyChange = onSystemProxyChange,
                 onSplitTunnelClick = onSplitTunnelClick
             )
             SettingsSection.Subscriptions -> SubscriptionSection(
                 state = state,
-                onUpdateIntervalChange = onUpdateIntervalChange
-            )
-            SettingsSection.Dns -> DnsSection(
-                state = state,
-                onOpenEditor = onOpenEditor,
-                onSaveDns = onSaveDns
+                onUpdateIntervalChange = onUpdateIntervalChange,
+                onUserAgentChange = onSubscriptionUserAgentChange,
             )
             SettingsSection.Override -> OverrideSection(
                 state = state,
@@ -475,9 +504,18 @@ private fun NetworkSection(
     onDnsHijackChange: (Boolean) -> Unit,
     onAllowBypassChange: (Boolean) -> Unit,
     onTunStackChange: (String) -> Unit,
+    onTunMtuChange: (Int) -> Unit,
+    onTunUdpTimeoutChange: (Int) -> Unit,
+    onControllerPortChange: (Int) -> Unit,
+    onMixedPortChange: (Int) -> Unit,
+    onControllerLanAccessChange: (Boolean) -> Unit,
+    onRegenerateControllerSecret: () -> Unit,
     onSystemProxyChange: (Boolean) -> Unit,
     onSplitTunnelClick: () -> Unit
 ) {
+    val context = LocalContext.current
+    var confirmControllerLan by remember { mutableStateOf(false) }
+
     SectionCard(title = t("启动")) {
         SwitchRow(
             title = t("开机自动连接"),
@@ -495,20 +533,12 @@ private fun NetworkSection(
             checked = state.allowLan,
             onChange = onAllowLanChange
         )
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-            SwitchRow(
-                title = t("系统代理"),
-                subtitle = t("把核心的 HTTP 代理写入 VPN 的系统代理设置；下次连接生效"),
-                checked = state.systemProxy,
-                onChange = onSystemProxyChange
-            )
-        } else {
-            Text(
-                text = t("系统代理需要 Android 10 及以上"),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        SwitchRow(
+            title = t("系统代理"),
+            subtitle = t("把核心的 HTTP 代理写入 VPN 的系统代理设置；下次连接生效"),
+            checked = state.systemProxy,
+            onChange = onSystemProxyChange
+        )
     }
 
     Spacer(Modifier.height(Dimens.ItemSpacing))
@@ -560,7 +590,161 @@ private fun NetworkSection(
         }
         Spacer(Modifier.height(Dimens.SmallSpacing))
         Text(
-            text = t("旁路私有网络、DNS 劫持、允许绕过 VPN、TUN 栈与 IPv6 在下次连接时生效。"),
+            text = t("MTU"),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            MtuOptions.forEach { mtu ->
+                NativeFilterChip(
+                    selected = state.tunMtu == mtu,
+                    onClick = { onTunMtuChange(mtu) },
+                    label = mtu.toString()
+                )
+            }
+        }
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Text(
+            text = t("UDP 超时"),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            UdpTimeoutOptions.forEach { seconds ->
+                NativeFilterChip(
+                    selected = state.tunUdpTimeout == seconds,
+                    onClick = { onTunUdpTimeoutChange(seconds) },
+                    label = if (seconds == 0) t("默认") else t("%d 秒", seconds)
+                )
+            }
+        }
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Text(
+            text = t("旁路私有网络、DNS 劫持、允许绕过 VPN、TUN 栈、MTU、UDP 超时与 IPv6 在下次连接时生效。"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    var controllerPortText by remember(state.controllerPort) {
+        mutableStateOf(state.controllerPort.toString())
+    }
+    var mixedPortText by remember(state.mixedPort) {
+        mutableStateOf(if (state.mixedPort == 0) "" else state.mixedPort.toString())
+    }
+    val clipboard = context.getSystemService(ClipboardManager::class.java)
+
+    SectionCard(title = t("控制器与端口")) {
+        Text(
+            text = t("控制器地址"),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "127.0.0.1:${state.controllerPort}",
+                style = MaterialTheme.typography.labelMedium,
+                fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(
+                onClick = {
+                    clipboard?.setPrimaryClip(
+                        ClipData.newPlainText(t("控制器密钥"), state.controllerSecret)
+                    )
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.ContentCopy,
+                    contentDescription = t("复制控制器密钥"),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+        Text(
+            text = "${t("控制器密钥")} ${state.controllerSecret.ifEmpty { "—" }}",
+            style = MaterialTheme.typography.labelMedium,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        OutlinedTextField(
+            value = controllerPortText,
+            onValueChange = { value -> controllerPortText = value.filter { it.isDigit() }.take(5) },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(t("控制器端口")) },
+            singleLine = true,
+            shape = MaterialTheme.shapes.medium,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+        )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Button(
+            onClick = { controllerPortText.toIntOrNull()?.let(onControllerPortChange) },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = controllerPortText.toIntOrNull()?.let { it in 1024..65535 } == true &&
+                controllerPortText.toIntOrNull() != state.controllerPort
+        ) { Text(t("保存控制器端口")) }
+
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        OutlinedTextField(
+            value = mixedPortText,
+            onValueChange = { value -> mixedPortText = value.filter { it.isDigit() }.take(5) },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(t("混合端口（留空使用配置）")) },
+            singleLine = true,
+            shape = MaterialTheme.shapes.medium,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+        )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Button(
+            onClick = { onMixedPortChange(mixedPortText.toIntOrNull() ?: 0) },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = (mixedPortText.toIntOrNull()?.let { it in 1024..65535 } ?: true) &&
+                (mixedPortText.toIntOrNull() ?: 0) != state.mixedPort
+        ) { Text(t("保存混合端口")) }
+
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        SwitchRow(
+            title = t("允许局域网访问控制器"),
+            subtitle = t("控制器将绑定 0.0.0.0，请依赖密钥限制访问；下次连接生效"),
+            checked = state.controllerLanAccess,
+            onChange = { enabled ->
+                if (enabled && !state.controllerLanAccess) {
+                    confirmControllerLan = true
+                } else {
+                    onControllerLanAccessChange(false)
+                }
+            }
+        )
+        if (state.controllerLanAccess) {
+            Text(
+                text = t("局域网设备使用本机的局域网 IP 与该端口访问。"),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        TextButton(onClick = onRegenerateControllerSecret) {
+            Text(t("重置控制器密钥"))
+        }
+        Text(
+            text = t("端口、密钥与绑定地址的修改在下次连接时生效。"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -591,13 +775,41 @@ private fun NetworkSection(
     }
 
     Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    if (confirmControllerLan) {
+        AlertDialog(
+            onDismissRequest = { confirmControllerLan = false },
+            title = { Text(t("允许局域网访问控制器？")) },
+            text = {
+                Text(
+                    t("控制器使用明文 HTTP，密钥可被读取。请仅在可信网络开启，并在用完后关闭。")
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onControllerLanAccessChange(true)
+                        confirmControllerLan = false
+                    }
+                ) { Text(t("开启")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmControllerLan = false }) { Text(t("取消")) }
+            }
+        )
+    }
 }
 
 @Composable
 private fun SubscriptionSection(
     state: SettingsUiState,
-    onUpdateIntervalChange: (Int) -> Unit
+    onUpdateIntervalChange: (Int) -> Unit,
+    onUserAgentChange: (String) -> Unit
 ) {
+    var userAgent by remember(state.subscriptionUserAgent) {
+        mutableStateOf(state.subscriptionUserAgent)
+    }
+
     SectionCard(title = t("自动更新")) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -618,116 +830,34 @@ private fun SubscriptionSection(
         }
         Spacer(Modifier.height(Dimens.SmallSpacing))
         Text(
-            text = t("定时刷新所有远程订阅；失败时保留原配置。"),
+            text = t("作为未单独设置的订阅的默认周期；失败时保留原配置。"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-    }
-}
-
-@Composable
-private fun DnsSection(
-    state: SettingsUiState,
-    onOpenEditor: (String) -> Unit,
-    onSaveDns: (String, List<String>, List<String>, String) -> Unit
-) {
-    var mode by remember(state.dns) { mutableStateOf(state.dns?.enhancedMode ?: "fake-ip") }
-    var nameservers by remember(state.dns) {
-        mutableStateOf(state.dns?.nameservers?.joinToString("\n").orEmpty())
-    }
-    var fallback by remember(state.dns) {
-        mutableStateOf(state.dns?.fallback?.joinToString("\n").orEmpty())
-    }
-    var fakeIpRange by remember(state.dns) {
-        mutableStateOf(state.dns?.fakeIpRange ?: "198.18.0.1/16")
-    }
-
-    SectionCard(title = t("解析")) {
-        Text(
-            text = t("解析模式"),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            listOf("fake-ip", "redir-host").forEach { value ->
-                NativeFilterChip(
-                    selected = mode == value,
-                    onClick = { mode = value },
-                    label = value
-                )
-            }
-        }
         Spacer(Modifier.height(Dimens.ItemSpacing))
         OutlinedTextField(
-            value = nameservers,
-            onValueChange = { nameservers = it },
+            value = userAgent,
+            onValueChange = { userAgent = it },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(t("主 DNS（每行一个）")) },
-            minLines = 2,
+            label = { Text(t("订阅 User-Agent")) },
+            singleLine = true,
             shape = MaterialTheme.shapes.medium
         )
         Spacer(Modifier.height(Dimens.SmallSpacing))
-        OutlinedTextField(
-            value = fallback,
-            onValueChange = { fallback = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(t("备用 DNS（每行一个）")) },
-            minLines = 2,
-            shape = MaterialTheme.shapes.medium
-        )
-        if (mode == "fake-ip") {
-            Spacer(Modifier.height(Dimens.SmallSpacing))
-            OutlinedTextField(
-                value = fakeIpRange,
-                onValueChange = { fakeIpRange = it },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(t("fake-ip 网段")) },
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium
-            )
-        }
-    }
-
-    Spacer(Modifier.height(Dimens.ItemSpacing))
-
-    SectionCard(title = t("保存")) {
         Button(
-            onClick = {
-                val servers = nameservers.lines()
-                    .flatMap { it.split(',') }
-                    .map { it.trim() }
-                    .filter { it.isNotEmpty() }
-                val fallbacks = fallback.lines()
-                    .flatMap { it.split(',') }
-                    .map { it.trim() }
-                    .filter { it.isNotEmpty() }
-                onSaveDns(mode, servers, fallbacks, fakeIpRange.trim())
-            },
+            onClick = { onUserAgentChange(userAgent.trim()) },
             modifier = Modifier.fillMaxWidth(),
-            enabled = state.profileId != null && !state.busy
+            enabled = userAgent.trim() != state.subscriptionUserAgent && !state.busy
         ) {
-            Text(t("保存 DNS"))
+            Text(t("保存 User-Agent"))
         }
         Spacer(Modifier.height(Dimens.SmallSpacing))
         Text(
-            text = t("保存到当前配置的覆写文件，订阅更新不会覆盖。"),
+            text = t("下载订阅时随请求发送；留空使用 hopLink 内置标识。"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        TextButton(
-            onClick = { state.profileId?.let(onOpenEditor) },
-            enabled = state.profileId != null
-        ) {
-            Text(t("在 YAML 编辑器中修改 DNS"))
-        }
     }
-
-    Spacer(Modifier.height(Dimens.ItemSpacing))
 }
 
 @Composable
@@ -890,6 +1020,14 @@ private fun OverrideSection(
         Spacer(Modifier.height(Dimens.SmallSpacing))
         Text(
             text = t("保存到当前配置的覆写文件，订阅更新不会覆盖。"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Text(
+            text = t(
+                "在配置页的 YAML 覆写中，可用 prepend-rules、append-rules、prepend-proxies、append-proxies、prepend-proxy-groups、append-proxy-groups 增补列表。"
+            ),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -1106,19 +1244,6 @@ private fun themeLabel(mode: String): String =
 
 private fun languageLabel(tag: String): String =
     LanguageOptions.firstOrNull { it.first == tag }?.second ?: "跟随系统"
-
-@Composable
-private fun DnsRows(dns: DnsSummary) {
-    dns.enhancedMode?.let { mode ->
-        StatusRow(title = t("解析模式"), value = mode)
-    }
-    if (dns.nameservers.isNotEmpty()) {
-        StatusRow(title = t("主 DNS"), value = dns.nameservers.joinToString(", "))
-    }
-    if (dns.fallback.isNotEmpty()) {
-        StatusRow(title = t("备用 DNS"), value = dns.fallback.joinToString(", "))
-    }
-}
 
 @Composable
 private fun SwitchRow(

@@ -1,6 +1,6 @@
 package cool.swise.hoplink.design.component
 
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -36,7 +36,7 @@ fun NativeFilterChip(
     FilterChip(
         selected = selected,
         onClick = onClick,
-        modifier = modifier.height(28.dp),
+        modifier = modifier.heightIn(min = 28.dp),
         shape = RoundedCornerShape(percent = 50),
         colors = colors,
         label = {

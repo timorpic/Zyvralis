@@ -2,6 +2,7 @@ package cool.swise.hoplink.data.repository
 
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.mihomo.MihomoLogClient
+import cool.swise.hoplink.service.ProxyVpnService
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -63,8 +64,9 @@ class LogRepository @Inject constructor(
 
         job = scope.launch {
             while (active) {
-                val port = settings.ensureControllerPort()
-                val secret = settings.ensureControllerSecret()
+                val live = ProxyVpnService.controllerEndpoint.value
+                val port = live?.port ?: settings.ensureControllerPort()
+                val secret = live?.secret ?: settings.ensureControllerSecret()
                 // Any stream failure reconnects; it must never reach the scope.
                 runCatching { streamOnce(port, secret, level) }
                 if (active) delay(RECONNECT_DELAY_MS)

@@ -19,7 +19,11 @@ data class Profile(
     val source: ProfileSource,
     val updatedAt: Long,
     val filePath: String,
-    val lastError: String? = null
+    val lastError: String? = null,
+    /** Last `subscription-userinfo` reported by the server. */
+    val subscription: SubscriptionInfo? = null,
+    /** Per-profile refresh period; null follows the global setting, 0 disables it. */
+    val autoUpdateHours: Int? = null
 )
 
 @Serializable
@@ -113,7 +117,8 @@ class MihomoConfigManager(private val context: Context) {
         name: String,
         source: ProfileSource,
         content: String,
-        existing: List<Profile>
+        existing: List<Profile>,
+        subscription: SubscriptionInfo? = null
     ): Result<Profile> {
         synchronized(LOCK) {
             val error = validateYaml(content)
@@ -128,15 +133,23 @@ class MihomoConfigManager(private val context: Context) {
                 name = name.ifBlank { source.location.substringAfterLast('/').ifBlank { t("配置项") } },
                 source = source,
                 updatedAt = System.currentTimeMillis(),
-                filePath = file.absolutePath
+                filePath = file.absolutePath,
+                subscription = subscription
             )
             saveProfiles(existing + profile)
             return Result.success(profile)
         }
     }
 
-    /** Replaces a profile's content only when the new content parses. */
-    fun updateProfile(profile: Profile, content: String): Result<Profile> {
+    /**
+     * Replaces a profile's content only when the new content parses.
+     * [subscription] defaults to the stored counters, so editor saves keep them.
+     */
+    fun updateProfile(
+        profile: Profile,
+        content: String,
+        subscription: SubscriptionInfo? = profile.subscription
+    ): Result<Profile> {
         synchronized(LOCK) {
             val error = validateYaml(content)
             if (error != null) {
@@ -155,7 +168,11 @@ class MihomoConfigManager(private val context: Context) {
                 temp.delete()
             }
 
-            val updated = profile.copy(updatedAt = System.currentTimeMillis(), lastError = null)
+            val updated = profile.copy(
+                updatedAt = System.currentTimeMillis(),
+                lastError = null,
+                subscription = subscription
+            )
             saveProfiles(listProfiles().map { if (it.id == profile.id) updated else it })
             return Result.success(updated)
         }
@@ -256,6 +273,15 @@ class MihomoConfigManager(private val context: Context) {
 
     private fun overrideFile(id: String): File = profilesDir.resolve("$id.override.yaml")
 
+    /** Stores a per-profile refresh period; null follows the global setting. */
+    fun setAutoUpdate(profile: Profile, hours: Int?): Result<Profile> {
+        synchronized(LOCK) {
+            val updated = profile.copy(autoUpdateHours = hours)
+            saveProfiles(listProfiles().map { if (it.id == profile.id) updated else it })
+            return Result.success(updated)
+        }
+    }
+
     fun renameProfile(profile: Profile, newName: String): Profile {
         synchronized(LOCK) {
             val renamed = profile.copy(name = newName, builtin = false)
@@ -280,6 +306,7 @@ class MihomoConfigManager(private val context: Context) {
         ipv6: Boolean,
         logLevel: String,
         httpProxyPort: Int? = null,
+        controllerHost: String = "127.0.0.1",
         runtimeFile: File = runtimeDir.resolve("runtime.yaml")
     ): Result<File> {
         val source = File(profile.filePath)
@@ -295,6 +322,7 @@ class MihomoConfigManager(private val context: Context) {
             logLevel = logLevel,
             runtimeFile = runtimeFile,
             httpProxyPort = httpProxyPort,
+            controllerHost = controllerHost,
             override = overrideMap(profile)
         )
     }
@@ -309,6 +337,7 @@ class MihomoConfigManager(private val context: Context) {
         logLevel: String,
         runtimeFile: File,
         httpProxyPort: Int? = null,
+        controllerHost: String = "127.0.0.1",
         override: Map<*, *>? = null
     ): Result<File> {
         val parsed = try {
@@ -330,7 +359,7 @@ class MihomoConfigManager(private val context: Context) {
         } else {
             ConfigMerge.merge(parsed, override)
         }
-        runtimeConfig["external-controller"] = "127.0.0.1:$controllerPort"
+        runtimeConfig["external-controller"] = "$controllerHost:$controllerPort"
         runtimeConfig["secret"] = controllerSecret
         runtimeConfig["allow-lan"] = allowLan
         runtimeConfig["ipv6"] = ipv6
@@ -373,6 +402,67 @@ class MihomoConfigManager(private val context: Context) {
         }
         return Result.success(runtimeFile)
     }
+
+    /**
+     * Group name to icon URL declared in the profile, used by the strategy list.
+     * Returns null when the file cannot be read or parsed, so callers can retry
+     * instead of caching a failure.
+     */
+    fun proxyGroupIcons(profile: Profile): Map<String, String>? =
+        iconMap(profile, "proxy-groups", byName = true)
+
+    /** Provider name to icon URL declared under `proxy-providers`. */
+    fun proxyProviderIcons(profile: Profile): Map<String, String>? =
+        iconMap(profile, "proxy-providers", byName = false)
+
+    private fun iconMap(profile: Profile, key: String, byName: Boolean): Map<String, String>? {
+        val content = readProfileContent(profile) ?: return null
+        return runCatching {
+            val root = Yaml().load<Any?>(content) as? Map<*, *> ?: return@runCatching null
+            val icons = linkedMapOf<String, String>()
+            if (byName) {
+                addGroupIcons(icons, root[key])
+            } else {
+                addProviderIcons(icons, root[key])
+            }
+            overrideMap(profile)?.let { override ->
+                val replacement = override[key]
+                when {
+                    byName && replacement is List<*> -> {
+                        icons.clear()
+                        addGroupIcons(icons, replacement)
+                    }
+                    !byName && replacement is Map<*, *> -> addProviderIcons(icons, replacement)
+                }
+                if (byName) {
+                    addGroupIcons(icons, override["prepend-$key"])
+                    addGroupIcons(icons, override["append-$key"])
+                }
+            }
+            icons
+        }.getOrNull()
+    }
+
+    private fun addGroupIcons(target: MutableMap<String, String>, section: Any?) {
+        (section as? List<*>).orEmpty().forEach { item ->
+            val group = item as? Map<*, *> ?: return@forEach
+            val name = group["name"]?.toString().orEmpty()
+            val icon = group["icon"]?.toString().orEmpty()
+            if (name.isNotBlank() && icon.isNotBlank()) target[name] = icon
+        }
+    }
+
+    private fun addProviderIcons(target: MutableMap<String, String>, section: Any?) {
+        (section as? Map<*, *>).orEmpty().forEach { (name, value) ->
+            val provider = value as? Map<*, *> ?: return@forEach
+            val icon = provider["icon"]?.toString().orEmpty()
+            val providerName = name?.toString().orEmpty()
+            if (providerName.isNotBlank() && icon.isNotBlank()) target[providerName] = icon
+        }
+    }
+
+    /** Hash of the override file, so icon caches react to override-only edits. */
+    fun overrideRevision(profile: Profile): Int = readOverride(profile)?.hashCode() ?: 0
 
     /** Parses override text that already passed [validateOverride]. */
     fun parseOverride(content: String): Map<*, *>? {

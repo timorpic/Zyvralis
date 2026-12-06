@@ -4,11 +4,9 @@ import cool.swise.hoplink.i18n.t
 
 import android.Manifest
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.net.VpnService
-import android.os.Build
 import android.provider.OpenableColumns
 import androidx.core.content.ContextCompat
 import cool.swise.hoplink.data.settings.SettingsStore
@@ -23,13 +21,14 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.yaml.snakeyaml.Yaml
 
 /** A launcher app offered in the split-tunnel picker. */
-data class AppEntry(val packageName: String, val label: String)
+data class AppEntry(val packageName: String, val label: String, val system: Boolean = false)
 
 /** Structured override values exposed by the settings form. */
 data class OverrideSettings(
@@ -119,10 +118,54 @@ class SettingsRepository @Inject constructor(
         return ""
     }
 
-    /** Reschedules the periodic subscription refresh; 0 disables it. */
+    /** Changes the default refresh period; per-profile overrides stay in place. */
     suspend fun setUpdateInterval(hours: Int) {
         settings.setUpdateInterval(hours)
-        SubscriptionScheduler.apply(context, hours, reset = true)
+        val userAgent = settings.subscriptionUserAgent.first()
+        val profiles = withContext(Dispatchers.IO) { configManager.listProfiles() }
+        SubscriptionScheduler.sync(context, profiles, hours, userAgent, reset = true)
+    }
+
+    /** Stores the User-Agent used for subscription downloads and refreshes the schedule. */
+    suspend fun setSubscriptionUserAgent(value: String) {
+        val userAgent = value.trim()
+        if (userAgent.length > 256) error(t("User-Agent 不能超过 256 个字符"))
+        if (userAgent.any { it.code !in 0x20..0x7e }) {
+            error(t("User-Agent 只能包含 ASCII 可见字符"))
+        }
+        settings.setSubscriptionUserAgent(userAgent)
+        val profiles = withContext(Dispatchers.IO) { configManager.listProfiles() }
+        SubscriptionScheduler.sync(
+            context,
+            profiles,
+            settings.updateIntervalHours.first(),
+            userAgent
+        )
+    }
+
+    /** Exposes the controller secret currently in use. */
+    suspend fun controllerSecret(): String = settings.ensureControllerSecret()
+
+    suspend fun setControllerLanAccess(enabled: Boolean) {
+        settings.setControllerLanAccess(enabled)
+    }
+
+    suspend fun setControllerPort(port: Int): Result<Unit> = runCatching {
+        if (port !in 1024..65535) error(t("端口需在 1024–65535 之间"))
+        val mixed = settings.mixedPort.first()
+        if (mixed == port) error(t("控制器端口不能与混合端口相同"))
+        settings.setControllerPort(port)
+    }
+
+    suspend fun regenerateControllerSecret(): String = settings.regenerateControllerSecret()
+
+    /** 0 restores the port supplied by the profile. */
+    suspend fun setMixedPort(port: Int): Result<Unit> = runCatching {
+        if (port != 0 && port !in 1024..65535) error(t("端口需在 1024–65535 之间"))
+        if (port != 0 && port == settings.ensureControllerPort()) {
+            error(t("混合端口不能与控制器端口相同"))
+        }
+        settings.setMixedPort(port)
     }
 
     suspend fun setLogLevel(level: String): Result<Unit> = runCatching {
@@ -139,18 +182,21 @@ class SettingsRepository @Inject constructor(
         settings.setSplitTunnel(mode, packages)
     }
 
-    /** Apps with a launcher entry; the app itself is never routed through the tunnel. */
-    fun launchableApps(): List<AppEntry> {
+    /** Every installed app; the app itself is never routed through the tunnel. */
+    fun installedApps(): List<AppEntry> {
         val pm = context.packageManager
-        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        return pm.queryIntentActivities(intent, 0)
-            .mapNotNull { info ->
-                val pkg = info.activityInfo?.packageName ?: return@mapNotNull null
-                if (pkg == context.packageName) return@mapNotNull null
-                AppEntry(pkg, info.loadLabel(pm).toString())
+        return pm.getInstalledApplications(0)
+            .asSequence()
+            .filter { it.packageName != context.packageName }
+            .map { info ->
+                val system = info.flags and (
+                    android.content.pm.ApplicationInfo.FLAG_SYSTEM or
+                        android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
+                    ) != 0
+                AppEntry(info.packageName, pm.getApplicationLabel(info).toString(), system)
             }
-            .distinctBy { it.packageName }
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
+            .toList()
     }
 
     suspend fun dnsSummary(): DnsSummary? {
@@ -262,7 +308,6 @@ class SettingsRepository @Inject constructor(
     fun vpnPermissionPending(): Boolean = VpnService.prepare(context) != null
 
     fun notificationsGranted(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
         return ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.POST_NOTIFICATIONS

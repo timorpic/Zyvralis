@@ -19,6 +19,7 @@ import cool.swise.hoplink.service.VpnState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,7 +42,14 @@ data class SettingsUiState(
     val dnsHijacking: Boolean = true,
     val allowBypass: Boolean = true,
     val tunStack: String = TunStack.Gvisor,
+    val tunMtu: Int = 9000,
+    val tunUdpTimeout: Int = 0,
+    val controllerPort: Int = 0,
+    val controllerSecret: String = "",
+    val controllerLanAccess: Boolean = false,
+    val mixedPort: Int = 0,
     val updateIntervalHours: Int = 6,
+    val subscriptionUserAgent: String = "",
     val systemProxy: Boolean = true,
     val dynamicNotification: Boolean = true,
     val vpnPermissionPending: Boolean = true,
@@ -83,12 +91,27 @@ class SettingsViewModel @Inject constructor(
                         dnsHijacking = values.dnsHijacking,
                         allowBypass = values.allowBypass,
                         tunStack = values.tunStack,
+                        tunMtu = values.tunMtu,
+                        tunUdpTimeout = values.tunUdpTimeout,
+                        controllerLanAccess = values.controllerLanAccess,
+                        mixedPort = values.mixedPort,
                         updateIntervalHours = values.updateIntervalHours,
+                        subscriptionUserAgent = values.subscriptionUserAgent,
                         systemProxy = values.systemProxy,
                         mode = values.proxyMode,
                         dynamicNotification = values.dynamicNotification
                     )
                 }
+            }
+        }
+        viewModelScope.launch {
+            settings.controllerPort.collect { port ->
+                _uiState.update { it.copy(controllerPort = port) }
+            }
+        }
+        viewModelScope.launch {
+            settings.controllerSecret.collect { secret ->
+                _uiState.update { it.copy(controllerSecret = secret) }
             }
         }
         viewModelScope.launch {
@@ -119,6 +142,42 @@ class SettingsViewModel @Inject constructor(
         }
         viewModelScope.launch { loadDnsSummary() }
         viewModelScope.launch { loadOverrideSettings() }
+        viewModelScope.launch { loadController() }
+    }
+
+    fun saveControllerPort(port: Int) {
+        viewModelScope.launch {
+            repository.setControllerPort(port)
+                .onSuccess {
+                    _uiState.update { it.copy(message = t("控制器端口已保存，下次连接生效")) }
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(message = error.message ?: t("设置失败")) }
+                }
+        }
+    }
+
+    fun saveMixedPort(port: Int) {
+        viewModelScope.launch {
+            repository.setMixedPort(port)
+                .onSuccess {
+                    _uiState.update { it.copy(message = t("混合端口已保存，下次连接生效")) }
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(message = error.message ?: t("设置失败")) }
+                }
+        }
+    }
+
+    fun setControllerLanAccess(enabled: Boolean) {
+        viewModelScope.launch { repository.setControllerLanAccess(enabled) }
+    }
+
+    fun regenerateControllerSecret() {
+        viewModelScope.launch {
+            repository.regenerateControllerSecret()
+            _uiState.update { it.copy(message = t("控制器密钥已重置，下次连接生效")) }
+        }
     }
 
     fun saveOverrideSettings(
@@ -206,8 +265,37 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settings.setTunStack(stack) }
     }
 
+    fun setTunMtu(mtu: Int) {
+        viewModelScope.launch { settings.setTunMtu(mtu.coerceIn(1280, 9000)) }
+    }
+
+    fun setTunUdpTimeout(seconds: Int) {
+        viewModelScope.launch { settings.setTunUdpTimeout(seconds.coerceAtLeast(0)) }
+    }
+
     fun setUpdateInterval(hours: Int) {
-        viewModelScope.launch { repository.setUpdateInterval(hours) }
+        viewModelScope.launch {
+            try {
+                repository.setUpdateInterval(hours)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(message = e.message ?: t("设置失败")) }
+            }
+        }
+    }
+
+    fun setSubscriptionUserAgent(value: String) {
+        viewModelScope.launch {
+            try {
+                repository.setSubscriptionUserAgent(value)
+                _uiState.update { it.copy(message = t("User-Agent 已保存")) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(message = e.message ?: t("设置失败")) }
+            }
+        }
     }
 
     fun setSystemProxy(enabled: Boolean) {
@@ -335,6 +423,15 @@ class SettingsViewModel @Inject constructor(
         }
         _uiState.update { it.copy(profileName = name) }
         loadDnsSummary()
+    }
+
+    private suspend fun loadController() {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                settings.ensureControllerPort()
+                repository.controllerSecret()
+            }
+        }
     }
 
     private suspend fun loadOverrideSettings() {

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -53,8 +54,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
@@ -68,6 +75,7 @@ import cool.swise.hoplink.common.formatBytes
 import cool.swise.hoplink.common.formatElapsed
 import cool.swise.hoplink.common.formatRate
 import cool.swise.hoplink.data.repository.KernelSnapshot
+import cool.swise.hoplink.design.component.AdaptiveTwoColumn
 import cool.swise.hoplink.design.component.GlassSurface
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.Motion
@@ -115,28 +123,56 @@ fun HomeScreen(
             )
         }
     ) { padding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Dimens.ScreenPadding)
-                .padding(top = Dimens.SmallSpacing)
-                .padding(bottom = Dimens.FloatingBarContentPadding)
         ) {
-            Toolbar(
-                onNavigateLogs = onNavigateLogs,
-                onNavigateRules = onNavigateRules,
-                onRefresh = onRefresh
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Dimens.ScreenPadding)
+                    .padding(top = Dimens.HeaderContentPadding)
+                    .padding(bottom = Dimens.FloatingBarContentPadding)
+            ) {
+                AdaptiveTwoColumn(
+                    left = {
+                        Hero(state = state, onToggle = onToggle)
+                        ActivityPanel(state = state, onOpen = onNavigateConnections)
+                    },
+                    right = {
+                        NetworkPanel(snapshot = state.snapshot)
+                        KernelPanel(snapshot = state.snapshot)
+                    }
+                )
+            }
+
+            // Content fades under the pinned header instead of colliding with it.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(Dimens.HeaderContentPadding)
+                    .background(
+                        Brush.verticalGradient(
+                            0f to MaterialTheme.colorScheme.background,
+                            0.72f to MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
+                            1f to Color.Transparent
+                        )
+                    )
             )
-            Spacer(Modifier.height(18.dp))
-            Hero(state = state, onToggle = onToggle)
-            Spacer(Modifier.height(28.dp))
-            ActivityPanel(state = state, onOpen = onNavigateConnections)
-            Spacer(Modifier.height(Dimens.ItemSpacing))
-            NetworkPanel(snapshot = state.snapshot)
-            Spacer(Modifier.height(Dimens.ItemSpacing))
-            KernelPanel(snapshot = state.snapshot)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimens.ScreenPadding)
+                    .padding(top = Dimens.SmallSpacing)
+            ) {
+                Toolbar(
+                    onNavigateLogs = onNavigateLogs,
+                    onNavigateRules = onNavigateRules,
+                    onRefresh = onRefresh
+                )
+            }
         }
     }
 }
@@ -151,23 +187,32 @@ private fun Toolbar(
     var lastTapAt by remember { mutableStateOf(0L) }
     Box(modifier = Modifier.fillMaxWidth()) {
         GlassSurface(
-            modifier = Modifier.pointerInput(Unit) {
-                detectTapGestures {
-                    val now = System.currentTimeMillis()
-                    tapCount = if (now - lastTapAt > 600) 1 else tapCount + 1
-                    lastTapAt = now
-                    if (tapCount >= 3) {
-                        tapCount = 0
+            modifier = Modifier
+                .semantics {
+                    contentDescription = t("hopLink 日志")
+                    role = Role.Button
+                    onClick(label = t("打开日志")) {
                         onNavigateLogs()
+                        true
                     }
                 }
-            },
+                .pointerInput(Unit) {
+                    detectTapGestures {
+                        val now = System.currentTimeMillis()
+                        tapCount = if (now - lastTapAt > 600) 1 else tapCount + 1
+                        lastTapAt = now
+                        if (tapCount >= 3) {
+                            tapCount = 0
+                            onNavigateLogs()
+                        }
+                    }
+                },
             shape = RoundedCornerShape(percent = 50)
         ) {
             Row(
                 modifier = Modifier
-                    .height(44.dp)
-                    .padding(horizontal = 14.dp),
+                    .heightIn(min = 44.dp)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
@@ -340,7 +385,7 @@ private fun PrimaryButton(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(NativeTokens.Space.button)
+            .heightIn(min = NativeTokens.Space.button)
             .clip(shape)
             .background(MaterialTheme.colorScheme.primaryContainer, shape)
             .fluidPressable(enabled = enabled) { onClick() },
@@ -396,7 +441,12 @@ private fun ActivityPanel(state: HomeUiState, onOpen: () -> Unit) {
                 upColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .height(56.dp),
+                description = t(
+                    "实时速率：下行 %s，上行 %s",
+                    formatRate(state.downloadRate),
+                    formatRate(state.uploadRate)
+                )
             )
             Spacer(Modifier.height(12.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -512,9 +562,18 @@ private fun RateChart(
     history: List<Pair<Long, Long>>,
     downColor: Color,
     upColor: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    description: String? = null
 ) {
-    Canvas(modifier = modifier) {
+    Canvas(
+        modifier = modifier.then(
+            if (description == null) {
+                Modifier
+            } else {
+                Modifier.semantics { contentDescription = description }
+            }
+        )
+    ) {
         if (history.isEmpty()) return@Canvas
         val max = history.maxOfOrNull { maxOf(it.first, it.second) }?.coerceAtLeast(1L) ?: 1L
         val slot = size.width / 60f

@@ -4,7 +4,6 @@ package cool.swise.hoplink.ui.feature.settings
 
 import cool.swise.hoplink.i18n.t
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
@@ -16,12 +15,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +49,7 @@ private val Modes = listOf(
 fun SplitTunnelScreen(
     state: SplitTunnelUiState,
     onModeChange: (String) -> Unit,
+    onToggleSystemApps: () -> Unit,
     onQueryChange: (String) -> Unit,
     onToggleApp: (String) -> Unit,
     onMessageShown: () -> Unit,
@@ -120,6 +118,11 @@ fun SplitTunnelScreen(
                         label = t(label)
                     )
                 }
+                NativeFilterChip(
+                    selected = state.showSystem,
+                    onClick = onToggleSystemApps,
+                    label = t("系统应用")
+                )
             }
 
             OutlinedTextField(

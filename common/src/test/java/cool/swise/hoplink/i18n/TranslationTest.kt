@@ -35,6 +35,10 @@ class TranslationTest {
     @Test
     fun resolvesSystemLanguage() {
         assertEquals(AppLanguage.Chinese, resolveLanguage(AppLanguage.Chinese.tag))
+        assertEquals(
+            AppLanguage.ChineseTraditional,
+            resolveLanguage(AppLanguage.ChineseTraditional.tag)
+        )
         assertEquals(AppLanguage.English, resolveLanguage(AppLanguage.English.tag))
     }
 }

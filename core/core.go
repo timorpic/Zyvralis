@@ -12,8 +12,8 @@ import (
 	"encoding/json"
 	"errors"
 	"net"
-	"os"
 	"net/netip"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -44,10 +44,11 @@ type LogSink interface {
 }
 
 type tunOptions struct {
-	Stack   string `json:"stack"`
-	Address string `json:"address"`
-	DNS     string `json:"dns"`
-	MTU     uint32 `json:"mtu"`
+	Stack      string `json:"stack"`
+	Address    string `json:"address"`
+	DNS        string `json:"dns"`
+	MTU        uint32 `json:"mtu"`
+	UDPTimeout int64  `json:"udpTimeout"`
 }
 
 // AppResolver maps a raw socket endpoint pair to the owning package. The cmfa
@@ -353,6 +354,7 @@ func buildTunOptions(fd int, options tunOptions) config.Tun {
 		Inet4Address:        prefix4,
 		Inet6Address:        prefix6,
 		MTU:                 mtu,
+		UDPTimeout:          options.UDPTimeout,
 		FileDescriptor:      fd,
 	}
 }

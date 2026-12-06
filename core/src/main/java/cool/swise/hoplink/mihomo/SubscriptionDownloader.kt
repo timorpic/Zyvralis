@@ -9,6 +9,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
+/** A downloaded profile and the traffic counters its server reported. */
+data class SubscriptionFetch(val content: String, val info: SubscriptionInfo?)
+
 /** Downloads subscription YAML from user-provided HTTP/HTTPS URLs. */
 object SubscriptionDownloader {
 
@@ -26,16 +29,20 @@ object SubscriptionDownloader {
         return url.toString()
     }
 
-    suspend fun download(rawUrl: String): String = withContext(Dispatchers.IO) {
+    suspend fun fetch(
+        rawUrl: String,
+        userAgent: String = ""
+    ): SubscriptionFetch = withContext(Dispatchers.IO) {
         val url = normalize(rawUrl).toHttpUrlOrNull() ?: error(t("订阅地址无效"))
 
         val request = Request.Builder()
             .url(url)
-            .header("User-Agent", "hopLink/0.1")
+            .header("User-Agent", userAgent.ifBlank { "hopLink/0.1" })
             .build()
 
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) error(t("订阅返回 %d", response.code))
+            val info = parseUserInfo(response.header("subscription-userinfo"))
             val body = response.body ?: error(t("订阅内容为空"))
             val stream = body.byteStream()
             val out = java.io.ByteArrayOutputStream()
@@ -50,7 +57,29 @@ object SubscriptionDownloader {
             }
             val text = out.toString(Charsets.UTF_8.name())
             if (text.isBlank()) error(t("订阅内容为空"))
-            text
+            SubscriptionFetch(text, info)
         }
+    }
+
+    /**
+     * Parses `upload=1; download=2; total=3; expire=1700000000`.
+     * Invalid or missing counters are left at zero.
+     */
+    fun parseUserInfo(header: String?): SubscriptionInfo? {
+        if (header.isNullOrBlank()) return null
+        val values = header.split(';').mapNotNull { part ->
+            val index = part.indexOf('=')
+            if (index <= 0) return@mapNotNull null
+            val key = part.substring(0, index).trim().lowercase()
+            val value = part.substring(index + 1).trim().toLongOrNull() ?: return@mapNotNull null
+            key to value
+        }.toMap()
+        if (values.isEmpty()) return null
+        return SubscriptionInfo(
+            upload = values["upload"] ?: 0,
+            download = values["download"] ?: 0,
+            total = values["total"] ?: 0,
+            expire = values["expire"] ?: 0
+        )
     }
 }

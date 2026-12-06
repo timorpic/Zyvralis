@@ -4,11 +4,11 @@ package cool.swise.hoplink.ui.feature.proxy
 
 import cool.swise.hoplink.i18n.t
 
+import cool.swise.hoplink.ui.common.RemoteIcon
 import cool.swise.hoplink.ui.common.SearchField
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -31,16 +30,12 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -67,6 +62,7 @@ fun ProxyScreen(
     onQueryChange: (String) -> Unit,
     onRegionChange: (String?) -> Unit,
     onSortToggle: () -> Unit,
+    onHideUnavailableToggle: () -> Unit,
     onGroupToggle: (String) -> Unit,
     onSelectNode: (String, String) -> Unit,
     onTestGroup: (String) -> Unit,
@@ -154,6 +150,7 @@ fun ProxyScreen(
                     onQueryChange = onQueryChange,
                     onRegionChange = onRegionChange,
                     onSortToggle = onSortToggle,
+                    onHideUnavailableToggle = onHideUnavailableToggle,
                     onGroupToggle = onGroupToggle,
                     onSelectNode = onSelectNode,
                     onTestGroup = onTestGroup
@@ -169,6 +166,7 @@ private fun ConnectedContent(
     onQueryChange: (String) -> Unit,
     onRegionChange: (String?) -> Unit,
     onSortToggle: () -> Unit,
+    onHideUnavailableToggle: () -> Unit,
     onGroupToggle: (String) -> Unit,
     onSelectNode: (String, String) -> Unit,
     onTestGroup: (String) -> Unit
@@ -197,6 +195,11 @@ private fun ConnectedContent(
                 onClick = onSortToggle,
                 label = t("按延迟排序")
             )
+            NativeFilterChip(
+                selected = state.hideUnavailable,
+                onClick = onHideUnavailableToggle,
+                label = t("隐藏不可用")
+            )
         }
 
         when {
@@ -209,7 +212,13 @@ private fun ConnectedContent(
                 }
             }
             state.visibleGroups.isEmpty() -> {
-                EmptyCard(if (state.query.isBlank()) t("内核未返回策略组") else t("没有匹配的节点"))
+                EmptyCard(
+                    when {
+                        state.query.isNotBlank() -> t("没有匹配的节点")
+                        state.hideUnavailable -> t("没有可用节点")
+                        else -> t("内核未返回策略组")
+                    }
+                )
             }
             else -> {
                 LazyColumn(
@@ -263,9 +272,18 @@ private fun GroupCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onToggle)
-                    .padding(Dimens.CardPadding),
+                    .padding(
+                        horizontal = Dimens.CardPadding,
+                        vertical = Dimens.ListRowSpacing
+                    ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                group.icon?.let { url ->
+                    RemoteIcon(
+                        url = url,
+                        modifier = Modifier.padding(end = Dimens.SmallSpacing)
+                    )
+                }
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -349,7 +367,7 @@ private fun NodeRow(node: ProxyNodeUi, selectable: Boolean, onClick: () -> Unit)
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = selectable, onClick = onClick)
-            .padding(horizontal = Dimens.CardPadding, vertical = Dimens.RowSpacing),
+            .padding(horizontal = Dimens.CardPadding, vertical = Dimens.ListRowSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RegionLabel(Regions.infer(node.name))

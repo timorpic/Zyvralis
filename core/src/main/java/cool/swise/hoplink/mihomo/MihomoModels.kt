@@ -36,6 +36,18 @@ data class ProxyEntry(
 @Serializable
 data class DelayHistory(val time: String = "", val delay: Int = 0)
 
+/** Traffic counters a subscription reports in its `subscription-userinfo` header. */
+@Serializable
+data class SubscriptionInfo(
+    val upload: Long = 0,
+    val download: Long = 0,
+    val total: Long = 0,
+    val expire: Long = 0
+) {
+    val used: Long
+        get() = upload + download
+}
+
 @Serializable
 data class RulesResponse(val rules: List<RuleEntry> = emptyList())
 
@@ -73,9 +85,6 @@ data class ProviderEntry(
 
 @Serializable
 data class DelayResponse(val delays: Map<String, Long> = emptyMap())
-
-@Serializable
-data class ProxyDelayResponse(val delay: Long = 0)
 
 @Serializable
 data class ConnectionsResponse(

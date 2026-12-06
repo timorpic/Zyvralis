@@ -7,7 +7,6 @@ import cool.swise.hoplink.i18n.t
 import cool.swise.hoplink.ui.common.SearchField
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.AlertDialog
@@ -31,7 +29,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -67,6 +64,7 @@ fun ConnectionsScreen(
     onAppFilter: (String?) -> Unit,
     onRuleFilter: (String?) -> Unit,
     onChainFilter: (String?) -> Unit,
+    onSortChange: (ConnectionSort) -> Unit,
     onShowDetail: (ConnectionUi) -> Unit,
     onDismissDetail: () -> Unit,
     onClose: (String) -> Unit,
@@ -148,6 +146,7 @@ fun ConnectionsScreen(
                     FilterMenu(t("应用"), state.apps, state.appFilter, onAppFilter)
                     FilterMenu(t("规则"), state.rules, state.ruleFilter, onRuleFilter)
                     FilterMenu(t("代理"), state.chains, state.chainFilter, onChainFilter)
+                    SortMenu(state.sort, onSortChange)
                 }
 
                 when {
@@ -233,6 +232,32 @@ private fun FilterMenu(
             options.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(option, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    onClick = {
+                        onSelect(option)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SortMenu(selected: ConnectionSort, onSelect: (ConnectionSort) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { expanded = true }) {
+            Text(
+                text = "${t("排序")} · ${t(selected.label)}",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            ConnectionSort.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(t(option.label)) },
                     onClick = {
                         onSelect(option)
                         expanded = false

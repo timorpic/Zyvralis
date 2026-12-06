@@ -10,12 +10,12 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.ProxyInfo
 import android.net.VpnService
-import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.text.format.Formatter
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import cool.swise.hoplink.common.SplitTunnelMode
+import cool.swise.hoplink.mihomo.ControllerEndpoint
 import cool.swise.hoplink.mihomo.MihomoCore
 import kotlin.concurrent.thread
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,6 +74,7 @@ class ProxyVpnService : VpnService() {
     private fun startProxy(intent: Intent) {
         if (state.value == VpnState.Connected || state.value == VpnState.Starting) return
         _state.value = VpnState.Starting
+        _controllerEndpoint.value = null
 
         val configPath = intent.getStringExtra(EXTRA_CONFIG_PATH)
         if (configPath == null) {
@@ -104,10 +105,14 @@ class ProxyVpnService : VpnService() {
                 val allowBypass = intent.getBooleanExtra(EXTRA_ALLOW_BYPASS, true)
                 val stack = intent.getStringExtra(EXTRA_TUN_STACK) ?: "gvisor"
                 val httpProxyPort = intent.getIntExtra(EXTRA_HTTP_PROXY_PORT, 0)
+                val mtu = intent.getIntExtra(EXTRA_MTU, 9000).coerceIn(1280, 9000)
+                val udpTimeout = intent.getIntExtra(EXTRA_UDP_TIMEOUT, 0).coerceAtLeast(0)
+                val controllerHost =
+                    intent.getStringExtra(EXTRA_CONTROLLER_HOST) ?: "127.0.0.1"
 
                 val builder = Builder()
                     .setSession("hopLink")
-                    .setMtu(9000)
+                    .setMtu(mtu)
                     .addAddress(TUN_IPV4, 30)
                     .addDnsServer(TUN_DNS)
                     .setBlocking(true)
@@ -139,7 +144,7 @@ class ProxyVpnService : VpnService() {
                 if (allowBypass) builder.allowBypass()
 
                 // Point the system HTTP proxy at the core's loopback listener.
-                if (httpProxyPort > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                if (httpProxyPort > 0) {
                     builder.setHttpProxy(
                         ProxyInfo.buildDirectProxy(
                             "127.0.0.1",
@@ -179,10 +184,12 @@ class ProxyVpnService : VpnService() {
                 val error = MihomoCore.start(
                     fd = tun.fd,
                     configPath = configPath,
-                    controllerAddress = "127.0.0.1:$controllerPort",
+                    controllerAddress = "$controllerHost:$controllerPort",
                     controllerSecret = controllerSecret,
                     stack = stack,
                     dnsTargets = dnsTargets,
+                    mtu = mtu,
+                    udpTimeout = udpTimeout,
                     protect = { socketFd -> protect(socketFd) }
                 )
 
@@ -198,6 +205,7 @@ class ProxyVpnService : VpnService() {
                     closeTun()
                     return@thread
                 }
+                _controllerEndpoint.value = ControllerEndpoint(controllerPort, controllerSecret)
 
                 _sessionStartedAt.value = System.currentTimeMillis()
                 _state.value = VpnState.Connected
@@ -240,6 +248,7 @@ class ProxyVpnService : VpnService() {
 
     private fun stopProxy() {
         startGeneration++
+        _controllerEndpoint.value = null
         if (state.value == VpnState.Stopped) {
             stopSelf()
             return
@@ -264,6 +273,7 @@ class ProxyVpnService : VpnService() {
     private fun fail(message: String) {
         Log.e(TAG, "proxy failed: $message")
         stopTrafficUpdates()
+        _controllerEndpoint.value = null
         _sessionStartedAt.value = null
         _state.value = VpnState.Failed
         _lastError.value = message
@@ -278,6 +288,7 @@ class ProxyVpnService : VpnService() {
 
     override fun onDestroy() {
         if (instance === this) instance = null
+        _controllerEndpoint.value = null
         stopTrafficUpdates()
         MihomoCore.stop()
         closeTun()
@@ -307,15 +318,11 @@ class ProxyVpnService : VpnService() {
 
     private fun startForegroundWithNotification() {
         val notification = buildNotification()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-            )
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
-        }
+        startForeground(
+            NOTIFICATION_ID,
+            notification,
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        )
     }
 
     private fun updateNotification() {
@@ -325,7 +332,6 @@ class ProxyVpnService : VpnService() {
 
     /** Maps the core's raw socket endpoints to the owning package name. */
     private fun resolveAppPackage(src: String, dst: String, network: String): String {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return ""
         val key = "$network|$src|$dst"
         appPackageCache[key]?.let { return it }
         val result = runCatching {
@@ -448,6 +454,7 @@ class ProxyVpnService : VpnService() {
         const val EXTRA_CONFIG_PATH = "config_path"
         const val EXTRA_CONTROLLER_PORT = "controller_port"
         const val EXTRA_CONTROLLER_SECRET = "controller_secret"
+        const val EXTRA_CONTROLLER_HOST = "controller_host"
         const val EXTRA_IPV6 = "ipv6"
         const val EXTRA_SPLIT_MODE = "split_mode"
         const val EXTRA_SPLIT_PACKAGES = "split_packages"
@@ -457,6 +464,8 @@ class ProxyVpnService : VpnService() {
         const val EXTRA_ALLOW_BYPASS = "allow_bypass"
         const val EXTRA_HTTP_PROXY_PORT = "http_proxy_port"
         const val EXTRA_DYNAMIC_NOTIFICATION = "dynamic_notification"
+        const val EXTRA_MTU = "mtu"
+        const val EXTRA_UDP_TIMEOUT = "udp_timeout"
         private const val TRAFFIC_INTERVAL_MS = 5000L
 
         private const val TUN_IPV4 = "172.19.0.1"
@@ -495,12 +504,17 @@ class ProxyVpnService : VpnService() {
         private val _sessionStartedAt = MutableStateFlow<Long?>(null)
         val sessionStartedAt: StateFlow<Long?> = _sessionStartedAt.asStateFlow()
 
+        /** Endpoint of the controller that is actually running, null when stopped. */
+        private val _controllerEndpoint = MutableStateFlow<ControllerEndpoint?>(null)
+        val controllerEndpoint: StateFlow<ControllerEndpoint?> = _controllerEndpoint.asStateFlow()
+
         /** Supplies the parameters used by the next [ACTION_START] command. */
         fun startIntent(
             context: android.content.Context,
             configPath: String,
             controllerPort: Int,
             controllerSecret: String,
+            controllerHost: String,
             ipv6: Boolean,
             splitTunnelMode: String,
             splitTunnelPackages: Set<String>,
@@ -509,12 +523,15 @@ class ProxyVpnService : VpnService() {
             dnsHijacking: Boolean,
             allowBypass: Boolean,
             httpProxyPort: Int,
-            dynamicNotification: Boolean
+            dynamicNotification: Boolean,
+            mtu: Int,
+            udpTimeout: Int
         ): Intent = Intent(context, ProxyVpnService::class.java)
             .setAction(ACTION_START)
             .putExtra(EXTRA_CONFIG_PATH, configPath)
             .putExtra(EXTRA_CONTROLLER_PORT, controllerPort)
             .putExtra(EXTRA_CONTROLLER_SECRET, controllerSecret)
+            .putExtra(EXTRA_CONTROLLER_HOST, controllerHost)
             .putExtra(EXTRA_IPV6, ipv6)
             .putExtra(EXTRA_SPLIT_MODE, splitTunnelMode)
             .putStringArrayListExtra(EXTRA_SPLIT_PACKAGES, ArrayList(splitTunnelPackages))
@@ -524,12 +541,11 @@ class ProxyVpnService : VpnService() {
             .putExtra(EXTRA_ALLOW_BYPASS, allowBypass)
             .putExtra(EXTRA_HTTP_PROXY_PORT, httpProxyPort)
             .putExtra(EXTRA_DYNAMIC_NOTIFICATION, dynamicNotification)
+            .putExtra(EXTRA_MTU, mtu)
+            .putExtra(EXTRA_UDP_TIMEOUT, udpTimeout)
 
         fun stopIntent(context: android.content.Context): Intent =
             Intent(context, ProxyVpnService::class.java).setAction(ACTION_STOP)
 
-        fun clearError() {
-            _lastError.value = null
-        }
     }
 }

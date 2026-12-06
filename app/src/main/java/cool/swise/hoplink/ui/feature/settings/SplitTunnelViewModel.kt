@@ -18,21 +18,29 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-data class AppItem(val packageName: String, val label: String, val selected: Boolean)
+data class AppItem(
+    val packageName: String,
+    val label: String,
+    val selected: Boolean,
+    val system: Boolean = false
+)
 
 data class SplitTunnelUiState(
     val loading: Boolean = true,
     val mode: String = SplitTunnelMode.Off,
     val apps: List<AppItem> = emptyList(),
     val query: String = "",
+    val showSystem: Boolean = false,
     val message: String? = null
 ) {
     val visibleApps: List<AppItem>
         get() {
             val text = query.trim()
-            if (text.isEmpty()) return apps
-            return apps.filter {
-                it.label.contains(text, true) || it.packageName.contains(text, true)
+            return apps.filter { app ->
+                (showSystem || !app.system) &&
+                    (text.isEmpty() ||
+                        app.label.contains(text, true) ||
+                        app.packageName.contains(text, true))
             }
         }
 
@@ -51,14 +59,16 @@ class SplitTunnelViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val apps = withContext(Dispatchers.IO) { repository.launchableApps() }
+            val apps = withContext(Dispatchers.IO) { repository.installedApps() }
             val selected = settings.splitTunnelApps.first()
             val mode = settings.splitTunnelMode.first()
             _uiState.update {
                 it.copy(
                     loading = false,
                     mode = mode,
-                    apps = apps.map { app -> AppItem(app.packageName, app.label, app.packageName in selected) }
+                    apps = apps.map { app ->
+                        AppItem(app.packageName, app.label, app.packageName in selected, app.system)
+                    }
                 )
             }
         }
@@ -66,6 +76,10 @@ class SplitTunnelViewModel @Inject constructor(
 
     fun onQueryChange(value: String) {
         _uiState.update { it.copy(query = value) }
+    }
+
+    fun toggleSystemApps() {
+        _uiState.update { it.copy(showSystem = !it.showSystem) }
     }
 
     fun setMode(mode: String) {

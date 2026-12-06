@@ -9,6 +9,7 @@ import java.util.Locale
 enum class AppLanguage(val tag: String) {
     System("system"),
     Chinese("zh"),
+    ChineseTraditional("zh-Hant"),
     English("en")
 }
 
@@ -20,11 +21,16 @@ object LanguageState {
 
 fun resolveLanguage(mode: String): AppLanguage = when (mode) {
     AppLanguage.Chinese.tag -> AppLanguage.Chinese
+    AppLanguage.ChineseTraditional.tag -> AppLanguage.ChineseTraditional
     AppLanguage.English.tag -> AppLanguage.English
-    else -> if (Locale.getDefault().language == "zh") {
-        AppLanguage.Chinese
-    } else {
-        AppLanguage.English
+    else -> {
+        val locale = Locale.getDefault()
+        when {
+            locale.language != "zh" -> AppLanguage.English
+            locale.script == "Hant" || locale.country in setOf("TW", "HK", "MO") ->
+                AppLanguage.ChineseTraditional
+            else -> AppLanguage.Chinese
+        }
     }
 }
 
@@ -32,8 +38,29 @@ fun resolveLanguage(mode: String): AppLanguage = when (mode) {
  * Localizes a user-facing string. Chinese literals are the source keys, so a
  * missing translation falls back to Chinese instead of showing a key.
  */
-fun t(chinese: String): String =
-    if (LanguageState.current == AppLanguage.English) english[chinese] ?: chinese else chinese
+fun t(chinese: String): String = when (LanguageState.current) {
+    AppLanguage.English -> english[chinese] ?: chinese
+    AppLanguage.ChineseTraditional -> traditional(chinese)
+    else -> chinese
+}
+
+private val traditionalCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+/** Android's ICU transliterator is stateful, so each thread gets its own instance. */
+private val traditionalTransliterator by lazy {
+    ThreadLocal.withInitial<android.icu.text.Transliterator?> {
+        runCatching { android.icu.text.Transliterator.getInstance("Hans-Hant") }
+            .recoverCatching {
+                android.icu.text.Transliterator.getInstance("Simplified-Traditional")
+            }
+            .getOrNull()
+    }
+}
+
+private fun traditional(text: String): String =
+    traditionalCache.getOrPut(text) {
+        traditionalTransliterator.get()?.transliterate(text) ?: text
+    }
 
 fun t(chinese: String, vararg args: Any): String {
     val pattern = t(chinese)
@@ -68,9 +95,21 @@ private val english = mapOf(
     "代理" to "Proxy",
     "连接" to "Connections",
     "设置" to "Settings",
+    "主题" to "Theme",
+    "内核与工具" to "Kernel and tools",
+    "分流与权限" to "Split tunneling and permissions",
+    "备份" to "Backup",
+    "日志与维护" to "Logs and maintenance",
+    "版本与状态" to "Version and status",
+    "缓存" to "Cache",
+    "规则与数据" to "Rules and data",
+    "运行模式" to "Proxy mode",
+    "隧道" to "Tunnel",
     "刷新" to "Refresh",
     "规则" to "Rules",
     "日志" to "Logs",
+    "hopLink 日志" to "hopLink logs",
+    "打开日志" to "Open logs",
     "断开连接" to "Disconnect",
     "建立连接" to "Connect",
     "未连接" to "Disconnected",
@@ -78,14 +117,8 @@ private val english = mapOf(
     "已连接" to "Connected",
     "正在停止" to "Stopping",
     "连接异常" to "Connection error",
-    "等待 VPN 授权" to "Waiting for VPN permission",
-    "内核启动失败" to "Core failed to start",
-    "点击开始代理" to "Tap to start",
-    "重试" to "Retry",
     "当前配置" to "Current profile",
-    "尚未导入配置" to "No profile imported",
     "本地文件" to "Local file",
-    "远程订阅" to "Remote subscription",
     "hopLink 版本" to "hopLink version",
     "当前会话" to "Current session",
     "主 DNS（每行一个）" to "Primary DNS (one per line)",
@@ -95,6 +128,7 @@ private val english = mapOf(
     "DNS 已保存" to "DNS saved",
     "DNS 保存失败" to "Failed to save DNS",
     "保存到当前配置的覆写文件，订阅更新不会覆盖。" to "Saved to this profile override; subscription updates will not replace it.",
+    "在配置页的 YAML 覆写中，可用 prepend-rules、append-rules、prepend-proxies、append-proxies、prepend-proxy-groups、append-proxy-groups 增补列表。" to "In the profile's YAML override, use prepend-rules, append-rules, prepend-proxies, append-proxies, prepend-proxy-groups or append-proxy-groups to add list entries.",
     "覆写" to "Override",
     "DNS、嗅探与连接优化" to "DNS, sniffing and connection tuning",
     "连接优化" to "Connection tuning",
@@ -108,17 +142,12 @@ private val english = mapOf(
     "从流量中还原域名，供规则匹配使用" to "Recover domains from traffic for rule matching",
     "覆盖目标地址" to "Override destination",
     "嗅探到域名后用域名代替连接目标" to "Replace the connection target with the sniffed domain",
-    "DNS 设置" to "DNS settings",
-    "编辑" to "Edit",
     "保存覆写" to "Save override",
     "覆写已保存" to "Override saved",
     "覆写保存失败" to "Failed to save override",
     "代理模式" to "Proxy mode",
     "全局" to "Global",
     "直连" to "Direct",
-    "规则模式" to "Rule mode",
-    "全局模式" to "Global mode",
-    "直连模式" to "Direct mode",
     "系统" to "System",
     "混合" to "Mixed",
     "旁路私有网络" to "Bypass private networks",
@@ -128,7 +157,36 @@ private val english = mapOf(
     "允许绕过 VPN" to "Allow bypassing the VPN",
     "允许其他应用不使用 VPN 直接联网" to "Let other apps connect to the network without the VPN",
     "TUN 栈" to "TUN stack",
-    "旁路私有网络、DNS 劫持、允许绕过 VPN、TUN 栈与 IPv6 在下次连接时生效。" to "Private-network bypass, DNS hijacking, VPN bypass, TUN stack and IPv6 apply on the next connection.",
+    "旁路私有网络、DNS 劫持、允许绕过 VPN、TUN 栈、MTU、UDP 超时与 IPv6 在下次连接时生效。" to "Private-network bypass, DNS hijacking, VPN bypass, TUN stack, MTU, UDP timeout and IPv6 apply on the next connection.",
+    "订阅 User-Agent" to "Subscription User-Agent",
+    "保存 User-Agent" to "Save User-Agent",
+    "User-Agent 已保存" to "User-Agent saved",
+    "User-Agent 不能超过 256 个字符" to "User-Agent cannot exceed 256 characters",
+    "User-Agent 只能包含 ASCII 可见字符" to "User-Agent may only contain printable ASCII characters",
+    "控制器与端口" to "Controller and ports",
+    "控制器地址" to "Controller address",
+    "控制器密钥" to "Controller secret",
+    "复制控制器密钥" to "Copy controller secret",
+    "控制器端口" to "Controller port",
+    "保存控制器端口" to "Save controller port",
+    "混合端口（留空使用配置）" to "Mixed port (empty uses the profile)",
+    "保存混合端口" to "Save mixed port",
+    "允许局域网访问控制器" to "Allow LAN access to the controller",
+    "控制器将绑定 0.0.0.0，请依赖密钥限制访问；下次连接生效" to "The controller binds 0.0.0.0; access is limited by the secret. Applies on the next connection.",
+    "重置控制器密钥" to "Reset controller secret",
+    "局域网设备使用本机的局域网 IP 与该端口访问。" to "LAN devices use this device's LAN IP with this port.",
+    "允许局域网访问控制器？" to "Allow LAN access to the controller?",
+    "控制器使用明文 HTTP，密钥可被读取。请仅在可信网络开启，并在用完后关闭。" to "The controller uses cleartext HTTP and its secret can be read. Enable only on trusted networks and turn it off afterwards.",
+    "开启" to "Enable",
+    "系统应用" to "System apps",
+    "端口、密钥与绑定地址的修改在下次连接时生效。" to "Port, secret and bind-address changes apply on the next connection.",
+    "控制器端口已保存，下次连接生效" to "Controller port saved; applies on the next connection",
+    "混合端口已保存，下次连接生效" to "Mixed port saved; applies on the next connection",
+    "控制器密钥已重置，下次连接生效" to "Controller secret reset; applies on the next connection",
+    "端口需在 1024–65535 之间" to "Port must be between 1024 and 65535",
+    "控制器端口不能与混合端口相同" to "Controller port cannot match the mixed port",
+    "混合端口不能与控制器端口相同" to "Mixed port cannot match the controller port",
+    "下载订阅时随请求发送；留空使用 hopLink 内置标识。" to "Sent with subscription downloads. Leave empty to use the built-in hopLink identifier.",
     "覆写配置" to "Override",
     "已重新载入覆写" to "Override reloaded",
     "重新载入" to "Reload",
@@ -151,7 +209,6 @@ private val english = mapOf(
     "动态通知" to "Live notification",
     "在通知中显示本次会话的上下行总量；下次连接生效" to "Show this session's upload and download totals in the notification; applies on the next connection",
     "已连接 · 上行 %s · 下行 %s" to "Connected · ↑ %s · ↓ %s",
-    "系统代理需要 Android 10 及以上" to "System proxy requires Android 10 or later",
     "把核心的 HTTP 代理写入 VPN 的系统代理设置；下次连接生效" to "Publish the core's HTTP proxy through the system proxy setting; applies on the next connection",
     "提供者" to "Providers",
     "代理提供者" to "Proxy providers",
@@ -165,19 +222,29 @@ private val english = mapOf(
     "%d 条规则" to "%d rules",
     "测速" to "Test",
     "更新" to "Update",
-    "常规" to "General",
     "外观与语言" to "Appearance & language",
     "启动与网络" to "Startup & network",
     "开机自启、VPN、DNS 与应用分流" to "Boot, VPN, DNS and split tunneling",
     "自动更新已关闭" to "Auto update is off",
     "每 %d 小时自动更新" to "Auto update every %d hours",
-    "未定义 DNS" to "DNS not configured",
     "规则、Geo 数据、缓存与备份" to "Rules, Geo data, cache and backup",
     "订阅" to "Subscriptions",
     "关闭" to "Off",
     "自动更新" to "Auto update",
+    "跟随全局" to "Follow global",
+    "每 1 小时" to "Every hour",
+    "每 6 小时" to "Every 6 hours",
+    "每 12 小时" to "Every 12 hours",
+    "每 24 小时" to "Every 24 hours",
+    "自动更新：跟随全局" to "Auto update: follow global",
+    "自动更新：关闭" to "Auto update: off",
+    "自动更新：每 %d 小时" to "Auto update: every %d hours",
+    "选择「%s」的刷新周期；「跟随全局」使用设置页的默认周期。" to "Choose the refresh period for \"%s\". \"Follow global\" uses the default from Settings.",
+    "流量 %s / %s" to "Traffic %s / %s",
+    "已用流量 %s" to "Used %s",
+    "到期 %s" to "Expires %s",
     "每 %d 小时" to "Every %d hours",
-    "定时刷新所有远程订阅；失败时保留原配置。" to "Refresh every remote subscription on a schedule; failures keep the previous config.",
+    "作为未单独设置的订阅的默认周期；失败时保留原配置。" to "Default period for subscriptions without their own setting; failures keep the previous config.",
     "链接缺少 url 参数" to "The link is missing the url parameter",
     "覆写 · %s" to "Override · %s",
     "覆写根节点必须是映射" to "The override root must be a mapping",
@@ -190,18 +257,9 @@ private val english = mapOf(
     "剪贴板导入" to "Clipboard import",
     "剪贴板" to "Clipboard",
     "剪贴板为空" to "Clipboard is empty",
-    "会话" to "Session",
-    "实时上行" to "Upload rate",
-    "实时下行" to "Download rate",
     "累计上行" to "Uploaded",
     "累计下行" to "Downloaded",
-    "开始于" to "Started",
-    "上次会话" to "Last session",
-    "暂无会话记录" to "No sessions yet",
-    "策略" to "Policy",
-    "当前策略组" to "Active strategies",
     "内核未返回策略组" to "The core returned no strategy groups",
-    "连接后可查看策略组" to "Connect to view strategy groups",
     "内核" to "Kernel",
     "内核版本" to "Core version",
     "未运行" to "Not running",
@@ -212,14 +270,21 @@ private val english = mapOf(
     "读取配置失败" to "Failed to read config",
     "未授予 VPN 权限" to "VPN permission denied",
     "切换模式失败" to "Failed to switch mode",
-    "配置已重新加载" to "Config reloaded",
-    "重载失败" to "Reload failed",
     "全部测速" to "Test all",
     "连接 VPN 后加载策略组" to "Connect the VPN to load strategy groups",
     "搜索策略组或节点" to "Search groups or nodes",
     "全部" to "All",
     "按延迟排序" to "Sort by latency",
+    "隐藏不可用" to "Hide unavailable",
+    "UDP 超时" to "UDP timeout",
+    "默认" to "Default",
+    "%d 秒" to "%d sec",
+    "排序" to "Sort",
+    "连接时间" to "Connection time",
+    "下载" to "Download",
+    "上传" to "Upload",
     "没有匹配的节点" to "No matching nodes",
+    "没有可用节点" to "No available nodes",
     "未选择节点" to "No node selected",
     "更多" to "More",
     "收起" to "Collapse",
@@ -299,8 +364,6 @@ private val english = mapOf(
     "应用分流" to "Split tunneling",
     "应用分流在下次连接时生效。" to "Split tunneling applies on the next connection.",
     "VPN 授权" to "VPN permission",
-    "当前配置未定义 dns 段，内核使用直连解析" to "The current profile has no dns section; the core resolves directly",
-    "在 YAML 编辑器中修改 DNS" to "Edit DNS in the YAML editor",
     "未选择" to "None selected",
     "日志级别" to "Log level",
     "内核随应用版本发布，更新应用即更新内核。" to "The core ships with the app; updating the app updates the core.",
@@ -314,8 +377,6 @@ private val english = mapOf(
     "导出备份" to "Export backup",
     "恢复备份" to "Restore backup",
     "解析模式" to "Resolution mode",
-    "主 DNS" to "Primary DNS",
-    "备用 DNS" to "Fallback DNS",
     "执行" to "Run",
     "全部应用" to "All apps",
     "启动中" to "Starting",
@@ -339,6 +400,7 @@ private val english = mapOf(
     "没有匹配的应用" to "No matching apps",
     "暂无日志可导出" to "No logs to export",
     "实时" to "Live",
+    "实时速率：下行 %s，上行 %s" to "Live rate: %s down, %s up",
     "连接中" to "Connecting",
     "开启日志" to "Start log stream",
     "关闭日志" to "Stop log stream",
@@ -361,6 +423,8 @@ private val english = mapOf(
     "当前配置没有规则" to "The current profile has no rules",
     "没有匹配的规则" to "No matching rules",
     "已禁用" to "Disabled",
+    "切换规则失败" to "Failed to toggle rule",
+    "启用规则 %s" to "Enable rule %s",
     "配置有效，内核已通过校验" to "Valid config; the core accepted it",
     "已保存" to "Saved",
     "已恢复上次保存前的版本" to "Restored the previous version",

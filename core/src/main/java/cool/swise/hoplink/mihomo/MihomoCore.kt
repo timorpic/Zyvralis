@@ -58,6 +58,8 @@ object MihomoCore {
         controllerSecret: String,
         stack: String,
         dnsTargets: String,
+        mtu: Int,
+        udpTimeout: Int,
         protect: (Int) -> Boolean
     ): String? {
         val callbacks = object : Callbacks {
@@ -69,7 +71,8 @@ object MihomoCore {
             append("\"stack\":\"").append(stack).append("\",")
             append("\"address\":\"172.19.0.1/30,fdfe:dcba:9876::1/126\",")
             append("\"dns\":\"").append(dnsTargets).append("\",")
-            append("\"mtu\":9000")
+            append("\"mtu\":").append(mtu).append(',')
+            append("\"udpTimeout\":").append(udpTimeout)
             append('}')
         }
 

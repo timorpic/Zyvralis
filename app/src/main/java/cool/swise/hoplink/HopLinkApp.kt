@@ -3,6 +3,7 @@ package cool.swise.hoplink
 import android.app.Application
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.data.worker.SubscriptionScheduler
+import cool.swise.hoplink.mihomo.MihomoConfigManager
 import cool.swise.hoplink.i18n.AppLanguage
 import cool.swise.hoplink.i18n.LanguageState
 import cool.swise.hoplink.i18n.resolveLanguage
@@ -25,6 +26,9 @@ class HopLinkApp : Application() {
     @Inject
     lateinit var settings: SettingsStore
 
+    @Inject
+    lateinit var configManager: MihomoConfigManager
+
     override fun onCreate() {
         super.onCreate()
         // The service can start without an Activity (boot), so the language must
@@ -39,8 +43,15 @@ class HopLinkApp : Application() {
         // Scheduling is asynchronous; a failed read must leave the existing
         // schedule alone instead of silently re-enabling a disabled one.
         appScope.launch {
-            runCatching { settings.updateIntervalHours.first() }.getOrNull()?.let { interval ->
-                SubscriptionScheduler.apply(this@HopLinkApp, interval)
+            val values = runCatching { settings.snapshot.first() }.getOrNull() ?: return@launch
+            val profiles = runCatching { configManager.listProfiles() }.getOrDefault(emptyList())
+            runCatching {
+                SubscriptionScheduler.sync(
+                    this@HopLinkApp,
+                    profiles,
+                    values.updateIntervalHours,
+                    values.subscriptionUserAgent
+                )
             }
         }
     }

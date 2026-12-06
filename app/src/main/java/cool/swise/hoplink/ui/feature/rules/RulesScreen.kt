@@ -5,7 +5,6 @@ package cool.swise.hoplink.ui.feature.rules
 import cool.swise.hoplink.i18n.t
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
@@ -17,13 +16,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,12 +28,15 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -51,6 +51,7 @@ fun RulesScreen(
     state: RulesUiState,
     onQueryChange: (String) -> Unit,
     onTypeChange: (String?) -> Unit,
+    onToggleDisabled: (RuleUi, Boolean) -> Unit,
     onRefresh: () -> Unit,
     onMessageShown: () -> Unit,
     onBack: () -> Unit,
@@ -170,7 +171,13 @@ fun RulesScreen(
                         )
                     ) {
                         items(state.visibleRules, key = { it.index }) { rule ->
-                            RuleRow(rule)
+                            RuleRow(
+                                rule = rule,
+                                toggling = rule.index in state.toggling,
+                                onToggleDisabled = { disabled ->
+                                    onToggleDisabled(rule, disabled)
+                                }
+                            )
                         }
                     }
                 }
@@ -191,7 +198,11 @@ private fun CenteredHint(text: String) {
 }
 
 @Composable
-private fun RuleRow(rule: RuleUi) {
+private fun RuleRow(
+    rule: RuleUi,
+    toggling: Boolean,
+    onToggleDisabled: (Boolean) -> Unit
+) {
     GlassCard(modifier = Modifier.fillMaxWidth()) {
     Column(
         modifier = Modifier
@@ -252,6 +263,14 @@ private fun RuleRow(rule: RuleUi) {
                     modifier = Modifier.padding(start = Dimens.SmallSpacing)
                 )
             }
+            Switch(
+                checked = !rule.disabled,
+                onCheckedChange = { enabled -> onToggleDisabled(!enabled) },
+                enabled = !toggling,
+                modifier = Modifier
+                    .padding(start = Dimens.SmallSpacing)
+                    .semantics { contentDescription = t("启用规则 %s", rule.payload) }
+            )
         }
     }
 }

@@ -1,5 +1,9 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package cool.swise.hoplink.ui.feature.profiles
 
+import cool.swise.hoplink.common.formatBytes
+import cool.swise.hoplink.common.formatDate
 import cool.swise.hoplink.common.formatDateTime
 import cool.swise.hoplink.mihomo.displayName
 import cool.swise.hoplink.i18n.t
@@ -10,13 +14,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,17 +28,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.data.repository.ProfileItem
 import cool.swise.hoplink.design.component.GlassCard
+import cool.swise.hoplink.design.component.NativeFilterChip
 import cool.swise.hoplink.design.theme.fluidPressable
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
@@ -78,6 +78,7 @@ fun ProfilesScreen(
     onEdit: (Profile) -> Unit,
     onOverride: (Profile) -> Unit,
     onDuplicate: (Profile) -> Unit,
+    onSetAutoUpdate: (Profile, Int?) -> Unit,
     onImportClipboard: (String?) -> Unit,
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
@@ -101,6 +102,7 @@ fun ProfilesScreen(
     var renameValue by remember { mutableStateOf("") }
     var deleteTarget by remember { mutableStateOf<Profile?>(null) }
     var switchTarget by remember { mutableStateOf<Profile?>(null) }
+    var autoUpdateTarget by remember { mutableStateOf<Profile?>(null) }
 
     LaunchedEffect(state.message) {
         val message = state.message
@@ -234,7 +236,8 @@ fun ProfilesScreen(
                             onValidate = { onValidate(item.profile) },
                             onEdit = { onEdit(item.profile) },
                             onOverride = { onOverride(item.profile) },
-                            onDuplicate = { onDuplicate(item.profile) }
+                            onDuplicate = { onDuplicate(item.profile) },
+                            onAutoUpdate = { autoUpdateTarget = item.profile }
                         )
                     }
                 }
@@ -350,7 +353,49 @@ fun ProfilesScreen(
             }
         )
     }
+
+    autoUpdateTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { autoUpdateTarget = null },
+            title = { Text(t("自动更新")) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
+                    Text(
+                        text = t("选择「%s」的刷新周期；「跟随全局」使用设置页的默认周期。", target.displayName()),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        AutoUpdateOptions.forEach { (value, label) ->
+                            NativeFilterChip(
+                                selected = target.autoUpdateHours == value,
+                                onClick = {
+                                    onSetAutoUpdate(target, value)
+                                    autoUpdateTarget = null
+                                },
+                                label = t(label)
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { autoUpdateTarget = null }) { Text(t("取消")) }
+            }
+        )
+    }
 }
+
+private val AutoUpdateOptions: List<Pair<Int?, String>> = listOf(
+    null to "跟随全局",
+    0 to "关闭",
+    1 to "每 1 小时",
+    6 to "每 6 小时",
+    12 to "每 12 小时",
+    24 to "每 24 小时"
+)
 
 @Composable
 private fun ProfileCard(
@@ -363,10 +408,12 @@ private fun ProfileCard(
     onValidate: () -> Unit,
     onEdit: () -> Unit,
     onOverride: () -> Unit,
-    onDuplicate: () -> Unit
+    onDuplicate: () -> Unit,
+    onAutoUpdate: () -> Unit
 ) {
     val profile = item.profile
     val selected = item.selected
+    var actionsExpanded by remember { mutableStateOf(false) }
     val contentColor = if (selected) {
         MaterialTheme.colorScheme.onSecondaryContainer
     } else {
@@ -377,15 +424,13 @@ private fun ProfileCard(
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
-    val actionColor = if (selected) contentColor else MaterialTheme.colorScheme.primary
-
     GlassCard(
         modifier = Modifier.fillMaxWidth().fluidPressable { onSelect() },
         shape = MaterialTheme.shapes.large,
         tint = if (selected) MaterialTheme.colorScheme.secondaryContainer else null,
         contentColor = contentColor
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(Dimens.CardPadding)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(Dimens.ListCardPadding)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = profile.displayName(),
@@ -406,9 +451,67 @@ private fun ProfileCard(
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
+                if (busy) {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .padding(start = Dimens.SmallSpacing)
+                            .size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                } else {
+                    Box {
+                        IconButton(onClick = { actionsExpanded = true }) {
+                            Icon(
+                                imageVector = Icons.Filled.MoreVert,
+                                contentDescription = t("更多操作"),
+                                tint = contentColor
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = actionsExpanded,
+                            onDismissRequest = { actionsExpanded = false }
+                        ) {
+                            if (profile.source.type == ProfileSourceType.Url) {
+                                MenuAction(t("更新订阅")) {
+                                    actionsExpanded = false
+                                    onUpdate()
+                                }
+                                MenuAction(t("自动更新")) {
+                                    actionsExpanded = false
+                                    onAutoUpdate()
+                                }
+                            }
+                            MenuAction(t("编辑配置")) {
+                                actionsExpanded = false
+                                onEdit()
+                            }
+                            MenuAction(t("覆写配置")) {
+                                actionsExpanded = false
+                                onOverride()
+                            }
+                            MenuAction(t("校验配置")) {
+                                actionsExpanded = false
+                                onValidate()
+                            }
+                            MenuAction(t("创建副本")) {
+                                actionsExpanded = false
+                                onDuplicate()
+                            }
+                            MenuAction(t("重命名")) {
+                                actionsExpanded = false
+                                onRename()
+                            }
+                            MenuAction(t("删除"), destructive = true) {
+                                actionsExpanded = false
+                                onDelete()
+                            }
+                        }
+                    }
+                }
             }
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
             Text(
                 text = if (profile.source.type == ProfileSourceType.Url) {
                     t("远程订阅 · %s", profile.source.location)
@@ -420,14 +523,46 @@ private fun ProfileCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
-                text = t(
-                    "更新于 %s",
-                    if (profile.updatedAt > 0) formatDateTime(profile.updatedAt) else t("未知")
-                ),
-                style = MaterialTheme.typography.labelMedium,
-                color = secondaryColor
+            val updated = t(
+                "更新于 %s",
+                if (profile.updatedAt > 0) formatDateTime(profile.updatedAt) else t("未知")
             )
+            val autoUpdate = when (val hours = profile.autoUpdateHours) {
+                null -> t("自动更新：跟随全局")
+                0 -> t("自动更新：关闭")
+                else -> t("自动更新：每 %d 小时", hours)
+            }
+            Text(
+                text = if (profile.source.type == ProfileSourceType.Url) {
+                    "$updated · $autoUpdate"
+                } else {
+                    updated
+                },
+                style = MaterialTheme.typography.labelMedium,
+                color = secondaryColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            profile.subscription?.let { info ->
+                val usage = if (info.total > 0) {
+                    t("流量 %s / %s", formatBytes(info.used), formatBytes(info.total))
+                } else {
+                    t("已用流量 %s", formatBytes(info.used))
+                }
+                val expiry = if (info.expire > 0) {
+                    " · " + t("到期 %s", formatDate(info.expire * 1000))
+                } else {
+                    ""
+                }
+                Text(
+                    text = usage + expiry,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = secondaryColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
 
             profile.lastError?.let { error ->
                 Text(
@@ -439,73 +574,28 @@ private fun ProfileCard(
                 )
             }
 
-            Spacer(Modifier.height(Dimens.SmallSpacing))
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (busy) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(Modifier.width(Dimens.SmallSpacing))
-                } else {
-                    if (profile.source.type == ProfileSourceType.Url) {
-                        IconButton(onClick = onUpdate) {
-                            Icon(
-                                imageVector = Icons.Filled.Refresh,
-                                contentDescription = t("更新订阅"),
-                                tint = actionColor
-                            )
-                        }
-                    }
-                    IconButton(onClick = onEdit) {
-                        Icon(
-                            imageVector = Icons.Filled.EditNote,
-                            contentDescription = t("编辑配置"),
-                            tint = actionColor
-                        )
-                    }
-                    IconButton(onClick = onValidate) {
-                        Icon(
-                            imageVector = Icons.Filled.CheckCircle,
-                            contentDescription = t("校验配置"),
-                            tint = actionColor
-                        )
-                    }
-                    IconButton(onClick = onOverride) {
-                        Icon(
-                            imageVector = Icons.Filled.Tune,
-                            contentDescription = t("覆写配置"),
-                            tint = actionColor
-                        )
-                    }
-                    IconButton(onClick = onDuplicate) {
-                        Icon(
-                            imageVector = Icons.Filled.ContentCopy,
-                            contentDescription = t("创建副本"),
-                            tint = actionColor
-                        )
-                    }
-                    IconButton(onClick = onRename) {
-                        Icon(
-                            imageVector = Icons.Filled.Edit,
-                            contentDescription = t("重命名"),
-                            tint = actionColor
-                        )
-                    }
-                    IconButton(onClick = onDelete) {
-                        Icon(
-                            imageVector = Icons.Filled.Delete,
-                            contentDescription = t("删除"),
-                            tint = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
-            }
         }
     }
+}
+
+@Composable
+private fun MenuAction(
+    label: String,
+    destructive: Boolean = false,
+    onClick: () -> Unit
+) {
+    DropdownMenuItem(
+        text = {
+            Text(
+                text = label,
+                color = if (destructive) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                }
+            )
+        },
+        onClick = onClick
+    )
 }
 

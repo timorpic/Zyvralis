@@ -42,5 +42,8 @@ fun formatClock(epochMillis: Long): String =
 fun formatDateTime(epochMillis: Long): String =
     SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(epochMillis))
 
+fun formatDate(epochMillis: Long): String =
+    SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(epochMillis))
+
 fun formatShortDateTime(epochMillis: Long): String =
     SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date(epochMillis))

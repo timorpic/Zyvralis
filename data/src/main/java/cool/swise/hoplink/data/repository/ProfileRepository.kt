@@ -6,6 +6,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import cool.swise.hoplink.data.settings.SettingsStore
+import cool.swise.hoplink.data.worker.SubscriptionScheduler
 import cool.swise.hoplink.mihomo.GeoDataInstaller
 import cool.swise.hoplink.mihomo.MihomoConfigManager
 import cool.swise.hoplink.mihomo.MihomoCore
@@ -46,16 +47,18 @@ class ProfileRepository @Inject constructor(
     }
 
     suspend fun importUrl(name: String, url: String): Result<Profile> = runCatching {
-        val content = SubscriptionDownloader.download(url)
+        val fetch = SubscriptionDownloader.fetch(url, settings.subscriptionUserAgent.first())
         val parsed = SubscriptionDownloader.normalize(url)
-        validateWithCore(content, runtimeKey = "url")
+        validateWithCore(fetch.content, runtimeKey = "url")
         val profile = configManager.importProfile(
             name = name,
             source = ProfileSource(ProfileSourceType.Url, parsed),
-            content = content,
-            existing = configManager.listProfiles()
+            content = fetch.content,
+            existing = configManager.listProfiles(),
+            subscription = fetch.info
         ).getOrThrow()
         selectIfNone(profile)
+        schedule(profile, reset = true)
         bump()
         profile
     }
@@ -145,8 +148,11 @@ class ProfileRepository @Inject constructor(
         if (profile.source.type != ProfileSourceType.Url) {
             error(t("本地配置不支持在线更新"))
         }
-        val content = try {
-            SubscriptionDownloader.download(profile.source.location)
+        val fetch = try {
+            SubscriptionDownloader.fetch(
+                profile.source.location,
+                settings.subscriptionUserAgent.first()
+            )
         } catch (e: CancellationException) {
             // Leaving the screen cancels the download; that is not a failure
             // and must not be persisted as the profile's last error.
@@ -158,7 +164,11 @@ class ProfileRepository @Inject constructor(
         }
 
         val updated = try {
-            configManager.updateProfile(profile, content).getOrThrow()
+            configManager.updateProfile(
+                profile,
+                fetch.content,
+                fetch.info ?: profile.subscription
+            ).getOrThrow()
         } catch (e: Exception) {
             bump()
             throw e
@@ -184,6 +194,7 @@ class ProfileRepository @Inject constructor(
             error(t("请先断开连接再删除当前配置"))
         }
         configManager.deleteProfile(profile)
+        SubscriptionScheduler.cancel(context, profile.id)
         if (selected) settings.setSelectedProfile(null)
         bump()
     }
@@ -233,7 +244,28 @@ class ProfileRepository @Inject constructor(
     }
 
     suspend fun duplicate(profile: Profile): Result<Profile> = runCatching {
-        withContext(Dispatchers.IO) { configManager.duplicateProfile(profile) }.also { bump() }
+        val copy = withContext(Dispatchers.IO) { configManager.duplicateProfile(profile) }
+        schedule(copy, reset = true)
+        bump()
+        copy
+    }
+
+    /** Sets a per-profile refresh period; null follows the global setting. */
+    suspend fun setAutoUpdate(profile: Profile, hours: Int?): Result<Unit> = runCatching {
+        val updated = configManager.setAutoUpdate(profile, hours).getOrThrow()
+        schedule(updated, reset = true)
+        bump()
+    }
+
+    /** Applies the current global interval and User-Agent to one profile. */
+    private suspend fun schedule(profile: Profile, reset: Boolean) {
+        SubscriptionScheduler.schedule(
+            context,
+            profile,
+            settings.updateIntervalHours.first(),
+            settings.subscriptionUserAgent.first(),
+            reset = reset
+        )
     }
 
     fun readOverride(profile: Profile): String? = configManager.readOverride(profile)
@@ -299,7 +331,8 @@ class ProfileRepository @Inject constructor(
                     type = profile.source.type.name,
                     location = profile.source.location,
                     content = content,
-                    override = configManager.readOverride(profile)
+                    override = configManager.readOverride(profile),
+                    autoUpdateHours = profile.autoUpdateHours
                 )
             }
         encodeProfileBackup(profiles)
@@ -322,13 +355,17 @@ class ProfileRepository @Inject constructor(
                 entry.override?.let { override ->
                     configManager.writeOverride(profile, override).getOrThrow()
                 }
-                created += profile
+                val imported = entry.autoUpdateHours
+                    ?.let { configManager.setAutoUpdate(profile, it).getOrThrow() }
+                    ?: profile
+                created += imported
             }
         }
         if (created.isEmpty()) error(t("备份中的配置都无法导入"))
         if (settings.selectedProfileId.first() == null) {
             settings.setSelectedProfile(created.first().id)
         }
+        created.forEach { schedule(it, reset = true) }
         bump()
         created.size
     }

@@ -90,15 +90,6 @@ val DarkColorScheme = darkColorScheme(
     surfaceContainerHighest = Color(0xFF343438)
 )
 
-/** Status colours are limited to error, success and the single amber tint. */
-object SemanticColors {
-    val Warning = NativeTokens.Light.tint
-    val Success = NativeTokens.Light.success
-    val Upload = NativeTokens.Light.ink2
-    val SyntaxString = NativeTokens.Light.success
-    val SyntaxLiteral = NativeTokens.Light.tint
-}
-
 @Composable
 private fun isDark(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
@@ -107,10 +98,6 @@ fun warningColor(): Color = if (isDark()) NativeTokens.Dark.tint else NativeToke
 
 @Composable
 fun successColor(): Color = if (isDark()) NativeTokens.Dark.success else NativeTokens.Light.success
-
-/** Upload is a secondary series, so it stays grey; only amber carries emphasis. */
-@Composable
-fun uploadColor(): Color = if (isDark()) NativeTokens.Dark.ink2 else NativeTokens.Light.ink2
 
 @Composable
 fun syntaxStringColor(): Color = if (isDark()) NativeTokens.Dark.success else NativeTokens.Light.success

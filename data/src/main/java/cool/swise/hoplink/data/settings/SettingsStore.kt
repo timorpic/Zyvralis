@@ -42,7 +42,13 @@ data class AppSettings(
     val tunStack: String = TunStack.Gvisor,
     val updateIntervalHours: Int = 6,
     val systemProxy: Boolean = true,
-    val dynamicNotification: Boolean = true
+    val dynamicNotification: Boolean = true,
+    val subscriptionUserAgent: String = "",
+    val tunMtu: Int = 9000,
+    val tunUdpTimeout: Int = 0,
+    val controllerLanAccess: Boolean = false,
+    val mixedPort: Int = 0,
+    val hideUnavailableNodes: Boolean = false
 )
 
 /** Summary of the most recently finished VPN session. */
@@ -77,7 +83,13 @@ class SettingsStore @Inject constructor(
             tunStack = prefs[KEY_TUN_STACK] ?: TunStack.Gvisor,
             updateIntervalHours = prefs[KEY_UPDATE_INTERVAL] ?: 6,
             systemProxy = prefs[KEY_SYSTEM_PROXY] ?: true,
-            dynamicNotification = prefs[KEY_DYNAMIC_NOTIFICATION] ?: true
+            dynamicNotification = prefs[KEY_DYNAMIC_NOTIFICATION] ?: true,
+            subscriptionUserAgent = prefs[KEY_SUBSCRIPTION_USER_AGENT] ?: "",
+            tunMtu = prefs[KEY_TUN_MTU] ?: 9000,
+            tunUdpTimeout = prefs[KEY_TUN_UDP_TIMEOUT] ?: 0,
+            controllerLanAccess = prefs[KEY_CONTROLLER_LAN] ?: false,
+            mixedPort = prefs[KEY_MIXED_PORT] ?: 0,
+            hideUnavailableNodes = prefs[KEY_HIDE_UNAVAILABLE] ?: false
         )
     }
 
@@ -85,7 +97,6 @@ class SettingsStore @Inject constructor(
     val selectedProfileId: Flow<String?> =
         snapshot.map { it.selectedProfileId }.distinctUntilChanged()
     val allowLan: Flow<Boolean> = snapshot.map { it.allowLan }.distinctUntilChanged()
-    val ipv6Enabled: Flow<Boolean> = snapshot.map { it.ipv6 }.distinctUntilChanged()
     val proxyMode: Flow<String> = snapshot.map { it.proxyMode }.distinctUntilChanged()
     val logLevel: Flow<String> = snapshot.map { it.logLevel }.distinctUntilChanged()
     val language: Flow<String> = snapshot.map { it.language }.distinctUntilChanged()
@@ -105,6 +116,15 @@ class SettingsStore @Inject constructor(
     val systemProxy: Flow<Boolean> = snapshot.map { it.systemProxy }.distinctUntilChanged()
     val dynamicNotification: Flow<Boolean> =
         snapshot.map { it.dynamicNotification }.distinctUntilChanged()
+    val subscriptionUserAgent: Flow<String> =
+        snapshot.map { it.subscriptionUserAgent }.distinctUntilChanged()
+    val controllerLanAccess: Flow<Boolean> =
+        snapshot.map { it.controllerLanAccess }.distinctUntilChanged()
+    val mixedPort: Flow<Int> = snapshot.map { it.mixedPort }.distinctUntilChanged()
+    val hideUnavailableNodes: Flow<Boolean> =
+        snapshot.map { it.hideUnavailableNodes }.distinctUntilChanged()
+    val controllerSecret: Flow<String> =
+        dataStore.data.map { it[KEY_CONTROLLER_SECRET].orEmpty() }
     val lastSession: Flow<SessionSummary?> = dataStore.data.map { prefs ->
         val startedAt = prefs[KEY_LAST_SESSION_AT] ?: return@map null
         SessionSummary(
@@ -182,6 +202,43 @@ class SettingsStore @Inject constructor(
         dataStore.edit { it[KEY_TUN_STACK] = stack }
     }
 
+    suspend fun setSubscriptionUserAgent(value: String) {
+        dataStore.edit { it[KEY_SUBSCRIPTION_USER_AGENT] = value.trim() }
+    }
+
+    suspend fun setTunMtu(value: Int) {
+        dataStore.edit { it[KEY_TUN_MTU] = value.coerceIn(1280, 9000) }
+    }
+
+    suspend fun setTunUdpTimeout(value: Int) {
+        dataStore.edit { it[KEY_TUN_UDP_TIMEOUT] = value.coerceAtLeast(0) }
+    }
+
+    suspend fun setControllerLanAccess(enabled: Boolean) {
+        dataStore.edit { it[KEY_CONTROLLER_LAN] = enabled }
+    }
+
+    suspend fun setControllerPort(port: Int) {
+        dataStore.edit { it[KEY_CONTROLLER_PORT] = port }
+    }
+
+    /** Replaces the controller secret with a fresh random value. */
+    suspend fun regenerateControllerSecret(): String {
+        val bytes = ByteArray(24)
+        java.security.SecureRandom().nextBytes(bytes)
+        val secret = bytes.joinToString("") { "%02x".format(it) }
+        dataStore.edit { it[KEY_CONTROLLER_SECRET] = secret }
+        return secret
+    }
+
+    suspend fun setMixedPort(port: Int) {
+        dataStore.edit { it[KEY_MIXED_PORT] = port }
+    }
+
+    suspend fun setHideUnavailableNodes(enabled: Boolean) {
+        dataStore.edit { it[KEY_HIDE_UNAVAILABLE] = enabled }
+    }
+
     suspend fun setUpdateInterval(hours: Int) {
         dataStore.edit { it[KEY_UPDATE_INTERVAL] = hours }
     }
@@ -252,5 +309,11 @@ class SettingsStore @Inject constructor(
         val KEY_SYSTEM_PROXY = booleanPreferencesKey("system_proxy")
         val KEY_SYSTEM_PROXY_PORT = intPreferencesKey("system_proxy_port")
         val KEY_DYNAMIC_NOTIFICATION = booleanPreferencesKey("dynamic_notification")
+        val KEY_SUBSCRIPTION_USER_AGENT = stringPreferencesKey("subscription_user_agent")
+        val KEY_TUN_MTU = intPreferencesKey("tun_mtu")
+        val KEY_TUN_UDP_TIMEOUT = intPreferencesKey("tun_udp_timeout")
+        val KEY_CONTROLLER_LAN = booleanPreferencesKey("controller_lan")
+        val KEY_MIXED_PORT = intPreferencesKey("mixed_port")
+        val KEY_HIDE_UNAVAILABLE = booleanPreferencesKey("hide_unavailable_nodes")
     }
 }

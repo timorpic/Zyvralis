@@ -36,6 +36,7 @@ import cool.swise.hoplink.design.component.ScreenScaffold
 import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
+import cool.swise.hoplink.ui.common.RemoteIcon
 
 @Composable
 fun ProvidersScreen(
@@ -173,9 +174,15 @@ private fun ProviderCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Dimens.CardPadding, vertical = Dimens.RowSpacing),
+                .padding(horizontal = Dimens.ListCardPadding, vertical = Dimens.ListRowSpacing),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            item.icon?.let { url ->
+                RemoteIcon(
+                    url = url,
+                    modifier = Modifier.padding(end = Dimens.SmallSpacing)
+                )
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.name,

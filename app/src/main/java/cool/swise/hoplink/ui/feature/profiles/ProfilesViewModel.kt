@@ -146,6 +146,17 @@ class ProfilesViewModel @Inject constructor(
         }
     }
 
+    fun setAutoUpdate(profile: Profile, hours: Int?) {
+        viewModelScope.launch {
+            markBusy(profile.id, true)
+            repository.setAutoUpdate(profile, hours)
+                .onFailure { e ->
+                    _uiState.update { it.copy(message = e.message ?: t("设置失败")) }
+                }
+            markBusy(profile.id, false)
+        }
+    }
+
     fun validate(profile: Profile) {
         viewModelScope.launch {
             markBusy(profile.id, true)

@@ -2,12 +2,6 @@ package cool.swise.hoplink.ui.navigation
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -44,7 +38,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import cool.swise.hoplink.design.component.NativeAtmosphere
-import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.ui.feature.connections.ConnectionsScreen
 import cool.swise.hoplink.ui.feature.connections.ConnectionsViewModel
 import cool.swise.hoplink.ui.feature.home.HomeScreen
@@ -195,6 +188,7 @@ fun HopLinkNavHost(
                     onQueryChange = viewModel::onQueryChange,
                     onRegionChange = viewModel::onRegionChange,
                     onSortToggle = viewModel::onSortToggle,
+                    onHideUnavailableToggle = viewModel::onHideUnavailableToggle,
                     onGroupToggle = viewModel::onGroupToggle,
                     onSelectNode = viewModel::onSelectNode,
                     onTestGroup = viewModel::onTestGroup,
@@ -235,6 +229,7 @@ fun HopLinkNavHost(
                         navController.navigate(editorOverrideRoute(profile.id))
                     },
                     onDuplicate = viewModel::duplicate,
+                    onSetAutoUpdate = viewModel::setAutoUpdate,
                     onImportClipboard = viewModel::importClipboard,
                     onMessageShown = viewModel::consumeMessage
                 )
@@ -250,6 +245,7 @@ fun HopLinkNavHost(
                     onAppFilter = viewModel::setAppFilter,
                     onRuleFilter = viewModel::setRuleFilter,
                     onChainFilter = viewModel::setChainFilter,
+                    onSortChange = viewModel::setSort,
                     onShowDetail = viewModel::showDetail,
                     onDismissDetail = viewModel::dismissDetail,
                     onClose = viewModel::close,
@@ -279,6 +275,7 @@ fun HopLinkNavHost(
                     state = state,
                     onQueryChange = viewModel::onQueryChange,
                     onTypeChange = viewModel::onTypeChange,
+                    onToggleDisabled = viewModel::setDisabled,
                     onRefresh = viewModel::load,
                     onMessageShown = viewModel::consumeMessage,
                     onBack = { navController.popBackStack() }
@@ -290,6 +287,7 @@ fun HopLinkNavHost(
                 SplitTunnelScreen(
                     state = state,
                     onModeChange = viewModel::setMode,
+                    onToggleSystemApps = viewModel::toggleSystemApps,
                     onQueryChange = viewModel::onQueryChange,
                     onToggleApp = viewModel::toggleApp,
                     onMessageShown = viewModel::consumeMessage,
@@ -388,7 +386,14 @@ private fun SettingsDestination(navController: NavHostController, section: Setti
         onDnsHijackChange = viewModel::setDnsHijacking,
         onAllowBypassChange = viewModel::setAllowBypass,
         onTunStackChange = viewModel::setTunStack,
+        onTunMtuChange = viewModel::setTunMtu,
+        onTunUdpTimeoutChange = viewModel::setTunUdpTimeout,
+        onControllerPortChange = viewModel::saveControllerPort,
+        onMixedPortChange = viewModel::saveMixedPort,
+        onControllerLanAccessChange = viewModel::setControllerLanAccess,
+        onRegenerateControllerSecret = viewModel::regenerateControllerSecret,
         onUpdateIntervalChange = viewModel::setUpdateInterval,
+        onSubscriptionUserAgentChange = viewModel::setSubscriptionUserAgent,
         onSystemProxyChange = viewModel::setSystemProxy,
         onDynamicNotificationChange = viewModel::setDynamicNotification,
         onLogLevelChange = viewModel::setLogLevel,
@@ -401,7 +406,6 @@ private fun SettingsDestination(navController: NavHostController, section: Setti
         onExportBackup = viewModel::exportBackup,
         onImportBackup = viewModel::importBackup,
         onNavigateRules = { navController.navigate(RULES_ROUTE) },
-        onOpenEditor = { id -> navController.navigate(editorRoute(id)) },
         onSaveDns = viewModel::saveDns,
         onSaveOverride = viewModel::saveOverrideSettings,
         onImportGeo = viewModel::importGeo,

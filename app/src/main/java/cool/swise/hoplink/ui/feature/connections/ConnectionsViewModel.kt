@@ -18,6 +18,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+enum class ConnectionSort(val label: String) {
+    Started("连接时间"),
+    Download("下载"),
+    Upload("上传")
+}
+
 data class ConnectionsUiState(
     val connected: Boolean = false,
     val loading: Boolean = true,
@@ -26,6 +32,7 @@ data class ConnectionsUiState(
     val appFilter: String? = null,
     val ruleFilter: String? = null,
     val chainFilter: String? = null,
+    val sort: ConnectionSort = ConnectionSort.Started,
     val now: Long = System.currentTimeMillis(),
     val detail: ConnectionUi? = null,
     val message: String? = null
@@ -42,7 +49,7 @@ data class ConnectionsUiState(
     val visibleItems: List<ConnectionUi>
         get() {
             val text = query.trim()
-            return items.filter { item ->
+            val filtered = items.filter { item ->
                 (text.isEmpty() ||
                     item.host.contains(text, true) ||
                     item.destinationIp.contains(text, true) ||
@@ -51,6 +58,11 @@ data class ConnectionsUiState(
                     (appFilter == null || item.appLabel == appFilter) &&
                     (ruleFilter == null || item.ruleLabel == ruleFilter) &&
                     (chainFilter == null || item.chains.contains(chainFilter))
+            }
+            return when (sort) {
+                ConnectionSort.Started -> filtered.sortedByDescending { it.startedAt }
+                ConnectionSort.Download -> filtered.sortedByDescending { it.download }
+                ConnectionSort.Upload -> filtered.sortedByDescending { it.upload }
             }
         }
 }
@@ -135,6 +147,10 @@ class ConnectionsViewModel @Inject constructor(
 
     fun setChainFilter(value: String?) {
         _uiState.update { it.copy(chainFilter = value) }
+    }
+
+    fun setSort(value: ConnectionSort) {
+        _uiState.update { it.copy(sort = value) }
     }
 
     fun showDetail(item: ConnectionUi) {

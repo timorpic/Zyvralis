@@ -11,9 +11,12 @@ object Dimens {
     val ItemSpacing = 14.dp
     val SmallSpacing = 8.dp
     val CardPadding = 18.dp
+    /** Tighter padding for content-driven list cards (profiles, providers, groups). */
+    val ListCardPadding = 14.dp
     /** Vertical padding shared by every list row. */
     val RowSpacing = 12.dp
-    val NavigationIconSize = 24.dp
+    /** Compact row height for dense lists. */
+    val ListRowSpacing = 10.dp
 
     /** Bottom inset for scroll content under the floating navigation bar. */
     val FloatingBarContentPadding = 100.dp

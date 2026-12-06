@@ -5,6 +5,7 @@ import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.mihomo.ControllerEndpoint
 import cool.swise.hoplink.mihomo.MihomoApiClient
 import cool.swise.hoplink.mihomo.MihomoConfigManager
+import cool.swise.hoplink.service.ProxyVpnService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -20,10 +21,11 @@ object MihomoModule {
     @Singleton
     fun provideMihomoApiClient(settings: SettingsStore): MihomoApiClient =
         MihomoApiClient {
-            ControllerEndpoint(
-                port = settings.ensureControllerPort(),
-                secret = settings.ensureControllerSecret()
-            )
+            ProxyVpnService.controllerEndpoint.value
+                ?: ControllerEndpoint(
+                    port = settings.ensureControllerPort(),
+                    secret = settings.ensureControllerSecret()
+                )
         }
 
     @Provides

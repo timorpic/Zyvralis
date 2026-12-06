@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import cool.swise.hoplink.data.repository.ProxyGroupUi
 import cool.swise.hoplink.data.repository.ProxyNodeUi
 import cool.swise.hoplink.data.repository.ProxyGroupRepository
+import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.service.ProxyVpnService
 import cool.swise.hoplink.service.VpnState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,6 +25,7 @@ data class ProxyUiState(
     val query: String = "",
     val region: String? = null,
     val sortByDelay: Boolean = false,
+    val hideUnavailable: Boolean = false,
     val expanded: Set<String> = emptySet(),
     val testingGroups: Set<String> = emptySet(),
     val testingAll: Boolean = false,
@@ -51,6 +53,9 @@ data class ProxyUiState(
                         nodes = candidate.nodes.filter { Regions.infer(it.name) == wanted }
                     )
                 }
+                if (hideUnavailable) {
+                    candidate = candidate.copy(nodes = candidate.nodes.filter { it.alive })
+                }
 
                 if (candidate.nodes.isEmpty()) continue
                 if (sortByDelay) {
@@ -67,7 +72,8 @@ private fun sortNodes(nodes: List<ProxyNodeUi>): List<ProxyNodeUi> =
 
 @HiltViewModel
 class ProxyViewModel @Inject constructor(
-    private val repository: ProxyGroupRepository
+    private val repository: ProxyGroupRepository,
+    private val settings: SettingsStore
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProxyUiState())
@@ -85,6 +91,17 @@ class ProxyViewModel @Inject constructor(
             ProxyVpnService.lastError.collect { error ->
                 if (error != null) _uiState.update { it.copy(message = error) }
             }
+        }
+        viewModelScope.launch {
+            settings.hideUnavailableNodes.collect { hidden ->
+                _uiState.update { it.copy(hideUnavailable = hidden) }
+            }
+        }
+    }
+
+    fun onHideUnavailableToggle() {
+        viewModelScope.launch {
+            settings.setHideUnavailableNodes(!_uiState.value.hideUnavailable)
         }
     }
 

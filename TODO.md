@@ -6,6 +6,7 @@
 
 ## IN_PROGRESS
 
+- P9-18 CMFA 对齐：订阅信息与按配置更新、覆写列表增补、规则启停、控制器与端口、快捷磁贴；`minSdk` 提升到 36，待审阅与 tag 构建验证。
 - P7-29 Tailscale（升级 mihomo Alpha 修复）、Surge 首页、UID 应用名、连接端口解析；Release `v2026.12.23`，Actions `47474460611` 全绿。
 - P7-01 真机测试：VPN 启停、流量、策略组切换与测速已验证；Tailscale 在设备授权后正常。
 

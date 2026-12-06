@@ -2,12 +2,21 @@
 
 ## Current task
 
-- **Task**: 发布 `v2026.12.62`：移除 haze、关闭预测返回，修复返回残影。
-- **Status**: `COMPLETED`。Actions `47652341468` 全绿，Release 已发布。
-- **Git branch**: `main`；tag `v2026.12.62` 已推送。
+- **Task**: 对齐 CMFA：订阅信息与按配置更新、覆写列表增补、规则启停、控制器与端口、快捷磁贴；最低版本提升到 Android 16。
+- **Status**: `IN_PROGRESS`。代码完成，待审阅与 tag 构建验证。
+- **Git branch**: `main`；改动在工作区，未提交。
 - **Goal and acceptance criteria**:
-  - 页面返回无残影；底栏为纯半透明玻璃。
-  - 系统预测返回预览关闭；页面转场保持瞬时。
+  - `subscription-userinfo` 显示已用/总量/到期；每个 URL 配置可独立设置或关闭自动更新。
+  - 覆写支持 `prepend-/append-rules|proxies|proxy-groups`，伪键不进入运行时配置。
+  - 规则页可启用/禁用单条规则。
+  - 设置可修改控制器端口、查看/复制/重置密钥、允许局域网访问，并可设置混合端口。
+  - 下拉快捷设置提供 hopLink 开关磁贴。
+  - 提供者图标、隐藏不可用节点、连接列表按时间/下载/上传排序。
+  - Android TV 启动器入口与横幅；新增繁體中文。
+  - 代理、配置、提供者列表卡片按内容收紧高度；首页与设置主页恢复大屏双栏。
+  - 应用分流可选择系统应用；TUN 增加 UDP 超时。
+  - 清理未使用导入、函数、组件、翻译键与 minSdk 提升后失效的版本分支。
+  - `minSdk = 36`；文档同步为 Android 16+。
 ## Completed
 
 - 发布 `v2026.12.62`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.62`；附件 `hoplink-arm64-v8a.apk`（49,469,378 字节）、`hoplink-armeabi-v7a.apk`（49,827,188 字节）。Actions `47652341468` 全绿。
@@ -190,13 +199,14 @@
 ## Blockers and risks
 
 - 真机验证需要可安装 APK 的 Android 设备与可用的 mihomo 配置。
-- sing-tun 的 Android 包管理器在无应用分流配置时的行为需在真机确认。
 - 连接的应用名依赖内核返回的 `processPath`；无法解析时显示“未知应用”。
-- 应用分流列表只包含带启动入口的应用；系统组件不出现在列表中。
 - 开机自启依赖此前授予的 VPN 授权；未授权时不会自动连接。
 - GeoIP/GeoSite 更新需要内核联网下载，失败时返回内核错误。
-- 配置覆写通过 YAML 编辑器完成，无独立覆写表单。
+- 真实背景模糊未启用：haze 会在返回动画中产生残影，已在 v2026.12.62 移除；当前玻璃为半透明模拟。
+- 界面语言提供简体中文、繁體中文与 English；其他语言尚无翻译表。
+- 设计清单中的真机视觉回归、可用性测试与读屏全流程尚未执行。
 
 ## Next step (handoff)
 
-- 触发 GitHub Actions 构建并修复失败项；随后从 Release 下载 APK，按 `docs/testing.md` 在真机执行验证。
+- 推送 `v2026.12.63`，监控 GitHub Actions；失败时按日志修复并递增版本重新发 tag。
+- 构建成功后按 `docs/testing.md` 在真机验证订阅、控制器、磁贴、TV 与返回动画。

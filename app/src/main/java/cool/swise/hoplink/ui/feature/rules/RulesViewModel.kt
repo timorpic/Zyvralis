@@ -27,6 +27,7 @@ data class RulesUiState(
     val rules: List<RuleUi> = emptyList(),
     val query: String = "",
     val type: String? = null,
+    val toggling: Set<Int> = emptySet(),
     val message: String? = null
 ) {
     val types: List<String>
@@ -92,6 +93,27 @@ class RulesViewModel @Inject constructor(
 
     fun onTypeChange(value: String?) {
         _uiState.update { it.copy(type = value) }
+    }
+
+    fun setDisabled(rule: RuleUi, disabled: Boolean) {
+        if (rule.index in _uiState.value.toggling) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(toggling = it.toggling + rule.index) }
+            repository.setDisabled(rule.index, disabled)
+                .onSuccess {
+                    _uiState.update { state ->
+                        state.copy(
+                            rules = state.rules.map {
+                                if (it.index == rule.index) it.copy(disabled = disabled) else it
+                            }
+                        )
+                    }
+                }
+                .onFailure { e ->
+                    _uiState.update { it.copy(message = e.message ?: t("切换规则失败")) }
+                }
+            _uiState.update { it.copy(toggling = it.toggling - rule.index) }
+        }
     }
 
     fun consumeMessage() {

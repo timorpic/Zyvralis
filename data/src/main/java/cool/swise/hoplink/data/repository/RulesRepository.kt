@@ -24,6 +24,10 @@ class RulesRepository @Inject constructor(
         api.rules().map { it.toUi() }
     }
 
+    suspend fun setDisabled(index: Int, disabled: Boolean): Result<Unit> = runCatching {
+        api.setRuleDisabled(index, disabled)
+    }
+
     suspend fun updateGeo(): Result<Unit> = runCatching {
         api.updateGeoDatabases()
     }

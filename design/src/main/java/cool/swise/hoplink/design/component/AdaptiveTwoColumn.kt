@@ -15,10 +15,7 @@ import cool.swise.hoplink.design.theme.Dimens
 /** Width from which content switches to two columns (tablets, foldables, landscape). */
 val TwoColumnBreakpoint = 600.dp
 
-/**
- * Stacks [left] over [right] on phones and places them side by side once the
- * available width reaches [TwoColumnBreakpoint].
- */
+/** Stacks [left] over [right] on phones, side by side from [TwoColumnBreakpoint]. */
 @Composable
 fun AdaptiveTwoColumn(
     modifier: Modifier = Modifier,

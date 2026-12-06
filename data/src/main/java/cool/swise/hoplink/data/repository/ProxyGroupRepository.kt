@@ -1,11 +1,17 @@
 package cool.swise.hoplink.data.repository
 
+import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.mihomo.MihomoApiClient
+import cool.swise.hoplink.mihomo.MihomoConfigManager
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /** A selectable or automatic node inside a strategy group. */
 data class ProxyNodeUi(
@@ -23,7 +29,8 @@ data class ProxyGroupUi(
     val current: String,
     val delay: Int?,
     val nodes: List<ProxyNodeUi>,
-    val isSelector: Boolean
+    val isSelector: Boolean,
+    val icon: String? = null
 ) {
     val isAutomatic: Boolean
         get() = type.equals("URLTest", true) ||
@@ -34,11 +41,20 @@ data class ProxyGroupUi(
 /** Reads, switches and health-checks the core's strategy groups. */
 @Singleton
 class ProxyGroupRepository @Inject constructor(
-    private val api: MihomoApiClient
+    private val api: MihomoApiClient,
+    private val configManager: MihomoConfigManager,
+    private val settings: SettingsStore
 ) {
+
+    @Volatile
+    private var iconsKey: String? = null
+
+    @Volatile
+    private var icons: Map<String, String> = emptyMap()
 
     /** Reads every strategy group and its members from the core. */
     suspend fun loadProxyGroups(): Result<List<ProxyGroupUi>> = runCatching {
+        val groupIcons = groupIcons()
         // Provider-backed nodes are only listed under /providers/proxies, not
         // in the top-level map, so merge them before resolving delays.
         val proxies = api.proxies().toMutableMap()
@@ -70,10 +86,29 @@ class ProxyGroupRepository @Inject constructor(
                     current = current,
                     delay = proxies[current]?.latestDelay,
                     nodes = nodes,
-                    isSelector = group.type.equals("Selector", ignoreCase = true)
+                    isSelector = group.type.equals("Selector", ignoreCase = true),
+                    icon = groupIcons[groupName]?.takeIf { it.isNotBlank() }
                 )
             }
             .sortedBy { it.name.lowercase() }
+    }
+
+    /** Icons declared by the selected profile, cached until the profile changes. */
+    private suspend fun groupIcons(): Map<String, String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val profileId = settings.selectedProfileId.first()
+                ?: return@runCatching emptyMap<String, String>()
+            val profile = configManager.listProfiles().firstOrNull { it.id == profileId }
+                ?: return@runCatching emptyMap<String, String>()
+            val key = "${profile.id}:${profile.updatedAt}:" +
+                "${File(profile.filePath).lastModified()}:${configManager.overrideRevision(profile)}"
+            if (key == iconsKey) return@runCatching icons
+            val loaded = configManager.proxyGroupIcons(profile)
+                ?: return@runCatching emptyMap<String, String>()
+            iconsKey = key
+            icons = loaded
+            loaded
+        }.getOrDefault(emptyMap())
     }
 
     /** Switches the selected node of a Selector group. */

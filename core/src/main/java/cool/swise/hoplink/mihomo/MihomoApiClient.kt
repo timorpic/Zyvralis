@@ -30,8 +30,9 @@ sealed class MihomoApiError(message: String, cause: Throwable? = null) : Excepti
 /**
  * Client for the core's RESTful External Controller.
  *
- * The controller listens on loopback only, so a plain OkHttp client is enough;
- * no proxy handling is involved because the app itself is excluded from the VPN.
+ * The app talks to loopback; LAN access, when enabled, binds the same controller
+ * to all interfaces. No proxy handling is involved because the app itself is
+ * excluded from the VPN.
  */
 /** Loopback address and secret of the running External Controller. */
 data class ControllerEndpoint(val port: Int, val secret: String)
@@ -117,6 +118,14 @@ class MihomoApiClient(
         request("/cache/dns/flush") { post(EMPTY_BODY) }.use { }
     }
 
+    /** Enables or disables one rule by its index in the running ruleset. */
+    suspend fun setRuleDisabled(index: Int, disabled: Boolean) {
+        val body = buildJsonObject { put(index.toString(), disabled) }
+            .toString()
+            .toRequestBody(JSON_MEDIA_TYPE)
+        request("/rules/disable") { patch(body) }.use { }
+    }
+
     suspend fun closeConnection(id: String) = delete("/connections/$id")
 
     suspend fun closeAllConnections() = delete("/connections")
@@ -142,15 +151,6 @@ class MihomoApiClient(
             testClient
         )
         return response.delays
-    }
-
-    suspend fun testNodeDelay(name: String, url: String, timeoutMs: Int): Long {
-        val response = get(
-            "/proxies/${name.encodePath()}/delay?url=${url.encodeQuery()}&timeout=$timeoutMs",
-            ProxyDelayResponse.serializer(),
-            testClient
-        )
-        return response.delay
     }
 
     private suspend fun <T> get(

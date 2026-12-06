@@ -22,4 +22,22 @@ class SubscriptionDownloaderTest {
     fun rejectsBlankUrl() {
         SubscriptionDownloader.normalize("   ")
     }
+
+    @Test
+    fun parsesSubscriptionUserInfo() {
+        val info = SubscriptionDownloader.parseUserInfo(
+            "upload=1024; download=2048; total=1048576; expire=1700000000"
+        )!!
+        assertEquals(1024L, info.upload)
+        assertEquals(2048L, info.download)
+        assertEquals(1048576L, info.total)
+        assertEquals(1700000000L, info.expire)
+        assertEquals(3072L, info.used)
+    }
+
+    @Test
+    fun missingUserInfoReturnsNull() {
+        assertEquals(null, SubscriptionDownloader.parseUserInfo(null))
+        assertEquals(null, SubscriptionDownloader.parseUserInfo(""))
+    }
 }

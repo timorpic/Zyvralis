@@ -171,14 +171,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun onModeSelected(mode: String) {
-        viewModelScope.launch {
-            repository.setMode(mode)
-                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("切换模式失败")) } }
-            refresh()
-        }
-    }
-
     fun consumeMessage() {
         _uiState.update { it.copy(message = null) }
     }

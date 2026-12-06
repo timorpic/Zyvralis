@@ -4,7 +4,6 @@ import cool.swise.hoplink.i18n.t
 
 import android.content.Context
 import android.net.ConnectivityManager
-import android.os.Build
 import android.system.OsConstants
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.mihomo.ConnectionEntry
@@ -66,7 +65,10 @@ class ConnectionRepository @Inject constructor(
 
 
     suspend fun load(): Result<List<ConnectionUi>> = runCatching {
-        val proxyPort = if (settings.systemProxy.first()) settings.systemProxyPort.first() else 0
+        val prefs = settings.snapshot.first()
+        val port = prefs.mixedPort.takeIf { it in 1024..65535 }
+            ?: settings.systemProxyPort.first()
+        val proxyPort = if (prefs.systemProxy) port else 0
         withContext(Dispatchers.IO) {
             api.connections().connections.map { it.toUi(proxyPort) }
         }
@@ -132,7 +134,7 @@ class ConnectionRepository @Inject constructor(
      */
     private fun resolveByOwner(metadata: ConnectionMetadata, proxyPort: Int): AppIdentity {
         val sourcePort = metadata.sourcePort.toIntOrNull() ?: 0
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || sourcePort == 0) {
+        if (sourcePort == 0) {
             return AppIdentity(null, t("未知应用"))
         }
         val key = "${metadata.network}|${metadata.sourceIp}:$sourcePort|" +
