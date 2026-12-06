@@ -115,6 +115,7 @@ fun HopLinkNavHost(
             .fillMaxSize()
             .imePadding(),
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         contentWindowInsets = WindowInsets(0)
     ) { innerPadding ->
         Box(

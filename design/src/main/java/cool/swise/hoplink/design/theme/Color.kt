@@ -53,7 +53,7 @@ val LightColorScheme = lightColorScheme(
 /** Native dark appearance: near-black canvas, glass surfaces, amber tint. */
 val DarkColorScheme = darkColorScheme(
     primary = dark.tint,
-    onPrimary = dark.ink,
+    onPrimary = Color(0xFF2B1A05),
     primaryContainer = dark.glow,
     onPrimaryContainer = Color(0xFF2B1A05),
     inversePrimary = dark.tint,

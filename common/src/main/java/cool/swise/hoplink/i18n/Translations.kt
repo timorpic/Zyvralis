@@ -87,6 +87,7 @@ private val english = mapOf(
     "本地文件" to "Local file",
     "远程订阅" to "Remote subscription",
     "hopLink 版本" to "hopLink version",
+    "当前会话" to "Current session",
     "代理模式" to "Proxy mode",
     "全局" to "Global",
     "直连" to "Direct",

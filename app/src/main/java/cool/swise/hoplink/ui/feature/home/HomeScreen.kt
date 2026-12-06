@@ -55,6 +55,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
@@ -148,10 +149,7 @@ private fun Toolbar(
     onNavigateRules: () -> Unit,
     onRefresh: () -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Box(modifier = Modifier.fillMaxWidth()) {
         GlassSurface(shape = RoundedCornerShape(percent = 50)) {
             Row(
                 modifier = Modifier
@@ -173,8 +171,8 @@ private fun Toolbar(
                 )
             }
         }
-        Spacer(Modifier.weight(1f))
         HeaderActions(
+            modifier = Modifier.align(Alignment.CenterEnd),
             onNavigateSettings = onNavigateSettings,
             onNavigateLogs = onNavigateLogs,
             onNavigateRules = onNavigateRules,
@@ -185,6 +183,7 @@ private fun Toolbar(
 
 @Composable
 private fun HeaderActions(
+    modifier: Modifier = Modifier,
     onNavigateSettings: () -> Unit,
     onNavigateLogs: () -> Unit,
     onNavigateRules: () -> Unit,
@@ -192,7 +191,7 @@ private fun HeaderActions(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    GlassSurface(shape = RoundedCornerShape(percent = 50)) {
+    GlassSurface(modifier = modifier, shape = RoundedCornerShape(percent = 50)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AnimatedVisibility(
                 visible = expanded,
@@ -274,6 +273,8 @@ private fun Hero(state: HomeUiState, onToggle: () -> Unit) {
         }
     }
     val timer = if (startedAt != null) formatElapsed(now - startedAt) else "00:00"
+    val density = LocalDensity.current
+    val figureSize = with(density) { if (timer.length > 5) 72.dp.toSp() else 96.dp.toSp() }
     val statusLabel = when (vpnState) {
         VpnState.Stopped -> t("未连接")
         VpnState.Starting -> t("正在启动")
@@ -295,10 +296,10 @@ private fun Hero(state: HomeUiState, onToggle: () -> Unit) {
         Spacer(Modifier.height(2.dp))
         Text(
             text = timer,
-            style = NativeTokens.Type.heroFigure.copy(
-                fontSize = if (timer.length > 5) 72.sp else 96.sp
-            ),
-            color = MaterialTheme.colorScheme.onBackground
+            style = NativeTokens.Type.heroFigure.copy(fontSize = figureSize),
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            softWrap = false
         )
         Spacer(Modifier.height(6.dp))
         Text(
@@ -314,7 +315,7 @@ private fun Hero(state: HomeUiState, onToggle: () -> Unit) {
         )
         Spacer(Modifier.height(22.dp))
         PrimaryButton(
-            label = if (isConnected) t("断开连接") else t("连接"),
+            label = if (isConnected) t("断开连接") else t("建立连接"),
             busy = isBusy,
             enabled = !isBusy,
             onClick = onToggle

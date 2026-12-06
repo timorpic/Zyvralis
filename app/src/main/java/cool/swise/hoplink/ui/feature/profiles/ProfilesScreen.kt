@@ -113,6 +113,7 @@ fun ProfilesScreen(
     Scaffold(
         modifier = modifier,
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.snackbarAboveFloatingBar()) }
     ) { padding ->
         Column(
@@ -355,7 +356,7 @@ private fun ProfileCard(
     val profile = item.profile
     val selected = item.selected
     val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onPrimaryContainer
+        MaterialTheme.colorScheme.onSecondaryContainer
     } else {
         MaterialTheme.colorScheme.onSurface
     }
@@ -369,7 +370,7 @@ private fun ProfileCard(
     GlassCard(
         modifier = Modifier.fillMaxWidth().fluidPressable { onSelect() },
         shape = MaterialTheme.shapes.medium,
-        tint = if (selected) MaterialTheme.colorScheme.primaryContainer else null,
+        tint = if (selected) MaterialTheme.colorScheme.secondaryContainer else null,
         contentColor = contentColor
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(Dimens.CardPadding)) {
