@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.data.repository.ProxyGroupUi
 import cool.swise.hoplink.data.repository.ProxyNodeUi
 import cool.swise.hoplink.design.component.GlassCard
+import cool.swise.hoplink.design.component.NativeFilterChip
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 
@@ -193,10 +194,10 @@ private fun ConnectedContent(
             state.knownRegions.forEach { region ->
                 RegionChip(t(region), state.region == region) { onRegionChange(region) }
             }
-            FilterChip(
+            NativeFilterChip(
                 selected = state.sortByDelay,
                 onClick = onSortToggle,
-                label = { Text(t("按延迟排序")) }
+                label = t("按延迟排序")
             )
         }
 
@@ -238,14 +239,11 @@ private fun ConnectedContent(
 
 @Composable
 private fun RegionChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
+    NativeFilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(label) },
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-        )
+        label = label,
+        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
     )
 }
 

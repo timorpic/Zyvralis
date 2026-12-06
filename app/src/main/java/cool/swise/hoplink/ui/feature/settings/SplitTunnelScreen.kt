@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.common.SplitTunnelMode
+import cool.swise.hoplink.design.component.NativeFilterChip
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 
@@ -110,10 +111,10 @@ fun SplitTunnelScreen(
                 horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
             ) {
                 Modes.forEach { (value, label) ->
-                    FilterChip(
+                    NativeFilterChip(
                         selected = state.mode == value,
                         onClick = { onModeChange(value) },
-                        label = { Text(t(label)) }
+                        label = t(label)
                     )
                 }
             }

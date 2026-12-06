@@ -56,6 +56,7 @@ import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.design.component.ScreenScaffold
 import cool.swise.hoplink.design.component.SectionCard
 import cool.swise.hoplink.design.component.TwoColumnBreakpoint
+import cool.swise.hoplink.design.component.NativeFilterChip
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.design.theme.fluidClickable
@@ -392,10 +393,10 @@ private fun AppearanceSection(
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
         ) {
             ThemeOptions.forEach { (value, label) ->
-                FilterChip(
+                NativeFilterChip(
                     selected = state.themeMode == value,
                     onClick = { onThemeChange(value) },
-                    label = { Text(t(label)) }
+                    label = t(label)
                 )
             }
         }
@@ -410,10 +411,10 @@ private fun AppearanceSection(
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
         ) {
             LanguageOptions.forEach { (value, label) ->
-                FilterChip(
+                NativeFilterChip(
                     selected = state.language == value,
                     onClick = { onLanguageChange(value) },
-                    label = { Text(t(label)) }
+                    label = t(label)
                 )
             }
         }
@@ -526,10 +527,10 @@ private fun NetworkSection(
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
         ) {
             TunStackOptions.forEach { (value, label) ->
-                FilterChip(
+                NativeFilterChip(
                     selected = state.tunStack == value,
                     onClick = { onTunStackChange(value) },
-                    label = { Text(t(label)) }
+                    label = t(label)
                 )
             }
         }
@@ -572,7 +573,7 @@ private fun SubscriptionSection(
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
         ) {
             UpdateIntervalOptions.forEach { hours ->
-                FilterChip(
+                NativeFilterChip(
                     selected = state.updateIntervalHours == hours,
                     onClick = {
                         if (state.updateIntervalHours != hours) {
@@ -640,10 +641,10 @@ private fun KernelSection(
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
         ) {
             ModeOptions.forEach { (value, label) ->
-                FilterChip(
+                NativeFilterChip(
                     selected = state.mode == value,
                     onClick = { if (state.mode != value) onModeChange(value) },
-                    label = { Text(t(label)) }
+                    label = t(label)
                 )
             }
         }
@@ -658,10 +659,10 @@ private fun KernelSection(
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
         ) {
             LogLevels.forEach { (value, label) ->
-                FilterChip(
+                NativeFilterChip(
                     selected = state.logLevel == value,
                     onClick = { onLogLevelChange(value) },
-                    label = { Text(t(label)) }
+                    label = t(label)
                 )
             }
         }

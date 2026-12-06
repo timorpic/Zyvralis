@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.data.repository.RuleUi
 import cool.swise.hoplink.design.component.GlassCard
+import cool.swise.hoplink.design.component.NativeFilterChip
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 
@@ -129,16 +130,16 @@ fun RulesScreen(
                         .padding(vertical = Dimens.SmallSpacing),
                     horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
                 ) {
-                    FilterChip(
+                    NativeFilterChip(
                         selected = state.type == null,
                         onClick = { onTypeChange(null) },
-                        label = { Text(t("全部")) }
+                        label = t("全部")
                     )
                     state.types.forEach { type ->
-                        FilterChip(
+                        NativeFilterChip(
                             selected = state.type == type,
                             onClick = { onTypeChange(type) },
-                            label = { Text(type) }
+                            label = type
                         )
                     }
                 }
