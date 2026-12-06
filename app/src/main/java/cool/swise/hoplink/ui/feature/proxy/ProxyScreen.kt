@@ -4,6 +4,8 @@ package cool.swise.hoplink.ui.feature.proxy
 
 import cool.swise.hoplink.i18n.t
 
+import cool.swise.hoplink.ui.common.SearchField
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -172,18 +174,11 @@ private fun ConnectedContent(
     onTestGroup: (String) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        OutlinedTextField(
+        SearchField(
             value = state.query,
             onValueChange = onQueryChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = Dimens.SmallSpacing),
-            placeholder = { Text(t("搜索策略组或节点")) },
-            leadingIcon = {
-                Icon(Icons.Filled.Search, contentDescription = null)
-            },
-            singleLine = true,
-            shape = MaterialTheme.shapes.large
+            placeholder = t("搜索策略组或节点"),
+            modifier = Modifier.padding(top = Dimens.SmallSpacing)
         )
 
         FlowRow(

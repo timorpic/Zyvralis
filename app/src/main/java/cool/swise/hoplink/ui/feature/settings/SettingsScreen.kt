@@ -247,26 +247,20 @@ private fun SettingsHub(
     )
 
     ScreenScaffold(title = t("设置"), modifier = modifier) {
-        SectionCard(title = t("常规")) {
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                if (maxWidth >= TwoColumnBreakpoint) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            HubEntries(entries.take(3), onOpenSection)
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            HubEntries(entries.drop(3), onOpenSection)
-                        }
-                    }
-                } else {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        HubEntries(entries, onOpenSection)
-                    }
-                }
-            }
+        SectionCard(title = t("外观")) {
+            HubEntries(listOf(entries[0]), onOpenSection)
+        }
+        Spacer(Modifier.height(Dimens.ItemSpacing))
+        SectionCard(title = t("连接")) {
+            HubEntries(listOf(entries[1], entries[3]), onOpenSection)
+        }
+        Spacer(Modifier.height(Dimens.ItemSpacing))
+        SectionCard(title = t("订阅")) {
+            HubEntries(listOf(entries[2]), onOpenSection)
+        }
+        Spacer(Modifier.height(Dimens.ItemSpacing))
+        SectionCard(title = t("内核与工具")) {
+            HubEntries(entries.subList(4, 6), onOpenSection)
         }
         Spacer(Modifier.height(Dimens.SectionSpacing))
     }
@@ -386,7 +380,7 @@ private fun AppearanceSection(
     onDynamicNotificationChange: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
-    SectionCard(title = t("外观")) {
+    SectionCard(title = t("主题")) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
@@ -400,13 +394,11 @@ private fun AppearanceSection(
                 )
             }
         }
-        Spacer(Modifier.height(Dimens.ItemSpacing))
-        Text(
-            text = t("语言"),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    SectionCard(title = t("语言")) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
@@ -420,7 +412,11 @@ private fun AppearanceSection(
                 )
             }
         }
-        Spacer(Modifier.height(Dimens.ItemSpacing))
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    SectionCard(title = t("通知")) {
         SwitchRow(
             title = t("动态通知"),
             subtitle = t("在通知中显示本次会话的上下行总量；下次连接生效"),
@@ -442,6 +438,8 @@ private fun AppearanceSection(
             }
         )
     }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
 }
 
 @Composable
@@ -468,17 +466,31 @@ private fun NetworkSection(
             checked = state.autoStart,
             onChange = onAutoStartChange
         )
-    }
-
-    Spacer(Modifier.height(Dimens.ItemSpacing))
-
-    SectionCard(title = "VPN") {
         SwitchRow(
             title = t("允许局域网连接"),
             subtitle = t("允许同一网络内的设备使用本机代理端口"),
             checked = state.allowLan,
             onChange = onAllowLanChange
         )
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            SwitchRow(
+                title = t("系统代理"),
+                subtitle = t("把核心的 HTTP 代理写入 VPN 的系统代理设置；下次连接生效"),
+                checked = state.systemProxy,
+                onChange = onSystemProxyChange
+            )
+        } else {
+            Text(
+                text = t("系统代理需要 Android 10 及以上"),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    SectionCard(title = t("隧道")) {
         SwitchRow(
             title = t("启用 IPv6"),
             subtitle = t("为 TUN 分配 IPv6 地址并接管 IPv6 流量；地址变更在下次连接时生效"),
@@ -503,20 +515,7 @@ private fun NetworkSection(
             checked = state.allowBypass,
             onChange = onAllowBypassChange
         )
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-            SwitchRow(
-                title = t("系统代理"),
-                subtitle = t("把核心的 HTTP 代理写入 VPN 的系统代理设置；下次连接生效"),
-                checked = state.systemProxy,
-                onChange = onSystemProxyChange
-            )
-        } else {
-            Text(
-                text = t("系统代理需要 Android 10 及以上"),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Spacer(Modifier.height(Dimens.SmallSpacing))
         Text(
             text = t("TUN 栈"),
             style = MaterialTheme.typography.bodyMedium,
@@ -542,6 +541,11 @@ private fun NetworkSection(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    SectionCard(title = t("分流与权限")) {
         StatusRow(
             title = t("应用分流"),
             value = splitTunnelLabel(state),
@@ -562,6 +566,8 @@ private fun NetworkSection(
             }
         )
     }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
 }
 
 @Composable
@@ -597,7 +603,7 @@ private fun SubscriptionSection(
 
 @Composable
 private fun DnsSection(state: SettingsUiState, onOpenEditor: (String) -> Unit) {
-    SectionCard(title = "DNS") {
+    SectionCard(title = t("解析")) {
         val dns = state.dns
         if (dns == null) {
             Text(
@@ -608,6 +614,11 @@ private fun DnsSection(state: SettingsUiState, onOpenEditor: (String) -> Unit) {
         } else {
             DnsRows(dns)
         }
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    SectionCard(title = t("修改")) {
         TextButton(
             onClick = { state.profileId?.let(onOpenEditor) },
             enabled = state.profileId != null
@@ -615,6 +626,8 @@ private fun DnsSection(state: SettingsUiState, onOpenEditor: (String) -> Unit) {
             Text(t("在 YAML 编辑器中修改 DNS"))
         }
     }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
 }
 
 @Composable
@@ -624,18 +637,16 @@ private fun KernelSection(
     onModeChange: (String) -> Unit,
     onRestartKernel: () -> Unit
 ) {
-    SectionCard(title = t("内核")) {
+    SectionCard(title = t("版本与状态")) {
         StatusRow(title = t("hopLink 版本"), value = BuildConfig.VERSION_NAME)
         StatusRow(title = t("运行状态"), value = kernelStateLabel(state.kernelState))
         StatusRow(title = t("内核版本"), value = state.kernelVersion.ifEmpty { t("未运行") })
         StatusRow(title = t("当前配置"), value = state.profileName ?: t("未选择"))
-        Text(
-            text = t("代理模式"),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(top = Dimens.SmallSpacing)
-        )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    SectionCard(title = t("运行模式")) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
@@ -649,11 +660,15 @@ private fun KernelSection(
                 )
             }
         }
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    SectionCard(title = t("日志与维护")) {
         Text(
             text = t("日志级别"),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(top = Dimens.SmallSpacing)
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(Dimens.SmallSpacing))
         FlowRow(
@@ -683,6 +698,8 @@ private fun KernelSection(
             onClick = onRestartKernel
         )
     }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
 }
 
 @Composable
@@ -712,7 +729,7 @@ private fun AdvancedSection(
         ActivityResultContracts.OpenDocument()
     ) { uri -> uri?.let(onImportBackup) }
 
-    SectionCard(title = t("高级")) {
+    SectionCard(title = t("规则与数据")) {
         StatusRow(title = t("规则列表"), value = t("查看"), onClick = onNavigateRules)
         StatusRow(
             title = t("导入 GeoIP 数据库"),
@@ -743,6 +760,11 @@ private fun AdvancedSection(
             busy = state.busy,
             onClick = onUpdateGeo
         )
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    SectionCard(title = t("缓存")) {
         ActionRow(
             title = t("清空 Fake-IP 缓存"),
             enabled = state.kernelState == VpnState.Connected && !state.busy,
@@ -755,7 +777,11 @@ private fun AdvancedSection(
             busy = false,
             onClick = onFlushDns
         )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    SectionCard(title = t("备份")) {
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
             FilledTonalButton(
                 onClick = { exportLauncher.launch("hoplink-backup.json") },

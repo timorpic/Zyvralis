@@ -4,6 +4,8 @@ package cool.swise.hoplink.ui.feature.connections
 
 import cool.swise.hoplink.i18n.t
 
+import cool.swise.hoplink.ui.common.SearchField
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -129,15 +131,11 @@ fun ConnectionsScreen(
             if (!state.connected) {
                 EmptyCard(t("连接 VPN 后显示实时连接"))
             } else {
-                OutlinedTextField(
+                SearchField(
                     value = state.query,
                     onValueChange = onQueryChange,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = Dimens.SmallSpacing),
-                    placeholder = { Text(t("搜索域名、IP、应用或规则")) },
-                    singleLine = true,
-                    shape = MaterialTheme.shapes.large
+                    placeholder = t("搜索域名、IP、应用或规则"),
+                    modifier = Modifier.padding(top = Dimens.SmallSpacing)
                 )
 
                 FlowRow(
