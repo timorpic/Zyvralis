@@ -20,8 +20,8 @@ android {
         applicationId = "cool.swise.hoplink"
         minSdk = 36
         targetSdk = 37
-        versionCode = 20261263
-        versionName = "2026.12.63"
+        versionCode = 20261264
+        versionName = "2026.12.64"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -86,6 +86,11 @@ android {
         // compressed it is ~23 MB, which halves the download with no runtime
         // cost beyond the one-time install extraction.
         jniLibs {
+            useLegacyPackaging = true
+        }
+        // minSdk 36 defaults dex to uncompressed; keep it compressed so the
+        // download stays near 49 MB instead of ~88 MB.
+        dex {
             useLegacyPackaging = true
         }
     }
