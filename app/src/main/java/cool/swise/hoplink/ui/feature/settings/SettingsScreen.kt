@@ -244,10 +244,6 @@ private fun SettingsHub(
             }
         ),
         HubEntry(
-            section = SettingsSection.Dns,
-            summary = state.dns?.nameservers?.firstOrNull() ?: t("未定义 DNS")
-        ),
-        HubEntry(
             section = SettingsSection.Kernel,
             summary = state.kernelVersion.ifEmpty { t("未运行") }
         ),
@@ -267,7 +263,7 @@ private fun SettingsHub(
         }
         Spacer(Modifier.height(Dimens.ItemSpacing))
         SectionCard(title = t("连接")) {
-            HubEntries(listOf(entries[1], entries[3]), onOpenSection)
+            HubEntries(listOf(entries[1]), onOpenSection)
         }
         Spacer(Modifier.height(Dimens.ItemSpacing))
         SectionCard(title = t("订阅")) {
@@ -275,7 +271,7 @@ private fun SettingsHub(
         }
         Spacer(Modifier.height(Dimens.ItemSpacing))
         SectionCard(title = t("内核与工具")) {
-            HubEntries(entries.subList(4, 7), onOpenSection)
+            HubEntries(entries.subList(3, 6), onOpenSection)
         }
         Spacer(Modifier.height(Dimens.SectionSpacing))
     }
@@ -376,7 +372,7 @@ private fun SettingsDetail(
             SettingsSection.Override -> OverrideSection(
                 state = state,
                 onSaveOverride = onSaveOverride,
-                onOpenSection = onOpenSection
+                onSaveDns = onSaveDns
             )
             SettingsSection.Kernel -> KernelSection(
                 state = state,
@@ -738,7 +734,7 @@ private fun DnsSection(
 private fun OverrideSection(
     state: SettingsUiState,
     onSaveOverride: (Boolean, Boolean, String, Boolean, Boolean) -> Unit,
-    onOpenSection: (SettingsSection) -> Unit
+    onSaveDns: (String, List<String>, List<String>, String) -> Unit
 ) {
     var unifiedDelay by remember(state.overrideSettings) {
         mutableStateOf(state.overrideSettings?.unifiedDelay ?: false)
@@ -799,11 +795,78 @@ private fun OverrideSection(
     Spacer(Modifier.height(Dimens.ItemSpacing))
 
     SectionCard(title = "DNS") {
-        StatusRow(
-            title = t("DNS 设置"),
-            value = t("编辑"),
-            onClick = { onOpenSection(SettingsSection.Dns) }
+        var mode by remember(state.dns) { mutableStateOf(state.dns?.enhancedMode ?: "fake-ip") }
+        var nameservers by remember(state.dns) {
+            mutableStateOf(state.dns?.nameservers?.joinToString("\n").orEmpty())
+        }
+        var fallback by remember(state.dns) {
+            mutableStateOf(state.dns?.fallback?.joinToString("\n").orEmpty())
+        }
+        var fakeIpRange by remember(state.dns) {
+            mutableStateOf(state.dns?.fakeIpRange ?: "198.18.0.1/16")
+        }
+        Text(
+            text = t("解析模式"),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
         )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            listOf("fake-ip", "redir-host").forEach { value ->
+                NativeFilterChip(
+                    selected = mode == value,
+                    onClick = { mode = value },
+                    label = value
+                )
+            }
+        }
+        Spacer(Modifier.height(Dimens.ItemSpacing))
+        OutlinedTextField(
+            value = nameservers,
+            onValueChange = { nameservers = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(t("主 DNS（每行一个）")) },
+            minLines = 2,
+            shape = MaterialTheme.shapes.medium
+        )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        OutlinedTextField(
+            value = fallback,
+            onValueChange = { fallback = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(t("备用 DNS（每行一个）")) },
+            minLines = 2,
+            shape = MaterialTheme.shapes.medium
+        )
+        if (mode == "fake-ip") {
+            Spacer(Modifier.height(Dimens.SmallSpacing))
+            OutlinedTextField(
+                value = fakeIpRange,
+                onValueChange = { fakeIpRange = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(t("fake-ip 网段")) },
+                singleLine = true,
+                shape = MaterialTheme.shapes.medium
+            )
+        }
+        Spacer(Modifier.height(Dimens.ItemSpacing))
+        Button(
+            onClick = {
+                val servers = nameservers.lines().flatMap { it.split(',') }
+                    .map { it.trim() }.filter { it.isNotEmpty() }
+                val fallbacks = fallback.lines().flatMap { it.split(',') }
+                    .map { it.trim() }.filter { it.isNotEmpty() }
+                onSaveDns(mode, servers, fallbacks, fakeIpRange.trim())
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = state.profileId != null && !state.busy
+        ) {
+            Text(t("保存 DNS"))
+        }
     }
 
     Spacer(Modifier.height(Dimens.ItemSpacing))
