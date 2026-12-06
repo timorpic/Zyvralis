@@ -155,9 +155,10 @@ fun HomeScreen(
                     .height(Dimens.HeaderContentPadding)
                     .background(
                         Brush.verticalGradient(
-                            0f to MaterialTheme.colorScheme.background,
-                            0.72f to MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
-                            1f to Color.Transparent
+                            0f to Color.Transparent,
+                            0.35f to MaterialTheme.colorScheme.background.copy(alpha = 0.55f),
+                            0.75f to MaterialTheme.colorScheme.background.copy(alpha = 0.94f),
+                            1f to MaterialTheme.colorScheme.background
                         )
                     )
             )
