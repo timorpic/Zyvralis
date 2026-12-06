@@ -79,25 +79,30 @@ internal fun FloatingNavigationBar(
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(start = BarInset, end = BarInset, top = 8.dp, bottom = 8.dp)
-            .nativeShadow(
-                shape = BarShape,
-                blur = 12.dp,
-                offsetY = 3.dp,
-                color = palette.shadow
-            )
-            .clip(BarShape)
-            .background(if (dark) palette.glass else palette.glass.copy(alpha = 0.78f))
-            .border(
-                width = 0.5.dp,
-                brush = Brush.verticalGradient(listOf(rimTop, rimBottom)),
-                shape = BarShape
-            )
     ) {
-        BoxWithConstraints(
+        // The glass is drawn on the capsule itself, never on the padding or
+        // the gesture inset, so no white band appears below the bar.
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(BarHeight)
+                .nativeShadow(
+                    shape = BarShape,
+                    blur = 12.dp,
+                    offsetY = 3.dp,
+                    color = palette.shadow
+                )
+                .clip(BarShape)
+                .background(if (dark) palette.glass else palette.glass.copy(alpha = 0.78f))
+                .border(
+                    width = 0.5.dp,
+                    brush = Brush.verticalGradient(listOf(rimTop, rimBottom)),
+                    shape = BarShape
+                )
         ) {
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxSize()
+            ) {
             val itemWidth = maxWidth / RootDestination.entries.size
             val selectedIndex = RootDestination.entries.indexOf(effective).coerceAtLeast(0)
             val pillWidth = itemWidth - PillInset * 2
@@ -171,6 +176,7 @@ internal fun FloatingNavigationBar(
                     }
                 }
             }
+        }
         }
     }
 }
