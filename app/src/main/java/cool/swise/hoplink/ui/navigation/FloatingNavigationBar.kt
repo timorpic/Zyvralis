@@ -93,7 +93,7 @@ internal fun FloatingNavigationBar(
                     color = palette.shadow
                 )
                 .clip(BarShape)
-                .background(if (dark) palette.glass else palette.glass.copy(alpha = 0.78f))
+                .background(if (dark) palette.glass else palette.glass.copy(alpha = 0.62f))
                 .border(
                     width = 0.5.dp,
                     brush = Brush.verticalGradient(listOf(rimTop, rimBottom)),

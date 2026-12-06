@@ -38,7 +38,7 @@ fun GlassSurface(
     val fill = tint ?: when {
         clear -> palette.glassClear
         dark -> palette.glass
-        else -> palette.glass.copy(alpha = 0.78f)
+        else -> palette.glass.copy(alpha = 0.62f)
     }
     val rimTop = if (dark) palette.rim else Color.White.copy(alpha = 0.95f)
     val rimBottom = if (dark) Color.White.copy(alpha = 0.04f) else Color.White.copy(alpha = 0.25f)
