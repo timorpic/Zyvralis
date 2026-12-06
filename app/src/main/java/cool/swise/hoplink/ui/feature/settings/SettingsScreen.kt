@@ -247,9 +247,7 @@ private fun SettingsHub(
     )
 
     ScreenScaffold(title = t("设置"), modifier = modifier) {
-        Spacer(Modifier.height(Dimens.ItemSpacing))
         SectionCard(title = t("常规")) {
-            Spacer(Modifier.height(Dimens.SmallSpacing))
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 if (maxWidth >= TwoColumnBreakpoint) {
                     Row(
@@ -335,7 +333,6 @@ private fun SettingsDetail(
             }
         }
     ) {
-        Spacer(Modifier.height(Dimens.ItemSpacing))
         when (section) {
             SettingsSection.Appearance -> AppearanceSection(
                 state = state,
@@ -390,7 +387,6 @@ private fun AppearanceSection(
 ) {
     val context = LocalContext.current
     SectionCard(title = t("外观")) {
-        Spacer(Modifier.height(Dimens.SmallSpacing))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
@@ -404,12 +400,13 @@ private fun AppearanceSection(
                 )
             }
         }
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(Dimens.ItemSpacing))
         Text(
             text = t("语言"),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
@@ -423,7 +420,7 @@ private fun AppearanceSection(
                 )
             }
         }
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(Dimens.ItemSpacing))
         SwitchRow(
             title = t("动态通知"),
             subtitle = t("在通知中显示本次会话的上下行总量；下次连接生效"),
@@ -461,7 +458,6 @@ private fun NetworkSection(
     onSplitTunnelClick: () -> Unit
 ) {
     SectionCard(title = t("启动")) {
-        Spacer(Modifier.height(Dimens.SmallSpacing))
         SwitchRow(
             title = t("开机自动连接"),
             subtitle = if (state.vpnPermissionPending) {
@@ -477,7 +473,6 @@ private fun NetworkSection(
     Spacer(Modifier.height(Dimens.ItemSpacing))
 
     SectionCard(title = "VPN") {
-        Spacer(Modifier.height(Dimens.SmallSpacing))
         SwitchRow(
             title = t("允许局域网连接"),
             subtitle = t("允许同一网络内的设备使用本机代理端口"),
@@ -527,6 +522,7 @@ private fun NetworkSection(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
@@ -573,7 +569,6 @@ private fun SubscriptionSection(
     onUpdateIntervalChange: (Int) -> Unit
 ) {
     SectionCard(title = t("自动更新")) {
-        Spacer(Modifier.height(Dimens.SmallSpacing))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
@@ -602,7 +597,6 @@ private fun SubscriptionSection(
 @Composable
 private fun DnsSection(state: SettingsUiState, onOpenEditor: (String) -> Unit) {
     SectionCard(title = "DNS") {
-        Spacer(Modifier.height(Dimens.SmallSpacing))
         val dns = state.dns
         if (dns == null) {
             Text(
@@ -630,7 +624,6 @@ private fun KernelSection(
     onRestartKernel: () -> Unit
 ) {
     SectionCard(title = t("内核")) {
-        Spacer(Modifier.height(Dimens.SmallSpacing))
         StatusRow(title = t("hopLink 版本"), value = BuildConfig.VERSION_NAME)
         StatusRow(title = t("运行状态"), value = kernelStateLabel(state.kernelState))
         StatusRow(title = t("内核版本"), value = state.kernelVersion.ifEmpty { t("未运行") })
@@ -641,6 +634,7 @@ private fun KernelSection(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = Dimens.SmallSpacing)
         )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
@@ -660,6 +654,7 @@ private fun KernelSection(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = Dimens.SmallSpacing)
         )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
@@ -716,7 +711,6 @@ private fun AdvancedSection(
     ) { uri -> uri?.let(onImportBackup) }
 
     SectionCard(title = t("高级")) {
-        Spacer(Modifier.height(Dimens.SmallSpacing))
         StatusRow(title = t("规则列表"), value = t("查看"), onClick = onNavigateRules)
         StatusRow(
             title = t("导入 GeoIP 数据库"),

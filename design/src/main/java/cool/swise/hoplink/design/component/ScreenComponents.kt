@@ -3,7 +3,9 @@ package cool.swise.hoplink.design.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -34,6 +36,7 @@ fun SectionCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            Spacer(Modifier.height(Dimens.SmallSpacing))
             content()
         }
     }
@@ -66,6 +69,7 @@ fun ScreenScaffold(
             )
             actions()
         }
+        Spacer(Modifier.height(Dimens.ItemSpacing))
         content()
     }
 }

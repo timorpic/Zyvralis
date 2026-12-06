@@ -83,7 +83,6 @@ fun ProvidersScreen(
                 }
             }
         ) {
-            Spacer(Modifier.height(Dimens.ItemSpacing))
             when {
                 !state.connected -> Notice(t("连接 VPN 后可查看提供者"))
                 state.loading -> Column(
@@ -174,7 +173,7 @@ private fun ProviderCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = Dimens.CardPadding, top = Dimens.SmallSpacing, bottom = Dimens.SmallSpacing),
+                .padding(horizontal = Dimens.CardPadding, vertical = Dimens.RowSpacing),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
