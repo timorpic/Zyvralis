@@ -68,7 +68,7 @@ data class ProviderEntry(
     val vehicleType: String = "",
     val updatedAt: String = "",
     val ruleCount: Int = 0,
-    val proxies: List<kotlinx.serialization.json.JsonElement> = emptyList()
+    val proxies: List<ProxyEntry> = emptyList()
 )
 
 @Serializable

@@ -39,7 +39,16 @@ class ProxyGroupRepository @Inject constructor(
 
     /** Reads every strategy group and its members from the core. */
     suspend fun loadProxyGroups(): Result<List<ProxyGroupUi>> = runCatching {
-        val proxies = api.proxies()
+        // Provider-backed nodes are only listed under /providers/proxies, not
+        // in the top-level map, so merge them before resolving delays.
+        val proxies = api.proxies().toMutableMap()
+        runCatching {
+            api.proxyProviders().values.forEach { provider ->
+                provider.proxies.forEach { proxy ->
+                    if (proxy.name.isNotBlank()) proxies[proxy.name] = proxy
+                }
+            }
+        }
         proxies.entries
             .filter { (_, entry) -> entry.isGroup }
             .map { (groupName, group) ->
