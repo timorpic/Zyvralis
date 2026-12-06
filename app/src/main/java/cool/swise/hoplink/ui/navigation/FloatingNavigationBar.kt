@@ -33,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -43,6 +42,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import cool.swise.hoplink.design.component.nativeShadow
 import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.design.theme.NativeTokens
 import cool.swise.hoplink.design.theme.fluidPressable
@@ -79,13 +79,14 @@ internal fun FloatingNavigationBar(
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(start = BarInset, end = BarInset, top = 8.dp, bottom = 20.dp)
-            .shadow(
-                elevation = if (dark) 0.dp else 10.dp,
+            .nativeShadow(
                 shape = BarShape,
-                clip = false
+                blur = 12.dp,
+                offsetY = 3.dp,
+                color = if (dark) Color.Transparent else Color(0xFF111113).copy(alpha = 0.10f)
             )
             .clip(BarShape)
-            .background(palette.glassSolid)
+            .background(if (dark) palette.glass else palette.glass.copy(alpha = 0.78f))
             .border(
                 width = 0.5.dp,
                 brush = Brush.verticalGradient(listOf(rimTop, rimBottom)),

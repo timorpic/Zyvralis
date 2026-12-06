@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -36,11 +35,10 @@ fun GlassSurface(
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val palette = if (dark) NativeTokens.Dark else NativeTokens.Light
-    // Opaque fill: a translucent panel lets the elevation shadow bleed through
-    // near its edges, which reads as a white block over a grey frame.
     val fill = tint ?: when {
-        clear -> palette.glassClearSolid
-        else -> palette.glassSolid
+        clear -> palette.glassClear
+        dark -> palette.glass
+        else -> palette.glass.copy(alpha = 0.78f)
     }
     val rimTop = if (dark) palette.rim else Color.White.copy(alpha = 0.95f)
     val rimBottom = if (dark) Color.White.copy(alpha = 0.04f) else Color.White.copy(alpha = 0.25f)
@@ -48,10 +46,11 @@ fun GlassSurface(
     Box(
         modifier = modifier
             .semantics { isTraversalGroup = true }
-            .shadow(
-                elevation = if (dark) 0.dp else 10.dp,
+            .nativeShadow(
                 shape = shape,
-                clip = false
+                blur = 12.dp,
+                offsetY = 3.dp,
+                color = if (dark) Color.Transparent else Color(0xFF111113).copy(alpha = 0.10f)
             )
             .clip(shape)
             .background(fill)
