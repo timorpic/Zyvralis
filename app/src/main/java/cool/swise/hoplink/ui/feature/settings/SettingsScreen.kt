@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package cool.swise.hoplink.ui.feature.settings
 
 import cool.swise.hoplink.BuildConfig
@@ -13,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -388,9 +391,10 @@ private fun AppearanceSection(
     val context = LocalContext.current
     SectionCard(title = t("外观")) {
         Spacer(Modifier.height(Dimens.SmallSpacing))
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             ThemeOptions.forEach { (value, label) ->
                 NativeFilterChip(
@@ -406,9 +410,10 @@ private fun AppearanceSection(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             LanguageOptions.forEach { (value, label) ->
                 NativeFilterChip(
@@ -522,9 +527,10 @@ private fun NetworkSection(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             TunStackOptions.forEach { (value, label) ->
                 NativeFilterChip(
@@ -568,9 +574,10 @@ private fun SubscriptionSection(
 ) {
     SectionCard(title = t("自动更新")) {
         Spacer(Modifier.height(Dimens.SmallSpacing))
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             UpdateIntervalOptions.forEach { hours ->
                 NativeFilterChip(
@@ -636,9 +643,10 @@ private fun KernelSection(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = Dimens.SmallSpacing)
         )
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             ModeOptions.forEach { (value, label) ->
                 NativeFilterChip(
@@ -654,9 +662,10 @@ private fun KernelSection(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = Dimens.SmallSpacing)
         )
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             LogLevels.forEach { (value, label) ->
                 NativeFilterChip(

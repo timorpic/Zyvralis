@@ -1,9 +1,12 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package cool.swise.hoplink.ui.feature.settings
 
 import cool.swise.hoplink.i18n.t
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -103,12 +106,12 @@ fun SplitTunnelScreen(
                 )
             }
 
-            Row(
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
                     .padding(vertical = Dimens.SmallSpacing),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Modes.forEach { (value, label) ->
                     NativeFilterChip(

@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package cool.swise.hoplink.ui.feature.rules
 
 import cool.swise.hoplink.i18n.t
@@ -5,6 +7,7 @@ import cool.swise.hoplink.i18n.t
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -123,12 +126,12 @@ fun RulesScreen(
             )
 
             if (state.types.isNotEmpty()) {
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
                         .padding(vertical = Dimens.SmallSpacing),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     NativeFilterChip(
                         selected = state.type == null,

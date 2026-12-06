@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package cool.swise.hoplink.ui.feature.proxy
 
 import cool.swise.hoplink.i18n.t
@@ -6,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -183,12 +186,12 @@ private fun ConnectedContent(
             shape = MaterialTheme.shapes.large
         )
 
-        Row(
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
                 .padding(vertical = Dimens.SmallSpacing),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             RegionChip(t("全部"), state.region == null) { onRegionChange(null) }
             state.knownRegions.forEach { region ->
