@@ -99,7 +99,9 @@ adb install -r hoplink-arm64-v8a.apk
 - [AGENTS.md](AGENTS.md)：仓库协作的硬规则与文档索引。
 - [TASK.md](TASK.md)：当前任务的目标、验收、执行记录与交接。
 - [TODO.md](TODO.md)：已确认任务列表与统一状态。
-- [DESIGN.md](DESIGN.md)：模块架构、内核边界、技术选型与 UI 规范。
+- [DESIGN.md](DESIGN.md)：Native 视觉设计系统（画布、玻璃面板、排版、组件、动效）。
+- [docs/architecture.md](docs/architecture.md)：模块架构、内核边界与技术选型。
+- [docs/native-reference.jpg](docs/native-reference.jpg)：Native 风格参考图。
 - [docs/adr/0001-module-boundaries.md](docs/adr/0001-module-boundaries.md)：多模块边界决策。
 - [docs/adr/0002-canonical-sources.md](docs/adr/0002-canonical-sources.md)：控制器、设置与格式化的单一来源。
 - [docs/testing.md](docs/testing.md)：真机测试清单与记录表。

@@ -1,44 +1,25 @@
 package cool.swise.hoplink.design.theme
 
 import androidx.compose.material3.Typography
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 
+/**
+ * Native type scale. The system font is used everywhere; figures are medium
+ * weight, labels are grey semibold and row values stay tabular.
+ */
 val Typography = Typography(
-    headlineLarge = TextStyle(
-        fontWeight = FontWeight.Bold,
-        fontSize = 26.sp,
-        lineHeight = 32.sp
-    ),
-    titleLarge = TextStyle(
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 20.sp,
-        lineHeight = 26.sp
-    ),
-    titleMedium = TextStyle(
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
-        lineHeight = 22.sp
-    ),
-    bodyLarge = TextStyle(
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 22.sp
-    ),
-    bodyMedium = TextStyle(
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp
-    ),
-    labelLarge = TextStyle(
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 20.sp
-    ),
-    labelMedium = TextStyle(
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp
-    )
+    displayLarge = NativeTokens.Type.heroFigure,
+    displayMedium = NativeTokens.Type.panelFigure,
+    displaySmall = NativeTokens.Type.tileFigure,
+    headlineLarge = NativeTokens.Type.largeTitle,
+    headlineMedium = NativeTokens.Type.keyWord,
+    headlineSmall = NativeTokens.Type.statement,
+    titleLarge = NativeTokens.Type.statement,
+    titleMedium = NativeTokens.Type.rowTitleStrong,
+    titleSmall = NativeTokens.Type.label,
+    bodyLarge = NativeTokens.Type.rowTitle.copy(fontFeatureSettings = "tnum"),
+    bodyMedium = NativeTokens.Type.note,
+    bodySmall = NativeTokens.Type.caption.copy(fontFeatureSettings = "tnum"),
+    labelLarge = NativeTokens.Type.rowTitleStrong,
+    labelMedium = NativeTokens.Type.caption,
+    labelSmall = NativeTokens.Type.tabLabel
 )
