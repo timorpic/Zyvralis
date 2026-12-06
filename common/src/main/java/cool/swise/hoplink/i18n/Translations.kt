@@ -365,6 +365,7 @@ private val english = mapOf(
     "备份中没有配置" to "The backup contains no profiles",
     "备份中的配置都无法导入" to "None of the profiles in the backup could be imported",
     "未知应用" to "Unknown app",
+    "DNS 查询" to "DNS query",
     "请至少选择一个要代理的应用" to "Select at least one app to proxy",
     "请先连接 VPN" to "Connect the VPN first",
     "自动更新失败" to "Auto update failed",

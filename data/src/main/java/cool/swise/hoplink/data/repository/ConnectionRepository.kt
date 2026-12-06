@@ -86,10 +86,18 @@ class ConnectionRepository @Inject constructor(
             metadata.processPath.isNotBlank() -> resolveApp(metadata.processPath)
             else -> resolveByOwner(metadata, proxyPort)
         }
+        // DNS queries are sent by the system resolver or rewritten to the
+        // virtual DNS, so no app owns the socket. Label them by purpose
+        // instead of showing "unknown app".
+        val appLabel = if (app.packageName == null && isDnsQuery(metadata)) {
+            t("DNS 查询")
+        } else {
+            app.label
+        }
         val started = runCatching { Instant.parse(start).toEpochMilli() }.getOrDefault(0L)
         return ConnectionUi(
             id = id,
-            appName = app.label,
+            appName = appLabel,
             packageName = app.packageName,
             host = metadata.host,
             destinationIp = metadata.destinationIp,
@@ -103,6 +111,17 @@ class ConnectionRepository @Inject constructor(
             rulePayload = rulePayload,
             startedAt = started
         )
+    }
+
+    private fun isDnsQuery(metadata: ConnectionMetadata): Boolean {
+        if (metadata.destinationPort.toIntOrNull() == 53) return true
+        val rule = metadata.rule.lowercase()
+        if ("dns" in rule || "fake" in rule) return true
+        val ip = metadata.destinationIp
+        return ip == "172.19.0.1" ||
+            ip == "fdfe:dcba:9876::1" ||
+            ip.startsWith("198.18.") ||
+            ip.startsWith("198.19.")
     }
 
     private data class AppIdentity(val packageName: String?, val label: String)
