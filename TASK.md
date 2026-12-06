@@ -2,15 +2,17 @@
 
 ## Current task
 
-- **Task**: 修复玻璃面板内部阴影透出造成的白色块，并发布 `v2026.12.50`。
-- **Status**: `COMPLETED`。Actions `47622027286` 全绿，Release 已发布。
-- **Git branch**: `main`；tag `v2026.12.50` 已推送。
+- **Task**: 发布 `v2026.12.52`：底栏渐隐、底栏位置下移、玻璃面板阴影裁剪。
+- **Status**: `COMPLETED`。Actions `47626406751` 全绿，Release 已发布。
+- **Git branch**: `main`；tag `v2026.12.52` 已推送。
 - **Goal and acceptance criteria**:
-  - 阴影只画在形状外侧（`nativeShadow` + `clipOutPath`），面板内部无阴影。
-  - 玻璃填充保持半透明（浅 0.78 / 深 0.60），无白色矩形块。
-  - 验收：Actions 全绿；真机浅色/深色面板均匀半透明。
+  - 底栏后方 120dp 画布渐隐，白色卡片不再从玻璃下透出。
+  - 底栏底部间距 8dp，贴近安全区。
+  - 验收：Actions 全绿；真机首页底部显示正常。
 ## Completed
 
+- 发布 `v2026.12.52`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.52`；附件 `hoplink-arm64-v8a.apk`（49,467,238 字节）、`hoplink-armeabi-v7a.apk`（49,825,036 字节）、`hoplink-debug.apk`（87,764,113 字节）。Actions `47626406751` 全绿。
+- 底栏后增加 120dp 画布渐隐，白色列表卡不再从半透明底栏下透出；底栏底部间距 20dp → 8dp。
 - 发布 `v2026.12.50`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.50`；附件 `hoplink-arm64-v8a.apk`（49,467,046 字节）、`hoplink-armeabi-v7a.apk`（49,824,860 字节）、`hoplink-debug.apk`（87,763,793 字节）。Actions `47622027286` 全绿。
 - 新增 `nativeShadow`：用 `clipOutPath` 把模糊阴影裁到形状外侧，解决半透明玻璃面板内部阴影透出形成的白色块；恢复半透明玻璃填充。
 - CI 去掉 artifact 上传（存储配额已满），APK 直接发布到 Release；内核 AAR 每次构建编译。
