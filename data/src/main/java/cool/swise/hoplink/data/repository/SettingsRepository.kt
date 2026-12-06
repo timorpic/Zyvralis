@@ -35,7 +35,8 @@ data class AppEntry(val packageName: String, val label: String)
 data class DnsSummary(
     val enhancedMode: String?,
     val nameservers: List<String>,
-    val fallback: List<String>
+    val fallback: List<String>,
+    val fakeIpRange: String?
 )
 
 @Singleton
@@ -147,12 +148,45 @@ class SettingsRepository @Inject constructor(
         val profile = proxyRepository.activeProfile() ?: return null
         val content = profileRepository.readContent(profile) ?: return null
         val parsed = runCatching { Yaml().load<Any?>(content) }.getOrNull() as? Map<*, *>
-        val dns = parsed?.get("dns") as? Map<*, *> ?: return null
+        val base = parsed?.get("dns") as? Map<*, *> ?: return null
+        // The form writes to the profile override, so show the merged values.
+        val override = configManager.overrideMap(profile)?.get("dns") as? Map<*, *>
+        val dns = linkedMapOf<String, Any?>().apply {
+            base.forEach { (key, value) -> this[key.toString()] = value }
+            override?.forEach { (key, value) -> this[key.toString()] = value }
+        }
         return DnsSummary(
             enhancedMode = dns["enhanced-mode"]?.toString(),
             nameservers = dns["nameserver"].asStringList(),
-            fallback = dns["fallback"].asStringList()
+            fallback = dns["fallback"].asStringList(),
+            fakeIpRange = dns["fake-ip-range"]?.toString()
         )
+    }
+
+    /** Saves the DNS form into the selected profile's override file. */
+    suspend fun updateDns(
+        mode: String,
+        nameservers: List<String>,
+        fallback: List<String>,
+        fakeIpRange: String
+    ): Result<Unit> = runCatching {
+        val profile = proxyRepository.activeProfile() ?: error(t("请先导入并选择配置"))
+        val override = configManager.overrideMap(profile)
+            ?.let { linkedMapOf<String, Any?>().apply { it.forEach { (k, v) -> this[k.toString()] = v } } }
+            ?: linkedMapOf()
+        val dns = (override["dns"] as? Map<*, *>)
+            ?.let { linkedMapOf<String, Any?>().apply { it.forEach { (k, v) -> this[k.toString()] = v } } }
+            ?: linkedMapOf()
+        dns["enable"] = true
+        dns["enhanced-mode"] = mode
+        if (nameservers.isEmpty()) dns.remove("nameserver") else dns["nameserver"] = nameservers
+        if (fallback.isEmpty()) dns.remove("fallback") else dns["fallback"] = fallback
+        if (fakeIpRange.isBlank()) dns.remove("fake-ip-range") else dns["fake-ip-range"] = fakeIpRange
+        override["dns"] = dns
+        configManager.writeOverride(profile, Yaml().dump(override)).getOrThrow()
+        if (ProxyVpnService.state.value == VpnState.Connected) {
+            proxyRepository.reloadProfile().getOrThrow()
+        }
     }
 
     suspend fun activeProfileName(): String? = proxyRepository.activeProfile()?.name

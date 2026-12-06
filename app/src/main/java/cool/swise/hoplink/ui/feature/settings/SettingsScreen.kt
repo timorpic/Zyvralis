@@ -28,6 +28,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -36,6 +37,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -44,7 +46,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -141,6 +146,7 @@ fun SettingsScreen(
     onImportBackup: (Uri) -> Unit,
     onNavigateRules: () -> Unit,
     onOpenEditor: (String) -> Unit,
+    onSaveDns: (String, List<String>, List<String>, String) -> Unit,
     onImportGeo: (Uri, Boolean) -> Unit,
     onRefreshEnvironment: () -> Unit,
     onMessageShown: () -> Unit,
@@ -202,6 +208,7 @@ fun SettingsScreen(
                 onImportBackup = onImportBackup,
                 onNavigateRules = onNavigateRules,
                 onOpenEditor = onOpenEditor,
+                onSaveDns = onSaveDns,
                 onImportGeo = onImportGeo,
                 modifier = contentModifier
             )
@@ -311,6 +318,7 @@ private fun SettingsDetail(
     onImportBackup: (Uri) -> Unit,
     onNavigateRules: () -> Unit,
     onOpenEditor: (String) -> Unit,
+    onSaveDns: (String, List<String>, List<String>, String) -> Unit,
     onImportGeo: (Uri, Boolean) -> Unit,
     modifier: Modifier
 ) {
@@ -350,7 +358,11 @@ private fun SettingsDetail(
                 state = state,
                 onUpdateIntervalChange = onUpdateIntervalChange
             )
-            SettingsSection.Dns -> DnsSection(state = state, onOpenEditor = onOpenEditor)
+            SettingsSection.Dns -> DnsSection(
+                state = state,
+                onOpenEditor = onOpenEditor,
+                onSaveDns = onSaveDns
+            )
             SettingsSection.Kernel -> KernelSection(
                 state = state,
                 onLogLevelChange = onLogLevelChange,
@@ -603,23 +615,99 @@ private fun SubscriptionSection(
 }
 
 @Composable
-private fun DnsSection(state: SettingsUiState, onOpenEditor: (String) -> Unit) {
+private fun DnsSection(
+    state: SettingsUiState,
+    onOpenEditor: (String) -> Unit,
+    onSaveDns: (String, List<String>, List<String>, String) -> Unit
+) {
+    var mode by remember(state.dns) { mutableStateOf(state.dns?.enhancedMode ?: "fake-ip") }
+    var nameservers by remember(state.dns) {
+        mutableStateOf(state.dns?.nameservers?.joinToString("\n").orEmpty())
+    }
+    var fallback by remember(state.dns) {
+        mutableStateOf(state.dns?.fallback?.joinToString("\n").orEmpty())
+    }
+    var fakeIpRange by remember(state.dns) {
+        mutableStateOf(state.dns?.fakeIpRange ?: "198.18.0.1/16")
+    }
+
     SectionCard(title = t("解析")) {
-        val dns = state.dns
-        if (dns == null) {
-            Text(
-                text = t("当前配置未定义 dns 段，内核使用直连解析"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+        Text(
+            text = t("解析模式"),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            listOf("fake-ip", "redir-host").forEach { value ->
+                NativeFilterChip(
+                    selected = mode == value,
+                    onClick = { mode = value },
+                    label = value
+                )
+            }
+        }
+        Spacer(Modifier.height(Dimens.ItemSpacing))
+        OutlinedTextField(
+            value = nameservers,
+            onValueChange = { nameservers = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(t("主 DNS（每行一个）")) },
+            minLines = 2,
+            shape = MaterialTheme.shapes.medium
+        )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        OutlinedTextField(
+            value = fallback,
+            onValueChange = { fallback = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(t("备用 DNS（每行一个）")) },
+            minLines = 2,
+            shape = MaterialTheme.shapes.medium
+        )
+        if (mode == "fake-ip") {
+            Spacer(Modifier.height(Dimens.SmallSpacing))
+            OutlinedTextField(
+                value = fakeIpRange,
+                onValueChange = { fakeIpRange = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(t("fake-ip 网段")) },
+                singleLine = true,
+                shape = MaterialTheme.shapes.medium
             )
-        } else {
-            DnsRows(dns)
         }
     }
 
     Spacer(Modifier.height(Dimens.ItemSpacing))
 
-    SectionCard(title = t("修改")) {
+    SectionCard(title = t("保存")) {
+        Button(
+            onClick = {
+                val servers = nameservers.lines()
+                    .flatMap { it.split(',') }
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                val fallbacks = fallback.lines()
+                    .flatMap { it.split(',') }
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                onSaveDns(mode, servers, fallbacks, fakeIpRange.trim())
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = state.profileId != null && !state.busy
+        ) {
+            Text(t("保存 DNS"))
+        }
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Text(
+            text = t("保存到当前配置的覆写文件，订阅更新不会覆盖。"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         TextButton(
             onClick = { state.profileId?.let(onOpenEditor) },
             enabled = state.profileId != null

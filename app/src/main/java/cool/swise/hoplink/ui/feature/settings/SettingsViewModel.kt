@@ -118,6 +118,26 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { loadDnsSummary() }
     }
 
+    fun saveDns(
+        mode: String,
+        nameservers: List<String>,
+        fallback: List<String>,
+        fakeIpRange: String
+    ) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(busy = true) }
+            repository.updateDns(mode, nameservers, fallback, fakeIpRange)
+                .onSuccess {
+                    _uiState.update { it.copy(message = t("DNS 已保存")) }
+                    loadDnsSummary()
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(message = error.message ?: t("DNS 保存失败")) }
+                }
+            _uiState.update { it.copy(busy = false) }
+        }
+    }
+
     fun setThemeMode(mode: String) {
         viewModelScope.launch { settings.setThemeMode(mode) }
     }
