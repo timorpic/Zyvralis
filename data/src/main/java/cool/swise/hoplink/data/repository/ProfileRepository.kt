@@ -20,6 +20,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -146,6 +147,10 @@ class ProfileRepository @Inject constructor(
         }
         val content = try {
             SubscriptionDownloader.download(profile.source.location)
+        } catch (e: CancellationException) {
+            // Leaving the screen cancels the download; that is not a failure
+            // and must not be persisted as the profile's last error.
+            throw e
         } catch (e: Exception) {
             configManager.markProfileError(profile, e.message ?: t("下载失败"))
             bump()
