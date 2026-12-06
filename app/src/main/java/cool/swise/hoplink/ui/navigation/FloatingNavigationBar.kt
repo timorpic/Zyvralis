@@ -78,7 +78,7 @@ internal fun FloatingNavigationBar(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(start = BarInset, end = BarInset, top = 8.dp, bottom = 20.dp)
+            .padding(start = BarInset, end = BarInset, top = 8.dp, bottom = 8.dp)
             .nativeShadow(
                 shape = BarShape,
                 blur = 12.dp,
