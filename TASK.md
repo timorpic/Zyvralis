@@ -2,15 +2,19 @@
 
 ## Current task
 
-- **Task**: 发布 `v2026.12.52`：底栏渐隐、底栏位置下移、玻璃面板阴影裁剪。
-- **Status**: `COMPLETED`。Actions `47626406751` 全绿，Release 已发布。
-- **Git branch**: `main`；tag `v2026.12.52` 已推送。
+- **Task**: 发布 `v2026.12.54`：Native 玻璃统一、haze 背景模糊、字体与胶囊统一。
+- **Status**: `COMPLETED`。Actions `47632152192` 全绿，Release 已发布。
+- **Git branch**: `main`；tag `v2026.12.54` 已推送。
 - **Goal and acceptance criteria**:
-  - 底栏后方 120dp 画布渐隐，白色卡片不再从玻璃下透出。
-  - 底栏底部间距 8dp，贴近安全区。
-  - 验收：Actions 全绿；真机首页底部显示正常。
+  - 底栏 haze 模糊、玻璃不越界、mist 无硬边。
+  - 胶囊单行 13sp 并自动换行，不再超出屏幕。
+  - 列表文字统一 15sp；只发布正式包。
 ## Completed
 
+- 发布 `v2026.12.54`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.54`；附件 `hoplink-arm64-v8a.apk`（49,705,711 字节）、`hoplink-armeabi-v7a.apk`（50,063,509 字节）。Actions `47632152192` 全绿。
+- 底栏接入 haze 2.2.0 背景模糊；玻璃背景限定在胶囊内；mist 渐变终点修正；所有卡片统一 `GlassSurface` 与 26dp 圆角。
+- 新增 `NativeFilterChip`（28dp、13sp、单行），筛选行改为 `FlowRow` 自动换行；设置/配置等行级文字统一 15sp。
+- CI 只构建并发布 arm64/armv7 正式包，不再生成 Debug APK。
 - 发布 `v2026.12.52`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.52`；附件 `hoplink-arm64-v8a.apk`（49,467,238 字节）、`hoplink-armeabi-v7a.apk`（49,825,036 字节）、`hoplink-debug.apk`（87,764,113 字节）。Actions `47626406751` 全绿。
 - 底栏后增加 120dp 画布渐隐，白色列表卡不再从半透明底栏下透出；底栏底部间距 20dp → 8dp。
 - 发布 `v2026.12.50`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.50`；附件 `hoplink-arm64-v8a.apk`（49,467,046 字节）、`hoplink-armeabi-v7a.apk`（49,824,860 字节）、`hoplink-debug.apk`（87,763,793 字节）。Actions `47622027286` 全绿。
