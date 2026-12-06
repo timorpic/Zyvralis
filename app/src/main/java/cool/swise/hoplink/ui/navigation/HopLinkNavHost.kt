@@ -38,6 +38,7 @@ import androidx.navigation.navArgument
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
+import cool.swise.hoplink.design.component.NativeAtmosphere
 import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.ui.feature.connections.ConnectionsScreen
 import cool.swise.hoplink.ui.feature.connections.ConnectionsViewModel
@@ -107,11 +108,13 @@ fun HopLinkNavHost(
         }
     }
 
-    Scaffold(
-        modifier = modifier
+    Box(modifier = modifier.fillMaxSize()) {
+        NativeAtmosphere(Modifier.matchParentSize())
+        Scaffold(
+        modifier = Modifier
             .fillMaxSize()
             .imePadding(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentWindowInsets = WindowInsets(0)
     ) { innerPadding ->
         Box(
@@ -353,6 +356,7 @@ fun HopLinkNavHost(
                     onSelect = onSelectDestination
                 )
             }
+        }
         }
     }
 }

@@ -110,7 +110,7 @@ class MainActivity : ComponentActivity() {
             HopLinkTheme(darkTheme = darkTheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
+                    color = androidx.compose.ui.graphics.Color.Transparent
                 ) {
                     HopLinkNavHost(navController = rememberNavController())
                 }

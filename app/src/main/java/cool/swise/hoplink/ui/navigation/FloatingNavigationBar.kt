@@ -3,7 +3,6 @@ package cool.swise.hoplink.ui.navigation
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,7 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -43,15 +44,17 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.design.theme.Motion
+import cool.swise.hoplink.design.theme.NativeTokens
 import cool.swise.hoplink.design.theme.fluidPressable
 
-private val BarShape = RoundedCornerShape(28.dp)
-private val BarHeight = 64.dp
-private val BarInset = 16.dp
+private val BarShape = RoundedCornerShape(percent = 50)
+private val BarHeight = NativeTokens.Space.tabBar
+private val BarInset = 20.dp
+private val PillInset = 4.dp
 
 /**
- * Surge-style floating tab bar: a rounded, elevated surface above the page
- * with a circular highlight behind the selected icon.
+ * Native tab bar: a floating glass capsule with a well-coloured pill behind
+ * the selected tab, a 24dp glyph over a 10pt label, and amber for selection.
  */
 @Composable
 internal fun FloatingNavigationBar(
@@ -59,7 +62,6 @@ internal fun FloatingNavigationBar(
     onSelect: (RootDestination) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Detail pages keep the last root tab highlighted.
     var lastActive by rememberSaveable {
         mutableStateOf(activeDestination ?: RootDestination.Home)
     }
@@ -68,111 +70,105 @@ internal fun FloatingNavigationBar(
     }
     val effective = activeDestination ?: lastActive
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val hairline = if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.08f)
+    val palette = if (dark) NativeTokens.Dark else NativeTokens.Light
+    val rimTop = if (dark) palette.rim else Color.White.copy(alpha = 0.95f)
+    val rimBottom = if (dark) Color.White.copy(alpha = 0.04f) else Color.White.copy(alpha = 0.25f)
 
-    Surface(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = BarInset, vertical = 8.dp),
-        shape = BarShape,
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, hairline)
+            .padding(start = BarInset, end = BarInset, top = 8.dp, bottom = 20.dp)
+            .shadow(
+                elevation = if (dark) 0.dp else 10.dp,
+                shape = BarShape,
+                clip = false
+            )
+            .clip(BarShape)
+            .background(if (dark) palette.glass else palette.glass.copy(alpha = 0.78f))
+            .border(
+                width = 0.5.dp,
+                brush = Brush.verticalGradient(listOf(rimTop, rimBottom)),
+                shape = BarShape
+            )
     ) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(BarHeight)
         ) {
-            val itemWidth = (maxWidth - 16.dp) / RootDestination.entries.size
+            val itemWidth = maxWidth / RootDestination.entries.size
             val selectedIndex = RootDestination.entries.indexOf(effective).coerceAtLeast(0)
-            val highlightWidth = minOf(itemWidth - 8.dp, 64.dp)
-            val highlightHeight = 40.dp
-            val highlightShape = RoundedCornerShape(percent = 50)
-            val highlightX by animateDpAsState(
-                targetValue = 8.dp + itemWidth * selectedIndex + (itemWidth - highlightWidth) / 2,
+            val pillWidth = itemWidth - PillInset * 2
+            val pillX by animateDpAsState(
+                targetValue = itemWidth * selectedIndex + PillInset,
                 animationSpec = Motion.fluid(),
-                label = "navHighlight"
+                label = "navPill"
             )
-            val highlightFill = if (dark) {
-                Color.White.copy(alpha = 0.08f)
-            } else {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
-            }
 
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterStart)
-                    .offset(x = highlightX)
-                    .width(highlightWidth)
-                    .height(highlightHeight)
-                    .clip(highlightShape)
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(highlightFill, highlightFill.copy(alpha = 0.03f))
-                        )
-                    )
-                    .border(
-                        1.dp,
-                        if (dark) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.85f),
-                        highlightShape
-                    )
+                    .offset(x = pillX)
+                    .width(pillWidth)
+                    .height(BarHeight - PillInset * 2)
+                    .clip(BarShape)
+                    .background(palette.well)
             )
 
             Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 8.dp),
+                modifier = Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-            RootDestination.entries.forEach { destination ->
-                val isActive = destination == effective
-                val tint by animateColorAsState(
-                    targetValue = if (isActive) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    animationSpec = Motion.fluid(),
-                    label = "navItemTint"
-                )
-                val scale by animateFloatAsState(
-                    targetValue = if (isActive) 1.08f else 1f,
-                    animationSpec = Motion.fluid(),
-                    label = "navItemScale"
-                )
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .fluidPressable { onSelect(destination) }
-                        .semantics {
-                            selected = isActive
-                            role = Role.Tab
-                        },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        imageVector = if (isActive) {
-                            destination.selectedIcon
-                        } else {
-                            destination.unselectedIcon
-                        },
-                        contentDescription = destination.label,
-                        tint = tint,
-                        modifier = Modifier
-                            .size(24.dp)
-                            .graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                            }
+                RootDestination.entries.forEach { destination ->
+                    val isActive = destination == effective
+                    val tint by animateColorAsState(
+                        targetValue = if (isActive) palette.tint else palette.ink,
+                        animationSpec = Motion.fluid(),
+                        label = "navTint"
                     )
+                    val scale by animateFloatAsState(
+                        targetValue = if (isActive) 1.06f else 1f,
+                        animationSpec = Motion.fluid(),
+                        label = "navScale"
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .fluidPressable { onSelect(destination) }
+                            .semantics {
+                                selected = isActive
+                                role = Role.Tab
+                            },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = if (isActive) {
+                                destination.selectedIcon
+                            } else {
+                                destination.unselectedIcon
+                            },
+                            contentDescription = destination.label,
+                            tint = tint,
+                            modifier = Modifier
+                                .size(24.dp)
+                                .graphicsLayer {
+                                    scaleX = scale
+                                    scaleY = scale
+                                }
+                        )
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            text = destination.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = tint,
+                            maxLines = 1
+                        )
+                    }
                 }
-            }
             }
         }
     }

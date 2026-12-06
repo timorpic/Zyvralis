@@ -2,13 +2,14 @@
 
 ## Current task
 
-- **Task**: 发布 `v2026.12.44`：纯图标底栏、滑动胶囊高亮、活动卡片高度收紧。
-- **Status**: `COMPLETED`。Actions `47550626376` 全绿，Release 已发布。
-- **Git branch**: `main`；tag `v2026.12.44` 已推送。
+- **Task**: 按 Native 设计系统重构界面：统一 Token、氛围背景、玻璃面板、Native 底栏与首页 Hero。
+- **Status**: 代码完成，待发布构建验证。
+- **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - 底栏只显示图标，选中项为滑动的 40dp 胶囊玻璃高亮。
-  - 活动卡片柱状图 48dp、上下间距 8dp。
-  - 验收：Actions 全绿，Release 资产可下载；显示效果待真机确认。
+  - `DESIGN.md` 为 Native 规范（旧架构文档移至 `docs/architecture.md`）。
+  - 统一 Token：画布、well、ink 三级、amber/glow、玻璃、圆角 8/24/26/28、间距与字体。
+  - 全屏氛围（mist + glow）、玻璃面板、胶囊底栏（well 选中 pill + 10pt 标签）、首页 Hero 数字与主按钮。
+  - 验收：Actions 全绿；浅色/深色下首页、设置、代理等页面显示正常，功能不变。
 ## Completed
 
 - 发布 `v2026.12.44`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.44`；附件 `hoplink-arm64-v8a.apk`（49,464,322 字节）、`hoplink-armeabi-v7a.apk`（49,822,464 字节）、`hoplink-debug.apk`（87,761,005 字节）。Actions `47550626376` 全绿，内核 AAR 复用生效。

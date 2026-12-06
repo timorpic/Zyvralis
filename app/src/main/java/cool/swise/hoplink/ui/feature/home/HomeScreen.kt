@@ -4,7 +4,6 @@ import cool.swise.hoplink.i18n.t
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -14,7 +13,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,19 +25,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -58,31 +54,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.hoplink.R
-import cool.swise.hoplink.data.repository.KernelSnapshot
-import cool.swise.hoplink.design.component.AdaptiveTwoColumn
-import cool.swise.hoplink.design.component.GlassCard
-import cool.swise.hoplink.design.component.GlassSurface
-import cool.swise.hoplink.design.theme.Dimens
-import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
-import cool.swise.hoplink.design.theme.Motion
-import cool.swise.hoplink.design.theme.fluidClickable
-import cool.swise.hoplink.design.theme.successColor
-import cool.swise.hoplink.design.theme.uploadColor
-import cool.swise.hoplink.service.VpnState
 import cool.swise.hoplink.common.formatBytes
 import cool.swise.hoplink.common.formatElapsed
 import cool.swise.hoplink.common.formatRate
+import cool.swise.hoplink.data.repository.KernelSnapshot
+import cool.swise.hoplink.design.component.GlassSurface
+import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.Motion
+import cool.swise.hoplink.design.theme.NativeTokens
+import cool.swise.hoplink.design.theme.fluidClickable
+import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
+import cool.swise.hoplink.service.VpnState
 import kotlinx.coroutines.delay
 
 @Composable
@@ -99,8 +89,6 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val density = LocalDensity.current
-    var headerHeight by remember { mutableStateOf(Dimens.HeaderContentPadding) }
 
     LifecycleResumeEffect(Unit) {
         onVisibleChange(true)
@@ -117,121 +105,85 @@ fun HomeScreen(
 
     Scaffold(
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.snackbarAboveFloatingBar()) }
+        containerColor = Color.Transparent,
+        snackbarHost = {
+            SnackbarHost(
+                snackbarHostState,
+                modifier = Modifier.snackbarAboveFloatingBar()
+            )
+        }
     ) { padding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Dimens.ScreenPadding)
+                .padding(top = Dimens.SmallSpacing)
+                .padding(bottom = Dimens.FloatingBarContentPadding)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.ItemSpacing)
-                    .padding(top = headerHeight)
-                    .padding(bottom = Dimens.FloatingBarContentPadding),
-                verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing)
-            ) {
-                AdaptiveTwoColumn(
-                    left = {
-                        StatusCard(state = state, onToggle = onToggle)
-                        ActivityCard(state = state, onOpen = onNavigateConnections)
-                    },
-                    right = {
-                        NetworkCard(snapshot = state.snapshot)
-                        KernelCard(snapshot = state.snapshot)
-                    }
-                )
-            }
-            // The header stays pinned while cards scroll beneath a fade of the
-            // page background, so the logo never collides with card text.
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .onGloballyPositioned { coordinates ->
-                        val measured = with(density) { coordinates.size.height.toDp() }
-                        if (measured != headerHeight) headerHeight = measured
-                    }
-            ) {
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .background(
-                            Brush.verticalGradient(
-                                0f to MaterialTheme.colorScheme.background,
-                                0.8f to MaterialTheme.colorScheme.background,
-                                1f to MaterialTheme.colorScheme.background.copy(alpha = 0f)
-                            )
-                        )
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = Dimens.ScreenPadding,
-                            vertical = Dimens.ItemSpacing
-                        ),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Header(
-                        mode = state.snapshot.mode,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 56.dp)
-                    )
-                }
-                HeaderActions(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = Dimens.ScreenPadding),
-                    onNavigateSettings = onNavigateSettings,
-                    onNavigateLogs = onNavigateLogs,
-                    onNavigateRules = onNavigateRules,
-                    onRefresh = onRefresh
-                )
-            }
+            Toolbar(
+                onNavigateSettings = onNavigateSettings,
+                onNavigateLogs = onNavigateLogs,
+                onNavigateRules = onNavigateRules,
+                onRefresh = onRefresh
+            )
+            Spacer(Modifier.height(18.dp))
+            Hero(state = state, onToggle = onToggle)
+            Spacer(Modifier.height(28.dp))
+            ActivityPanel(state = state, onOpen = onNavigateConnections)
+            Spacer(Modifier.height(Dimens.ItemSpacing))
+            NetworkPanel(snapshot = state.snapshot)
+            Spacer(Modifier.height(Dimens.ItemSpacing))
+            KernelPanel(snapshot = state.snapshot)
         }
     }
 }
 
 @Composable
-private fun Header(mode: String, modifier: Modifier = Modifier) {
+private fun Toolbar(
+    onNavigateSettings: () -> Unit,
+    onNavigateLogs: () -> Unit,
+    onNavigateRules: () -> Unit,
+    onRefresh: () -> Unit
+) {
     Row(
-        modifier = modifier,
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(
-            painter = painterResource(R.drawable.logo),
-            contentDescription = null,
-            modifier = Modifier.size(44.dp)
-        )
-        Spacer(Modifier.width(Dimens.SmallSpacing))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "hopLink",
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = modeTitle(mode),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+        GlassSurface(shape = RoundedCornerShape(percent = 50)) {
+            Row(
+                modifier = Modifier
+                    .height(44.dp)
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.logo),
+                    contentDescription = null,
+                    modifier = Modifier.size(26.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = "hopLink",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
         }
+        Spacer(Modifier.weight(1f))
+        HeaderActions(
+            onNavigateSettings = onNavigateSettings,
+            onNavigateLogs = onNavigateLogs,
+            onNavigateRules = onNavigateRules,
+            onRefresh = onRefresh
+        )
     }
 }
 
-/** Floating capsule that expands to the left over the page content. */
 @Composable
 private fun HeaderActions(
-    modifier: Modifier = Modifier,
     onNavigateSettings: () -> Unit,
     onNavigateLogs: () -> Unit,
     onNavigateRules: () -> Unit,
@@ -239,10 +191,7 @@ private fun HeaderActions(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    GlassSurface(
-        modifier = modifier,
-        shape = RoundedCornerShape(percent = 50)
-    ) {
+    GlassSurface(shape = RoundedCornerShape(percent = 50)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AnimatedVisibility(
                 visible = expanded,
@@ -286,7 +235,7 @@ private fun HeaderActions(
                     Icon(
                         imageVector = if (open) Icons.Filled.Close else Icons.Filled.MoreHoriz,
                         contentDescription = if (open) t("收起") else t("更多"),
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -304,34 +253,16 @@ private fun HeaderAction(
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = MaterialTheme.colorScheme.primary
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
 @Composable
-private fun StatusCard(state: HomeUiState, onToggle: () -> Unit) {
+private fun Hero(state: HomeUiState, onToggle: () -> Unit) {
     val vpnState = state.snapshot.state
     val isConnected = vpnState == VpnState.Connected
     val isBusy = vpnState == VpnState.Starting || vpnState == VpnState.Stopping
-
-    val accent by animateColorAsState(
-        targetValue = when (vpnState) {
-            VpnState.Connected -> successColor()
-            VpnState.Starting, VpnState.Stopping -> MaterialTheme.colorScheme.primary
-            VpnState.Failed -> MaterialTheme.colorScheme.error
-            VpnState.Stopped -> MaterialTheme.colorScheme.outline
-        },
-        label = "statusDot"
-    )
-
-    val statusLabel = when (vpnState) {
-        VpnState.Stopped -> t("未连接")
-        VpnState.Starting -> t("正在启动")
-        VpnState.Connected -> t("已连接")
-        VpnState.Stopping -> t("正在停止")
-        VpnState.Failed -> t("连接异常")
-    }
 
     val startedAt = state.snapshot.sessionStartedAt
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -341,99 +272,101 @@ private fun StatusCard(state: HomeUiState, onToggle: () -> Unit) {
             now = System.currentTimeMillis()
         }
     }
-    val timer = if (startedAt != null) formatElapsed(now - startedAt) else "00:00:00"
+    val timer = if (startedAt != null) formatElapsed(now - startedAt) else "00:00"
+    val statusLabel = when (vpnState) {
+        VpnState.Stopped -> t("未连接")
+        VpnState.Starting -> t("正在启动")
+        VpnState.Connected -> t("已连接")
+        VpnState.Stopping -> t("正在停止")
+        VpnState.Failed -> t("连接异常")
+    }
+    val note = listOf(
+        modeLabel(state.snapshot.mode),
+        state.snapshot.networkLabel.ifBlank { t("未知网络") }
+    ).filter { it.isNotBlank() }.joinToString(" · ")
 
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large
+    Column {
+        Text(
+            text = t("当前会话"),
+            style = NativeTokens.Type.eyebrow,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = timer,
+            style = NativeTokens.Type.heroFigure.copy(
+                fontSize = if (timer.length > 5) 72.sp else 96.sp
+            ),
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = statusLabel,
+            style = NativeTokens.Type.statement,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Spacer(Modifier.height(3.dp))
+        Text(
+            text = note,
+            style = NativeTokens.Type.note,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(22.dp))
+        PrimaryButton(
+            label = if (isConnected) t("断开连接") else t("连接"),
+            busy = isBusy,
+            enabled = !isBusy,
+            onClick = onToggle
+        )
+    }
+}
+
+@Composable
+private fun PrimaryButton(
+    label: String,
+    busy: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(percent = 50)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(NativeTokens.Space.button)
+            .background(MaterialTheme.colorScheme.primaryContainer, shape)
+            .fluidClickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.CardPadding),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .background(accent, CircleShape)
-            )
-            Spacer(Modifier.width(Dimens.ItemSpacing))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = timer,
-                    style = MaterialTheme.typography.headlineLarge,
+            if (busy) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                AnimatedContent(
-                    targetState = statusLabel,
-                    transitionSpec = {
-                        fadeIn(tween(Motion.MediumMs)) togetherWith fadeOut(tween(Motion.ShortMs))
-                    },
-                    label = "statusLabel"
-                ) { label ->
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (vpnState == VpnState.Failed) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                    )
-                }
             }
-            Box(
-                modifier = Modifier
-                    .size(58.dp)
-                    .background(MaterialTheme.colorScheme.primary, CircleShape)
-                    .fluidClickable(enabled = !isBusy, onClick = onToggle),
-                contentAlignment = Alignment.Center
-            ) {
-                if (isBusy) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(22.dp),
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Filled.PowerSettingsNew,
-                        contentDescription = if (isConnected) t("断开连接") else t("建立连接"),
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-        }
-        if (vpnState == VpnState.Failed) {
             Text(
-                text = state.snapshot.error ?: t("内核启动失败"),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(
-                    start = Dimens.CardPadding,
-                    end = Dimens.CardPadding,
-                    bottom = Dimens.SmallSpacing
-                )
+                text = label,
+                style = NativeTokens.Type.rowTitleStrong,
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }
 }
 
 @Composable
-private fun ActivityCard(state: HomeUiState, onOpen: () -> Unit) {
-    GlassCard(
+private fun ActivityPanel(state: HomeUiState, onOpen: () -> Unit) {
+    GlassSurface(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onOpen),
-        shape = MaterialTheme.shapes.large
+            .fluidClickable(onClick = onOpen),
+        shape = MaterialTheme.shapes.extraLarge,
+        clear = true
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.CardPadding)
-        ) {
+        Column(modifier = Modifier.padding(NativeTokens.Space.panelPad)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = t("活动"),
@@ -441,49 +374,34 @@ private fun ActivityCard(state: HomeUiState, onOpen: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                Text(
+                    text = "↓ ${formatRate(state.downloadRate)}   ↑ ${formatRate(state.uploadRate)}",
+                    style = NativeTokens.Type.note,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Spacer(Modifier.height(Dimens.SmallSpacing))
-            Row(modifier = Modifier.fillMaxWidth()) {
-                RateColumn(
-                    label = t("下行"),
-                    value = formatRate(state.downloadRate),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
-                )
-                RateColumn(
-                    label = t("上行"),
-                    value = formatRate(state.uploadRate),
-                    color = uploadColor(),
-                    modifier = Modifier.weight(1f)
-                )
-            }
-            Spacer(Modifier.height(Dimens.SmallSpacing))
+            Spacer(Modifier.height(10.dp))
             RateChart(
                 history = state.rateHistory,
                 downColor = MaterialTheme.colorScheme.primary,
-                upColor = uploadColor(),
+                upColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .height(56.dp)
             )
-            Spacer(Modifier.height(Dimens.SmallSpacing))
+            Spacer(Modifier.height(12.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
-                StatColumn(
+                Stamp(
                     label = t("累计下行"),
                     value = formatBytes(state.snapshot.downloadTotal),
                     modifier = Modifier.weight(1f)
                 )
-                StatColumn(
+                Stamp(
                     label = t("累计上行"),
                     value = formatBytes(state.snapshot.uploadTotal),
                     modifier = Modifier.weight(1f)
                 )
-                StatColumn(
+                Stamp(
                     label = t("连接数"),
                     value = state.snapshot.connectionCount.toString(),
                     modifier = Modifier.weight(1f)
@@ -494,39 +412,92 @@ private fun ActivityCard(state: HomeUiState, onOpen: () -> Unit) {
 }
 
 @Composable
-private fun RateColumn(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
+private fun Stamp(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = color
+            style = NativeTokens.Type.stampLabel,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Spacer(Modifier.height(2.dp))
         Text(
             text = value,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            style = NativeTokens.Type.stampValue,
             color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
 
 @Composable
-private fun StatColumn(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+private fun NetworkPanel(snapshot: KernelSnapshot) {
+    ListPanel(
+        rows = listOf(
+            t("网络类型") to snapshot.networkLabel.ifBlank { t("未知网络") },
+            t("代理模式") to modeLabel(snapshot.mode),
+            t("本地 IP") to snapshot.localIp.ifBlank { "—" },
+            t("网关") to snapshot.gateway.ifBlank { "—" }
         )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
+    )
+}
+
+@Composable
+private fun KernelPanel(snapshot: KernelSnapshot) {
+    ListPanel(
+        rows = listOf(
+            t("内核版本") to snapshot.version.ifEmpty { t("未运行") },
+            t("运行状态") to when (snapshot.state) {
+                VpnState.Connected -> t("运行中")
+                VpnState.Stopped -> t("已停止")
+                VpnState.Failed -> t("连接异常")
+                else -> t("切换中")
+            }
         )
+    )
+}
+
+@Composable
+private fun ListPanel(rows: List<Pair<String, String>>) {
+    GlassSurface(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            rows.forEachIndexed { index, (title, value) ->
+                if (index > 0) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(start = NativeTokens.Space.panelPad),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                        thickness = 0.5.dp
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(NativeTokens.Space.row)
+                        .padding(horizontal = NativeTokens.Space.panelPad),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = title,
+                        style = NativeTokens.Type.rowTitle,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = value,
+                        style = NativeTokens.Type.rowValue,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
     }
 }
 
-/** Mirrors Surge's rolling 60-second bar chart, without keeping historical data. */
+private fun modeLabel(mode: String): String = when (mode.lowercase()) {
+    "global" -> t("全局")
+    "direct" -> t("直连")
+    else -> t("规则")
+}
+
+/** Native bars: activity in amber, the secondary series in a resting grey. */
 @Composable
 private fun RateChart(
     history: List<Pair<Long, Long>>,
@@ -562,102 +533,4 @@ private fun RateChart(
             }
         }
     }
-}
-
-@Composable
-private fun NetworkCard(snapshot: KernelSnapshot) {
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.CardPadding),
-            verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
-        ) {
-            Text(
-                text = t("网络"),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            NetworkRow(
-                label = t("网络类型"),
-                value = snapshot.networkLabel.ifBlank { t("未知网络") }
-            )
-            NetworkRow(label = t("代理模式"), value = modeLabel(snapshot.mode))
-            NetworkRow(label = t("本地 IP"), value = snapshot.localIp.ifBlank { "—" })
-            NetworkRow(label = t("网关"), value = snapshot.gateway.ifBlank { "—" })
-        }
-    }
-}
-
-@Composable
-private fun NetworkRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f)
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-@Composable
-private fun KernelCard(snapshot: KernelSnapshot) {
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.CardPadding),
-            verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
-        ) {
-            Text(
-                text = t("内核"),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            NetworkRow(label = t("内核版本"), value = snapshot.version.ifEmpty { t("未运行") })
-            NetworkRow(
-                label = t("运行状态"),
-                value = when (snapshot.state) {
-                    VpnState.Connected -> t("运行中")
-                    VpnState.Stopped -> t("已停止")
-                    VpnState.Failed -> t("连接异常")
-                    else -> t("切换中")
-                }
-            )
-            if (snapshot.state == VpnState.Failed) {
-                Text(
-                    text = snapshot.error ?: t("内核启动失败"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
-        }
-    }
-}
-
-private fun modeLabel(mode: String): String = when (mode.lowercase()) {
-    "global" -> t("全局")
-    "direct" -> t("直连")
-    else -> t("规则")
-}
-
-private fun modeTitle(mode: String): String = when (mode.lowercase()) {
-    "global" -> t("全局模式")
-    "direct" -> t("直连模式")
-    else -> t("规则模式")
 }

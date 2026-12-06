@@ -49,7 +49,6 @@ fun ScreenScaffold(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = Dimens.ScreenPadding)
             .padding(top = Dimens.SectionSpacing)
