@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 对齐 CMFA：订阅信息与按配置更新、覆写列表增补、规则启停、控制器与端口、快捷磁贴；最低版本提升到 Android 16。
-- **Status**: `COMPLETED`。`v2026.12.66` 已发布，Actions `47671015252` 全绿。
+- **Status**: `COMPLETED`。`v2026.12.67` 已发布，Actions `47673600782` 全绿。
 - **Git branch**: `main`；改动在工作区，未提交。
 - **Goal and acceptance criteria**:
   - `subscription-userinfo` 显示已用/总量/到期；每个 URL 配置可独立设置或关闭自动更新。
@@ -19,6 +19,8 @@
   - `minSdk = 36`；文档同步为 Android 16+。
 ## Completed
 
+- 发布 `v2026.12.67`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.67`；附件 `hoplink-arm64-v8a.apk`（49,444,490 字节）、`hoplink-armeabi-v7a.apk`（49,801,852 字节）。Actions `47673600782` 全绿。
+- 首页改为头部固定、内容独立滚动，移除头部遮罩，消除 logo 与右侧按钮下方的横向硬边。
 - 发布 `v2026.12.66`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.66`；附件 `hoplink-arm64-v8a.apk`（49,444,518 字节）、`hoplink-armeabi-v7a.apk`（49,801,860 字节）。Actions `47671015252` 全绿。
 - 修复状态栏与首页内容断层、覆写保存移到右上角且仅有改动时出现、覆写/DNS 保存移出主线程避免 ANR；恢复 dex 压缩，APK 从 v63 的 88,086,390 字节降至 49,444,518 字节。
 - `v2026.12.63` 已发布但包含断层与未压缩 dex；`v2026.12.64`、`v2026.12.65` 构建已取消，未发布。
