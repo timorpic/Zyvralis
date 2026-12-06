@@ -2,14 +2,16 @@
 
 ## Current task
 
-- **Task**: 发布 `v2026.12.61`：提供者节点测速结果显示与订阅说明间距。
-- **Status**: `COMPLETED`。Actions `47646428861` 全绿，Release 已发布。
-- **Git branch**: `main`；tag `v2026.12.61` 已推送。
+- **Task**: 发布 `v2026.12.62`：移除 haze、关闭预测返回，修复返回残影。
+- **Status**: `COMPLETED`。Actions `47652341468` 全绿，Release 已发布。
+- **Git branch**: `main`；tag `v2026.12.62` 已推送。
 - **Goal and acceptance criteria**:
-  - `/providers/proxies` 节点合并进延迟查找表，策略组与节点延迟可见。
-  - 订阅选项与说明文字间距与网络/内核页一致。
+  - 页面返回无残影；底栏为纯半透明玻璃。
+  - 系统预测返回预览关闭；页面转场保持瞬时。
 ## Completed
 
+- 发布 `v2026.12.62`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.62`；附件 `hoplink-arm64-v8a.apk`（49,469,378 字节）、`hoplink-armeabi-v7a.apk`（49,827,188 字节）。Actions `47652341468` 全绿。
+- 移除 haze 依赖与底栏背景模糊；清单关闭 `enableOnBackInvokedCallback`，避免系统用旧页面快照做返回预览。
 - 发布 `v2026.12.61`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.61`；附件 `hoplink-arm64-v8a.apk`（49,707,815 字节）、`hoplink-armeabi-v7a.apk`（50,065,625 字节）。Actions `47646428861` 全绿。
 - 合并 `/providers/proxies` 的节点用于延迟解析，修复提供者节点测速后仍显示“—”。
 - 发布 `v2026.12.60`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.60`；附件 `hoplink-arm64-v8a.apk`（49,707,563 字节）、`hoplink-armeabi-v7a.apk`（50,065,357 字节）。Actions `47641474767` 全绿。
