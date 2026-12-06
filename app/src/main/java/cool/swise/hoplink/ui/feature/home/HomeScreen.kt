@@ -275,7 +275,8 @@ private fun Hero(state: HomeUiState, onToggle: () -> Unit) {
     }
     val timer = if (startedAt != null) formatElapsed(now - startedAt) else "00:00"
     val density = LocalDensity.current
-    val figureSize = with(density) { if (timer.length > 5) 72.dp.toSp() else 96.dp.toSp() }
+    val figureSize = with(density) { if (timer.length > 5) 36.dp.toSp() else 48.dp.toSp() }
+    val figureLine = with(density) { if (timer.length > 5) 38.dp.toSp() else 50.dp.toSp() }
     val statusLabel = when (vpnState) {
         VpnState.Stopped -> t("未连接")
         VpnState.Starting -> t("正在启动")
@@ -297,7 +298,11 @@ private fun Hero(state: HomeUiState, onToggle: () -> Unit) {
         Spacer(Modifier.height(2.dp))
         Text(
             text = timer,
-            style = NativeTokens.Type.heroFigure.copy(fontSize = figureSize),
+            style = NativeTokens.Type.heroFigure.copy(
+                fontSize = figureSize,
+                lineHeight = figureLine,
+                letterSpacing = (-1.2).sp
+            ),
             color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1,
             softWrap = false
