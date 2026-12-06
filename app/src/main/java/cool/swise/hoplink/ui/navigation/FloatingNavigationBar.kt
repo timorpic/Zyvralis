@@ -83,7 +83,7 @@ internal fun FloatingNavigationBar(
                 shape = BarShape,
                 blur = 12.dp,
                 offsetY = 3.dp,
-                color = if (dark) Color.Transparent else Color(0xFF111113).copy(alpha = 0.10f)
+                color = palette.shadow
             )
             .clip(BarShape)
             .background(if (dark) palette.glass else palette.glass.copy(alpha = 0.78f))

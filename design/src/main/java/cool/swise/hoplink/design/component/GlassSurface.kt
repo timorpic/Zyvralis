@@ -50,7 +50,7 @@ fun GlassSurface(
                 shape = shape,
                 blur = 12.dp,
                 offsetY = 3.dp,
-                color = if (dark) Color.Transparent else Color(0xFF111113).copy(alpha = 0.10f)
+                color = palette.shadow
             )
             .clip(shape)
             .background(fill)
