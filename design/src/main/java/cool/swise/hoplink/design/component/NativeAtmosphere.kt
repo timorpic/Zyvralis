@@ -24,6 +24,7 @@ fun NativeAtmosphere(modifier: Modifier = Modifier) {
     val palette = if (dark) NativeTokens.Dark else NativeTokens.Light
 
     Canvas(modifier = modifier.fillMaxSize()) {
+        drawRect(color = palette.canvas)
         drawRect(
             brush = Brush.verticalGradient(
                 0f to palette.mist.copy(alpha = if (dark) 0.72f else 0.90f),

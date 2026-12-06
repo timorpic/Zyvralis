@@ -56,6 +56,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -70,7 +71,7 @@ import cool.swise.hoplink.design.component.GlassSurface
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.design.theme.NativeTokens
-import cool.swise.hoplink.design.theme.fluidClickable
+import cool.swise.hoplink.design.theme.fluidPressable
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.service.VpnState
 import kotlinx.coroutines.delay
@@ -333,8 +334,9 @@ private fun PrimaryButton(
         modifier = Modifier
             .fillMaxWidth()
             .height(NativeTokens.Space.button)
+            .clip(shape)
             .background(MaterialTheme.colorScheme.primaryContainer, shape)
-            .fluidClickable(enabled = enabled, onClick = onClick),
+            .fluidPressable(enabled = enabled) { onClick() },
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -362,7 +364,7 @@ private fun ActivityPanel(state: HomeUiState, onOpen: () -> Unit) {
     GlassSurface(
         modifier = Modifier
             .fillMaxWidth()
-            .fluidClickable(onClick = onOpen),
+            .fluidPressable { onOpen() },
         shape = MaterialTheme.shapes.extraLarge,
         clear = true
     ) {
