@@ -593,6 +593,7 @@ private fun SubscriptionSection(
                 )
             }
         }
+        Spacer(Modifier.height(Dimens.SmallSpacing))
         Text(
             text = t("定时刷新所有远程订阅；失败时保留原配置。"),
             style = MaterialTheme.typography.labelMedium,
