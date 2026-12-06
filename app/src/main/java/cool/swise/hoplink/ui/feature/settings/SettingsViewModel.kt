@@ -60,6 +60,7 @@ data class SettingsUiState(
     val profileName: String? = null,
     val dns: DnsSummary? = null,
     val overrideSettings: OverrideSettings? = null,
+    val overrideRevision: Int = 0,
     val busy: Boolean = false,
     val message: String? = null
 )
@@ -187,6 +188,7 @@ class SettingsViewModel @Inject constructor(
         snifferEnabled: Boolean,
         snifferOverrideDestination: Boolean
     ) {
+        if (_uiState.value.busy) return
         viewModelScope.launch {
             _uiState.update { it.copy(busy = true) }
             repository.updateOverrideSettings(
@@ -199,7 +201,12 @@ class SettingsViewModel @Inject constructor(
                 )
             )
                 .onSuccess {
-                    _uiState.update { it.copy(message = t("覆写已保存")) }
+                    _uiState.update {
+                        it.copy(
+                            message = t("覆写已保存"),
+                            overrideRevision = it.overrideRevision + 1
+                        )
+                    }
                     loadOverrideSettings()
                 }
                 .onFailure { error ->
@@ -215,6 +222,7 @@ class SettingsViewModel @Inject constructor(
         fallback: List<String>,
         fakeIpRange: String
     ) {
+        if (_uiState.value.busy) return
         viewModelScope.launch {
             _uiState.update { it.copy(busy = true) }
             repository.updateDns(mode, nameservers, fallback, fakeIpRange)

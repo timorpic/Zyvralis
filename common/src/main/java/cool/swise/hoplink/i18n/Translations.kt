@@ -142,7 +142,6 @@ private val english = mapOf(
     "从流量中还原域名，供规则匹配使用" to "Recover domains from traffic for rule matching",
     "覆盖目标地址" to "Override destination",
     "嗅探到域名后用域名代替连接目标" to "Replace the connection target with the sniffed domain",
-    "保存覆写" to "Save override",
     "覆写已保存" to "Override saved",
     "覆写保存失败" to "Failed to save override",
     "代理模式" to "Proxy mode",

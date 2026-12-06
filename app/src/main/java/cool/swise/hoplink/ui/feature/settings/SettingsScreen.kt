@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.hoplink.common.SplitTunnelMode
 import cool.swise.hoplink.common.TunStack
 import cool.swise.hoplink.i18n.AppLanguage
+import cool.swise.hoplink.data.repository.OverrideSettings
 import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.design.component.AdaptiveTwoColumn
 import cool.swise.hoplink.design.component.ScreenScaffold
@@ -86,6 +87,22 @@ enum class SettingsSection(val key: String, val title: String) {
         fun fromKey(key: String?): SettingsSection? = entries.firstOrNull { it.key == key }
     }
 }
+
+private data class OverrideDraft(
+    val unifiedDelay: Boolean = false,
+    val tcpConcurrent: Boolean = false,
+    val fingerprint: String = "",
+    val snifferEnabled: Boolean = false,
+    val snifferOverrideDestination: Boolean = false
+)
+
+private fun OverrideSettings.toDraft() = OverrideDraft(
+    unifiedDelay = unifiedDelay,
+    tcpConcurrent = tcpConcurrent,
+    fingerprint = globalClientFingerprint,
+    snifferEnabled = snifferEnabled,
+    snifferOverrideDestination = snifferOverrideDestination
+)
 
 private val ThemeOptions = listOf(
     ThemeMode.System to "跟随系统",
@@ -358,10 +375,33 @@ private fun SettingsDetail(
     onImportGeo: (Uri, Boolean) -> Unit,
     modifier: Modifier
 ) {
+    val savedOverrideDraft = state.overrideSettings?.toDraft() ?: OverrideDraft()
+    var overrideDraft by remember(state.overrideSettings, state.overrideRevision) {
+        mutableStateOf(savedOverrideDraft)
+    }
+    val overrideDirty = section == SettingsSection.Override &&
+        overrideDraft != savedOverrideDraft
+
     ScreenScaffold(
         title = t(section.title),
         modifier = modifier,
         actions = {
+            if (section == SettingsSection.Override && overrideDirty) {
+                TextButton(
+                    onClick = {
+                        onSaveOverride(
+                            overrideDraft.unifiedDelay,
+                            overrideDraft.tcpConcurrent,
+                            overrideDraft.fingerprint.trim(),
+                            overrideDraft.snifferEnabled,
+                            overrideDraft.snifferOverrideDestination
+                        )
+                    },
+                    enabled = state.profileId != null && !state.busy
+                ) {
+                    Text(t("保存"))
+                }
+            }
             IconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -403,7 +443,8 @@ private fun SettingsDetail(
             )
             SettingsSection.Override -> OverrideSection(
                 state = state,
-                onSaveOverride = onSaveOverride,
+                draft = overrideDraft,
+                onDraftChange = { overrideDraft = it },
                 onSaveDns = onSaveDns
             )
             SettingsSection.Kernel -> KernelSection(
@@ -867,41 +908,26 @@ private fun SubscriptionSection(
 @Composable
 private fun OverrideSection(
     state: SettingsUiState,
-    onSaveOverride: (Boolean, Boolean, String, Boolean, Boolean) -> Unit,
+    draft: OverrideDraft,
+    onDraftChange: (OverrideDraft) -> Unit,
     onSaveDns: (String, List<String>, List<String>, String) -> Unit
 ) {
-    var unifiedDelay by remember(state.overrideSettings) {
-        mutableStateOf(state.overrideSettings?.unifiedDelay ?: false)
-    }
-    var tcpConcurrent by remember(state.overrideSettings) {
-        mutableStateOf(state.overrideSettings?.tcpConcurrent ?: false)
-    }
-    var fingerprint by remember(state.overrideSettings) {
-        mutableStateOf(state.overrideSettings?.globalClientFingerprint.orEmpty())
-    }
-    var snifferEnabled by remember(state.overrideSettings) {
-        mutableStateOf(state.overrideSettings?.snifferEnabled ?: false)
-    }
-    var snifferOverride by remember(state.overrideSettings) {
-        mutableStateOf(state.overrideSettings?.snifferOverrideDestination ?: false)
-    }
-
     SectionCard(title = t("连接优化")) {
         SwitchRow(
             title = t("统一延迟"),
             subtitle = t("用一次握手时间计算延迟，结果更接近实际连接"),
-            checked = unifiedDelay,
-            onChange = { unifiedDelay = it }
+            checked = draft.unifiedDelay,
+            onChange = { onDraftChange(draft.copy(unifiedDelay = it)) }
         )
         SwitchRow(
             title = t("启用 TCP 并发"),
             subtitle = t("对同一目标并发建立连接，取最快的一条"),
-            checked = tcpConcurrent,
-            onChange = { tcpConcurrent = it }
+            checked = draft.tcpConcurrent,
+            onChange = { onDraftChange(draft.copy(tcpConcurrent = it)) }
         )
         OutlinedTextField(
-            value = fingerprint,
-            onValueChange = { fingerprint = it },
+            value = draft.fingerprint,
+            onValueChange = { onDraftChange(draft.copy(fingerprint = it)) },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(t("全局客户端指纹")) },
             singleLine = true,
@@ -915,14 +941,14 @@ private fun OverrideSection(
         SwitchRow(
             title = t("启用嗅探"),
             subtitle = t("从流量中还原域名，供规则匹配使用"),
-            checked = snifferEnabled,
-            onChange = { snifferEnabled = it }
+            checked = draft.snifferEnabled,
+            onChange = { onDraftChange(draft.copy(snifferEnabled = it)) }
         )
         SwitchRow(
             title = t("覆盖目标地址"),
             subtitle = t("嗅探到域名后用域名代替连接目标"),
-            checked = snifferOverride,
-            onChange = { snifferOverride = it }
+            checked = draft.snifferOverrideDestination,
+            onChange = { onDraftChange(draft.copy(snifferOverrideDestination = it)) }
         )
     }
 
@@ -1004,38 +1030,19 @@ private fun OverrideSection(
     }
 
     Spacer(Modifier.height(Dimens.ItemSpacing))
-
-    SectionCard(title = t("保存")) {
-        Button(
-            onClick = {
-                onSaveOverride(
-                    unifiedDelay,
-                    tcpConcurrent,
-                    fingerprint.trim(),
-                    snifferEnabled,
-                    snifferOverride
-                )
-            },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = state.profileId != null && !state.busy
-        ) {
-            Text(t("保存覆写"))
-        }
-        Spacer(Modifier.height(Dimens.SmallSpacing))
-        Text(
-            text = t("保存到当前配置的覆写文件，订阅更新不会覆盖。"),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
-        Text(
-            text = t(
-                "在配置页的 YAML 覆写中，可用 prepend-rules、append-rules、prepend-proxies、append-proxies、prepend-proxy-groups、append-proxy-groups 增补列表。"
-            ),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+    Text(
+        text = t("保存到当前配置的覆写文件，订阅更新不会覆盖。"),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Spacer(Modifier.height(Dimens.SmallSpacing))
+    Text(
+        text = t(
+            "在配置页的 YAML 覆写中，可用 prepend-rules、append-rules、prepend-proxies、append-proxies、prepend-proxy-groups、append-proxy-groups 增补列表。"
+        ),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 
     Spacer(Modifier.height(Dimens.ItemSpacing))
 }

@@ -232,6 +232,7 @@ class SettingsRepository @Inject constructor(
     }
 
     suspend fun updateOverrideSettings(values: OverrideSettings): Result<Unit> = runCatching {
+      withContext(Dispatchers.IO) {
         val profile = proxyRepository.activeProfile() ?: error(t("请先导入并选择配置"))
         val override = configManager.overrideMap(profile)
             ?.let { linkedMapOf<String, Any?>().apply { it.forEach { (k, v) -> this[k.toString()] = v } } }
@@ -253,6 +254,7 @@ class SettingsRepository @Inject constructor(
         if (ProxyVpnService.state.value == VpnState.Connected) {
             proxyRepository.reloadProfile().getOrThrow()
         }
+      }
     }
 
     /** Saves the DNS form into the selected profile's override file. */
@@ -262,6 +264,7 @@ class SettingsRepository @Inject constructor(
         fallback: List<String>,
         fakeIpRange: String
     ): Result<Unit> = runCatching {
+      withContext(Dispatchers.IO) {
         val profile = proxyRepository.activeProfile() ?: error(t("请先导入并选择配置"))
         val override = configManager.overrideMap(profile)
             ?.let { linkedMapOf<String, Any?>().apply { it.forEach { (k, v) -> this[k.toString()] = v } } }
@@ -279,6 +282,7 @@ class SettingsRepository @Inject constructor(
         if (ProxyVpnService.state.value == VpnState.Connected) {
             proxyRepository.reloadProfile().getOrThrow()
         }
+      }
     }
 
     suspend fun activeProfileName(): String? = proxyRepository.activeProfile()?.name
