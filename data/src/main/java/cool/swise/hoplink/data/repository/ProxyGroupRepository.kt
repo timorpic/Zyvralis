@@ -91,7 +91,7 @@ class ProxyGroupRepository @Inject constructor(
     }
 
     private companion object {
-        const val DELAY_TEST_URL = "http://www.gstatic.com/generate_204"
+        const val DELAY_TEST_URL = "http://cp.cloudflare.com/generate_204"
         const val DELAY_TIMEOUT_MS = 5000
     }
 }
