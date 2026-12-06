@@ -31,6 +31,15 @@ import org.yaml.snakeyaml.Yaml
 /** A launcher app offered in the split-tunnel picker. */
 data class AppEntry(val packageName: String, val label: String)
 
+/** Structured override values exposed by the settings form. */
+data class OverrideSettings(
+    val unifiedDelay: Boolean = false,
+    val tcpConcurrent: Boolean = false,
+    val globalClientFingerprint: String = "",
+    val snifferEnabled: Boolean = false,
+    val snifferOverrideDestination: Boolean = false
+)
+
 /** DNS values read from the selected profile. */
 data class DnsSummary(
     val enhancedMode: String?,
@@ -161,6 +170,43 @@ class SettingsRepository @Inject constructor(
             fallback = dns["fallback"].asStringList(),
             fakeIpRange = dns["fake-ip-range"]?.toString()
         )
+    }
+
+    suspend fun overrideSettings(): OverrideSettings? {
+        val profile = proxyRepository.activeProfile() ?: return null
+        val map = configManager.overrideMap(profile).orEmpty()
+        val sniffer = map["sniffer"] as? Map<*, *>
+        return OverrideSettings(
+            unifiedDelay = map["unified-delay"] as? Boolean ?: false,
+            tcpConcurrent = map["tcp-concurrent"] as? Boolean ?: false,
+            globalClientFingerprint = map["global-client-fingerprint"]?.toString().orEmpty(),
+            snifferEnabled = sniffer?.get("enable") as? Boolean ?: false,
+            snifferOverrideDestination = sniffer?.get("override-destination") as? Boolean ?: false
+        )
+    }
+
+    suspend fun updateOverrideSettings(values: OverrideSettings): Result<Unit> = runCatching {
+        val profile = proxyRepository.activeProfile() ?: error(t("请先导入并选择配置"))
+        val override = configManager.overrideMap(profile)
+            ?.let { linkedMapOf<String, Any?>().apply { it.forEach { (k, v) -> this[k.toString()] = v } } }
+            ?: linkedMapOf()
+        override["unified-delay"] = values.unifiedDelay
+        override["tcp-concurrent"] = values.tcpConcurrent
+        if (values.globalClientFingerprint.isBlank()) {
+            override.remove("global-client-fingerprint")
+        } else {
+            override["global-client-fingerprint"] = values.globalClientFingerprint.trim()
+        }
+        val sniffer = (override["sniffer"] as? Map<*, *>)
+            ?.let { linkedMapOf<String, Any?>().apply { it.forEach { (k, v) -> this[k.toString()] = v } } }
+            ?: linkedMapOf()
+        sniffer["enable"] = values.snifferEnabled
+        sniffer["override-destination"] = values.snifferOverrideDestination
+        override["sniffer"] = sniffer
+        configManager.writeOverride(profile, Yaml().dump(override)).getOrThrow()
+        if (ProxyVpnService.state.value == VpnState.Connected) {
+            proxyRepository.reloadProfile().getOrThrow()
+        }
     }
 
     /** Saves the DNS form into the selected profile's override file. */

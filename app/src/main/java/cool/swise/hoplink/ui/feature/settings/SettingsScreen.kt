@@ -77,7 +77,8 @@ enum class SettingsSection(val key: String, val title: String) {
     Subscriptions("subscriptions", "订阅"),
     Dns("dns", "DNS"),
     Kernel("kernel", "内核"),
-    Advanced("advanced", "高级");
+    Advanced("advanced", "高级"),
+    Override("override", "覆写");
 
     companion object {
         fun fromKey(key: String?): SettingsSection? = entries.firstOrNull { it.key == key }
@@ -147,6 +148,7 @@ fun SettingsScreen(
     onNavigateRules: () -> Unit,
     onOpenEditor: (String) -> Unit,
     onSaveDns: (String, List<String>, List<String>, String) -> Unit,
+    onSaveOverride: (Boolean, Boolean, String, Boolean, Boolean) -> Unit,
     onImportGeo: (Uri, Boolean) -> Unit,
     onRefreshEnvironment: () -> Unit,
     onMessageShown: () -> Unit,
@@ -185,6 +187,7 @@ fun SettingsScreen(
                 section = section,
                 state = state,
                 onBack = onBack,
+                onOpenSection = onOpenSection,
                 onThemeChange = onThemeChange,
                 onLanguageChange = onLanguageChange,
                 onAutoStartChange = onAutoStartChange,
@@ -209,6 +212,7 @@ fun SettingsScreen(
                 onNavigateRules = onNavigateRules,
                 onOpenEditor = onOpenEditor,
                 onSaveDns = onSaveDns,
+                onSaveOverride = onSaveOverride,
                 onImportGeo = onImportGeo,
                 modifier = contentModifier
             )
@@ -250,6 +254,10 @@ private fun SettingsHub(
         HubEntry(
             section = SettingsSection.Advanced,
             summary = t("规则、Geo 数据、缓存与备份")
+        ),
+        HubEntry(
+            section = SettingsSection.Override,
+            summary = t("DNS、嗅探与连接优化")
         )
     )
 
@@ -267,7 +275,7 @@ private fun SettingsHub(
         }
         Spacer(Modifier.height(Dimens.ItemSpacing))
         SectionCard(title = t("内核与工具")) {
-            HubEntries(entries.subList(4, 6), onOpenSection)
+            HubEntries(entries.subList(4, 7), onOpenSection)
         }
         Spacer(Modifier.height(Dimens.SectionSpacing))
     }
@@ -295,6 +303,7 @@ private fun SettingsDetail(
     section: SettingsSection,
     state: SettingsUiState,
     onBack: () -> Unit,
+    onOpenSection: (SettingsSection) -> Unit,
     onThemeChange: (String) -> Unit,
     onLanguageChange: (String) -> Unit,
     onAutoStartChange: (Boolean) -> Unit,
@@ -319,6 +328,7 @@ private fun SettingsDetail(
     onNavigateRules: () -> Unit,
     onOpenEditor: (String) -> Unit,
     onSaveDns: (String, List<String>, List<String>, String) -> Unit,
+    onSaveOverride: (Boolean, Boolean, String, Boolean, Boolean) -> Unit,
     onImportGeo: (Uri, Boolean) -> Unit,
     modifier: Modifier
 ) {
@@ -362,6 +372,11 @@ private fun SettingsDetail(
                 state = state,
                 onOpenEditor = onOpenEditor,
                 onSaveDns = onSaveDns
+            )
+            SettingsSection.Override -> OverrideSection(
+                state = state,
+                onSaveOverride = onSaveOverride,
+                onOpenSection = onOpenSection
             )
             SettingsSection.Kernel -> KernelSection(
                 state = state,
@@ -714,6 +729,107 @@ private fun DnsSection(
         ) {
             Text(t("在 YAML 编辑器中修改 DNS"))
         }
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+}
+
+@Composable
+private fun OverrideSection(
+    state: SettingsUiState,
+    onSaveOverride: (Boolean, Boolean, String, Boolean, Boolean) -> Unit,
+    onOpenSection: (SettingsSection) -> Unit
+) {
+    var unifiedDelay by remember(state.overrideSettings) {
+        mutableStateOf(state.overrideSettings?.unifiedDelay ?: false)
+    }
+    var tcpConcurrent by remember(state.overrideSettings) {
+        mutableStateOf(state.overrideSettings?.tcpConcurrent ?: false)
+    }
+    var fingerprint by remember(state.overrideSettings) {
+        mutableStateOf(state.overrideSettings?.globalClientFingerprint.orEmpty())
+    }
+    var snifferEnabled by remember(state.overrideSettings) {
+        mutableStateOf(state.overrideSettings?.snifferEnabled ?: false)
+    }
+    var snifferOverride by remember(state.overrideSettings) {
+        mutableStateOf(state.overrideSettings?.snifferOverrideDestination ?: false)
+    }
+
+    SectionCard(title = t("连接优化")) {
+        SwitchRow(
+            title = t("统一延迟"),
+            subtitle = t("用一次握手时间计算延迟，结果更接近实际连接"),
+            checked = unifiedDelay,
+            onChange = { unifiedDelay = it }
+        )
+        SwitchRow(
+            title = t("启用 TCP 并发"),
+            subtitle = t("对同一目标并发建立连接，取最快的一条"),
+            checked = tcpConcurrent,
+            onChange = { tcpConcurrent = it }
+        )
+        OutlinedTextField(
+            value = fingerprint,
+            onValueChange = { fingerprint = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(t("全局客户端指纹")) },
+            singleLine = true,
+            shape = MaterialTheme.shapes.medium
+        )
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    SectionCard(title = t("流量嗅探")) {
+        SwitchRow(
+            title = t("启用嗅探"),
+            subtitle = t("从流量中还原域名，供规则匹配使用"),
+            checked = snifferEnabled,
+            onChange = { snifferEnabled = it }
+        )
+        SwitchRow(
+            title = t("覆盖目标地址"),
+            subtitle = t("嗅探到域名后用域名代替连接目标"),
+            checked = snifferOverride,
+            onChange = { snifferOverride = it }
+        )
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    SectionCard(title = "DNS") {
+        StatusRow(
+            title = t("DNS 设置"),
+            value = t("编辑"),
+            onClick = { onOpenSection(SettingsSection.Dns) }
+        )
+    }
+
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    SectionCard(title = t("保存")) {
+        Button(
+            onClick = {
+                onSaveOverride(
+                    unifiedDelay,
+                    tcpConcurrent,
+                    fingerprint.trim(),
+                    snifferEnabled,
+                    snifferOverride
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = state.profileId != null && !state.busy
+        ) {
+            Text(t("保存覆写"))
+        }
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Text(
+            text = t("保存到当前配置的覆写文件，订阅更新不会覆盖。"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 
     Spacer(Modifier.height(Dimens.ItemSpacing))

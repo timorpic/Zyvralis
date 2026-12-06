@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cool.swise.hoplink.data.repository.DnsSummary
+import cool.swise.hoplink.data.repository.OverrideSettings
 import cool.swise.hoplink.data.repository.SettingsRepository
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.common.SplitTunnelMode
@@ -50,6 +51,7 @@ data class SettingsUiState(
     val profileId: String? = null,
     val profileName: String? = null,
     val dns: DnsSummary? = null,
+    val overrideSettings: OverrideSettings? = null,
     val busy: Boolean = false,
     val message: String? = null
 )
@@ -116,6 +118,36 @@ class SettingsViewModel @Inject constructor(
             )
         }
         viewModelScope.launch { loadDnsSummary() }
+        viewModelScope.launch { loadOverrideSettings() }
+    }
+
+    fun saveOverrideSettings(
+        unifiedDelay: Boolean,
+        tcpConcurrent: Boolean,
+        fingerprint: String,
+        snifferEnabled: Boolean,
+        snifferOverrideDestination: Boolean
+    ) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(busy = true) }
+            repository.updateOverrideSettings(
+                OverrideSettings(
+                    unifiedDelay = unifiedDelay,
+                    tcpConcurrent = tcpConcurrent,
+                    globalClientFingerprint = fingerprint,
+                    snifferEnabled = snifferEnabled,
+                    snifferOverrideDestination = snifferOverrideDestination
+                )
+            )
+                .onSuccess {
+                    _uiState.update { it.copy(message = t("覆写已保存")) }
+                    loadOverrideSettings()
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(message = error.message ?: t("覆写保存失败")) }
+                }
+            _uiState.update { it.copy(busy = false) }
+        }
     }
 
     fun saveDns(
@@ -303,6 +335,13 @@ class SettingsViewModel @Inject constructor(
         }
         _uiState.update { it.copy(profileName = name) }
         loadDnsSummary()
+    }
+
+    private suspend fun loadOverrideSettings() {
+        val values = withContext(Dispatchers.IO) {
+            runCatching { repository.overrideSettings() }.getOrNull()
+        }
+        _uiState.update { it.copy(overrideSettings = values) }
     }
 
     private suspend fun loadDnsSummary() {

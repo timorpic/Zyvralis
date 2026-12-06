@@ -403,6 +403,7 @@ private fun SettingsDestination(navController: NavHostController, section: Setti
         onNavigateRules = { navController.navigate(RULES_ROUTE) },
         onOpenEditor = { id -> navController.navigate(editorRoute(id)) },
         onSaveDns = viewModel::saveDns,
+        onSaveOverride = viewModel::saveOverrideSettings,
         onImportGeo = viewModel::importGeo,
         onRefreshEnvironment = viewModel::refreshEnvironment,
         onMessageShown = viewModel::consumeMessage
