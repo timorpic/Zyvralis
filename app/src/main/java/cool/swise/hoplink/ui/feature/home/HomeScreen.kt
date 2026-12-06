@@ -82,7 +82,6 @@ fun HomeScreen(
     state: HomeUiState,
     onToggle: () -> Unit,
     onRefresh: () -> Unit,
-    onNavigateSettings: () -> Unit,
     onNavigateLogs: () -> Unit,
     onNavigateRules: () -> Unit,
     onNavigateConnections: () -> Unit,

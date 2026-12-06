@@ -174,13 +174,6 @@ fun HopLinkNavHost(
                     state = state,
                     onToggle = viewModel::onToggle,
                     onRefresh = viewModel::refresh,
-                    onNavigateSettings = {
-                        navController.navigate(RootDestination.Settings.route) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
                     onNavigateLogs = {
                         navController.navigate(LOG_ROUTE) { launchSingleTop = true }
                     },
