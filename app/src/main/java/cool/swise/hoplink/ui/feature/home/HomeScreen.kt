@@ -13,6 +13,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,12 +29,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Rule
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -57,6 +56,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -126,7 +126,6 @@ fun HomeScreen(
                 .padding(bottom = Dimens.FloatingBarContentPadding)
         ) {
             Toolbar(
-                onNavigateSettings = onNavigateSettings,
                 onNavigateLogs = onNavigateLogs,
                 onNavigateRules = onNavigateRules,
                 onRefresh = onRefresh
@@ -145,13 +144,25 @@ fun HomeScreen(
 
 @Composable
 private fun Toolbar(
-    onNavigateSettings: () -> Unit,
     onNavigateLogs: () -> Unit,
     onNavigateRules: () -> Unit,
     onRefresh: () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxWidth()) {
-        GlassSurface(shape = RoundedCornerShape(percent = 50)) {
+        GlassSurface(
+            modifier = Modifier.pointerInput(Unit) {
+                detectTapGestures {
+                    val now = System.currentTimeMillis()
+                    tapCount = if (now - lastTapAt > 600) 1 else tapCount + 1
+                    lastTapAt = now
+                    if (tapCount >= 3) {
+                        tapCount = 0
+                        onNavigateLogs()
+                    }
+                }
+            },
+            shape = RoundedCornerShape(percent = 50)
+        ) {
             Row(
                 modifier = Modifier
                     .height(44.dp)
@@ -174,8 +185,6 @@ private fun Toolbar(
         }
         HeaderActions(
             modifier = Modifier.align(Alignment.CenterEnd),
-            onNavigateSettings = onNavigateSettings,
-            onNavigateLogs = onNavigateLogs,
             onNavigateRules = onNavigateRules,
             onRefresh = onRefresh
         )
@@ -185,8 +194,6 @@ private fun Toolbar(
 @Composable
 private fun HeaderActions(
     modifier: Modifier = Modifier,
-    onNavigateSettings: () -> Unit,
-    onNavigateLogs: () -> Unit,
     onNavigateRules: () -> Unit,
     onRefresh: () -> Unit
 ) {
@@ -213,14 +220,6 @@ private fun HeaderActions(
                     HeaderAction(Icons.Filled.Rule, t("规则")) {
                         expanded = false
                         onNavigateRules()
-                    }
-                    HeaderAction(Icons.Filled.Article, t("日志")) {
-                        expanded = false
-                        onNavigateLogs()
-                    }
-                    HeaderAction(Icons.Filled.Settings, t("设置")) {
-                        expanded = false
-                        onNavigateSettings()
                     }
                 }
             }
