@@ -2,15 +2,18 @@
 
 ## Current task
 
-- **Task**: 按 Native 设计系统重构界面（统一 Token、氛围背景、玻璃面板、胶囊底栏、首页 Hero）。
-- **Status**: `COMPLETED`。Actions `47618017514` 全绿，Release `v2026.12.47` 已发布。
-- **Git branch**: `main`；tag `v2026.12.47` 已推送（`v2026.12.45`/`v2026.12.46` 构建失败，未发布）。
+- **Task**: 修复玻璃面板内部阴影透出造成的白色块，并发布 `v2026.12.50`。
+- **Status**: `COMPLETED`。Actions `47622027286` 全绿，Release 已发布。
+- **Git branch**: `main`；tag `v2026.12.50` 已推送。
 - **Goal and acceptance criteria**:
-  - `DESIGN.md` 为 Native 规范；`NativeTokens` 统一颜色、字体、圆角与间距。
-  - 全屏氛围、玻璃面板、胶囊底栏与首页 Hero 生效。
-  - 验收：Actions 全绿；真机浅色/深色显示与功能回归。
+  - 阴影只画在形状外侧（`nativeShadow` + `clipOutPath`），面板内部无阴影。
+  - 玻璃填充保持半透明（浅 0.78 / 深 0.60），无白色矩形块。
+  - 验收：Actions 全绿；真机浅色/深色面板均匀半透明。
 ## Completed
 
+- 发布 `v2026.12.50`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.50`；附件 `hoplink-arm64-v8a.apk`（49,467,046 字节）、`hoplink-armeabi-v7a.apk`（49,824,860 字节）、`hoplink-debug.apk`（87,763,793 字节）。Actions `47622027286` 全绿。
+- 新增 `nativeShadow`：用 `clipOutPath` 把模糊阴影裁到形状外侧，解决半透明玻璃面板内部阴影透出形成的白色块；恢复半透明玻璃填充。
+- CI 去掉 artifact 上传（存储配额已满），APK 直接发布到 Release；内核 AAR 每次构建编译。
 - 发布 `v2026.12.47`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.47`；附件 `hoplink-arm64-v8a.apk`（49,465,326 字节）、`hoplink-armeabi-v7a.apk`（49,823,112 字节）、`hoplink-debug.apk`（87,761,077 字节）。Actions `47618017514` 全绿。
 - 按 Native 重构：`NativeTokens` 统一 Token、全屏 mist/glow 氛围、半透明玻璃面板、62dp 胶囊底栏（well 选中 pill + 10pt 标签）、首页 Hero 数字与 glow 主按钮；旧架构文档移至 `docs/architecture.md`。
 - CI 去掉 artifact 上传（配额已满），APK 直接发布到 Release；内核 AAR 每次构建编译。
