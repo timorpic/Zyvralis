@@ -2,14 +2,16 @@
 
 ## Current task
 
-- **Task**: 发布 `v2026.12.60`：设置页卡片分类拆分、搜索框降高、拖影与测速修复。
-- **Status**: `COMPLETED`。Actions `47641474767` 全绿，Release 已发布。
-- **Git branch**: `main`；tag `v2026.12.60` 已推送。
+- **Task**: 发布 `v2026.12.61`：提供者节点测速结果显示与订阅说明间距。
+- **Status**: `COMPLETED`。Actions `47646428861` 全绿，Release 已发布。
+- **Git branch**: `main`；tag `v2026.12.61` 已推送。
 - **Goal and acceptance criteria**:
-  - 设置入口四张卡，详情页按分类拆成 2–3 张。
-  - 代理/连接搜索框 44dp；页面切换与 haze 无拖影；测速超时 30s。
+  - `/providers/proxies` 节点合并进延迟查找表，策略组与节点延迟可见。
+  - 订阅选项与说明文字间距与网络/内核页一致。
 ## Completed
 
+- 发布 `v2026.12.61`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.61`；附件 `hoplink-arm64-v8a.apk`（49,707,815 字节）、`hoplink-armeabi-v7a.apk`（50,065,625 字节）。Actions `47646428861` 全绿。
+- 合并 `/providers/proxies` 的节点用于延迟解析，修复提供者节点测速后仍显示“—”。
 - 发布 `v2026.12.60`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.60`；附件 `hoplink-arm64-v8a.apk`（49,707,563 字节）、`hoplink-armeabi-v7a.apk`（50,065,357 字节）。Actions `47641474767` 全绿。
 - 设置页按分类拆分：入口外观/连接/订阅/内核与工具四张卡；外观、启动与网络、DNS、内核、高级各拆成 2–3 张。
 - 新增 `SearchField`（44dp 胶囊），代理与连接页替换原 56dp 输入框；测速超时 30s；页面瞬时切换、haze 不保留旧帧；三击 logo 进日志。
