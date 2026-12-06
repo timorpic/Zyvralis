@@ -17,17 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Prune old artifacts
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          CUTOFF=$(date -u -d '14 days ago' +%Y-%m-%dT%H:%M:%SZ)
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --paginate \
-            --jq ".artifacts[] | select(.created_at < \"$CUTOFF\") | .id" \
-            | while read -r id; do
-                gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" >/dev/null || true
-              done
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -56,44 +45,11 @@ jobs:
           echo "ANDROID_NDK_HOME=$SDK/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_ROOT=$SDK/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
-      # Actions caches are scoped to the ref, so a cache saved by one release
-      # tag is invisible to the next. Reuse the AAR through a run artifact
-      # whose name carries a hash of the core sources instead.
-      - name: Restore core AAR
-        id: core-aar
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -e
-          MARKER=$(cat core/go.mod core/core.go core/build.sh | sha256sum | cut -d' ' -f1)
-          echo "marker=$MARKER" >> "$GITHUB_OUTPUT"
-          mkdir -p core/libs
-          URL=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --paginate \
-            --jq ".artifacts[] | select(.name == \"core-aar-$MARKER\" and .expired == false) | .archive_download_url" \
-            | head -n1)
-          if [ -n "$URL" ]; then
-            curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$URL" -o "$RUNNER_TEMP/core-aar.zip"
-            unzip -q "$RUNNER_TEMP/core-aar.zip" -d "$RUNNER_TEMP/core-aar"
-            cp "$RUNNER_TEMP/core-aar/hoplink-core.aar" core/libs/hoplink-core.aar
-            echo "hit=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "hit=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Build core AAR
-        if: steps.core-aar.outputs.hit != 'true'
         run: |
           cd core
           ./build.sh libs
           ls -lh libs
-
-      - name: Upload core AAR
-        if: steps.core-aar.outputs.hit != 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: core-aar-${{ steps.core-aar.outputs.marker }}
-          path: core/libs/hoplink-core.aar
-          retention-days: 30
 
       - name: Decode release keystore
         env:
@@ -128,16 +84,6 @@ jobs:
             cp app/build/outputs/apk/release/app-arm64-v8a-release.apk hoplink-arm64-v8a.apk
             cp app/build/outputs/apk/release/app-armeabi-v7a-release.apk hoplink-armeabi-v7a.apk
           fi
-
-      - name: Upload APK artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: hoplink-apks
-          path: |
-            hoplink-debug.apk
-            hoplink-arm64-v8a.apk
-            hoplink-armeabi-v7a.apk
-          retention-days: 7
 
       - name: Publish GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
