@@ -47,8 +47,10 @@ data class AppSettings(
     val tunMtu: Int = 9000,
     val tunUdpTimeout: Int = 0,
     val controllerLanAccess: Boolean = false,
+    val controllerTlsPort: Int = 0,
     val mixedPort: Int = 0,
-    val hideUnavailableNodes: Boolean = false
+    val hideUnavailableNodes: Boolean = false,
+    val ageSecretKey: String = ""
 )
 
 /** Summary of the most recently finished VPN session. */
@@ -88,8 +90,10 @@ class SettingsStore @Inject constructor(
             tunMtu = prefs[KEY_TUN_MTU] ?: 9000,
             tunUdpTimeout = prefs[KEY_TUN_UDP_TIMEOUT] ?: 0,
             controllerLanAccess = prefs[KEY_CONTROLLER_LAN] ?: false,
+            controllerTlsPort = prefs[KEY_CONTROLLER_TLS_PORT] ?: 0,
             mixedPort = prefs[KEY_MIXED_PORT] ?: 0,
-            hideUnavailableNodes = prefs[KEY_HIDE_UNAVAILABLE] ?: false
+            hideUnavailableNodes = prefs[KEY_HIDE_UNAVAILABLE] ?: false,
+            ageSecretKey = prefs[KEY_AGE_SECRET_KEY].orEmpty()
         )
     }
 
@@ -120,7 +124,11 @@ class SettingsStore @Inject constructor(
         snapshot.map { it.subscriptionUserAgent }.distinctUntilChanged()
     val controllerLanAccess: Flow<Boolean> =
         snapshot.map { it.controllerLanAccess }.distinctUntilChanged()
+    val controllerTlsPort: Flow<Int> =
+        snapshot.map { it.controllerTlsPort }.distinctUntilChanged()
     val mixedPort: Flow<Int> = snapshot.map { it.mixedPort }.distinctUntilChanged()
+    val ageSecretKey: Flow<String> =
+        snapshot.map { it.ageSecretKey }.distinctUntilChanged()
     val hideUnavailableNodes: Flow<Boolean> =
         snapshot.map { it.hideUnavailableNodes }.distinctUntilChanged()
     val controllerSecret: Flow<String> =
@@ -222,6 +230,17 @@ class SettingsStore @Inject constructor(
         dataStore.edit { it[KEY_CONTROLLER_PORT] = port }
     }
 
+    suspend fun setControllerTlsPort(port: Int) {
+        dataStore.edit { it[KEY_CONTROLLER_TLS_PORT] = port }
+    }
+
+    suspend fun setAgeSecretKey(secretKey: String) {
+        dataStore.edit { prefs ->
+            if (secretKey.isBlank()) prefs.remove(KEY_AGE_SECRET_KEY)
+            else prefs[KEY_AGE_SECRET_KEY] = secretKey
+        }
+    }
+
     /** Replaces the controller secret with a fresh random value. */
     suspend fun regenerateControllerSecret(): String {
         val bytes = ByteArray(24)
@@ -313,7 +332,9 @@ class SettingsStore @Inject constructor(
         val KEY_TUN_MTU = intPreferencesKey("tun_mtu")
         val KEY_TUN_UDP_TIMEOUT = intPreferencesKey("tun_udp_timeout")
         val KEY_CONTROLLER_LAN = booleanPreferencesKey("controller_lan")
+        val KEY_CONTROLLER_TLS_PORT = intPreferencesKey("controller_tls_port")
         val KEY_MIXED_PORT = intPreferencesKey("mixed_port")
         val KEY_HIDE_UNAVAILABLE = booleanPreferencesKey("hide_unavailable_nodes")
+        val KEY_AGE_SECRET_KEY = stringPreferencesKey("age_secret_key")
     }
 }

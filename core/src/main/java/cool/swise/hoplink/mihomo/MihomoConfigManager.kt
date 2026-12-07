@@ -305,6 +305,7 @@ class MihomoConfigManager(private val context: Context) {
         allowLan: Boolean,
         ipv6: Boolean,
         logLevel: String,
+        ageSecretKey: String = "",
         httpProxyPort: Int? = null,
         controllerHost: String = "127.0.0.1",
         runtimeFile: File = runtimeDir.resolve("runtime.yaml")
@@ -320,6 +321,7 @@ class MihomoConfigManager(private val context: Context) {
             allowLan = allowLan,
             ipv6 = ipv6,
             logLevel = logLevel,
+            ageSecretKey = ageSecretKey,
             runtimeFile = runtimeFile,
             httpProxyPort = httpProxyPort,
             controllerHost = controllerHost,
@@ -335,13 +337,19 @@ class MihomoConfigManager(private val context: Context) {
         allowLan: Boolean,
         ipv6: Boolean,
         logLevel: String,
+        ageSecretKey: String = "",
         runtimeFile: File,
         httpProxyPort: Int? = null,
         controllerHost: String = "127.0.0.1",
         override: Map<*, *>? = null
     ): Result<File> {
+        val plain = try {
+            decryptIfNeeded(content, ageSecretKey)
+        } catch (e: Exception) {
+            return Result.failure(IllegalArgumentException(e.message ?: t("无法解密配置")))
+        }
         val parsed = try {
-            Yaml().load<Any?>(content)
+            Yaml().load<Any?>(plain)
         } catch (e: YAMLException) {
             return Result.failure(IllegalArgumentException(e.message ?: t("YAML 解析失败")))
         }
@@ -352,12 +360,11 @@ class MihomoConfigManager(private val context: Context) {
         // The core must not create its own TUN device: the VpnService owns it.
         // Writing through the parsed map also avoids duplicate keys when the
         // imported profile already defines these fields.
+        val baseConfig = normalizedSnifferCopy(parsed)
         val runtimeConfig = if (override == null) {
-            linkedMapOf<String, Any?>().apply {
-                parsed.forEach { (key, value) -> this[key.toString()] = value }
-            }
+            baseConfig
         } else {
-            ConfigMerge.merge(parsed, override)
+            ConfigMerge.merge(baseConfig, normalizedSnifferCopy(override))
         }
         runtimeConfig["external-controller"] = "$controllerHost:$controllerPort"
         runtimeConfig["secret"] = controllerSecret
@@ -370,9 +377,11 @@ class MihomoConfigManager(private val context: Context) {
         if (httpProxyPort != null) {
             runtimeConfig["mixed-port"] = httpProxyPort
         }
-        // App names, icons and PROCESS-NAME rules need the core to resolve the
-        // owning process for every connection, not only when a rule asks for it.
-        runtimeConfig["find-process-mode"] = "always"
+        // App names, icons and PROCESS-NAME rules need process resolution by
+        // default. An explicit override may choose another mode.
+        if (override?.containsKey("find-process-mode") != true) {
+            runtimeConfig["find-process-mode"] = "always"
+        }
         val tun = linkedMapOf<String, Any?>()
         (runtimeConfig["tun"] as? Map<*, *>)?.forEach { (key, value) -> tun[key.toString()] = value }
         tun["enable"] = false
@@ -388,9 +397,11 @@ class MihomoConfigManager(private val context: Context) {
 
         // The VpnService routes DNS into the TUN, so the core's resolver must
         // answer hijacked queries even when the imported profile disabled DNS.
+        // An explicit override may still turn it off.
         val dns = linkedMapOf<String, Any?>()
         (runtimeConfig["dns"] as? Map<*, *>)?.forEach { (key, value) -> dns[key.toString()] = value }
-        dns["enable"] = true
+        val explicitDnsEnable = (override?.get("dns") as? Map<*, *>)?.containsKey("enable") == true
+        if (!explicitDnsEnable) dns["enable"] = true
         if (TailscaleDns.usesTailscale(runtimeConfig)) {
             TailscaleDns.realIpFilters(
                 dns["fake-ip-filter"],
@@ -407,6 +418,32 @@ class MihomoConfigManager(private val context: Context) {
             temp.delete()
         }
         return Result.success(runtimeFile)
+    }
+
+    /** Certificate and private key imported for the TLS controller, if present. */
+    fun controllerTlsFiles(): Pair<File?, File?> {
+        val certificate = homeDirectory.resolve("controller.crt")
+        val privateKey = homeDirectory.resolve("controller.key")
+        return certificate.takeIf { it.isFile && it.length() > 0 } to
+            privateKey.takeIf { it.isFile && it.length() > 0 }
+    }
+
+    /**
+     * CORS settings for the controller that this app starts itself.
+     *
+     * The runtime YAML carries them for the core, but the controller is created
+     * by the app rather than by the config parser, so they are read back here.
+     */
+    fun controllerCors(runtimeFile: File): Pair<List<String>, Boolean> {
+        val root = runCatching {
+            Yaml().load<Any?>(runtimeFile.readText()) as? Map<*, *>
+        }.getOrNull() ?: return emptyList<String>() to false
+        val cors = root["external-controller-cors"] as? Map<*, *>
+        val origins = (cors?.get("allow-origins") as? List<*>)
+            ?.mapNotNull { it?.toString() }
+            .orEmpty()
+        val privateNetwork = cors?.get("allow-private-network") as? Boolean ?: false
+        return origins to privateNetwork
     }
 
     /**
@@ -476,6 +513,77 @@ class MihomoConfigManager(private val context: Context) {
         return runCatching { Yaml().load<Any?>(content) as? Map<*, *> }.getOrNull()
     }
 
+    /** Profile configuration with its override applied, as the core will see it. */
+    fun effectiveConfig(profile: Profile, ageSecretKey: String = ""): Map<*, *>? {
+        val content = readProfileContent(profile) ?: return null
+        val plain = runCatching { decryptIfNeeded(content, ageSecretKey) }.getOrNull() ?: return null
+        val parsed = runCatching { Yaml().load<Any?>(plain) as? Map<*, *> }.getOrNull() ?: return null
+        val override = overrideMap(profile)
+        val baseConfig = normalizedSnifferCopy(parsed)
+        val merged = if (override == null) {
+            baseConfig
+        } else {
+            ConfigMerge.merge(baseConfig, normalizedSnifferCopy(override))
+        }
+        return withRuntimeDefaults(merged, override)
+    }
+
+    /** Mirrors the runtime defaults so the settings form shows effective values. */
+    private fun withRuntimeDefaults(
+        config: MutableMap<String, Any?>,
+        override: Map<*, *>?
+    ): MutableMap<String, Any?> {
+        normalizeSnifferKeys(config)
+        if (override?.containsKey("find-process-mode") != true) {
+            config["find-process-mode"] = "always"
+        }
+        val explicitDns = (override?.get("dns") as? Map<*, *>)?.containsKey("enable") == true
+        if (!explicitDns) {
+            val dns = linkedMapOf<String, Any?>()
+            (config["dns"] as? Map<*, *>)?.forEach { (key, value) ->
+                dns[key.toString()] = value
+            }
+            dns["enable"] = true
+            config["dns"] = dns
+        }
+        return config
+    }
+
+    /**
+     * Collapses the sniffer protocol keys to their canonical uppercase form.
+     *
+     * mihomo matches these keys case-insensitively, so a profile with `HTTP`
+     * and an override with `http` would resolve to the same sniffer twice and
+     * the winner would depend on Go map iteration order.
+     */
+    private fun normalizedSnifferCopy(config: Map<*, *>): MutableMap<String, Any?> {
+        val copy = linkedMapOf<String, Any?>()
+        config.forEach { (key, value) -> copy[key.toString()] = value }
+        normalizeSnifferKeys(copy)
+        return copy
+    }
+
+    private fun normalizeSnifferKeys(config: MutableMap<String, Any?>) {
+        val sniffer = config["sniffer"] as? Map<*, *> ?: return
+        val sniff = sniffer["sniff"] as? Map<*, *> ?: return
+        val normalized = linkedMapOf<String, Any?>()
+        sniff.forEach { (key, value) ->
+            val name = key.toString()
+            if (name != name.uppercase()) {
+                val upper = name.uppercase()
+                if (!normalized.containsKey(upper)) normalized[upper] = value
+            }
+        }
+        sniff.forEach { (key, value) ->
+            val name = key.toString()
+            if (name == name.uppercase()) normalized[name] = value
+        }
+        val updatedSniffer = linkedMapOf<String, Any?>()
+        sniffer.forEach { (key, value) -> updatedSniffer[key.toString()] = value }
+        updatedSniffer["sniff"] = normalized
+        config["sniffer"] = updatedSniffer
+    }
+
     /** Parsed override for the core, or null when the profile has none. */
     fun overrideMap(profile: Profile): Map<*, *>? {
         val content = readOverride(profile) ?: return null
@@ -484,13 +592,27 @@ class MihomoConfigManager(private val context: Context) {
     }
 
     /** Returns null when the YAML parses, otherwise a readable error. */
-    fun validateYaml(content: String): String? = validateYamlDocument(content)
+    fun validateYaml(content: String): String? =
+        if (isAgeEncrypted(content)) null else validateYamlDocument(content)
+
+    /** Age-armored files are opaque until the core decrypts them. */
+    private fun isAgeEncrypted(content: String): Boolean =
+        content.startsWith(AGE_HEADER)
+
+    private fun decryptIfNeeded(content: String, ageSecretKey: String): String {
+        if (!isAgeEncrypted(content)) return content
+        if (ageSecretKey.isBlank()) error(t("配置已加密，请先设置 Age 私钥"))
+        return MihomoCore.decryptAge(content, ageSecretKey).getOrThrow()
+    }
 
     private companion object {
         val ListSerializer = kotlinx.serialization.builtins.ListSerializer(Profile.serializer())
 
         /** Guards index reads and writes across manager instances (UI and worker). */
         val LOCK = Any()
+
+        /** Armor header written by age; the core decrypts these files. */
+        const val AGE_HEADER = "-----BEGIN AGE ENCRYPTED FILE-----"
 
         val BOOTSTRAP_CONFIG = """
             mode: direct

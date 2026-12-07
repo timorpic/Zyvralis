@@ -9,6 +9,7 @@ package core
 
 import (
 	"bytes"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"net"
@@ -20,6 +21,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/metacubex/mihomo/component/age"
 	"github.com/metacubex/mihomo/component/dialer"
 	"github.com/metacubex/mihomo/component/process"
 	"github.com/metacubex/mihomo/constant"
@@ -168,15 +170,30 @@ func closeTunLocked() {
 }
 
 // StartController starts the External Controller on addr with the given secret
-// and waits until it accepts connections. It returns an empty string on
-// success or a message describing the failure.
-func StartController(addr, secret string) string {
+// and, when tlsAddr is set, an additional TLS listener. It waits until the
+// plain listener accepts connections. It returns an empty string on success or
+// a message describing the failure.
+func StartController(addr, secret, tlsAddr, certificate, privateKey, corsJSON string) string {
 	// The cmfa build tag turns embed mode on by default; this app needs the
 	// config patch/geo endpoints of the loopback controller.
 	route.SetEmbedMode(false)
+	var cors struct {
+		AllowOrigins        []string `json:"allowOrigins"`
+		AllowPrivateNetwork bool     `json:"allowPrivateNetwork"`
+	}
+	if corsJSON != "" {
+		_ = json.Unmarshal([]byte(corsJSON), &cors)
+	}
 	route.ReCreateServer(&route.Config{
-		Addr:   addr,
-		Secret: secret,
+		Addr:        addr,
+		TLSAddr:     tlsAddr,
+		Certificate: certificate,
+		PrivateKey:  privateKey,
+		Secret:      secret,
+		Cors: route.Cors{
+			AllowOrigins:        cors.AllowOrigins,
+			AllowPrivateNetwork: cors.AllowPrivateNetwork,
+		},
 	})
 
 	deadline := time.Now().Add(2 * time.Second)
@@ -249,6 +266,78 @@ func SetMode(mode string) string {
 // Version reports the core version string.
 func Version() string {
 	return constant.Version
+}
+
+// GenerateAgeKey returns a JSON object with a fresh age key pair. When hybrid
+// is true the key uses the mlkem768-x25519 recipient type.
+func GenerateAgeKey(hybrid bool) string {
+	var secretKey, publicKey string
+	var err error
+	if hybrid {
+		secretKey, publicKey, err = age.GenHybridKeyPair()
+	} else {
+		secretKey, publicKey, err = age.GenX25519KeyPair()
+	}
+	if err != nil {
+		payload, _ := json.Marshal(map[string]string{"error": err.Error()})
+		return string(payload)
+	}
+	payload, _ := json.Marshal(map[string]string{
+		"secretKey": secretKey,
+		"publicKey": publicKey,
+	})
+	return string(payload)
+}
+
+// DecryptAge returns the plaintext of an age-armored file as JSON, so the
+// Android side can merge overrides before handing the config to the core.
+func DecryptAge(data, secretKey string) string {
+	decrypted, err := age.DecryptBytes([]byte(data), secretKey)
+	if err != nil {
+		payload, _ := json.Marshal(map[string]string{"error": err.Error()})
+		return string(payload)
+	}
+	payload, _ := json.Marshal(map[string]string{"data": string(decrypted)})
+	return string(payload)
+}
+
+// AgePublicKey derives the recipient from an age secret key.
+func AgePublicKey(secretKey string) string {
+	keys, err := age.ToPublicKeys(secretKey)
+	if err != nil {
+		return "error: " + err.Error()
+	}
+	if len(keys) == 0 {
+		return ""
+	}
+	return keys[0]
+}
+
+// ValidateTLSKeyPair reports whether the certificate and private key form a
+// usable pair, so the app can avoid starting a TLS listener that would fail.
+func ValidateTLSKeyPair(certPath, keyPath string) string {
+	if certPath == "" || keyPath == "" {
+		return "certificate or private key missing"
+	}
+	if _, err := tls.LoadX509KeyPair(certPath, keyPath); err != nil {
+		return err.Error()
+	}
+	return ""
+}
+
+// SetAgeSecretKey installs the key used to decrypt age-armored configuration
+// and provider files. An empty key clears it.
+func SetAgeSecretKey(secretKey string) string {
+	secretKey = strings.TrimSpace(secretKey)
+	if secretKey == "" {
+		age.SetGlobalSecretKeys()
+		return ""
+	}
+	if err := age.VeritySecretKeys(secretKey); err != nil {
+		return err.Error()
+	}
+	age.SetGlobalSecretKeys(secretKey)
+	return ""
 }
 
 // SubscribeLogs forwards core log lines to the Android side until StopLogs.

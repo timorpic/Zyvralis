@@ -30,6 +30,7 @@ class RuntimeConfigFactory @Inject constructor(
             allowLan = current.allowLan,
             ipv6 = current.ipv6,
             logLevel = current.logLevel,
+            ageSecretKey = current.ageSecretKey,
             httpProxyPort = httpProxyPort,
             controllerHost = if (current.controllerLanAccess) "0.0.0.0" else "127.0.0.1"
         ).getOrThrow()
@@ -48,6 +49,7 @@ class RuntimeConfigFactory @Inject constructor(
             allowLan = current.allowLan,
             ipv6 = current.ipv6,
             logLevel = current.logLevel,
+            ageSecretKey = current.ageSecretKey,
             runtimeFile = runtimeFile,
             override = override
         ).getOrThrow()

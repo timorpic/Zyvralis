@@ -63,7 +63,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.hoplink.common.SplitTunnelMode
 import cool.swise.hoplink.common.TunStack
 import cool.swise.hoplink.i18n.AppLanguage
-import cool.swise.hoplink.data.repository.OverrideSettings
+import cool.swise.hoplink.data.repository.GeoDatabase
+import cool.swise.hoplink.data.repository.MetaField
+import cool.swise.hoplink.data.repository.MetaFieldKind
+import cool.swise.hoplink.data.repository.MetaFields
+import cool.swise.hoplink.data.repository.MetaGroup
 import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.design.component.AdaptiveTwoColumn
 import cool.swise.hoplink.design.component.ScreenScaffold
@@ -81,28 +85,12 @@ enum class SettingsSection(val key: String, val title: String) {
     Subscriptions("subscriptions", "订阅"),
     Kernel("kernel", "内核"),
     Advanced("advanced", "高级"),
-    Override("override", "覆写");
+    Override("override", "Meta 特性");
 
     companion object {
         fun fromKey(key: String?): SettingsSection? = entries.firstOrNull { it.key == key }
     }
 }
-
-private data class OverrideDraft(
-    val unifiedDelay: Boolean = false,
-    val tcpConcurrent: Boolean = false,
-    val fingerprint: String = "",
-    val snifferEnabled: Boolean = false,
-    val snifferOverrideDestination: Boolean = false
-)
-
-private fun OverrideSettings.toDraft() = OverrideDraft(
-    unifiedDelay = unifiedDelay,
-    tcpConcurrent = tcpConcurrent,
-    fingerprint = globalClientFingerprint,
-    snifferEnabled = snifferEnabled,
-    snifferOverrideDestination = snifferOverrideDestination
-)
 
 private val ThemeOptions = listOf(
     ThemeMode.System to "跟随系统",
@@ -177,9 +165,12 @@ fun SettingsScreen(
     onImportBackup: (Uri) -> Unit,
     onNavigateRules: () -> Unit,
     onNavigateLogs: () -> Unit,
-    onSaveDns: (String, List<String>, List<String>, String) -> Unit,
-    onSaveOverride: (Boolean, Boolean, String, Boolean, Boolean) -> Unit,
-    onImportGeo: (Uri, Boolean) -> Unit,
+    onSaveMeta: (Map<String, String>, Map<String, String>) -> Unit,
+    onGenerateAgeKey: (Boolean) -> Unit,
+    onSaveAgeSecretKey: (String) -> Unit,
+    onSaveControllerTlsPort: (Int) -> Unit,
+    onImportControllerTls: (Uri, Boolean) -> Unit,
+    onImportGeo: (Uri, GeoDatabase) -> Unit,
     onRefreshEnvironment: () -> Unit,
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
@@ -248,8 +239,11 @@ fun SettingsScreen(
                 onImportBackup = onImportBackup,
                 onNavigateRules = onNavigateRules,
                 onNavigateLogs = onNavigateLogs,
-                onSaveDns = onSaveDns,
-                onSaveOverride = onSaveOverride,
+                onSaveMeta = onSaveMeta,
+                onGenerateAgeKey = onGenerateAgeKey,
+                onSaveAgeSecretKey = onSaveAgeSecretKey,
+                onSaveControllerTlsPort = onSaveControllerTlsPort,
+                onImportControllerTls = onImportControllerTls,
                 onImportGeo = onImportGeo,
                 modifier = contentModifier
             )
@@ -290,7 +284,7 @@ private fun SettingsHub(
         ),
         HubEntry(
             section = SettingsSection.Override,
-            summary = t("DNS、嗅探与连接优化")
+            summary = t("端口、嗅探、DNS 与内核开关")
         )
     )
 
@@ -370,33 +364,27 @@ private fun SettingsDetail(
     onImportBackup: (Uri) -> Unit,
     onNavigateRules: () -> Unit,
     onNavigateLogs: () -> Unit,
-    onSaveDns: (String, List<String>, List<String>, String) -> Unit,
-    onSaveOverride: (Boolean, Boolean, String, Boolean, Boolean) -> Unit,
-    onImportGeo: (Uri, Boolean) -> Unit,
+    onSaveMeta: (Map<String, String>, Map<String, String>) -> Unit,
+    onGenerateAgeKey: (Boolean) -> Unit,
+    onSaveAgeSecretKey: (String) -> Unit,
+    onSaveControllerTlsPort: (Int) -> Unit,
+    onImportControllerTls: (Uri, Boolean) -> Unit,
+    onImportGeo: (Uri, GeoDatabase) -> Unit,
     modifier: Modifier
 ) {
-    val savedOverrideDraft = state.overrideSettings?.toDraft() ?: OverrideDraft()
-    var overrideDraft by remember(state.overrideSettings, state.overrideRevision) {
-        mutableStateOf(savedOverrideDraft)
+    val savedMeta = state.metaValues ?: emptyMap()
+    var metaDraft by remember(state.metaValues, state.overrideRevision) {
+        mutableStateOf(savedMeta)
     }
-    val overrideDirty = section == SettingsSection.Override &&
-        overrideDraft != savedOverrideDraft
+    val metaDirty = section == SettingsSection.Override && metaDraft != savedMeta
 
     ScreenScaffold(
         title = t(section.title),
         modifier = modifier,
         actions = {
-            if (section == SettingsSection.Override && overrideDirty) {
+            if (metaDirty) {
                 TextButton(
-                    onClick = {
-                        onSaveOverride(
-                            overrideDraft.unifiedDelay,
-                            overrideDraft.tcpConcurrent,
-                            overrideDraft.fingerprint.trim(),
-                            overrideDraft.snifferEnabled,
-                            overrideDraft.snifferOverrideDestination
-                        )
-                    },
+                    onClick = { onSaveMeta(metaDraft, savedMeta) },
                     enabled = state.profileId != null && !state.busy
                 ) {
                     Text(t("保存"))
@@ -441,11 +429,14 @@ private fun SettingsDetail(
                 onUpdateIntervalChange = onUpdateIntervalChange,
                 onUserAgentChange = onSubscriptionUserAgentChange,
             )
-            SettingsSection.Override -> OverrideSection(
+            SettingsSection.Override -> MetaSection(
                 state = state,
-                draft = overrideDraft,
-                onDraftChange = { overrideDraft = it },
-                onSaveDns = onSaveDns
+                draft = metaDraft,
+                onDraftChange = { metaDraft = it },
+                onGenerateAgeKey = onGenerateAgeKey,
+                onSaveAgeSecretKey = onSaveAgeSecretKey,
+                onSaveControllerTlsPort = onSaveControllerTlsPort,
+                onImportControllerTls = onImportControllerTls
             )
             SettingsSection.Kernel -> KernelSection(
                 state = state,
@@ -906,132 +897,27 @@ private fun SubscriptionSection(
 }
 
 @Composable
-private fun OverrideSection(
+private fun MetaSection(
     state: SettingsUiState,
-    draft: OverrideDraft,
-    onDraftChange: (OverrideDraft) -> Unit,
-    onSaveDns: (String, List<String>, List<String>, String) -> Unit
+    draft: Map<String, String>,
+    onDraftChange: (Map<String, String>) -> Unit,
+    onGenerateAgeKey: (Boolean) -> Unit,
+    onSaveAgeSecretKey: (String) -> Unit,
+    onSaveControllerTlsPort: (Int) -> Unit,
+    onImportControllerTls: (Uri, Boolean) -> Unit
 ) {
-    SectionCard(title = t("连接优化")) {
-        SwitchRow(
-            title = t("统一延迟"),
-            subtitle = t("用一次握手时间计算延迟，结果更接近实际连接"),
-            checked = draft.unifiedDelay,
-            onChange = { onDraftChange(draft.copy(unifiedDelay = it)) }
-        )
-        SwitchRow(
-            title = t("启用 TCP 并发"),
-            subtitle = t("对同一目标并发建立连接，取最快的一条"),
-            checked = draft.tcpConcurrent,
-            onChange = { onDraftChange(draft.copy(tcpConcurrent = it)) }
-        )
-        OutlinedTextField(
-            value = draft.fingerprint,
-            onValueChange = { onDraftChange(draft.copy(fingerprint = it)) },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(t("全局客户端指纹")) },
-            singleLine = true,
-            shape = MaterialTheme.shapes.medium
-        )
-    }
-
+    AgeKeyCard(state, onGenerateAgeKey, onSaveAgeSecretKey)
     Spacer(Modifier.height(Dimens.ItemSpacing))
 
-    SectionCard(title = t("流量嗅探")) {
-        SwitchRow(
-            title = t("启用嗅探"),
-            subtitle = t("从流量中还原域名，供规则匹配使用"),
-            checked = draft.snifferEnabled,
-            onChange = { onDraftChange(draft.copy(snifferEnabled = it)) }
-        )
-        SwitchRow(
-            title = t("覆盖目标地址"),
-            subtitle = t("嗅探到域名后用域名代替连接目标"),
-            checked = draft.snifferOverrideDestination,
-            onChange = { onDraftChange(draft.copy(snifferOverrideDestination = it)) }
-        )
-    }
-
+    ControllerTlsCard(state, onSaveControllerTlsPort, onImportControllerTls)
     Spacer(Modifier.height(Dimens.ItemSpacing))
 
-    SectionCard(title = "DNS") {
-        var mode by remember(state.dns) { mutableStateOf(state.dns?.enhancedMode ?: "fake-ip") }
-        var nameservers by remember(state.dns) {
-            mutableStateOf(state.dns?.nameservers?.joinToString("\n").orEmpty())
-        }
-        var fallback by remember(state.dns) {
-            mutableStateOf(state.dns?.fallback?.joinToString("\n").orEmpty())
-        }
-        var fakeIpRange by remember(state.dns) {
-            mutableStateOf(state.dns?.fakeIpRange ?: "198.18.0.1/16")
-        }
-        Text(
-            text = t("解析模式"),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            listOf("fake-ip", "redir-host").forEach { value ->
-                NativeFilterChip(
-                    selected = mode == value,
-                    onClick = { mode = value },
-                    label = value
-                )
-            }
-        }
+    MetaFields.groups.forEach { group ->
+        MetaGroupCard(group, draft, onDraftChange)
         Spacer(Modifier.height(Dimens.ItemSpacing))
-        OutlinedTextField(
-            value = nameservers,
-            onValueChange = { nameservers = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(t("主 DNS（每行一个）")) },
-            minLines = 2,
-            shape = MaterialTheme.shapes.medium
-        )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
-        OutlinedTextField(
-            value = fallback,
-            onValueChange = { fallback = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(t("备用 DNS（每行一个）")) },
-            minLines = 2,
-            shape = MaterialTheme.shapes.medium
-        )
-        if (mode == "fake-ip") {
-            Spacer(Modifier.height(Dimens.SmallSpacing))
-            OutlinedTextField(
-                value = fakeIpRange,
-                onValueChange = { fakeIpRange = it },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(t("fake-ip 网段")) },
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium
-            )
-        }
-        Spacer(Modifier.height(Dimens.ItemSpacing))
-        Button(
-            onClick = {
-                val servers = nameservers.lines().flatMap { it.split(',') }
-                    .map { it.trim() }.filter { it.isNotEmpty() }
-                val fallbacks = fallback.lines().flatMap { it.split(',') }
-                    .map { it.trim() }.filter { it.isNotEmpty() }
-                onSaveDns(mode, servers, fallbacks, fakeIpRange.trim())
-            },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = state.profileId != null && !state.busy
-        ) {
-            Text(t("保存 DNS"))
-        }
     }
-
-    Spacer(Modifier.height(Dimens.ItemSpacing))
     Text(
-        text = t("保存到当前配置的覆写文件，订阅更新不会覆盖。"),
+        text = t("保存到当前配置的覆写文件，订阅更新不会覆盖；只写入本次改动的字段。"),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -1043,8 +929,288 @@ private fun OverrideSection(
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
+}
 
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+@Composable
+private fun MetaGroupCard(
+    group: MetaGroup,
+    draft: Map<String, String>,
+    onDraftChange: (Map<String, String>) -> Unit
+) {
+    SectionCard(title = t(group.title)) {
+        group.fields.forEachIndexed { index, field ->
+            if (index > 0) Spacer(Modifier.height(Dimens.SmallSpacing))
+            MetaFieldRow(
+                field = field,
+                value = draft[field.id].orEmpty(),
+                onChange = { value -> onDraftChange(draft + (field.id to value)) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun MetaFieldRow(field: MetaField, value: String, onChange: (String) -> Unit) {
+    when (field.kind) {
+        MetaFieldKind.Bool -> SwitchRow(
+            title = t(field.label),
+            subtitle = t(field.hint),
+            checked = value == "true",
+            onChange = { onChange(it.toString()) }
+        )
+        MetaFieldKind.TriState, MetaFieldKind.Choice -> {
+            Text(
+                text = t(field.label),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (field.hint.isNotBlank()) {
+                Text(
+                    text = t(field.hint),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                field.options.forEach { (option, label) ->
+                    NativeFilterChip(
+                        selected = value == option,
+                        onClick = { onChange(option) },
+                        label = t(label)
+                    )
+                }
+            }
+        }
+        MetaFieldKind.Text, MetaFieldKind.Number -> {
+            Text(
+                text = t(field.label),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(4.dp))
+            OutlinedTextField(
+                value = value,
+                onValueChange = { text ->
+                    onChange(
+                        if (field.kind == MetaFieldKind.Number) {
+                            text.filter { it.isDigit() }.take(5)
+                        } else {
+                            text
+                        }
+                    )
+                },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                shape = MaterialTheme.shapes.medium,
+                keyboardOptions = if (field.kind == MetaFieldKind.Number) {
+                    KeyboardOptions(keyboardType = KeyboardType.Number)
+                } else {
+                    KeyboardOptions.Default
+                }
+            )
+            if (field.hint.isNotBlank()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = t(field.hint),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        MetaFieldKind.Lines, MetaFieldKind.Hosts, MetaFieldKind.Policy -> {
+            OutlinedTextField(
+                value = value,
+                onValueChange = onChange,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(t(field.label)) },
+                minLines = 2,
+                shape = MaterialTheme.shapes.medium
+            )
+            if (field.hint.isNotBlank()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = t(field.hint),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AgeKeyCard(
+    state: SettingsUiState,
+    onGenerate: (Boolean) -> Unit,
+    onSave: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val clipboard = context.getSystemService(ClipboardManager::class.java)
+    var secret by remember(state.ageSecretKey) { mutableStateOf(state.ageSecretKey) }
+
+    SectionCard(title = t("Age 密钥")) {
+        Text(
+            text = t("用于解密 age 加密的配置与提供者；私钥只保存在本机。"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        FilledTonalButton(
+            onClick = { onGenerate(false) },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.filledTonalButtonColors()
+        ) { Text(t("生成 X25519")) }
+        Spacer(Modifier.height(4.dp))
+        FilledTonalButton(
+            onClick = { onGenerate(true) },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.filledTonalButtonColors()
+        ) { Text(t("生成 MLKEM768-X25519")) }
+        state.ageKeyPair?.let { pair ->
+            Spacer(Modifier.height(Dimens.SmallSpacing))
+            AgeKeyRow(t("私钥"), pair.secretKey, clipboard)
+            AgeKeyRow(t("公钥"), pair.publicKey, clipboard)
+        }
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        OutlinedTextField(
+            value = secret,
+            onValueChange = { secret = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(t("age-secret-key")) },
+            minLines = 2,
+            shape = MaterialTheme.shapes.medium
+        )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Button(
+            onClick = { onSave(secret) },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = secret.trim() != state.ageSecretKey
+        ) { Text(t("保存密钥")) }
+    }
+}
+
+@Composable
+private fun AgeKeyRow(title: String, value: String, clipboard: ClipboardManager?) {
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(
+                onClick = { clipboard?.setPrimaryClip(ClipData.newPlainText(title, value)) }
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.ContentCopy,
+                    contentDescription = t("复制"),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelMedium,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+@Composable
+private fun ControllerTlsCard(
+    state: SettingsUiState,
+    onSavePort: (Int) -> Unit,
+    onImport: (Uri, Boolean) -> Unit
+) {
+    val certPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> uri?.let { onImport(it, false) } }
+    val keyPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> uri?.let { onImport(it, true) } }
+    var portText by remember(state.controllerTlsPort) {
+        mutableStateOf(if (state.controllerTlsPort == 0) "" else state.controllerTlsPort.toString())
+    }
+
+    SectionCard(title = t("控制器 TLS")) {
+        Text(
+            text = t("在明文控制器之外额外监听一个 TLS 端口；证书和私钥保存在本机。"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(4.dp))
+        StatusRow(
+            title = t("证书"),
+            value = if (state.controllerTlsCertificate) t("已导入") else t("未导入"),
+            valueColor = if (state.controllerTlsCertificate) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.error
+            }
+        )
+        StatusRow(
+            title = t("私钥"),
+            value = if (state.controllerTlsPrivateKey) t("已导入") else t("未导入"),
+            valueColor = if (state.controllerTlsPrivateKey) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.error
+            }
+        )
+        if (state.controllerTlsCertificate && state.controllerTlsPrivateKey) {
+            StatusRow(
+                title = t("证书与私钥"),
+                value = if (state.controllerTlsValid) t("匹配") else t("不匹配"),
+                valueColor = if (state.controllerTlsValid) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.error
+                }
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
+            FilledTonalButton(
+                onClick = { certPicker.launch(arrayOf("*/*")) },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.filledTonalButtonColors()
+            ) { Text(t("导入证书")) }
+            FilledTonalButton(
+                onClick = { keyPicker.launch(arrayOf("*/*")) },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.filledTonalButtonColors()
+            ) { Text(t("导入私钥")) }
+        }
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        OutlinedTextField(
+            value = portText,
+            onValueChange = { value -> portText = value.filter { it.isDigit() }.take(5) },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(t("TLS 端口（留空关闭）")) },
+            singleLine = true,
+            shape = MaterialTheme.shapes.medium,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+        )
+        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Button(
+            onClick = { onSavePort(portText.toIntOrNull() ?: 0) },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = (portText.isBlank() || portText.toIntOrNull()?.let { it in 1024..65535 } == true) &&
+                (portText.toIntOrNull() ?: 0) != state.controllerTlsPort
+        ) { Text(t("保存 TLS 端口")) }
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = t("端口与证书在下次连接生效；明文控制器仍按现有设置监听。"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 @Composable
@@ -1129,15 +1295,18 @@ private fun AdvancedSection(
     onFlushDns: () -> Unit,
     onExportBackup: (Uri) -> Unit,
     onImportBackup: (Uri) -> Unit,
-    onImportGeo: (Uri, Boolean) -> Unit
+    onImportGeo: (Uri, GeoDatabase) -> Unit
 ) {
     val context = LocalContext.current
     val geoIpPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
-    ) { uri -> uri?.let { onImportGeo(it, false) } }
+    ) { uri -> uri?.let { onImportGeo(it, GeoDatabase.GeoIp) } }
     val geoSitePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
-    ) { uri -> uri?.let { onImportGeo(it, true) } }
+    ) { uri -> uri?.let { onImportGeo(it, GeoDatabase.GeoSite) } }
+    val asnPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> uri?.let { onImportGeo(it, GeoDatabase.Asn) } }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -1159,6 +1328,11 @@ private fun AdvancedSection(
             title = t("导入 GeoSite 数据库"),
             value = t("选择"),
             onClick = { geoSitePicker.launch(arrayOf("*/*")) }
+        )
+        StatusRow(
+            title = t("导入 ASN 数据库"),
+            value = t("选择"),
+            onClick = { asnPicker.launch(arrayOf("*/*")) }
         )
         StatusRow(
             title = t("帮助与文档"),

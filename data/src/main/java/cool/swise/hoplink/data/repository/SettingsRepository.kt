@@ -12,8 +12,10 @@ import androidx.core.content.ContextCompat
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.common.SplitTunnelMode
 import cool.swise.hoplink.data.worker.SubscriptionScheduler
+import cool.swise.hoplink.mihomo.AgeKeyPair
 import cool.swise.hoplink.mihomo.MihomoApiClient
 import cool.swise.hoplink.mihomo.MihomoConfigManager
+import cool.swise.hoplink.mihomo.MihomoCore
 import cool.swise.hoplink.service.ProxyVpnService
 import cool.swise.hoplink.service.VpnState
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -30,21 +32,14 @@ import org.yaml.snakeyaml.Yaml
 /** A launcher app offered in the split-tunnel picker. */
 data class AppEntry(val packageName: String, val label: String, val system: Boolean = false)
 
-/** Structured override values exposed by the settings form. */
-data class OverrideSettings(
-    val unifiedDelay: Boolean = false,
-    val tcpConcurrent: Boolean = false,
-    val globalClientFingerprint: String = "",
-    val snifferEnabled: Boolean = false,
-    val snifferOverrideDestination: Boolean = false
-)
+/** Geo databases the user can import into the core home. */
+enum class GeoDatabase { GeoIp, GeoSite, Asn }
 
-/** DNS values read from the selected profile. */
-data class DnsSummary(
-    val enhancedMode: String?,
-    val nameservers: List<String>,
-    val fallback: List<String>,
-    val fakeIpRange: String?
+/** Imported controller TLS material and whether the pair is usable. */
+data class ControllerTlsStatus(
+    val certificate: Boolean,
+    val privateKey: Boolean,
+    val valid: Boolean
 )
 
 @Singleton
@@ -69,17 +64,25 @@ class SettingsRepository @Inject constructor(
     suspend fun setProxyMode(mode: String): Result<Unit> = proxyRepository.setMode(mode)
 
     /** Copies a geo database from the picker into the core home. */
-    suspend fun importGeoFile(uri: Uri, geoSite: Boolean): Result<String> =
+    suspend fun importGeoFile(uri: Uri, database: GeoDatabase): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val home = configManager.homeDirectory
                 if (!home.isDirectory && !home.mkdirs()) error(t("无法创建内核目录"))
                 val pickedName = queryDisplayName(uri).lowercase()
-                val target = when {
-                    geoSite -> File(home, "GeoSite.dat")
-                    pickedName.endsWith(".mmdb") -> File(home, "Country.mmdb")
-                    pickedName.endsWith(".dat") -> File(home, "GeoIP.dat")
-                    else -> File(home, "geoip.metadb")
+                if (database == GeoDatabase.Asn && pickedName.isNotEmpty() &&
+                    !pickedName.endsWith(".mmdb")
+                ) {
+                    error(t("ASN 数据库需要 .mmdb 文件"))
+                }
+                val target = when (database) {
+                    GeoDatabase.GeoSite -> File(home, "GeoSite.dat")
+                    GeoDatabase.Asn -> File(home, "ASN.mmdb")
+                    GeoDatabase.GeoIp -> when {
+                        pickedName.endsWith(".mmdb") -> File(home, "Country.mmdb")
+                        pickedName.endsWith(".dat") -> File(home, "GeoIP.dat")
+                        else -> File(home, "geoip.metadb")
+                    }
                 }
                 val temp = File(home, "${target.name}.tmp")
                 context.contentResolver.openInputStream(uri)?.use { input ->
@@ -93,9 +96,9 @@ class SettingsRepository @Inject constructor(
                     temp.copyTo(target, overwrite = true)
                     temp.delete()
                 }
-                // The core loads the first database it finds; remove alternatives
-                // so the imported file is the one that takes effect.
-                if (!geoSite) {
+                // The core loads the first GeoIP database it finds; remove
+                // alternatives so the imported file is the one that takes effect.
+                if (database == GeoDatabase.GeoIp) {
                     listOf("Country.mmdb", "geoip.metadb", "geoip.db", "GeoIP.dat", "geoip.dat")
                         .filter { it != target.name }
                         .forEach { runCatching { File(home, it).delete() } }
@@ -199,91 +202,124 @@ class SettingsRepository @Inject constructor(
             .toList()
     }
 
-    suspend fun dnsSummary(): DnsSummary? {
-        val profile = proxyRepository.activeProfile() ?: return null
-        val content = profileRepository.readContent(profile) ?: return null
-        val parsed = runCatching { Yaml().load<Any?>(content) }.getOrNull() as? Map<*, *>
-        val base = parsed?.get("dns") as? Map<*, *> ?: return null
-        // The form writes to the profile override, so show the merged values.
-        val override = configManager.overrideMap(profile)?.get("dns") as? Map<*, *>
-        val dns = linkedMapOf<String, Any?>().apply {
-            base.forEach { (key, value) -> this[key.toString()] = value }
-            override?.forEach { (key, value) -> this[key.toString()] = value }
-        }
-        return DnsSummary(
-            enhancedMode = dns["enhanced-mode"]?.toString(),
-            nameservers = dns["nameserver"].asStringList(),
-            fallback = dns["fallback"].asStringList(),
-            fakeIpRange = dns["fake-ip-range"]?.toString()
+    /** Effective Meta values for the active profile, or null when none is selected. */
+    suspend fun metaSnapshot(): MetaSnapshot? = withContext(Dispatchers.IO) {
+        val profile = proxyRepository.activeProfile() ?: return@withContext null
+        val ageSecretKey = settings.ageSecretKey.first()
+        MetaSnapshot(
+            profile.id,
+            MetaFields.read(configManager.effectiveConfig(profile, ageSecretKey))
         )
     }
 
-    suspend fun overrideSettings(): OverrideSettings? {
-        val profile = proxyRepository.activeProfile() ?: return null
-        val map = configManager.overrideMap(profile).orEmpty()
-        val sniffer = map["sniffer"] as? Map<*, *>
-        return OverrideSettings(
-            unifiedDelay = map["unified-delay"] as? Boolean ?: false,
-            tcpConcurrent = map["tcp-concurrent"] as? Boolean ?: false,
-            globalClientFingerprint = map["global-client-fingerprint"]?.toString().orEmpty(),
-            snifferEnabled = sniffer?.get("enable") as? Boolean ?: false,
-            snifferOverrideDestination = sniffer?.get("override-destination") as? Boolean ?: false
-        )
-    }
-
-    suspend fun updateOverrideSettings(values: OverrideSettings): Result<Unit> = runCatching {
-      withContext(Dispatchers.IO) {
-        val profile = proxyRepository.activeProfile() ?: error(t("请先导入并选择配置"))
-        val override = configManager.overrideMap(profile)
-            ?.let { linkedMapOf<String, Any?>().apply { it.forEach { (k, v) -> this[k.toString()] = v } } }
-            ?: linkedMapOf()
-        override["unified-delay"] = values.unifiedDelay
-        override["tcp-concurrent"] = values.tcpConcurrent
-        if (values.globalClientFingerprint.isBlank()) {
-            override.remove("global-client-fingerprint")
-        } else {
-            override["global-client-fingerprint"] = values.globalClientFingerprint.trim()
-        }
-        val sniffer = (override["sniffer"] as? Map<*, *>)
-            ?.let { linkedMapOf<String, Any?>().apply { it.forEach { (k, v) -> this[k.toString()] = v } } }
-            ?: linkedMapOf()
-        sniffer["enable"] = values.snifferEnabled
-        sniffer["override-destination"] = values.snifferOverrideDestination
-        override["sniffer"] = sniffer
-        configManager.writeOverride(profile, Yaml().dump(override)).getOrThrow()
-        if (ProxyVpnService.state.value == VpnState.Connected) {
-            proxyRepository.reloadProfile().getOrThrow()
-        }
-      }
-    }
-
-    /** Saves the DNS form into the selected profile's override file. */
-    suspend fun updateDns(
-        mode: String,
-        nameservers: List<String>,
-        fallback: List<String>,
-        fakeIpRange: String
+    /**
+     * Persists only the fields that differ from [initial] into the override,
+     * then reloads the running core so the change takes effect.
+     */
+    suspend fun updateMeta(
+        values: Map<String, String>,
+        initial: Map<String, String>
     ): Result<Unit> = runCatching {
-      withContext(Dispatchers.IO) {
-        val profile = proxyRepository.activeProfile() ?: error(t("请先导入并选择配置"))
-        val override = configManager.overrideMap(profile)
-            ?.let { linkedMapOf<String, Any?>().apply { it.forEach { (k, v) -> this[k.toString()] = v } } }
-            ?: linkedMapOf()
-        val dns = (override["dns"] as? Map<*, *>)
-            ?.let { linkedMapOf<String, Any?>().apply { it.forEach { (k, v) -> this[k.toString()] = v } } }
-            ?: linkedMapOf()
-        dns["enable"] = true
-        dns["enhanced-mode"] = mode
-        if (nameservers.isEmpty()) dns.remove("nameserver") else dns["nameserver"] = nameservers
-        if (fallback.isEmpty()) dns.remove("fallback") else dns["fallback"] = fallback
-        if (fakeIpRange.isBlank()) dns.remove("fake-ip-range") else dns["fake-ip-range"] = fakeIpRange
-        override["dns"] = dns
-        configManager.writeOverride(profile, Yaml().dump(override)).getOrThrow()
-        if (ProxyVpnService.state.value == VpnState.Connected) {
-            proxyRepository.reloadProfile().getOrThrow()
+        withContext(Dispatchers.IO) {
+            val profile = proxyRepository.activeProfile() ?: error(t("请先导入并选择配置"))
+            val updated = MetaFields.apply(configManager.overrideMap(profile), values, initial)
+            val content = Yaml().dump(updated)
+            profileRepository.validateOverride(profile, content).getOrThrow()
+            val previous = configManager.readOverride(profile)
+            configManager.writeOverride(profile, content).getOrThrow()
+            if (ProxyVpnService.state.value == VpnState.Connected) {
+                val reload = proxyRepository.reloadProfile()
+                if (reload.isFailure) {
+                    configManager.writeOverride(profile, previous ?: "").getOrThrow()
+                    error(t("覆写无法应用，已恢复原覆写"))
+                }
+            }
         }
-      }
     }
+
+    /** Generates and stores an age key pair for encrypted configuration files. */
+    suspend fun generateAgeKey(hybrid: Boolean): Result<AgeKeyPair> =
+        withContext(Dispatchers.Default) {
+            val result = MihomoCore.generateAgeKey(hybrid)
+            val pair = result.getOrNull()
+            if (pair != null) {
+                settings.setAgeSecretKey(pair.secretKey)
+                MihomoCore.setAgeSecretKey(pair.secretKey)
+            }
+            result
+        }
+
+    /** Validates and stores an age secret key; returns its derived pair. */
+    suspend fun saveAgeSecretKey(secretKey: String): Result<AgeKeyPair?> =
+        withContext(Dispatchers.Default) {
+            runCatching {
+                val trimmed = secretKey.trim()
+                MihomoCore.setAgeSecretKey(trimmed)?.let { error(it) }
+                settings.setAgeSecretKey(trimmed)
+                if (trimmed.isEmpty()) null
+                else AgeKeyPair(trimmed, MihomoCore.agePublicKey(trimmed).orEmpty())
+            }
+        }
+
+    /** Derives the public half of a stored secret key for display. */
+    suspend fun ageKeyPair(secretKey: String): AgeKeyPair? = withContext(Dispatchers.Default) {
+        if (secretKey.isBlank()) null
+        else AgeKeyPair(secretKey, MihomoCore.agePublicKey(secretKey).orEmpty())
+    }
+
+    suspend fun setControllerTlsPort(port: Int): Result<Unit> = runCatching {
+        if (port != 0 && port !in 1024..65535) error(t("端口需在 1024–65535 之间"))
+        if (port != 0 && port == settings.ensureControllerPort()) {
+            error(t("TLS 端口不能与控制器端口相同"))
+        }
+        val current = settings.snapshot.first()
+        val customMixed = current.mixedPort.takeIf { it in 1024..65535 }
+        val effectiveMixed = customMixed ?: if (current.systemProxy) {
+            settings.ensureSystemProxyPort()
+        } else {
+            0
+        }
+        if (port != 0 && port == effectiveMixed) {
+            error(t("TLS 端口不能与混合端口相同"))
+        }
+        settings.setControllerTlsPort(port)
+    }
+
+    fun controllerTlsStatus(): ControllerTlsStatus {
+        val (certificate, privateKey) = configManager.controllerTlsFiles()
+        val valid = certificate != null && privateKey != null &&
+            MihomoCore.validateTlsKeyPair(
+                certificate.absolutePath,
+                privateKey.absolutePath
+            ) == null
+        return ControllerTlsStatus(
+            certificate = certificate != null,
+            privateKey = privateKey != null,
+            valid = valid
+        )
+    }
+
+    suspend fun importControllerTlsFile(uri: Uri, privateKey: Boolean): Result<String> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val home = configManager.homeDirectory
+                if (!home.isDirectory && !home.mkdirs()) error(t("无法创建内核目录"))
+                val target = File(home, if (privateKey) "controller.key" else "controller.crt")
+                val temp = File(home, "${target.name}.tmp")
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    temp.outputStream().use { output -> input.copyTo(output) }
+                } ?: error(t("无法读取文件"))
+                if (temp.length() == 0L) {
+                    temp.delete()
+                    error(t("文件为空"))
+                }
+                if (!temp.renameTo(target)) {
+                    temp.copyTo(target, overwrite = true)
+                    temp.delete()
+                }
+                target.name
+            }
+        }
 
     suspend fun activeProfileName(): String? = proxyRepository.activeProfile()?.name
 
@@ -324,11 +360,5 @@ class SettingsRepository @Inject constructor(
 
     private suspend fun ensureConnected() {
         if (ProxyVpnService.state.value != VpnState.Connected) error(t("请先连接 VPN"))
-    }
-
-    private fun Any?.asStringList(): List<String> = when (this) {
-        is List<*> -> mapNotNull { it?.toString() }
-        is String -> listOf(this)
-        else -> emptyList()
     }
 }

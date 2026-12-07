@@ -2,16 +2,19 @@
 
 ## Current task
 
-- **Task**: Tailscale 控制面域名在运行时自动排除出 fake-ip。
-- **Status**: `IN_PROGRESS`。代码已修改，待 CI 构建与真机验证。
-- **Git branch**: `main`；改动在工作区，未提交。
+- **Task**: 补齐 CMFA「Meta 特性」图形界面，以及 Age 密钥、ASN 数据库、控制器 TLS 三个缺口。
+- **Status**: `IN_PROGRESS`。代码在工作区，待 CI 构建与真机验证。
+- **Git branch**: `main`；改动未提交。
 - **Goal and acceptance criteria**:
-  - 配置含 `type: tailscale` 节点时：blacklist（默认）追加 `+.tailscale.com`、`+.tailscale.io`、`+.ts.net`；rule 模式前置对应的 `DOMAIN-SUFFIX,...,real-ip`；whitelist 不修改。原有条目保留。
-  - 无 Tailscale 节点的配置不受影响；不改写配置文件与覆写。
-  - 单元测试覆盖节点检测、三种模式、条目追加与去重。
+  - 设置 →「Meta 特性」覆盖连接优化、流量嗅探（HTTP/TLS/QUIC 端口与覆盖）、端口与入站、DNS 全量字段、Hosts；读取 profile 与覆写的合并值，只写入本次改动字段。
+  - Age 密钥：生成 X25519 / MLKEM768-X25519、保存私钥、从私钥派生公钥；age 加密配置在导入校验、覆写合并、内核启动前解密。
+  - Geo 文件新增 ASN（`ASN.mmdb`）导入。
+  - 控制器 TLS：端口、证书/私钥导入、CORS 来源与私有网络开关；明文控制器保留。
+  - 单元测试覆盖 Meta 字段读取、只写改动、继承删除与 Hosts/策略解析。
 
 ## Completed
 
+- 后台构建 `v2026.12.69`：Actions `47738402525` 全绿（build 19m3s，单元测试、release APK 与 Release 发布通过）。
 - 发布 `v2026.12.68`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.68`；附件 `hoplink-arm64-v8a.apk`（49,450,778 字节）、`hoplink-armeabi-v7a.apk`（49,808,136 字节）。Actions `47731603273` 全绿。
 - 完成 CMFA 对齐（订阅信息、覆写增补、规则启停、控制器/端口、快捷磁贴、系统应用分流、TV 与繁體中文）；`minSdk` 36。
 - 发布 `v2026.12.67`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.67`；附件 `hoplink-arm64-v8a.apk`（49,444,490 字节）、`hoplink-armeabi-v7a.apk`（49,801,852 字节）。Actions `47673600782` 全绿。

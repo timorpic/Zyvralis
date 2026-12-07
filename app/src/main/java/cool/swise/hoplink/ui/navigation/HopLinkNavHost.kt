@@ -407,8 +407,11 @@ private fun SettingsDestination(navController: NavHostController, section: Setti
         onImportBackup = viewModel::importBackup,
         onNavigateRules = { navController.navigate(RULES_ROUTE) },
         onNavigateLogs = { navController.navigate(LOG_ROUTE) { launchSingleTop = true } },
-        onSaveDns = viewModel::saveDns,
-        onSaveOverride = viewModel::saveOverrideSettings,
+        onSaveMeta = viewModel::saveMeta,
+        onGenerateAgeKey = viewModel::generateAgeKey,
+        onSaveAgeSecretKey = viewModel::saveAgeSecretKey,
+        onSaveControllerTlsPort = viewModel::saveControllerTlsPort,
+        onImportControllerTls = viewModel::importControllerTlsFile,
         onImportGeo = viewModel::importGeo,
         onRefreshEnvironment = viewModel::refreshEnvironment,
         onMessageShown = viewModel::consumeMessage

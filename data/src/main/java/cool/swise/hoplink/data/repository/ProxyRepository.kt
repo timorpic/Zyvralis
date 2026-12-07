@@ -22,6 +22,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /** The selected strategy group and its current node, as reported by the core. */
 data class ActiveStrategy(val group: String, val node: String, val delay: Int?)
@@ -100,7 +104,27 @@ class ProxyRepository @Inject constructor(
         }
         val mixedPort = customMixedPort ?: systemProxyPort.takeIf { it > 0 }
 
+        MihomoCore.setAgeSecretKey(current.ageSecretKey)?.let { error(it) }
         val runtime = runtimeConfig.prepare(profile, mixedPort)
+
+        val controllerHost = if (current.controllerLanAccess) "0.0.0.0" else "127.0.0.1"
+        val tlsPort = current.controllerTlsPort.takeIf { it in 1024..65535 }
+        val (certificate, privateKey) = configManager.controllerTlsFiles()
+        val tlsValid = certificate != null && privateKey != null &&
+            MihomoCore.validateTlsKeyPair(
+                certificate.absolutePath,
+                privateKey.absolutePath
+            ) == null
+        val tlsAddress = if (tlsPort != null && tlsValid) {
+            "$controllerHost:$tlsPort"
+        } else {
+            null
+        }
+        val (corsOrigins, corsPrivate) = configManager.controllerCors(runtime)
+        val corsJson = buildJsonObject {
+            put("allowOrigins", JsonArray(corsOrigins.map { JsonPrimitive(it) }))
+            put("allowPrivateNetwork", corsPrivate)
+        }.toString()
 
         context.startForegroundService(
             ProxyVpnService.startIntent(
@@ -108,7 +132,12 @@ class ProxyRepository @Inject constructor(
                 configPath = runtime.absolutePath,
                 controllerPort = port,
                 controllerSecret = secret,
-                controllerHost = if (current.controllerLanAccess) "0.0.0.0" else "127.0.0.1",
+                controllerHost = controllerHost,
+                controllerTlsAddress = tlsAddress,
+                controllerCertificate = certificate?.absolutePath,
+                controllerPrivateKey = privateKey?.absolutePath,
+                controllerCorsJson = corsJson,
+                ageSecretKey = current.ageSecretKey,
                 ipv6 = ipv6,
                 splitTunnelMode = current.splitTunnelMode,
                 splitTunnelPackages = current.splitTunnelApps,
@@ -249,6 +278,7 @@ class ProxyRepository @Inject constructor(
         // Reuse the ports the tunnel was established with: the VpnService system
         // proxy is fixed at connect time, so reloading must not unbind it.
         val mixedPort = activeMixedPort.takeIf { it > 0 }
+        MihomoCore.setAgeSecretKey(settings.snapshot.first().ageSecretKey)?.let { error(it) }
         val runtime = runtimeConfig.prepare(profile, mixedPort)
 
         MihomoCore.reloadConfig(runtime.absolutePath)?.let { error(it) }

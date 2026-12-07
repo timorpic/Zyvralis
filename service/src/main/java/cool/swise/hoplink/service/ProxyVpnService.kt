@@ -110,6 +110,11 @@ class ProxyVpnService : VpnService() {
                 val udpTimeout = intent.getIntExtra(EXTRA_UDP_TIMEOUT, 0).coerceAtLeast(0)
                 val controllerHost =
                     intent.getStringExtra(EXTRA_CONTROLLER_HOST) ?: "127.0.0.1"
+                val controllerTlsAddress = intent.getStringExtra(EXTRA_CONTROLLER_TLS_ADDRESS)
+                val controllerCertificate = intent.getStringExtra(EXTRA_CONTROLLER_CERTIFICATE)
+                val controllerPrivateKey = intent.getStringExtra(EXTRA_CONTROLLER_PRIVATE_KEY)
+                val controllerCorsJson = intent.getStringExtra(EXTRA_CONTROLLER_CORS).orEmpty()
+                val ageSecretKey = intent.getStringExtra(EXTRA_AGE_SECRET_KEY).orEmpty()
 
                 val builder = Builder()
                     .setSession("hopLink")
@@ -157,6 +162,13 @@ class ProxyVpnService : VpnService() {
 
                 applySplitTunnel(builder, intent)
 
+                // The key must be installed before parsing: an age-armored
+                // profile cannot be read without it.
+                MihomoCore.setAgeSecretKey(ageSecretKey)?.let { message ->
+                    fail(message)
+                    return@thread
+                }
+
                 // Android allows one VPN at a time: establishing the TUN
                 // revokes whatever VPN is active. Validate the config and the
                 // JNI bridge first so a failing start does not disconnect the
@@ -191,6 +203,10 @@ class ProxyVpnService : VpnService() {
                     dnsTargets = dnsTargets,
                     mtu = mtu,
                     udpTimeout = udpTimeout,
+                    controllerTlsAddress = controllerTlsAddress,
+                    controllerCertificate = controllerCertificate,
+                    controllerPrivateKey = controllerPrivateKey,
+                    controllerCorsJson = controllerCorsJson,
                     protect = { socketFd -> protect(socketFd) }
                 )
 
@@ -460,6 +476,11 @@ class ProxyVpnService : VpnService() {
         const val EXTRA_CONTROLLER_PORT = "controller_port"
         const val EXTRA_CONTROLLER_SECRET = "controller_secret"
         const val EXTRA_CONTROLLER_HOST = "controller_host"
+        const val EXTRA_CONTROLLER_TLS_ADDRESS = "controller_tls_address"
+        const val EXTRA_CONTROLLER_CERTIFICATE = "controller_certificate"
+        const val EXTRA_CONTROLLER_PRIVATE_KEY = "controller_private_key"
+        const val EXTRA_CONTROLLER_CORS = "controller_cors"
+        const val EXTRA_AGE_SECRET_KEY = "age_secret_key"
         const val EXTRA_IPV6 = "ipv6"
         const val EXTRA_SPLIT_MODE = "split_mode"
         const val EXTRA_SPLIT_PACKAGES = "split_packages"
@@ -520,6 +541,11 @@ class ProxyVpnService : VpnService() {
             controllerPort: Int,
             controllerSecret: String,
             controllerHost: String,
+            controllerTlsAddress: String?,
+            controllerCertificate: String?,
+            controllerPrivateKey: String?,
+            controllerCorsJson: String,
+            ageSecretKey: String,
             ipv6: Boolean,
             splitTunnelMode: String,
             splitTunnelPackages: Set<String>,
@@ -537,6 +563,11 @@ class ProxyVpnService : VpnService() {
             .putExtra(EXTRA_CONTROLLER_PORT, controllerPort)
             .putExtra(EXTRA_CONTROLLER_SECRET, controllerSecret)
             .putExtra(EXTRA_CONTROLLER_HOST, controllerHost)
+            .putExtra(EXTRA_CONTROLLER_TLS_ADDRESS, controllerTlsAddress)
+            .putExtra(EXTRA_CONTROLLER_CERTIFICATE, controllerCertificate)
+            .putExtra(EXTRA_CONTROLLER_PRIVATE_KEY, controllerPrivateKey)
+            .putExtra(EXTRA_CONTROLLER_CORS, controllerCorsJson)
+            .putExtra(EXTRA_AGE_SECRET_KEY, ageSecretKey)
             .putExtra(EXTRA_IPV6, ipv6)
             .putExtra(EXTRA_SPLIT_MODE, splitTunnelMode)
             .putStringArrayListExtra(EXTRA_SPLIT_PACKAGES, ArrayList(splitTunnelPackages))

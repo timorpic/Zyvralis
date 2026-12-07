@@ -5,6 +5,10 @@ import cool.swise.hoplink.bridge.core.AppResolver
 import cool.swise.hoplink.bridge.core.Callbacks
 import cool.swise.hoplink.bridge.core.Core
 import cool.swise.hoplink.bridge.core.LogSink
+import org.json.JSONObject
+
+/** A generated age key pair; the secret key decrypts, the public key encrypts. */
+data class AgeKeyPair(val secretKey: String, val publicKey: String)
 
 /**
  * Owns the in-process mihomo core.
@@ -46,6 +50,48 @@ object MihomoCore {
             ""
         }
 
+    /** Generates an age key pair without starting the core. */
+    fun generateAgeKey(hybrid: Boolean): Result<AgeKeyPair> = runCatching {
+        val json = JSONObject(Core.generateAgeKey(hybrid))
+        json.optString("error").takeIf { it.isNotEmpty() }?.let { error(it) }
+        AgeKeyPair(json.getString("secretKey"), json.getString("publicKey"))
+    }
+
+    /** Decrypts an age-armored configuration file for local processing. */
+    fun decryptAge(data: String, secretKey: String): Result<String> = runCatching {
+        val json = JSONObject(Core.decryptAge(data, secretKey))
+        json.optString("error").takeIf { it.isNotEmpty() }?.let { error(it) }
+        json.getString("data")
+    }
+
+    /** Derives the recipient for an existing secret key, or null when invalid. */
+    fun agePublicKey(secretKey: String): String? {
+        val key = runCatching { Core.agePublicKey(secretKey) }
+            .getOrElse {
+                Log.w(TAG, "derive age public key failed", it)
+                ""
+            }
+        return key.takeIf { it.isNotEmpty() && !it.startsWith("error:") }
+    }
+
+    /** Returns null when the certificate and private key form a usable pair. */
+    fun validateTlsKeyPair(certPath: String, keyPath: String): String? =
+        runCatching { Core.validateTLSKeyPair(certPath, keyPath) }
+            .getOrElse {
+                Log.w(TAG, "validate TLS key pair failed", it)
+                it.message ?: "invalid TLS key pair"
+            }
+            .ifEmpty { null }
+
+    /** Installs the key used to decrypt age-armored configuration files. */
+    fun setAgeSecretKey(secretKey: String): String? =
+        runCatching { Core.setAgeSecretKey(secretKey) }
+            .getOrElse {
+                Log.w(TAG, "set age secret key failed", it)
+                it.message ?: "invalid age secret key"
+            }
+            .ifEmpty { null }
+
     /**
      * Starts the core against an established TUN file descriptor.
      *
@@ -60,6 +106,10 @@ object MihomoCore {
         dnsTargets: String,
         mtu: Int,
         udpTimeout: Int,
+        controllerTlsAddress: String?,
+        controllerCertificate: String?,
+        controllerPrivateKey: String?,
+        controllerCorsJson: String,
         protect: (Int) -> Boolean
     ): String? {
         val callbacks = object : Callbacks {
@@ -86,7 +136,14 @@ object MihomoCore {
             return error
         }
 
-        val controllerError = Core.startController(controllerAddress, controllerSecret)
+        val controllerError = Core.startController(
+            controllerAddress,
+            controllerSecret,
+            controllerTlsAddress.orEmpty(),
+            controllerCertificate.orEmpty(),
+            controllerPrivateKey.orEmpty(),
+            controllerCorsJson
+        )
         if (!controllerError.isNullOrEmpty()) {
             Log.e(TAG, "start controller failed: $controllerError")
             runCatching {

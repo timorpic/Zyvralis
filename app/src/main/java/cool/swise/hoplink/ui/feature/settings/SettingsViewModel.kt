@@ -6,9 +6,10 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import cool.swise.hoplink.data.repository.DnsSummary
-import cool.swise.hoplink.data.repository.OverrideSettings
+import cool.swise.hoplink.data.repository.GeoDatabase
+import cool.swise.hoplink.data.repository.MetaFields
 import cool.swise.hoplink.data.repository.SettingsRepository
+import cool.swise.hoplink.mihomo.AgeKeyPair
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.common.SplitTunnelMode
 import cool.swise.hoplink.common.TunStack
@@ -23,6 +24,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -47,6 +49,10 @@ data class SettingsUiState(
     val controllerPort: Int = 0,
     val controllerSecret: String = "",
     val controllerLanAccess: Boolean = false,
+    val controllerTlsPort: Int = 0,
+    val controllerTlsCertificate: Boolean = false,
+    val controllerTlsPrivateKey: Boolean = false,
+    val controllerTlsValid: Boolean = false,
     val mixedPort: Int = 0,
     val updateIntervalHours: Int = 6,
     val subscriptionUserAgent: String = "",
@@ -58,8 +64,9 @@ data class SettingsUiState(
     val kernelVersion: String = "",
     val profileId: String? = null,
     val profileName: String? = null,
-    val dns: DnsSummary? = null,
-    val overrideSettings: OverrideSettings? = null,
+    val metaValues: Map<String, String>? = null,
+    val ageSecretKey: String = "",
+    val ageKeyPair: AgeKeyPair? = null,
     val overrideRevision: Int = 0,
     val busy: Boolean = false,
     val message: String? = null
@@ -116,6 +123,16 @@ class SettingsViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            settings.controllerTlsPort.collect { port ->
+                _uiState.update { it.copy(controllerTlsPort = port) }
+            }
+        }
+        viewModelScope.launch {
+            settings.ageSecretKey.collect { key ->
+                _uiState.update { it.copy(ageSecretKey = key) }
+            }
+        }
+        viewModelScope.launch {
             settings.selectedProfileId.collect { id ->
                 _uiState.update { it.copy(profileId = id) }
                 loadProfileInfo()
@@ -141,8 +158,9 @@ class SettingsViewModel @Inject constructor(
                 notificationsGranted = repository.notificationsGranted()
             )
         }
-        viewModelScope.launch { loadDnsSummary() }
-        viewModelScope.launch { loadOverrideSettings() }
+        viewModelScope.launch { loadMeta() }
+        viewModelScope.launch { loadAgeKey() }
+        viewModelScope.launch { loadControllerTls() }
         viewModelScope.launch { loadController() }
     }
 
@@ -181,59 +199,85 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun saveOverrideSettings(
-        unifiedDelay: Boolean,
-        tcpConcurrent: Boolean,
-        fingerprint: String,
-        snifferEnabled: Boolean,
-        snifferOverrideDestination: Boolean
-    ) {
+    fun saveMeta(values: Map<String, String>, initial: Map<String, String>) {
         if (_uiState.value.busy) return
         viewModelScope.launch {
             _uiState.update { it.copy(busy = true) }
-            repository.updateOverrideSettings(
-                OverrideSettings(
-                    unifiedDelay = unifiedDelay,
-                    tcpConcurrent = tcpConcurrent,
-                    globalClientFingerprint = fingerprint,
-                    snifferEnabled = snifferEnabled,
-                    snifferOverrideDestination = snifferOverrideDestination
-                )
-            )
+            repository.updateMeta(values, initial)
                 .onSuccess {
                     _uiState.update {
                         it.copy(
-                            message = t("覆写已保存"),
+                            message = t("Meta 特性已保存"),
                             overrideRevision = it.overrideRevision + 1
                         )
                     }
-                    loadOverrideSettings()
+                    loadMeta()
                 }
                 .onFailure { error ->
-                    _uiState.update { it.copy(message = error.message ?: t("覆写保存失败")) }
+                    _uiState.update { it.copy(message = error.message ?: t("保存失败")) }
                 }
             _uiState.update { it.copy(busy = false) }
         }
     }
 
-    fun saveDns(
-        mode: String,
-        nameservers: List<String>,
-        fallback: List<String>,
-        fakeIpRange: String
-    ) {
-        if (_uiState.value.busy) return
+    fun generateAgeKey(hybrid: Boolean) {
         viewModelScope.launch {
-            _uiState.update { it.copy(busy = true) }
-            repository.updateDns(mode, nameservers, fallback, fakeIpRange)
-                .onSuccess {
-                    _uiState.update { it.copy(message = t("DNS 已保存")) }
-                    loadDnsSummary()
+            repository.generateAgeKey(hybrid)
+                .onSuccess { pair ->
+                    _uiState.update {
+                        it.copy(
+                            ageKeyPair = pair,
+                            ageSecretKey = pair.secretKey,
+                            message = t("Age 密钥已生成并保存")
+                        )
+                    }
                 }
                 .onFailure { error ->
-                    _uiState.update { it.copy(message = error.message ?: t("DNS 保存失败")) }
+                    _uiState.update { it.copy(message = error.message ?: t("生成失败")) }
                 }
-            _uiState.update { it.copy(busy = false) }
+        }
+    }
+
+    fun saveAgeSecretKey(secretKey: String) {
+        viewModelScope.launch {
+            repository.saveAgeSecretKey(secretKey)
+                .onSuccess { pair ->
+                    _uiState.update {
+                        it.copy(
+                            ageKeyPair = pair,
+                            ageSecretKey = secretKey.trim(),
+                            message = t("Age 密钥已保存")
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(message = error.message ?: t("密钥无效")) }
+                }
+        }
+    }
+
+    fun saveControllerTlsPort(port: Int) {
+        viewModelScope.launch {
+            repository.setControllerTlsPort(port)
+                .onSuccess {
+                    _uiState.update { it.copy(message = t("控制器 TLS 端口已保存，下次连接生效")) }
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(message = error.message ?: t("设置失败")) }
+                }
+        }
+    }
+
+    fun importControllerTlsFile(uri: Uri, privateKey: Boolean) {
+        viewModelScope.launch {
+            repository.importControllerTlsFile(uri, privateKey)
+                .onSuccess { name ->
+                    _uiState.update { it.copy(message = t("已导入 %s，下次连接生效", name)) }
+                    loadControllerTls()
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(message = error.message ?: t("导入失败")) }
+                }
         }
     }
 
@@ -323,9 +367,9 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settings.setDynamicNotification(enabled) }
     }
 
-    fun importGeo(uri: Uri, geoSite: Boolean) {
+    fun importGeo(uri: Uri, database: GeoDatabase) {
         viewModelScope.launch {
-            repository.importGeoFile(uri, geoSite)
+            repository.importGeoFile(uri, database)
                 .onSuccess { name ->
                     _uiState.update {
                         it.copy(message = t("已导入 %s，重启内核后生效", name))
@@ -393,7 +437,7 @@ class SettingsViewModel @Inject constructor(
                     )
                 )
             }
-            loadDnsSummary()
+            loadMeta()
         }
     }
 
@@ -430,7 +474,7 @@ class SettingsViewModel @Inject constructor(
             runCatching { repository.activeProfileName() }.getOrNull()
         }
         _uiState.update { it.copy(profileName = name) }
-        loadDnsSummary()
+        loadMeta()
     }
 
     private suspend fun loadController() {
@@ -442,18 +486,34 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    private suspend fun loadOverrideSettings() {
-        val values = withContext(Dispatchers.IO) {
-            runCatching { repository.overrideSettings() }.getOrNull()
+    private suspend fun loadMeta() {
+        val snapshot = withContext(Dispatchers.IO) {
+            runCatching { repository.metaSnapshot() }.getOrNull()
         }
-        _uiState.update { it.copy(overrideSettings = values) }
+        _uiState.update { it.copy(metaValues = snapshot?.values ?: MetaFields.read(null)) }
     }
 
-    private suspend fun loadDnsSummary() {
-        val summary = withContext(Dispatchers.IO) {
-            runCatching { repository.dnsSummary() }.getOrNull()
+    private suspend fun loadAgeKey() {
+        val key = withContext(Dispatchers.IO) { settings.ageSecretKey.first() }
+        if (key.isBlank()) {
+            _uiState.update { it.copy(ageKeyPair = null) }
+            return
         }
-        _uiState.update { it.copy(dns = summary) }
+        val pair = withContext(Dispatchers.Default) { repository.ageKeyPair(key) }
+        _uiState.update { it.copy(ageKeyPair = pair) }
+    }
+
+    private suspend fun loadControllerTls() {
+        val status = withContext(Dispatchers.IO) {
+            runCatching { repository.controllerTlsStatus() }.getOrNull()
+        }
+        _uiState.update {
+            it.copy(
+                controllerTlsCertificate = status?.certificate ?: false,
+                controllerTlsPrivateKey = status?.privateKey ?: false,
+                controllerTlsValid = status?.valid ?: false
+            )
+        }
     }
 
 }
