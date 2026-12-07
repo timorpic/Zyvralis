@@ -4,7 +4,7 @@
 
 - [ ] 补充商店/发布页截图（README 已使用产品截图）。
 - [ ] 如需隐藏提交邮箱，改为 GitHub noreply 并重写历史。
-- [ ] 如需签名标签，重新签名 `v2026.12.74`。
+- [ ] 如需签名标签，重新签名 `v2026.12.75`。
 - [ ] 如需升级 gradle/actions v6，需接受其缓存组件的非开源许可与 Gradle Terms of Use。
 - [ ] 如需彻底清除强制推送后可能残留的旧对象，联系 GitHub Support。
 
@@ -16,7 +16,7 @@
 - [x] `TASK.md` / `MEMORY.md` / `TODO.md` 清理为公开版本。
 - [x] 仓库设为公开，补齐 description 与 topics。
 - [x] 启用 private vulnerability reporting、Dependabot alerts、secret scanning、push protection。
-- [x] 删除旧 Release 与标签，只保留 `v2026.12.74`。
+- [x] 删除旧 Release 与标签，只保留 `v2026.12.75`。
 - [x] 提交 `core/go.sum`，固定 gomobile 版本。
 - [x] 新增 PR CI（`testDebugUnitTest` 与 Debug APK）。
 - [x] 新增英文 README。
