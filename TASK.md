@@ -3,8 +3,8 @@
 ## Current task
 
 - **Task**: 补齐 CMFA「Meta 特性」图形界面，以及 Age 密钥、ASN 数据库、控制器 TLS 三个缺口。
-- **Status**: `IN_PROGRESS`。代码在工作区，待 CI 构建与真机验证。
-- **Git branch**: `main`；改动未提交。
+- **Status**: `DONE`。已发布 `v2026.12.70`，Actions 全绿；待真机验证。
+- **Git branch**: `main`；提交 `e41daed`。
 - **Goal and acceptance criteria**:
   - 设置 →「Meta 特性」覆盖连接优化、流量嗅探（HTTP/TLS/QUIC 端口与覆盖）、端口与入站、DNS 全量字段、Hosts；读取 profile 与覆写的合并值，只写入本次改动字段。
   - Age 密钥：生成 X25519 / MLKEM768-X25519、保存私钥、从私钥派生公钥；age 加密配置在导入校验、覆写合并、内核启动前解密。
@@ -14,6 +14,9 @@
 
 ## Completed
 
+- 发布 `v2026.12.70`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.70`；附件 `hoplink-arm64-v8a.apk`（49,490,218 字节）、`hoplink-armeabi-v7a.apk`（49,847,452 字节）。Actions `47744369996` 全绿（build 15m49s）。
+- 完成「Meta 特性」图形界面：连接优化、嗅探、端口与入站、DNS、Hosts；只写入改动字段，运行时的 `dns.enable` 与 `find-process-mode` 仅在覆写显式设置时改变。
+- 新增 Age 密钥生成/保存/公钥派生与 age 加密配置解密；ASN 数据库导入；控制器 TLS 证书/私钥导入、配对校验、CORS 透传。
 - 后台构建 `v2026.12.69`：Actions `47738402525` 全绿（build 19m3s，单元测试、release APK 与 Release 发布通过）。
 - 发布 `v2026.12.68`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.68`；附件 `hoplink-arm64-v8a.apk`（49,450,778 字节）、`hoplink-armeabi-v7a.apk`（49,808,136 字节）。Actions `47731603273` 全绿。
 - 完成 CMFA 对齐（订阅信息、覆写增补、规则启停、控制器/端口、快捷磁贴、系统应用分流、TV 与繁體中文）；`minSdk` 36。

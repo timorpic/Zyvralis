@@ -6,8 +6,6 @@
 
 ## IN_PROGRESS
 
-- P9-21 CMFA「Meta 特性」图形界面：连接优化、嗅探、端口、DNS、Hosts，以及 Age 密钥、ASN 导入、控制器 TLS；待 CI 构建与真机验证。
-- P9-20 Tailscale 控制面域名在运行时自动排除出 fake-ip；v2026.12.69 构建全绿，待真机确认。
 - P7-29 Tailscale（升级 mihomo Alpha 修复）、Surge 首页、UID 应用名、连接端口解析；Release `v2026.12.23`，Actions `47474460611` 全绿。
 - P7-01 真机测试：VPN 启停、流量、策略组切换与测速已验证；Tailscale 在设备授权后正常。
 
@@ -17,6 +15,8 @@
 
 ## COMPLETED
 
+- P9-21 CMFA「Meta 特性」图形界面，以及 Age 密钥、ASN 导入、控制器 TLS；发布 `v2026.12.70`，Actions `47744369996` 全绿。
+- P9-20 Tailscale 控制面域名在运行时自动排除出 fake-ip；发布 `v2026.12.69`，Actions `47738402525` 全绿。
 - P9-19 最低版本下调到 Android 13（API 33），恢复 Android 14 以下的前台服务与磁贴分支；发布 `v2026.12.68`，Actions `47731603273` 全绿。
 - P9-18 CMFA 对齐：订阅信息与按配置更新、覆写列表增补、规则启停、控制器与端口、快捷磁贴、系统应用分流、UDP 超时、TV 与繁體中文；`minSdk` 提升到 36；发布 `v2026.12.67`，Actions `47673600782` 全绿。
 - P9-17 移除 haze、关闭预测返回，修复返回残影；发布 `v2026.12.62`，Actions `47652341468` 全绿。
