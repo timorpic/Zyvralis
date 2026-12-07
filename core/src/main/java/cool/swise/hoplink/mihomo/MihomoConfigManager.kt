@@ -391,6 +391,12 @@ class MihomoConfigManager(private val context: Context) {
         val dns = linkedMapOf<String, Any?>()
         (runtimeConfig["dns"] as? Map<*, *>)?.forEach { (key, value) -> dns[key.toString()] = value }
         dns["enable"] = true
+        if (TailscaleDns.usesTailscale(runtimeConfig)) {
+            TailscaleDns.realIpFilters(
+                dns["fake-ip-filter"],
+                dns["fake-ip-filter-mode"]
+            )?.let { dns["fake-ip-filter"] = it }
+        }
         runtimeConfig["dns"] = dns
 
         runtimeFile.parentFile?.mkdirs()

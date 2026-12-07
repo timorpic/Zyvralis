@@ -2,17 +2,16 @@
 
 ## Current task
 
-- **Task**: 最低支持版本从 Android 16 下调到 Android 13，使 Android 13 设备可安装。
-- **Status**: `COMPLETED`。`v2026.12.68` 已发布，Actions `47731603273` 全绿。
-- **Git branch**: `main`；改动已提交并推送。
+- **Task**: Tailscale 控制面域名在运行时自动排除出 fake-ip。
+- **Status**: `IN_PROGRESS`。代码已修改，待 CI 构建与真机验证。
+- **Git branch**: `main`；改动在工作区，未提交。
 - **Goal and acceptance criteria**:
-  - `minSdk = 33`；Release APK 可在 Android 13（API 33）设备安装并完成 VPN 启停。
-  - 前台服务在 API 33 使用两参数 `startForeground`；快捷磁贴使用旧版 `startActivityAndCollapse(Intent)`。
-  - README、架构文档、测试清单与发布说明同步为 Android 13+。
+  - 配置含 `type: tailscale` 节点时：blacklist（默认）追加 `+.tailscale.com`、`+.tailscale.io`、`+.ts.net`；rule 模式前置对应的 `DOMAIN-SUFFIX,...,real-ip`；whitelist 不修改。原有条目保留。
+  - 无 Tailscale 节点的配置不受影响；不改写配置文件与覆写。
+  - 单元测试覆盖节点检测、三种模式、条目追加与去重。
 
 ## Completed
 
-- 最低版本从 Android 16 下调到 Android 13（API 33）；恢复前台服务与快捷磁贴的 API 34 兼容分支。
 - 发布 `v2026.12.68`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.68`；附件 `hoplink-arm64-v8a.apk`（49,450,778 字节）、`hoplink-armeabi-v7a.apk`（49,808,136 字节）。Actions `47731603273` 全绿。
 - 完成 CMFA 对齐（订阅信息、覆写增补、规则启停、控制器/端口、快捷磁贴、系统应用分流、TV 与繁體中文）；`minSdk` 36。
 - 发布 `v2026.12.67`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.67`；附件 `hoplink-arm64-v8a.apk`（49,444,490 字节）、`hoplink-armeabi-v7a.apk`（49,801,852 字节）。Actions `47673600782` 全绿。

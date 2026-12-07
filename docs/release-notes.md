@@ -4,8 +4,8 @@
 
 ## 本次更新
 
-- 最低支持版本下调到 Android 13（API 33），Android 13 及以上设备均可安装。
-- 恢复 Android 14 以下的前台服务与快捷磁贴兼容处理；功能与 `v2026.12.67` 一致。
+- 顶层 `proxies` 含 Tailscale 节点时，按 `fake-ip-filter-mode` 自动补齐 real-ip 条目（blacklist 域名、rule 规则），修复节点反复生成 nodekey、无法登录的问题。
+- 自动补充只作用于运行时配置，不改写订阅、配置文件与覆写。
 
 ## 安装
 

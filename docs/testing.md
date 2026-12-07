@@ -98,6 +98,7 @@ rules:
 | 缺少 auth-key | 去掉 `auth-key` 且无既有状态后连接 | 无法自动登录，日志给出登录链接；填入 `auth-key` 后恢复 |
 
 - 节点状态保存在应用私有的内核 runtime 目录。多个节点或配置共用默认 `state-dir` 时会共用同一节点身份，不同 tailnet 需显式设置不同的 `state-dir`。
+- 运行时检测到顶层 `proxies` 中的 `type: tailscale` 节点后，会按 `fake-ip-filter-mode` 补齐 real-ip 条目：blacklist（默认）追加域名，rule 前置 `DOMAIN-SUFFIX,...,real-ip`，whitelist 不修改。通过 proxy-provider 提供的节点、自定义 `control-url` 或 DERP 域名需在配置或覆写中手动添加。
 - 状态目录不参与配置备份；清除应用数据后需要重新认证。
 
 ## 规则与设置
