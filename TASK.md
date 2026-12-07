@@ -2,23 +2,22 @@
 
 ## Current task
 
-- **Task**: 应用更新检查。
+- **Task**: 发布 v2026.12.75。
 - **Status**: `COMPLETED`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - 设置 → 内核「检查更新」调用 GitHub Releases API 获取最新版本。
-  - 比较 `tag_name` 与 `BuildConfig.VERSION_NAME`，展示更新说明。
-  - 有新版本时打开 Release 下载页；无更新或失败时给出明确提示。
-  - 版本比较有单元测试。
+  - 版本号 `20261275` / `2026.12.75`。
+  - Release 附件包含 arm64-v8a 与 armeabi-v7a APK。
+  - 发布说明包含「检查更新」与「开源许可」入口。
 
 ## Verification
 
-- 新增 `UpdateRepository`：请求 `/releases/latest`，解析 `tag_name`、`body`、`html_url`。
-- 设置页「内核 → 版本与状态」新增「检查更新」，结果用弹窗展示。
-- `UpdateRepositoryTest` 覆盖新版、同版、旧版与异常标签。
-- Release API 返回结构已用 `gh api` 核对。
-- CI run `47822492077`（commit `9737dcb`）全绿：单元测试与 Debug APK 构建通过。
+- Actions `47825175912` 全绿（build 9m21s）。
+- Release：https://github.com/timorpic/hopLink/releases/tag/v2026.12.75
+- 附件：`hoplink-arm64-v8a.apk`（49,538,670 字节）、`hoplink-armeabi-v7a.apk`（49,891,976 字节）。
+- 发布说明无安装章节。
 
 ## Completed
 
+- 应用更新检查：设置 → 内核「检查更新」，调用 GitHub Releases API，展示更新说明并跳转下载页；单元测试覆盖版本比较。
 - 开源准备：GPL-3.0 许可与第三方声明、历史重写、公开仓库、旧 Release/tag 清理、PR CI、英文 README、截图、Dependabot PR 处理。
