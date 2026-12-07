@@ -83,14 +83,7 @@ GitHub Release. `main` pushes do not build.
 ## Install
 
 Android 13 (API 33) or newer. Download the APK for your ABI from
-[Releases](https://github.com/timorpic/hopLink/releases):
-
-```bash
-adb install -r hoplink-arm64-v8a.apk
-```
-
-Use `hoplink-armeabi-v7a.apk` on 32-bit devices. Check the ABI with
-`adb shell getprop ro.product.cpu.abi`.
+[Releases](https://github.com/timorpic/hopLink/releases).
 
 ## Acknowledgements
 

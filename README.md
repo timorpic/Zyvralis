@@ -88,13 +88,7 @@ CI 使用同一流程（`.github/workflows/android.yml`）：安装 JDK 17、Go 
 
 ## 安装
 
-仅支持 Android 13（API 33）及以上设备。构建产物按 ABI 拆分，正式签名的 `hoplink-arm64-v8a.apk`（绝大多数设备）与 `hoplink-armeabi-v7a.apk`（32 位设备），可从 [Releases](https://github.com/timorpic/hopLink/releases) 页面下载。不确定架构时执行 `adb shell getprop ro.product.cpu.abi`，arm64 设备安装 arm64 包：
-
-```bash
-adb install -r hoplink-arm64-v8a.apk
-```
-
-首次连接需在系统弹窗中授予 VPN 权限；External Controller 默认只监听 `127.0.0.1`，端口可在设置中修改、密钥可查看或重置，保存在应用私有 DataStore。
+仅支持 Android 13（API 33）及以上设备。构建产物按 ABI 拆分，正式签名的 `hoplink-arm64-v8a.apk`（绝大多数设备）与 `hoplink-armeabi-v7a.apk`（32 位设备），可从 [Releases](https://github.com/timorpic/hopLink/releases) 页面下载。
 
 ## 致谢
 
