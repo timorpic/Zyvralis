@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 配置页支持编辑 URL 订阅地址与独立 Age 私钥；「Meta 特性」页改为折叠分组，长文本移入弹窗。
-- **Status**: `RELEASING`。版本 `v2026.12.71`，等待 Actions 结果。
+- **Status**: `DONE`。已发布 `v2026.12.71`，Actions 全绿；审查发现的小问题已在工作区修复，未进入本版。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
   - URL 订阅的菜单新增「编辑订阅」，可修改地址并立即重新下载；下载或校验失败时地址、密钥与内容一并回滚。
@@ -16,6 +16,8 @@
 
 ## Completed
 
+- 发布 `v2026.12.71`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.71`；附件 `hoplink-arm64-v8a.apk`（49,524,358 字节）、`hoplink-armeabi-v7a.apk`（49,881,544 字节）。Actions `47774120398` 全绿。
+- 完成配置页订阅地址编辑与独立 Age 私钥；「Meta 特性」页折叠分组、子分组、长文本弹窗与 Age 密钥横向查看。
 - 发布 `v2026.12.70`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.70`；附件 `hoplink-arm64-v8a.apk`（49,490,218 字节）、`hoplink-armeabi-v7a.apk`（49,847,452 字节）。Actions `47744369996` 全绿（build 15m49s）。
 - 完成「Meta 特性」图形界面：连接优化、嗅探、端口与入站、DNS、Hosts；只写入改动字段，运行时的 `dns.enable` 与 `find-process-mode` 仅在覆写显式设置时改变。
 - 新增 Age 密钥生成/保存/公钥派生与 age 加密配置解密；ASN 数据库导入；控制器 TLS 证书/私钥导入、配对校验、CORS 透传。
@@ -204,7 +206,8 @@
 - GitHub Actions `47315541120`（main）：全链路成功。
 - Tailscale 兼容性静态核查（未在本机构建）：mihomo v1.19.34 源码确认 `adapter/outbound/tailscale.go` 的编译条件为 `with_gvisor && !no_tailscale`，`core/build.sh` 的标签满足；`adapter/parser.go` 接受 `type: tailscale`，构造阶段只校验参数与 `state-dir`，不联网；v2026.12.9 Actions 绿色构建已包含该实现。真机验证未执行。
 - GitHub Actions `47731603273`（tag `v2026.12.68`）：单元测试、Release APK 构建与 Release 发布成功（17m04s）。
-- 本次改动静态审查 3 轮（critic）：已修复折叠丢失输入、旋转丢失弹窗文本、订阅下载失败后地址/密钥与内容错配；未在本机编译。
+- 本次改动静态审查 4 轮（critic）：已修复折叠丢失输入、旋转丢失弹窗文本、订阅回滚错配；未在本机编译。
+- GitHub Actions `47774120398`（tag `v2026.12.71`）：单元测试、Release APK 构建与 Release 发布成功。
 - `ProfileBackupTest.roundTripsAllFields` 已加入独立 Age 私钥字段，需远端流水线执行。
 
 ## Blockers and risks
