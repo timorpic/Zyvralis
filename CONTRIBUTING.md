@@ -24,6 +24,8 @@ Then run the tests and build the app:
 
 `core/build.sh` downloads Go modules, so the first build needs network access. The generated AAR is not committed.
 
+When a Go import changes, run `cd core && go mod tidy` and commit both `go.mod` and `go.sum`.
+
 ## Code conventions
 
 - Keep the module boundaries: `app → design, common, core, service, data`, `data → core, common, service`, `service → core, common`, `core → common`. Do not add reverse dependencies.

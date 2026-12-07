@@ -7,16 +7,16 @@ OUT_DIR=${1:-libs}
 mkdir -p "$OUT_DIR"
 
 export GO111MODULE=on
-
 export GOPROXY="${GOPROXY:-https://proxy.golang.org,direct}"
 
-go mod tidy
-# go.sum is generated here; the module graph is pinned by go.mod.
+# The module graph is pinned by go.mod and go.sum.
 go mod download
+go mod verify
 
+GOMOBILE_VERSION=${GOMOBILE_VERSION:-v0.0.0-20261202152028-1141fba19917}
 if ! command -v gomobile >/dev/null 2>&1; then
-  go install golang.org/x/mobile/cmd/gomobile@latest
-  go install golang.org/x/mobile/cmd/gobind@latest
+  go install "golang.org/x/mobile/cmd/gomobile@${GOMOBILE_VERSION}"
+  go install "golang.org/x/mobile/cmd/gobind@${GOMOBILE_VERSION}"
   export PATH="$PATH:$(go env GOPATH)/bin"
 fi
 
