@@ -3,8 +3,8 @@
 ## Current task
 
 - **Task**: 最低支持版本从 Android 16 下调到 Android 13，使 Android 13 设备可安装。
-- **Status**: `IN_PROGRESS`。代码已修改，待 CI 构建与设备验证。
-- **Git branch**: `main`；改动在工作区，未提交。
+- **Status**: `COMPLETED`。`v2026.12.68` 已发布，Actions `47731603273` 全绿。
+- **Git branch**: `main`；改动已提交并推送。
 - **Goal and acceptance criteria**:
   - `minSdk = 33`；Release APK 可在 Android 13（API 33）设备安装并完成 VPN 启停。
   - 前台服务在 API 33 使用两参数 `startForeground`；快捷磁贴使用旧版 `startActivityAndCollapse(Intent)`。
@@ -12,6 +12,8 @@
 
 ## Completed
 
+- 最低版本从 Android 16 下调到 Android 13（API 33）；恢复前台服务与快捷磁贴的 API 34 兼容分支。
+- 发布 `v2026.12.68`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.68`；附件 `hoplink-arm64-v8a.apk`（49,450,778 字节）、`hoplink-armeabi-v7a.apk`（49,808,136 字节）。Actions `47731603273` 全绿。
 - 完成 CMFA 对齐（订阅信息、覆写增补、规则启停、控制器/端口、快捷磁贴、系统应用分流、TV 与繁體中文）；`minSdk` 36。
 - 发布 `v2026.12.67`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.67`；附件 `hoplink-arm64-v8a.apk`（49,444,490 字节）、`hoplink-armeabi-v7a.apk`（49,801,852 字节）。Actions `47673600782` 全绿。
 - 首页改为头部固定、内容独立滚动，移除头部遮罩，消除 logo 与右侧按钮下方的横向硬边。
@@ -194,6 +196,7 @@
 - GitHub Actions `47315562127`（tag `v2026.12.5`）：配色修复与 Surge 风格首页，构建与 Release 发布成功。
 - GitHub Actions `47315541120`（main）：全链路成功。
 - Tailscale 兼容性静态核查（未在本机构建）：mihomo v1.19.34 源码确认 `adapter/outbound/tailscale.go` 的编译条件为 `with_gvisor && !no_tailscale`，`core/build.sh` 的标签满足；`adapter/parser.go` 接受 `type: tailscale`，构造阶段只校验参数与 `state-dir`，不联网；v2026.12.9 Actions 绿色构建已包含该实现。真机验证未执行。
+- GitHub Actions `47731603273`（tag `v2026.12.68`）：单元测试、Release APK 构建与 Release 发布成功（17m04s）。
 
 ## Blockers and risks
 
@@ -207,5 +210,5 @@
 
 ## Next step (handoff)
 
-- 推送 `v2026.12.63`，监控 GitHub Actions；失败时按日志修复并递增版本重新发 tag。
-- 构建成功后按 `docs/testing.md` 在真机验证订阅、控制器、磁贴、TV 与返回动画。
+- 在 Android 13 平板安装 `hoplink-arm64-v8a.apk`，按 `docs/testing.md` 验证安装、VPN 启停、通知与快捷磁贴。
+- 其余真机回归项见 `TODO.md` 的 P8-03。
