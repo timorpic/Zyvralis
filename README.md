@@ -2,7 +2,7 @@
 
 基于 mihomo 内核的 Android 代理客户端，界面使用 Kotlin、Jetpack Compose、Material 3 与 MVVM 构建，代理能力由进程内的 mihomo 内核提供。
 
-当前处于 Phase 7 阶段：工程骨架、内核接入、VpnService、代理、配置、连接、日志、规则、设置与 YAML 编辑器均已实现，并完成生命周期与性能优化。VPN 启停、流量、策略组切换与 Tailscale 已在真机验证，其余用例按 `docs/testing.md` 继续。代理、连接、日志、规则与延迟数据均来自内核 API，内核不可用时展示真实错误与空状态。
+当前版本已实现工程骨架、内核接入、VpnService、代理、配置、连接、日志、规则、设置与 YAML 编辑器，并完成生命周期与性能优化。VPN 启停、流量、策略组切换与 Tailscale 已在真机验证，其余用例按 `docs/testing.md` 继续。代理、连接、日志、规则与延迟数据均来自内核 API，内核不可用时展示真实错误与空状态。
 
 ## 功能规划
 
@@ -60,9 +60,23 @@ design, common → 无业务模块依赖
 
 Gradle 模块依赖本身就是边界约束：跨模块访问必须显式声明依赖。
 
-## 构建与运行
+## 从源码构建
 
-构建在 GitHub Actions 完成（`.github/workflows/android.yml`）：安装 JDK 17、Go 1.27.4 与 Android SDK/NDK，先在 `core` 目录执行 `./build.sh libs` 生成 `core/libs/hoplink-core.aar`（AAR 不入库），再执行 `./gradlew testDebugUnitTest`、`./gradlew :app:assembleDebug`，有签名密钥时执行 `./gradlew :app:assembleRelease`，上传 APK artifact；仅推送 `v*` 发布标签时触发构建并创建 GitHub Release，附带两个 APK；`main` 推送不触发构建。Release 签名密钥由仓库 Secrets 注入，不进入代码库。本机不执行编译、构建。
+需要 JDK 17、Go 1.27.4、Android SDK Platform 37.2、Build-Tools 37.0.0 与 NDK 28.2.13676358。
+
+```bash
+# 1. 构建内核 AAR（产物不入库）
+(cd core && ./build.sh libs)
+
+# 2. 单元测试与 APK
+./gradlew testDebugUnitTest
+./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
+```
+
+发布构建需要环境变量 `ANDROID_KEYSTORE_PATH`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS` 与 `ANDROID_KEY_PASSWORD`；缺少时 Release 保持未签名。官方 APK 使用维护者的私钥签名，自构建包的签名不同，不能覆盖安装官方版本。
+
+CI 使用同一流程（`.github/workflows/android.yml`）：安装 JDK 17、Go 1.27.4 与 Android SDK/NDK，先构建内核 AAR，再运行单元测试与 Release 构建；推送 `v*` 标签时创建 GitHub Release 并附带按 ABI 拆分的两个 APK。签名密钥由仓库 Secrets 注入，不进入代码库。
 
 ## 安装
 
@@ -96,6 +110,21 @@ adb install -r hoplink-arm64-v8a.apk
 - URL 订阅配置可在编辑器中修改，但下次订阅更新会覆盖这些修改。
 - APK 由 GitHub Actions 构建并作为 Release 附件发布。
 
+## 致谢
+
+- [mihomo](https://github.com/MetaCubeX/mihomo)：本项目的代理内核，通过 gomobile 编译为 AAR 并在进程内运行，以 GPL-3.0 授权。
+- [meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)：随 APK 内置的 GeoIP/GeoSite 数据，以 GPL-3.0 授权。
+- [AndroidX](https://developer.android.com/jetpack/androidx)、[Jetpack Compose](https://developer.android.com/compose)、[Kotlin](https://kotlinlang.org)、[Hilt](https://dagger.dev/hilt)、[OkHttp](https://square.github.io/okhttp/)、[kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines)、[kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization)、[SnakeYAML](https://bitbucket.org/snakeyaml/snakeyaml)：本项目使用的开源库。
+- 界面视觉与交互参考 Surge 6 与 ColorOS，布局与动效为独立实现，感谢其带来的启发。
+
+## 贡献
+
+见 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
+
+## 许可证
+
+hopLink 以 GNU General Public License v3.0 发布，完整文本见 [LICENSE](LICENSE)。分发 APK 时需要同时提供对应版本的源码。第三方组件及其许可证见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+
 ## 文档索引
 
 - [AGENTS.md](AGENTS.md)：仓库协作的硬规则与文档索引。
@@ -103,11 +132,10 @@ adb install -r hoplink-arm64-v8a.apk
 - [TODO.md](TODO.md)：已确认任务列表与统一状态。
 - [DESIGN.md](DESIGN.md)：Native 视觉设计系统（画布、玻璃面板、排版、组件、动效）。
 - [docs/architecture.md](docs/architecture.md)：模块架构、内核边界与技术选型。
-- [docs/native-reference.jpg](docs/native-reference.jpg)：Native 风格参考图。
 - [docs/adr/0001-module-boundaries.md](docs/adr/0001-module-boundaries.md)：多模块边界决策。
 - [docs/adr/0002-canonical-sources.md](docs/adr/0002-canonical-sources.md)：控制器、设置与格式化的单一来源。
 - [docs/testing.md](docs/testing.md)：真机测试清单与记录表。
-- [docs/release-notes.md](docs/release-notes.md)：0.1.0 功能与已知限制。
+- [docs/release-notes.md](docs/release-notes.md)：当前版本的发布说明。
 - [MEMORY.md](MEMORY.md)：项目背景、已确认决策与长期约束。
 - [ROADMAP.md](ROADMAP.md)：阶段目标与里程碑。
 - `docs/workflow.md`、`docs/handoff.md`、`docs/release.md`：按需读取的执行、交接与发布流程。

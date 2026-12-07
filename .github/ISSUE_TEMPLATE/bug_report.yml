@@ -1,0 +1,70 @@
+name: Bug report
+description: Report a reproducible problem in hopLink
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include subscription URLs, Age private keys, controller secrets or other credentials.
+        For security problems, use the private reporting link in SECURITY.md instead.
+  - type: input
+    id: version
+    attributes:
+      label: hopLink version
+      description: Shown in Settings or in the release name.
+      placeholder: v2026.12.74
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: How did you install it?
+      options:
+        - Official APK from GitHub Releases
+        - Self-built APK
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: Pixel 8, Android 15 (API 35)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Import a subscription
+        2. Start the VPN
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Triple-tap the home logo to open the log page, then copy the relevant lines. Remove credentials first.
+      render: text
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I removed credentials and personal data from the report.
+          required: true
