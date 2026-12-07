@@ -2,12 +2,10 @@
 
 ## Open
 
-- [ ] 在 CI 生成并提交 `core/go.sum`，固定 gomobile 版本。
 - [ ] 确认应用图标与 `tv_banner.xml` 的素材归属；如非自有则替换。
-- [ ] 新增 PR CI（`testDebugUnitTest`）；发布流程保持 `v*` 标签触发。
 - [ ] 使用本应用截图替换 README 与商店素材；不要使用第三方参考图。
 - [ ] 评估设置页增加「关于 / 开源许可」入口。
-- [ ] 需要时补充英文 README。
+- [ ] 如需隐藏提交邮箱，改为 GitHub noreply 并重写历史。
 - [ ] 如需签名标签，重新签名 `v2026.12.74`。
 - [ ] 如需彻底清除强制推送后可能残留的旧对象，联系 GitHub Support。
 
@@ -20,3 +18,6 @@
 - [x] 仓库设为公开，补齐 description 与 topics。
 - [x] 启用 private vulnerability reporting、Dependabot alerts、secret scanning、push protection。
 - [x] 删除旧 Release 与标签，只保留 `v2026.12.74`。
+- [x] 提交 `core/go.sum`，固定 gomobile 版本。
+- [x] 新增 PR CI（`testDebugUnitTest` 与 Debug APK）。
+- [x] 新增英文 README。
