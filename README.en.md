@@ -13,6 +13,14 @@ connection, log, rule and latency data all come from the core API; when the
 core is unavailable the app shows real errors and empty states instead of
 placeholder data.
 
+## Preview
+
+| Home | Proxies | Profiles | Connections | Settings |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/home.webp" width="180" alt="Home"> | <img src="docs/screenshots/proxy.webp" width="180" alt="Proxies"> | <img src="docs/screenshots/profiles.webp" width="180" alt="Profiles"> | <img src="docs/screenshots/connections.webp" width="180" alt="Connections"> | <img src="docs/screenshots/settings.webp" width="180" alt="Settings"> |
+
+The screenshots use the Simplified Chinese UI.
+
 ## Features
 
 - Five-tab floating navigation: Home, Proxies, Profiles, Connections, Settings.

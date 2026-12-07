@@ -6,6 +6,12 @@
 
 当前版本已实现工程骨架、内核接入、VpnService、代理、配置、连接、日志、规则、设置与 YAML 编辑器，并完成生命周期与性能优化。VPN 启停、流量、策略组切换与 Tailscale 已在真机验证，其余用例按 `docs/testing.md` 继续。代理、连接、日志、规则与延迟数据均来自内核 API，内核不可用时展示真实错误与空状态。
 
+## 预览
+
+| 首页 | 代理 | 配置 | 连接 | 设置 |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/home.webp" width="180" alt="首页"> | <img src="docs/screenshots/proxy.webp" width="180" alt="代理"> | <img src="docs/screenshots/profiles.webp" width="180" alt="配置"> | <img src="docs/screenshots/connections.webp" width="180" alt="连接"> | <img src="docs/screenshots/settings.webp" width="180" alt="设置"> |
+
 ## 功能规划
 
 悬浮圆角底栏固定五个 Tab；日志、规则浏览、YAML 编辑器与内核管理为二级页面。
