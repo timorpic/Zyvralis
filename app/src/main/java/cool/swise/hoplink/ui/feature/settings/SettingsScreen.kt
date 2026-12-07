@@ -1883,6 +1883,19 @@ private fun AdvancedSection(
                 }
             }
         )
+        StatusRow(
+            title = t("开源许可"),
+            value = "GPL-3.0",
+            onClick = {
+                runCatching {
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW, AndroidUri.parse(
+                            "https://github.com/timorpic/hopLink/blob/main/THIRD-PARTY-NOTICES.md"
+                        ))
+                    )
+                }
+            }
+        )
         ActionRow(
             title = t("更新 GeoIP / GeoSite"),
             enabled = state.kernelState == VpnState.Connected && !state.busy,

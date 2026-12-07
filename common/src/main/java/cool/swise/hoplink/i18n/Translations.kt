@@ -200,6 +200,7 @@ private val english = mapOf(
     "导入 GeoIP 数据库" to "Import GeoIP database",
     "导入 GeoSite 数据库" to "Import GeoSite database",
     "帮助与文档" to "Help & docs",
+    "开源许可" to "Open-source licenses",
     "选择" to "Choose",
     "文件为空" to "The file is empty",
     "无法创建内核目录" to "Cannot create the core directory",
