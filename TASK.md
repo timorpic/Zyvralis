@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 配置页支持编辑 URL 订阅地址与独立 Age 私钥；「Meta 特性」页改为折叠分组，长文本移入弹窗。
-- **Status**: `DONE`。已发布 `v2026.12.73`，Actions 全绿。
+- **Status**: `RELEASING`。版本 `v2026.12.74`（首页更多菜单圆角与紧凑化），等待 Actions 结果。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
   - URL 订阅的菜单新增「编辑订阅」，可修改地址并立即重新下载；下载或校验失败时地址、密钥与内容一并回滚。
