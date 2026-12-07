@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 配置页支持编辑 URL 订阅地址与独立 Age 私钥；「Meta 特性」页改为折叠分组，长文本移入弹窗。
-- **Status**: `RELEASING`。版本 `v2026.12.74`（首页更多菜单圆角与紧凑化），等待 Actions 结果。
+- **Status**: `DONE`。已发布 `v2026.12.74`，Actions 全绿。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
   - URL 订阅的菜单新增「编辑订阅」，可修改地址并立即重新下载；下载或校验失败时地址、密钥与内容一并回滚。
@@ -16,6 +16,8 @@
 
 ## Completed
 
+- 发布 `v2026.12.74`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.74`；附件 `hoplink-arm64-v8a.apk`（49,526,834 字节）、`hoplink-armeabi-v7a.apk`（49,884,068 字节）。Actions `47797303668` 全绿。
+- 首页「更多」菜单改为 20dp 圆角、细边与阴影，菜单项改为正文字号并贴近按钮。
 - 发布 `v2026.12.73`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.73`；附件 `hoplink-arm64-v8a.apk`（49,525,730 字节）、`hoplink-armeabi-v7a.apk`（49,882,912 字节）。Actions `47792341948` 全绿。
 - 首页连接开关移到顶栏，改为「启动/停止」和「更多」两个玻璃胶囊；更多菜单向下弹出刷新与规则，品牌胶囊保留。
 - 连接页「应用 / 规则 / 代理 / 排序」改为单行，窄屏横向滚动。
@@ -216,6 +218,7 @@
 - GitHub Actions `47777129248`（tag `v2026.12.72`）：失败，`installActiveAgeKey` 非 suspend 调用 `activeProfile()`；修复后重新打标签。
 - GitHub Actions `47778543055`（tag `v2026.12.72`）：单元测试、Release APK 构建与 Release 发布成功。
 - GitHub Actions `47792341948`（tag `v2026.12.73`）：单元测试、Release APK 构建与 Release 发布成功。
+- GitHub Actions `47797303668`（tag `v2026.12.74`）：单元测试、Release APK 构建与 Release 发布成功。
 - `ProfileBackupTest.roundTripsAllFields` 已加入独立 Age 私钥字段，需远端流水线执行。
 
 ## Blockers and risks
