@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 开源准备。
-- **Status**: `IN_PROGRESS`。
+- **Status**: `COMPLETED`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
   - 补齐 GPL-3.0 许可证、版权声明与第三方组件声明。
@@ -25,8 +25,9 @@
 - 设置页「高级 → 规则与数据」新增「开源许可」入口。
 - 应用图标与 `tv_banner.xml` 为维护者自制素材。
 - 已合并 Dependabot 的 setup-go v7、setup-java v6、checkout v7、action-gh-release v3 与 compress 1.18.7；gradle/actions 暂留 v4。
+- PR CI `47817869265`（`11b87b5`）全绿：单元测试与 Debug APK 构建通过。
 
-## Remaining
+## Follow-ups
 
 - 补充商店/发布页截图（README 已使用产品截图）。
 - 如需隐藏提交邮箱，可改为 GitHub noreply 后重写历史。
