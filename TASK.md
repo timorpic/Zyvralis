@@ -23,10 +23,10 @@
 - 已新增 PR CI（`.github/workflows/ci.yml`）与英文 README。
 - README 已加入 `docs/screenshots/` 下的 5 张产品截图。
 - 设置页「高级 → 规则与数据」新增「开源许可」入口。
+- 应用图标与 `tv_banner.xml` 为维护者自制素材。
 
 ## Remaining
 
-- 确认应用图标与 `tv_banner.xml` 为自有素材。
 - 补充商店/发布页截图（README 已使用产品截图）。
 - 如需隐藏提交邮箱，可改为 GitHub noreply 后重写历史。
 - 如需签名标签，重新签名 `v2026.12.74`。
