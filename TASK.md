@@ -2,15 +2,17 @@
 
 ## Current task
 
-- **Task**: 补齐 CMFA「Meta 特性」图形界面，以及 Age 密钥、ASN 数据库、控制器 TLS 三个缺口。
-- **Status**: `DONE`。已发布 `v2026.12.70`，Actions 全绿；待真机验证。
-- **Git branch**: `main`；提交 `e41daed`。
+- **Task**: 配置页支持编辑 URL 订阅地址与独立 Age 私钥；「Meta 特性」页改为折叠分组，长文本移入弹窗。
+- **Status**: `RELEASING`。版本 `v2026.12.71`，等待 Actions 结果。
+- **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - 设置 →「Meta 特性」覆盖连接优化、流量嗅探（HTTP/TLS/QUIC 端口与覆盖）、端口与入站、DNS 全量字段、Hosts；读取 profile 与覆写的合并值，只写入本次改动字段。
-  - Age 密钥：生成 X25519 / MLKEM768-X25519、保存私钥、从私钥派生公钥；age 加密配置在导入校验、覆写合并、内核启动前解密。
-  - Geo 文件新增 ASN（`ASN.mmdb`）导入。
-  - 控制器 TLS：端口、证书/私钥导入、CORS 来源与私有网络开关；明文控制器保留。
-  - 单元测试覆盖 Meta 字段读取、只写改动、继承删除与 Hosts/策略解析。
+  - URL 订阅的菜单新增「编辑订阅」，可修改地址并立即重新下载；下载或校验失败时地址、密钥与内容一并回滚。
+  - URL 导入与编辑订阅时可填写 Age 私钥；留空沿用设置页的全局密钥。导入校验、覆写合并、运行时与内核启动均使用该订阅的密钥。
+  - 订阅卡显示使用独立 Age 私钥的标记；备份/恢复保留独立私钥。
+  - 单元测试覆盖备份中的独立密钥往返。
+  - 「Meta 特性」页按分组折叠，默认只展开「连接优化」；DNS 与流量嗅探内部再分子组。
+  - 端口字段改为紧凑行；列表/策略类长文本改为摘要行 + 全屏弹窗编辑；Age 私钥/公钥改为「查看」弹窗，内容可横向拖动。
+  - 控制器 CORS 字段移到控制器 TLS 卡片。
 
 ## Completed
 
@@ -202,9 +204,14 @@
 - GitHub Actions `47315541120`（main）：全链路成功。
 - Tailscale 兼容性静态核查（未在本机构建）：mihomo v1.19.34 源码确认 `adapter/outbound/tailscale.go` 的编译条件为 `with_gvisor && !no_tailscale`，`core/build.sh` 的标签满足；`adapter/parser.go` 接受 `type: tailscale`，构造阶段只校验参数与 `state-dir`，不联网；v2026.12.9 Actions 绿色构建已包含该实现。真机验证未执行。
 - GitHub Actions `47731603273`（tag `v2026.12.68`）：单元测试、Release APK 构建与 Release 发布成功（17m04s）。
+- 本次改动静态审查 3 轮（critic）：已修复折叠丢失输入、旋转丢失弹窗文本、订阅下载失败后地址/密钥与内容错配；未在本机编译。
+- `ProfileBackupTest.roundTripsAllFields` 已加入独立 Age 私钥字段，需远端流水线执行。
 
 ## Blockers and risks
 
+- 未在本机构建，改动尚未经过编译与真机验证；需走远端流水线。
+- 订阅备份文件包含各订阅的 Age 私钥（明文），导出并分享备份等同于分享私钥；界面未额外提示。
+- 折叠 Meta 分组会重置其内部子分组的展开状态；未保存草稿与端口/私钥输入在 Activity 重建后保留，进程被杀后不保留。
 - 真机验证需要可安装 APK 的 Android 设备与可用的 mihomo 配置。
 - 连接的应用名依赖内核返回的 `processPath`；无法解析时显示“未知应用”。
 - 开机自启依赖此前授予的 VPN 授权；未授权时不会自动连接。

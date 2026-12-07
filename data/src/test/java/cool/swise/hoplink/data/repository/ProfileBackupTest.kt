@@ -10,7 +10,8 @@ class ProfileBackupTest {
             name = "订阅 A",
             type = "Url",
             location = "https://example.com/sub",
-            content = "mode: rule\nproxies: []\n"
+            content = "mode: rule\nproxies: []\n",
+            ageSecretKey = "AGE-SECRET-KEY-1"
         ),
         ProfileBackupEntry(
             name = "本地配置",

@@ -68,10 +68,11 @@ import cool.swise.hoplink.mihomo.ProfileSourceType
 @Composable
 fun ProfilesScreen(
     state: ProfilesUiState,
-    onImportUrl: (name: String, url: String) -> Unit,
+    onImportUrl: (name: String, url: String, ageSecretKey: String?) -> Unit,
     onImportFile: (android.net.Uri) -> Unit,
     onSelect: (Profile) -> Unit,
     onUpdate: (Profile) -> Unit,
+    onUpdateSubscription: (Profile, String, String?) -> Unit,
     onDelete: (Profile) -> Unit,
     onRename: (Profile, String) -> Unit,
     onValidate: (Profile) -> Unit,
@@ -98,6 +99,10 @@ fun ProfilesScreen(
     var showUrlDialog by remember { mutableStateOf(false) }
     var urlName by remember { mutableStateOf("") }
     var urlValue by remember { mutableStateOf("") }
+    var urlAgeKey by remember { mutableStateOf("") }
+    var subscriptionTarget by remember { mutableStateOf<Profile?>(null) }
+    var subscriptionUrl by remember { mutableStateOf("") }
+    var subscriptionAgeKey by remember { mutableStateOf("") }
     var renameTarget by remember { mutableStateOf<Profile?>(null) }
     var renameValue by remember { mutableStateOf("") }
     var deleteTarget by remember { mutableStateOf<Profile?>(null) }
@@ -228,6 +233,11 @@ fun ProfilesScreen(
                                 }
                             },
                             onUpdate = { onUpdate(item.profile) },
+                            onUpdateSubscription = {
+                                subscriptionTarget = item.profile
+                                subscriptionUrl = item.profile.source.location
+                                subscriptionAgeKey = item.profile.ageSecretKey.orEmpty()
+                            },
                             onDelete = { deleteTarget = item.profile },
                             onRename = {
                                 renameTarget = item.profile
@@ -264,6 +274,13 @@ fun ProfilesScreen(
                         placeholder = { Text("https://example.com/sub.yaml") },
                         singleLine = true
                     )
+                    OutlinedTextField(
+                        value = urlAgeKey,
+                        onValueChange = { urlAgeKey = it },
+                        label = { Text(t("Age 私钥（可选）")) },
+                        placeholder = { Text(t("留空使用设置中的 Age 密钥")) },
+                        singleLine = true
+                    )
                     TextButton(
                         onClick = {
                             onImportClipboard(clipboardText())
@@ -275,16 +292,63 @@ fun ProfilesScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        onImportUrl(urlName.trim(), urlValue.trim())
+                        onImportUrl(urlName.trim(), urlValue.trim(), urlAgeKey.trim().ifBlank { null })
                         showUrlDialog = false
                         urlName = ""
                         urlValue = ""
+                        urlAgeKey = ""
                     },
                     enabled = urlValue.isNotBlank()
                 ) { Text(t("导入")) }
             },
             dismissButton = {
                 TextButton(onClick = { showUrlDialog = false }) { Text(t("取消")) }
+            }
+        )
+    }
+
+    subscriptionTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { subscriptionTarget = null },
+            title = { Text(t("编辑订阅")) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
+                    OutlinedTextField(
+                        value = subscriptionUrl,
+                        onValueChange = { subscriptionUrl = it },
+                        label = { Text(t("订阅地址")) },
+                        placeholder = { Text("https://example.com/sub.yaml") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = subscriptionAgeKey,
+                        onValueChange = { subscriptionAgeKey = it },
+                        label = { Text(t("Age 私钥（可选）")) },
+                        placeholder = { Text(t("留空使用设置中的 Age 密钥")) },
+                        singleLine = true
+                    )
+                    Text(
+                        text = t("保存后会重新下载订阅；下载失败时保留新地址与原有内容。"),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onUpdateSubscription(
+                            target,
+                            subscriptionUrl.trim(),
+                            subscriptionAgeKey.trim().ifBlank { null }
+                        )
+                        subscriptionTarget = null
+                    },
+                    enabled = subscriptionUrl.isNotBlank()
+                ) { Text(t("保存")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { subscriptionTarget = null }) { Text(t("取消")) }
             }
         )
     }
@@ -403,6 +467,7 @@ private fun ProfileCard(
     busy: Boolean,
     onSelect: () -> Unit,
     onUpdate: () -> Unit,
+    onUpdateSubscription: () -> Unit,
     onDelete: () -> Unit,
     onRename: () -> Unit,
     onValidate: () -> Unit,
@@ -477,6 +542,10 @@ private fun ProfileCard(
                                     actionsExpanded = false
                                     onUpdate()
                                 }
+                                MenuAction(t("编辑订阅")) {
+                                    actionsExpanded = false
+                                    onUpdateSubscription()
+                                }
                                 MenuAction(t("自动更新")) {
                                     actionsExpanded = false
                                     onAutoUpdate()
@@ -534,7 +603,8 @@ private fun ProfileCard(
             }
             Text(
                 text = if (profile.source.type == ProfileSourceType.Url) {
-                    "$updated · $autoUpdate"
+                    val ageMark = if (profile.ageSecretKey.isNullOrBlank()) "" else " · " + t("独立 Age 密钥")
+                    "$updated · $autoUpdate$ageMark"
                 } else {
                     updated
                 },

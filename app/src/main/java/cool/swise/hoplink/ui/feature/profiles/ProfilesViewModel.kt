@@ -49,14 +49,25 @@ class ProfilesViewModel @Inject constructor(
         }
     }
 
-    fun importUrl(name: String, url: String) {
+    fun importUrl(name: String, url: String, ageSecretKey: String? = null) {
         if (_uiState.value.importing) return
         viewModelScope.launch {
             _uiState.update { it.copy(importing = true) }
-            repository.importUrl(name, url)
+            repository.importUrl(name, url, ageSecretKey)
                 .onSuccess { _uiState.update { state -> state.copy(message = t("已导入 %s", it.name)) } }
                 .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("导入失败")) } }
             _uiState.update { it.copy(importing = false) }
+        }
+    }
+
+    fun updateSubscription(profile: Profile, url: String, ageSecretKey: String?) {
+        if (profile.id in _uiState.value.busyIds) return
+        viewModelScope.launch {
+            markBusy(profile.id, true)
+            repository.updateSubscription(profile, url, ageSecretKey)
+                .onSuccess { _uiState.update { state -> state.copy(message = t("已更新 %s", profile.displayName())) } }
+                .onFailure { e -> _uiState.update { it.copy(message = e.message ?: t("更新失败")) } }
+            markBusy(profile.id, false)
         }
     }
 

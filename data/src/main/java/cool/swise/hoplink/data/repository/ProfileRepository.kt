@@ -46,16 +46,19 @@ class ProfileRepository @Inject constructor(
         }.getOrElse { emptyList() }
     }
 
-    suspend fun importUrl(name: String, url: String): Result<Profile> = runCatching {
+    suspend fun importUrl(name: String, url: String, ageSecretKey: String? = null): Result<Profile> = runCatching {
         val fetch = SubscriptionDownloader.fetch(url, settings.subscriptionUserAgent.first())
         val parsed = SubscriptionDownloader.normalize(url)
-        validateWithCore(fetch.content, runtimeKey = "url")
+        val key = ageSecretKey?.trim()?.takeIf { it.isNotEmpty() }
+        validateAgeKey(key)
+        validateWithCore(fetch.content, runtimeKey = "url", ageSecretKey = key ?: globalAgeKey())
         val profile = configManager.importProfile(
             name = name,
             source = ProfileSource(ProfileSourceType.Url, parsed),
             content = fetch.content,
             existing = configManager.listProfiles(),
-            subscription = fetch.info
+            subscription = fetch.info,
+            ageSecretKey = key
         ).getOrThrow()
         selectIfNone(profile)
         schedule(profile, reset = true)
@@ -100,16 +103,30 @@ class ProfileRepository @Inject constructor(
     private suspend fun validateWithCore(
         content: String,
         runtimeKey: String,
-        override: Map<*, *>? = null
+        override: Map<*, *>? = null,
+        ageSecretKey: String? = null
     ) = withContext(Dispatchers.IO) {
         configManager.validateYaml(content)?.let { error(it) }
         geoData.ensure(configManager.homeDirectory).getOrThrow()
         val runtime = runtimeConfig.prepareFromContent(
             content = content,
             runtimeFile = configManager.validationRuntimeFile(runtimeKey),
-            override = override
+            override = override,
+            ageSecretKey = ageSecretKey
         )
         MihomoCore.validateConfig(runtime.absolutePath)?.let { error(it) }
+    }
+
+    private suspend fun globalAgeKey(): String = settings.ageSecretKey.first()
+
+    /** The key this profile decrypts with: its own key wins over the global one. */
+    private suspend fun ageKeyFor(profile: Profile): String =
+        profile.ageSecretKey?.takeIf { it.isNotBlank() } ?: globalAgeKey()
+
+    private suspend fun validateAgeKey(key: String?) {
+        if (key == null) return
+        val valid = withContext(Dispatchers.Default) { MihomoCore.agePublicKey(key) != null }
+        if (!valid) error(t("Age 私钥无效"))
     }
 
     /** Reads a profile and its override off the caller's thread. */
@@ -126,7 +143,8 @@ class ProfileRepository @Inject constructor(
         validateWithCore(
             content = content,
             runtimeKey = profile.id,
-            override = override
+            override = override,
+            ageSecretKey = ageKeyFor(profile)
         )
 
         val previous = settings.selectedProfileId.first()
@@ -206,6 +224,69 @@ class ProfileRepository @Inject constructor(
         bump()
     }
 
+    /**
+     * Saves a URL profile's new address and age key, then fetches it again.
+     * Any failure restores the previous address, key and content together, so
+     * the profile never ends up with a key that cannot read its own file.
+     */
+    suspend fun updateSubscription(
+        profile: Profile,
+        url: String,
+        ageSecretKey: String?
+    ): Result<Unit> = runCatching {
+        if (profile.source.type != ProfileSourceType.Url) error(t("本地配置没有订阅地址"))
+        val trimmed = url.trim()
+        if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
+            error(t("订阅地址必须以 http:// 或 https:// 开头"))
+        }
+        val key = ageSecretKey?.trim()?.takeIf { it.isNotEmpty() }
+        validateAgeKey(key)
+        val updated = configManager.updateSubscription(
+            profile = profile,
+            location = SubscriptionDownloader.normalize(trimmed),
+            ageSecretKey = key
+        )
+        bump()
+        try {
+            update(updated).getOrThrow()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // update() already restored the previous file on failure; put the
+            // address and key back as well so the file keeps the key that can
+            // read it.
+            configManager.updateSubscription(
+                profile = updated,
+                location = profile.source.location,
+                ageSecretKey = profile.ageSecretKey
+            )
+            configManager.markProfileError(profile, e.message ?: t("下载失败"))
+            bump()
+            throw e
+        }
+        val content = try {
+            validateWithCore(
+                content = configManager.readProfileContent(updated)
+                    ?: error(t("配置文件不存在")),
+                runtimeKey = "subscription-${profile.id}",
+                override = configManager.overrideMap(updated),
+                ageSecretKey = ageKeyFor(updated)
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            configManager.updateSubscription(
+                profile = updated,
+                location = profile.source.location,
+                ageSecretKey = profile.ageSecretKey
+            )
+            configManager.restoreBackup(updated)
+            configManager.markProfileError(profile, e.message ?: t("新配置无法应用"))
+            bump()
+            throw e
+        }
+    }
+
     fun profile(id: String): Profile? = configManager.listProfiles().firstOrNull { it.id == id }
 
     fun readContent(profile: Profile): String? = configManager.readProfileContent(profile)
@@ -239,7 +320,8 @@ class ProfileRepository @Inject constructor(
         validateWithCore(
             content = content,
             runtimeKey = "editor-${profile.id}",
-            override = configManager.overrideMap(profile)
+            override = configManager.overrideMap(profile),
+            ageSecretKey = ageKeyFor(profile)
         )
     }
 
@@ -280,7 +362,8 @@ class ProfileRepository @Inject constructor(
                 validateWithCore(
                     content = base,
                     runtimeKey = "save-${profile.id}",
-                    override = configManager.parseOverride(content)
+                    override = configManager.parseOverride(content),
+                    ageSecretKey = ageKeyFor(profile)
                 )
             }
             configManager.writeOverride(profile, content).getOrThrow()
@@ -304,7 +387,8 @@ class ProfileRepository @Inject constructor(
         validateWithCore(
             content = base,
             runtimeKey = "override-${profile.id}",
-            override = configManager.parseOverride(content)
+            override = configManager.parseOverride(content),
+            ageSecretKey = ageKeyFor(profile)
         )
     }
 
@@ -332,7 +416,8 @@ class ProfileRepository @Inject constructor(
                     location = profile.source.location,
                     content = content,
                     override = configManager.readOverride(profile),
-                    autoUpdateHours = profile.autoUpdateHours
+                    autoUpdateHours = profile.autoUpdateHours,
+                    ageSecretKey = profile.ageSecretKey
                 )
             }
         encodeProfileBackup(profiles)
@@ -350,7 +435,8 @@ class ProfileRepository @Inject constructor(
                 name = entry.name,
                 source = ProfileSource(type, entry.location),
                 content = entry.content,
-                existing = configManager.listProfiles()
+                existing = configManager.listProfiles(),
+                ageSecretKey = entry.ageSecretKey
             ).onSuccess { profile ->
                 entry.override?.let { override ->
                     configManager.writeOverride(profile, override).getOrThrow()
@@ -376,7 +462,8 @@ class ProfileRepository @Inject constructor(
         validateWithCore(
             content = content,
             runtimeKey = profile.id,
-            override = override
+            override = override,
+            ageSecretKey = ageKeyFor(profile)
         )
     }
 

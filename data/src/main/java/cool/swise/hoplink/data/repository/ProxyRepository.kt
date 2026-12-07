@@ -103,8 +103,9 @@ class ProxyRepository @Inject constructor(
             0
         }
         val mixedPort = customMixedPort ?: systemProxyPort.takeIf { it > 0 }
+        val ageSecretKey = profile.ageSecretKey?.takeIf { it.isNotBlank() } ?: current.ageSecretKey
 
-        MihomoCore.setAgeSecretKey(current.ageSecretKey)?.let { error(it) }
+        MihomoCore.setAgeSecretKey(ageSecretKey)?.let { error(it) }
         val runtime = runtimeConfig.prepare(profile, mixedPort)
 
         val controllerHost = if (current.controllerLanAccess) "0.0.0.0" else "127.0.0.1"
@@ -137,7 +138,7 @@ class ProxyRepository @Inject constructor(
                 controllerCertificate = certificate?.absolutePath,
                 controllerPrivateKey = privateKey?.absolutePath,
                 controllerCorsJson = corsJson,
-                ageSecretKey = current.ageSecretKey,
+                ageSecretKey = ageSecretKey,
                 ipv6 = ipv6,
                 splitTunnelMode = current.splitTunnelMode,
                 splitTunnelPackages = current.splitTunnelApps,
@@ -278,7 +279,9 @@ class ProxyRepository @Inject constructor(
         // Reuse the ports the tunnel was established with: the VpnService system
         // proxy is fixed at connect time, so reloading must not unbind it.
         val mixedPort = activeMixedPort.takeIf { it > 0 }
-        MihomoCore.setAgeSecretKey(settings.snapshot.first().ageSecretKey)?.let { error(it) }
+        val current = settings.snapshot.first()
+        val ageSecretKey = profile.ageSecretKey?.takeIf { it.isNotBlank() } ?: current.ageSecretKey
+        MihomoCore.setAgeSecretKey(ageSecretKey)?.let { error(it) }
         val runtime = runtimeConfig.prepare(profile, mixedPort)
 
         MihomoCore.reloadConfig(runtime.absolutePath)?.let { error(it) }

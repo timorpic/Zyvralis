@@ -30,7 +30,7 @@ class RuntimeConfigFactory @Inject constructor(
             allowLan = current.allowLan,
             ipv6 = current.ipv6,
             logLevel = current.logLevel,
-            ageSecretKey = current.ageSecretKey,
+            ageSecretKey = profile.ageSecretKey?.takeIf { it.isNotBlank() } ?: current.ageSecretKey,
             httpProxyPort = httpProxyPort,
             controllerHost = if (current.controllerLanAccess) "0.0.0.0" else "127.0.0.1"
         ).getOrThrow()
@@ -39,7 +39,8 @@ class RuntimeConfigFactory @Inject constructor(
     suspend fun prepareFromContent(
         content: String,
         runtimeFile: File,
-        override: Map<*, *>? = null
+        override: Map<*, *>? = null,
+        ageSecretKey: String? = null
     ): File {
         val current = settings.snapshot.first()
         return configManager.prepareRuntimeConfigFromContent(
@@ -49,7 +50,7 @@ class RuntimeConfigFactory @Inject constructor(
             allowLan = current.allowLan,
             ipv6 = current.ipv6,
             logLevel = current.logLevel,
-            ageSecretKey = current.ageSecretKey,
+            ageSecretKey = ageSecretKey?.takeIf { it.isNotBlank() } ?: current.ageSecretKey,
             runtimeFile = runtimeFile,
             override = override
         ).getOrThrow()

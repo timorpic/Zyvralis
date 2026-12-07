@@ -221,6 +221,7 @@ fun HopLinkNavHost(
                     onImportFile = viewModel::importFile,
                     onSelect = viewModel::select,
                     onUpdate = viewModel::update,
+                    onUpdateSubscription = viewModel::updateSubscription,
                     onDelete = viewModel::delete,
                     onRename = viewModel::rename,
                     onValidate = viewModel::validate,

@@ -14,21 +14,32 @@ import android.net.Uri as AndroidUri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -42,6 +53,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,6 +61,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
@@ -59,6 +73,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.hoplink.common.SplitTunnelMode
 import cool.swise.hoplink.common.TunStack
@@ -70,6 +86,7 @@ import cool.swise.hoplink.data.repository.MetaFields
 import cool.swise.hoplink.data.repository.MetaGroup
 import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.design.component.AdaptiveTwoColumn
+import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.component.ScreenScaffold
 import cool.swise.hoplink.design.component.SectionCard
 import cool.swise.hoplink.design.component.NativeFilterChip
@@ -373,7 +390,11 @@ private fun SettingsDetail(
     modifier: Modifier
 ) {
     val savedMeta = state.metaValues ?: emptyMap()
-    var metaDraft by remember(state.metaValues, state.overrideRevision) {
+    var metaDraft by rememberSaveable(
+        state.metaValues,
+        state.overrideRevision,
+        stateSaver = MetaDraftSaver
+    ) {
         mutableStateOf(savedMeta)
     }
     val metaDirty = section == SettingsSection.Override && metaDraft != savedMeta
@@ -896,6 +917,63 @@ private fun SubscriptionSection(
     }
 }
 
+private const val META_AGE_PANEL = "age"
+private const val META_TLS_PANEL = "tls"
+
+/** Keeps an unsaved Meta draft across an Activity recreation. */
+private val MetaDraftSaver = listSaver<Map<String, String>, String>(
+    save = { draft -> draft.flatMap { (id, value) -> listOf(id, value) } },
+    restore = { saved -> saved.chunked(2).associate { it[0] to it[1] } }
+)
+
+/** Fields that belong on the controller TLS card instead of the ports group. */
+private val ControllerCorsIds = setOf("cors-origins", "cors-private")
+
+private data class MetaSubGroup(val title: String, val ids: List<String>)
+
+/** Large groups are split so expanding one keeps the page near a single screen. */
+private val MetaSubGroups: Map<String, List<MetaSubGroup>> = mapOf(
+    "流量嗅探" to listOf(
+        MetaSubGroup(
+            "开关",
+            listOf("sniffer-enable", "sniffer-override", "force-dns-mapping", "parse-pure-ip")
+        ),
+        MetaSubGroup(
+            "端口与覆盖",
+            listOf(
+                "sniff-http-ports", "sniff-http-override",
+                "sniff-tls-ports", "sniff-tls-override",
+                "sniff-quic-ports", "sniff-quic-override"
+            )
+        ),
+        MetaSubGroup(
+            "过滤",
+            listOf("force-domain", "skip-domain", "skip-src-address", "skip-dst-address")
+        )
+    ),
+    "DNS" to listOf(
+        MetaSubGroup(
+            "基础",
+            listOf("dns-enable", "dns-mode", "nameserver", "fallback", "default-nameserver")
+        ),
+        MetaSubGroup(
+            "解析",
+            listOf(
+                "dns-ipv6", "dns-ipv6-timeout", "dns-respect-rules", "dns-prefer-h3",
+                "dns-use-hosts", "dns-use-system-hosts", "dns-append-system", "dns-listen"
+            )
+        ),
+        MetaSubGroup("FakeIP", listOf("fake-ip-range", "fake-ip-filter", "fake-ip-filter-mode")),
+        MetaSubGroup(
+            "Fallback 与策略",
+            listOf(
+                "fallback-geoip", "fallback-geoip-code", "fallback-domain",
+                "fallback-ipcidr", "nameserver-policy"
+            )
+        )
+    )
+)
+
 @Composable
 private fun MetaSection(
     state: SettingsUiState,
@@ -906,16 +984,89 @@ private fun MetaSection(
     onSaveControllerTlsPort: (Int) -> Unit,
     onImportControllerTls: (Uri, Boolean) -> Unit
 ) {
-    AgeKeyCard(state, onGenerateAgeKey, onSaveAgeSecretKey)
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    var expandedPanel by rememberSaveable { mutableStateOf("连接优化") }
+    var editingFieldId by rememberSaveable { mutableStateOf<String?>(null) }
+    val editingField = editingFieldId?.let { id -> MetaFields.all.firstOrNull { it.id == id } }
+    // Collapsing a card removes its content from composition, so the two forms
+    // with their own text state keep it here and survive a collapse.
+    var ageSecretText by rememberSaveable(state.ageSecretKey) {
+        mutableStateOf(state.ageSecretKey)
+    }
+    var tlsPortText by rememberSaveable(state.controllerTlsPort) {
+        mutableStateOf(if (state.controllerTlsPort == 0) "" else state.controllerTlsPort.toString())
+    }
+    var editingText by rememberSaveable(editingFieldId) {
+        mutableStateOf(editingFieldId?.let { id -> draft[id].orEmpty() }.orEmpty())
+    }
 
-    ControllerTlsCard(state, onSaveControllerTlsPort, onImportControllerTls)
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    MetaFieldTextDialog(
+        field = editingField,
+        value = editingText,
+        onValueChange = { editingText = it },
+        onDismiss = { editingFieldId = null },
+        onConfirm = {
+            editingFieldId?.let { id -> onDraftChange(draft + (id to editingText)) }
+            editingFieldId = null
+        }
+    )
 
     MetaFields.groups.forEach { group ->
-        MetaGroupCard(group, draft, onDraftChange)
+        MetaCollapsibleCard(
+            title = t(group.title),
+            summary = metaGroupSummary(group, draft),
+            expanded = expandedPanel == group.title,
+            onToggle = {
+                expandedPanel = if (expandedPanel == group.title) "" else group.title
+            }
+        ) {
+            MetaGroupBody(
+                group = group,
+                draft = draft,
+                onDraftChange = onDraftChange,
+                onEditLong = { field -> editingFieldId = field.id }
+            )
+        }
         Spacer(Modifier.height(Dimens.ItemSpacing))
     }
+
+    MetaCollapsibleCard(
+        title = t("Age 密钥"),
+        summary = if (state.ageSecretKey.isBlank()) t("未设置") else t("已保存"),
+        expanded = expandedPanel == META_AGE_PANEL,
+        onToggle = {
+            expandedPanel = if (expandedPanel == META_AGE_PANEL) "" else META_AGE_PANEL
+        }
+    ) {
+        AgeKeyContent(
+            state = state,
+            secret = ageSecretText,
+            onSecretChange = { ageSecretText = it },
+            onGenerate = onGenerateAgeKey,
+            onSave = onSaveAgeSecretKey
+        )
+    }
+    Spacer(Modifier.height(Dimens.ItemSpacing))
+
+    MetaCollapsibleCard(
+        title = t("控制器 TLS"),
+        summary = controllerTlsSummary(state),
+        expanded = expandedPanel == META_TLS_PANEL,
+        onToggle = {
+            expandedPanel = if (expandedPanel == META_TLS_PANEL) "" else META_TLS_PANEL
+        }
+    ) {
+        ControllerTlsContent(
+            state = state,
+            draft = draft,
+            portText = tlsPortText,
+            onPortTextChange = { tlsPortText = it },
+            onDraftChange = onDraftChange,
+            onSavePort = onSaveControllerTlsPort,
+            onImport = onImportControllerTls,
+            onEditLong = { field -> editingFieldId = field.id }
+        )
+    }
+    Spacer(Modifier.height(Dimens.SmallSpacing))
     Text(
         text = t("保存到当前配置的覆写文件，订阅更新不会覆盖；只写入本次改动的字段。"),
         style = MaterialTheme.typography.labelMedium,
@@ -932,25 +1083,232 @@ private fun MetaSection(
 }
 
 @Composable
-private fun MetaGroupCard(
-    group: MetaGroup,
-    draft: Map<String, String>,
-    onDraftChange: (Map<String, String>) -> Unit
+private fun MetaCollapsibleCard(
+    title: String,
+    summary: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    content: @Composable () -> Unit
 ) {
-    SectionCard(title = t(group.title)) {
-        group.fields.forEachIndexed { index, field ->
-            if (index > 0) Spacer(Modifier.height(Dimens.SmallSpacing))
-            MetaFieldRow(
-                field = field,
-                value = draft[field.id].orEmpty(),
-                onChange = { value -> onDraftChange(draft + (field.id to value)) }
-            )
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fluidClickable(onClick = onToggle)
+                    .padding(Dimens.CardPadding),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (summary.isNotBlank()) {
+                        Text(
+                            text = summary,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                Icon(
+                    imageVector = if (expanded) {
+                        Icons.Filled.KeyboardArrowUp
+                    } else {
+                        Icons.Filled.KeyboardArrowDown
+                    },
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (expanded) {
+                Column(
+                    modifier = Modifier.padding(
+                        start = Dimens.CardPadding,
+                        end = Dimens.CardPadding,
+                        bottom = Dimens.CardPadding
+                    )
+                ) {
+                    content()
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun MetaFieldRow(field: MetaField, value: String, onChange: (String) -> Unit) {
+private fun MetaGroupBody(
+    group: MetaGroup,
+    draft: Map<String, String>,
+    onDraftChange: (Map<String, String>) -> Unit,
+    onEditLong: (MetaField) -> Unit
+) {
+    val fieldById = remember { MetaFields.all.associateBy { it.id } }
+    val subGroups = MetaSubGroups[group.title]
+    if (subGroups == null) {
+        MetaFieldList(
+            fields = group.fields.filterNot { it.id in ControllerCorsIds },
+            draft = draft,
+            onDraftChange = onDraftChange,
+            onEditLong = onEditLong
+        )
+        return
+    }
+
+    var expandedSub by rememberSaveable(group.title) {
+        mutableStateOf(subGroups.firstOrNull()?.title.orEmpty())
+    }
+    subGroups.forEachIndexed { index, subGroup ->
+        val fields = subGroup.ids.mapNotNull { fieldById[it] }
+        if (fields.isEmpty()) return@forEachIndexed
+        if (index > 0) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        }
+        MetaSubGroupHeader(
+            title = subGroup.title,
+            summary = metaSubGroupSummary(fields, draft),
+            expanded = expandedSub == subGroup.title,
+            onToggle = {
+                expandedSub = if (expandedSub == subGroup.title) "" else subGroup.title
+            }
+        )
+        if (expandedSub == subGroup.title) {
+            Spacer(Modifier.height(Dimens.SmallSpacing))
+            MetaFieldList(fields, draft, onDraftChange, onEditLong)
+            Spacer(Modifier.height(Dimens.SmallSpacing))
+        }
+    }
+}
+
+@Composable
+private fun MetaSubGroupHeader(
+    title: String,
+    summary: String,
+    expanded: Boolean,
+    onToggle: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .fluidClickable(onClick = onToggle)
+            .padding(vertical = Dimens.RowSpacing),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = t(title),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (summary.isNotBlank()) {
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        Icon(
+            imageVector = if (expanded) {
+                Icons.Filled.KeyboardArrowUp
+            } else {
+                Icons.Filled.KeyboardArrowDown
+            },
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}
+
+@Composable
+private fun MetaFieldList(
+    fields: List<MetaField>,
+    draft: Map<String, String>,
+    onDraftChange: (Map<String, String>) -> Unit,
+    onEditLong: (MetaField) -> Unit
+) {
+    fields.forEachIndexed { index, field ->
+        if (index > 0) Spacer(Modifier.height(Dimens.SmallSpacing))
+        MetaFieldRow(
+            field = field,
+            value = draft[field.id].orEmpty(),
+            onChange = { value -> onDraftChange(draft + (field.id to value)) },
+            onEdit = { onEditLong(field) }
+        )
+    }
+}
+
+private fun metaGroupSummary(group: MetaGroup, draft: Map<String, String>): String =
+    when (group.title) {
+        "连接优化" -> listOf(
+            "unified-delay" to "统一延迟",
+            "tcp-concurrent" to "TCP 并发"
+        ).filter { draft[it.first] == "true" }
+            .map { t(it.second) }
+            .joinToString(" · ")
+            .ifEmpty { t("默认") }
+        "流量嗅探" -> {
+            val on = if (draft["sniffer-enable"] == "true") t("已开启") else t("已关闭")
+            val ports = listOf("sniff-http-ports", "sniff-tls-ports", "sniff-quic-ports")
+                .count { !draft[it].isNullOrBlank() }
+            if (ports > 0) "$on · ${t("%d 个协议", ports)}" else on
+        }
+        "端口与入站" -> listOf(
+            "http-port" to "HTTP",
+            "socks-port" to "SOCKS",
+            "redir-port" to "Redirect",
+            "tproxy-port" to "TProxy"
+        ).mapNotNull { (id, label) ->
+            draft[id]?.takeIf { it.isNotBlank() }?.let { "$label $it" }
+        }.joinToString(" · ").ifEmpty { t("未设置") }
+        "DNS" -> {
+            val mode = draft["dns-mode"].orEmpty().ifBlank { "—" }
+            val servers = draft["nameserver"].orEmpty().lines().count { it.isNotBlank() }
+            "$mode · ${t("主 DNS %d 条", servers)}"
+        }
+        "Hosts" -> t("%d 行", draft["hosts"].orEmpty().lines().count { it.isNotBlank() })
+        else -> ""
+    }
+
+private fun metaSubGroupSummary(fields: List<MetaField>, draft: Map<String, String>): String {
+    val configured = fields.count { field ->
+        when (field.kind) {
+            MetaFieldKind.Bool -> draft[field.id] == "true"
+            else -> !draft[field.id].isNullOrBlank()
+        }
+    }
+    return t("已设置 %d 项", configured)
+}
+
+private fun controllerTlsSummary(state: SettingsUiState): String {
+    val port = if (state.controllerTlsPort != 0) "TLS ${state.controllerTlsPort}" else t("未启用")
+    val certificate = when {
+        !state.controllerTlsCertificate || !state.controllerTlsPrivateKey -> t("证书未导入")
+        state.controllerTlsValid -> t("证书匹配")
+        else -> t("证书不匹配")
+    }
+    return "$port · $certificate"
+}
+
+@Composable
+private fun MetaFieldRow(
+    field: MetaField,
+    value: String,
+    onChange: (String) -> Unit,
+    onEdit: () -> Unit
+) {
     when (field.kind) {
         MetaFieldKind.Bool -> SwitchRow(
             title = t(field.label),
@@ -968,7 +1326,9 @@ private fun MetaFieldRow(field: MetaField, value: String, onChange: (String) -> 
                 Text(
                     text = t(field.hint),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             Spacer(Modifier.height(4.dp))
@@ -986,7 +1346,43 @@ private fun MetaFieldRow(field: MetaField, value: String, onChange: (String) -> 
                 }
             }
         }
-        MetaFieldKind.Text, MetaFieldKind.Number -> {
+        MetaFieldKind.Number -> {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = t(field.label),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    if (field.hint.isNotBlank()) {
+                        Text(
+                            text = t(field.hint),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                Spacer(Modifier.size(Dimens.SmallSpacing))
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = { text ->
+                        onChange(text.filter { it.isDigit() }.take(5))
+                    },
+                    modifier = Modifier.width(116.dp),
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.medium,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                )
+            }
+        }
+        MetaFieldKind.Text -> {
             Text(
                 text = t(field.label),
                 style = MaterialTheme.typography.bodyMedium,
@@ -995,40 +1391,9 @@ private fun MetaFieldRow(field: MetaField, value: String, onChange: (String) -> 
             Spacer(Modifier.height(4.dp))
             OutlinedTextField(
                 value = value,
-                onValueChange = { text ->
-                    onChange(
-                        if (field.kind == MetaFieldKind.Number) {
-                            text.filter { it.isDigit() }.take(5)
-                        } else {
-                            text
-                        }
-                    )
-                },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium,
-                keyboardOptions = if (field.kind == MetaFieldKind.Number) {
-                    KeyboardOptions(keyboardType = KeyboardType.Number)
-                } else {
-                    KeyboardOptions.Default
-                }
-            )
-            if (field.hint.isNotBlank()) {
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = t(field.hint),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        MetaFieldKind.Lines, MetaFieldKind.Hosts, MetaFieldKind.Policy -> {
-            OutlinedTextField(
-                value = value,
                 onValueChange = onChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(t(field.label)) },
-                minLines = 2,
+                singleLine = true,
                 shape = MaterialTheme.shapes.medium
             )
             if (field.hint.isNotBlank()) {
@@ -1040,94 +1405,253 @@ private fun MetaFieldRow(field: MetaField, value: String, onChange: (String) -> 
                 )
             }
         }
+        MetaFieldKind.Lines, MetaFieldKind.Hosts, MetaFieldKind.Policy -> {
+            val lines = value.lines().count { it.isNotBlank() }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fluidClickable(onClick = onEdit)
+                    .padding(vertical = Dimens.ListRowSpacing),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = t(field.label),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = if (lines == 0) t("未设置") else t("%d 行", lines),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (field.hint.isNotBlank()) {
+                        Text(
+                            text = t(field.hint),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                Spacer(Modifier.size(Dimens.SmallSpacing))
+                Text(
+                    text = t("编辑"),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun AgeKeyCard(
+private fun MetaFieldTextDialog(
+    field: MetaField?,
+    value: String,
+    onValueChange: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    if (field == null) return
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(Dimens.ScreenPadding)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = t(field.label),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = onDismiss) { Text(t("取消")) }
+                    TextButton(onClick = onConfirm) { Text(t("保存")) }
+                }
+                if (field.hint.isNotBlank()) {
+                    Text(
+                        text = t(field.hint),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(Modifier.height(Dimens.SmallSpacing))
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    shape = MaterialTheme.shapes.medium
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AgeKeyContent(
     state: SettingsUiState,
+    secret: String,
+    onSecretChange: (String) -> Unit,
     onGenerate: (Boolean) -> Unit,
     onSave: (String) -> Unit
 ) {
     val context = LocalContext.current
     val clipboard = context.getSystemService(ClipboardManager::class.java)
-    var secret by remember(state.ageSecretKey) { mutableStateOf(state.ageSecretKey) }
+    var viewedKey by remember { mutableStateOf<Pair<String, String>?>(null) }
 
-    SectionCard(title = t("Age 密钥")) {
-        Text(
-            text = t("用于解密 age 加密的配置与提供者；私钥只保存在本机。"),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+    Text(
+        text = t("用于解密 age 加密的配置与提供者；私钥只保存在本机。"),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Spacer(Modifier.height(Dimens.SmallSpacing))
+    FilledTonalButton(
+        onClick = { onGenerate(false) },
+        modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.filledTonalButtonColors()
+    ) { Text(t("生成 X25519")) }
+    Spacer(Modifier.height(4.dp))
+    FilledTonalButton(
+        onClick = { onGenerate(true) },
+        modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.filledTonalButtonColors()
+    ) { Text(t("生成 MLKEM768-X25519")) }
+    state.ageKeyPair?.let { pair ->
         Spacer(Modifier.height(Dimens.SmallSpacing))
-        FilledTonalButton(
-            onClick = { onGenerate(false) },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.filledTonalButtonColors()
-        ) { Text(t("生成 X25519")) }
-        Spacer(Modifier.height(4.dp))
-        FilledTonalButton(
-            onClick = { onGenerate(true) },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.filledTonalButtonColors()
-        ) { Text(t("生成 MLKEM768-X25519")) }
-        state.ageKeyPair?.let { pair ->
-            Spacer(Modifier.height(Dimens.SmallSpacing))
-            AgeKeyRow(t("私钥"), pair.secretKey, clipboard)
-            AgeKeyRow(t("公钥"), pair.publicKey, clipboard)
+        AgeKeyRow(t("私钥"), pair.secretKey, clipboard) {
+            viewedKey = t("私钥") to pair.secretKey
         }
-        Spacer(Modifier.height(Dimens.SmallSpacing))
-        OutlinedTextField(
-            value = secret,
-            onValueChange = { secret = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(t("age-secret-key")) },
-            minLines = 2,
-            shape = MaterialTheme.shapes.medium
+        AgeKeyRow(t("公钥"), pair.publicKey, clipboard) {
+            viewedKey = t("公钥") to pair.publicKey
+        }
+    }
+    Spacer(Modifier.height(Dimens.SmallSpacing))
+    OutlinedTextField(
+        value = secret,
+        onValueChange = onSecretChange,
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(t("age-secret-key")) },
+        minLines = 2,
+        shape = MaterialTheme.shapes.medium
+    )
+    Spacer(Modifier.height(Dimens.SmallSpacing))
+    Button(
+        onClick = { onSave(secret) },
+        modifier = Modifier.fillMaxWidth(),
+        enabled = secret.trim() != state.ageSecretKey
+    ) { Text(t("保存密钥")) }
+
+    viewedKey?.let { (title, value) ->
+        TextValueDialog(
+            title = title,
+            value = value,
+            clipboard = clipboard,
+            onDismiss = { viewedKey = null }
         )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
-        Button(
-            onClick = { onSave(secret) },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = secret.trim() != state.ageSecretKey
-        ) { Text(t("保存密钥")) }
     }
 }
 
 @Composable
-private fun AgeKeyRow(title: String, value: String, clipboard: ClipboardManager?) {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f)
+private fun AgeKeyRow(
+    title: String,
+    value: String,
+    clipboard: ClipboardManager?,
+    onView: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        TextButton(onClick = onView) { Text(t("查看")) }
+        IconButton(
+            onClick = { clipboard?.setPrimaryClip(ClipData.newPlainText(title, value)) }
+        ) {
+            Icon(
+                imageVector = Icons.Filled.ContentCopy,
+                contentDescription = t("复制"),
+                tint = MaterialTheme.colorScheme.primary
             )
-            IconButton(
-                onClick = { clipboard?.setPrimaryClip(ClipData.newPlainText(title, value)) }
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.ContentCopy,
-                    contentDescription = t("复制"),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
         }
-        Text(
-            text = value,
-            style = MaterialTheme.typography.labelMedium,
-            fontFamily = FontFamily.Monospace,
-            color = MaterialTheme.colorScheme.onSurface
-        )
     }
 }
 
+/** Shows a long value on one line that can be dragged sideways and selected. */
 @Composable
-private fun ControllerTlsCard(
+private fun TextValueDialog(
+    title: String,
+    value: String,
+    clipboard: ClipboardManager?,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+            ) {
+                SelectionContainer {
+                    Text(
+                        text = value,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        softWrap = false
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    clipboard?.setPrimaryClip(ClipData.newPlainText(title, value))
+                    onDismiss()
+                }
+            ) { Text(t("复制")) }
+            TextButton(onClick = onDismiss) { Text(t("关闭")) }
+        }
+    )
+}
+
+@Composable
+private fun ControllerTlsContent(
     state: SettingsUiState,
+    draft: Map<String, String>,
+    portText: String,
+    onPortTextChange: (String) -> Unit,
+    onDraftChange: (Map<String, String>) -> Unit,
     onSavePort: (Int) -> Unit,
-    onImport: (Uri, Boolean) -> Unit
+    onImport: (Uri, Boolean) -> Unit,
+    onEditLong: (MetaField) -> Unit
 ) {
     val certPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -1135,82 +1659,94 @@ private fun ControllerTlsCard(
     val keyPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri -> uri?.let { onImport(it, true) } }
-    var portText by remember(state.controllerTlsPort) {
-        mutableStateOf(if (state.controllerTlsPort == 0) "" else state.controllerTlsPort.toString())
-    }
 
-    SectionCard(title = t("控制器 TLS")) {
-        Text(
-            text = t("在明文控制器之外额外监听一个 TLS 端口；证书和私钥保存在本机。"),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(4.dp))
+    Text(
+        text = t("在明文控制器之外额外监听一个 TLS 端口；证书和私钥保存在本机。"),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Spacer(Modifier.height(4.dp))
+    StatusRow(
+        title = t("证书"),
+        value = if (state.controllerTlsCertificate) t("已导入") else t("未导入"),
+        valueColor = if (state.controllerTlsCertificate) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.error
+        }
+    )
+    StatusRow(
+        title = t("私钥"),
+        value = if (state.controllerTlsPrivateKey) t("已导入") else t("未导入"),
+        valueColor = if (state.controllerTlsPrivateKey) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.error
+        }
+    )
+    if (state.controllerTlsCertificate && state.controllerTlsPrivateKey) {
         StatusRow(
-            title = t("证书"),
-            value = if (state.controllerTlsCertificate) t("已导入") else t("未导入"),
-            valueColor = if (state.controllerTlsCertificate) {
+            title = t("证书与私钥"),
+            value = if (state.controllerTlsValid) t("匹配") else t("不匹配"),
+            valueColor = if (state.controllerTlsValid) {
                 MaterialTheme.colorScheme.primary
             } else {
                 MaterialTheme.colorScheme.error
             }
-        )
-        StatusRow(
-            title = t("私钥"),
-            value = if (state.controllerTlsPrivateKey) t("已导入") else t("未导入"),
-            valueColor = if (state.controllerTlsPrivateKey) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.error
-            }
-        )
-        if (state.controllerTlsCertificate && state.controllerTlsPrivateKey) {
-            StatusRow(
-                title = t("证书与私钥"),
-                value = if (state.controllerTlsValid) t("匹配") else t("不匹配"),
-                valueColor = if (state.controllerTlsValid) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.error
-                }
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
-            FilledTonalButton(
-                onClick = { certPicker.launch(arrayOf("*/*")) },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.filledTonalButtonColors()
-            ) { Text(t("导入证书")) }
-            FilledTonalButton(
-                onClick = { keyPicker.launch(arrayOf("*/*")) },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.filledTonalButtonColors()
-            ) { Text(t("导入私钥")) }
-        }
-        Spacer(Modifier.height(Dimens.SmallSpacing))
-        OutlinedTextField(
-            value = portText,
-            onValueChange = { value -> portText = value.filter { it.isDigit() }.take(5) },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(t("TLS 端口（留空关闭）")) },
-            singleLine = true,
-            shape = MaterialTheme.shapes.medium,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-        )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
-        Button(
-            onClick = { onSavePort(portText.toIntOrNull() ?: 0) },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = (portText.isBlank() || portText.toIntOrNull()?.let { it in 1024..65535 } == true) &&
-                (portText.toIntOrNull() ?: 0) != state.controllerTlsPort
-        ) { Text(t("保存 TLS 端口")) }
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = t("端口与证书在下次连接生效；明文控制器仍按现有设置监听。"),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
+        FilledTonalButton(
+            onClick = { certPicker.launch(arrayOf("*/*")) },
+            modifier = Modifier.weight(1f),
+            colors = ButtonDefaults.filledTonalButtonColors()
+        ) { Text(t("导入证书")) }
+        FilledTonalButton(
+            onClick = { keyPicker.launch(arrayOf("*/*")) },
+            modifier = Modifier.weight(1f),
+            colors = ButtonDefaults.filledTonalButtonColors()
+        ) { Text(t("导入私钥")) }
+    }
+    Spacer(Modifier.height(Dimens.SmallSpacing))
+    OutlinedTextField(
+        value = portText,
+        onValueChange = { value -> onPortTextChange(value.filter { it.isDigit() }.take(5)) },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(t("TLS 端口（留空关闭）")) },
+        singleLine = true,
+        shape = MaterialTheme.shapes.medium,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+    )
+    Spacer(Modifier.height(Dimens.SmallSpacing))
+    Button(
+        onClick = { onSavePort(portText.toIntOrNull() ?: 0) },
+        modifier = Modifier.fillMaxWidth(),
+        enabled = (portText.isBlank() || portText.toIntOrNull()?.let { it in 1024..65535 } == true) &&
+            (portText.toIntOrNull() ?: 0) != state.controllerTlsPort
+    ) { Text(t("保存 TLS 端口")) }
+    Spacer(Modifier.height(2.dp))
+    Text(
+        text = t("端口与证书在下次连接生效；明文控制器仍按现有设置监听。"),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
+    HorizontalDivider(
+        modifier = Modifier.padding(vertical = Dimens.SmallSpacing),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    )
+    Text(
+        text = t("控制器 CORS"),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurface
+    )
+    Spacer(Modifier.height(Dimens.SmallSpacing))
+    MetaFieldList(
+        fields = ControllerCorsIds.mapNotNull { id -> MetaFields.all.firstOrNull { it.id == id } },
+        draft = draft,
+        onDraftChange = onDraftChange,
+        onEditLong = onEditLong
+    )
 }
 
 @Composable

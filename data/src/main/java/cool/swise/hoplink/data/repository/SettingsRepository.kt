@@ -205,7 +205,8 @@ class SettingsRepository @Inject constructor(
     /** Effective Meta values for the active profile, or null when none is selected. */
     suspend fun metaSnapshot(): MetaSnapshot? = withContext(Dispatchers.IO) {
         val profile = proxyRepository.activeProfile() ?: return@withContext null
-        val ageSecretKey = settings.ageSecretKey.first()
+        val ageSecretKey = profile.ageSecretKey?.takeIf { it.isNotBlank() }
+            ?: settings.ageSecretKey.first()
         MetaSnapshot(
             profile.id,
             MetaFields.read(configManager.effectiveConfig(profile, ageSecretKey))

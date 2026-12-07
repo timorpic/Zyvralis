@@ -23,7 +23,9 @@ data class Profile(
     /** Last `subscription-userinfo` reported by the server. */
     val subscription: SubscriptionInfo? = null,
     /** Per-profile refresh period; null follows the global setting, 0 disables it. */
-    val autoUpdateHours: Int? = null
+    val autoUpdateHours: Int? = null,
+    /** Secret key for this profile's age-armored content; null uses the global key. */
+    val ageSecretKey: String? = null
 )
 
 @Serializable
@@ -118,7 +120,8 @@ class MihomoConfigManager(private val context: Context) {
         source: ProfileSource,
         content: String,
         existing: List<Profile>,
-        subscription: SubscriptionInfo? = null
+        subscription: SubscriptionInfo? = null,
+        ageSecretKey: String? = null
     ): Result<Profile> {
         synchronized(LOCK) {
             val error = validateYaml(content)
@@ -134,7 +137,8 @@ class MihomoConfigManager(private val context: Context) {
                 source = source,
                 updatedAt = System.currentTimeMillis(),
                 filePath = file.absolutePath,
-                subscription = subscription
+                subscription = subscription,
+                ageSecretKey = ageSecretKey?.trim()?.takeIf { it.isNotEmpty() }
             )
             saveProfiles(existing + profile)
             return Result.success(profile)
@@ -287,6 +291,19 @@ class MihomoConfigManager(private val context: Context) {
             val renamed = profile.copy(name = newName, builtin = false)
             saveProfiles(listProfiles().map { if (it.id == profile.id) renamed else it })
             return renamed
+        }
+    }
+
+    /** Replaces a URL profile's address and its per-profile age key. */
+    fun updateSubscription(profile: Profile, location: String, ageSecretKey: String?): Profile {
+        synchronized(LOCK) {
+            val updated = profile.copy(
+                source = profile.source.copy(location = location),
+                ageSecretKey = ageSecretKey?.trim()?.takeIf { it.isNotEmpty() },
+                builtin = false
+            )
+            saveProfiles(listProfiles().map { if (it.id == profile.id) updated else it })
+            return updated
         }
     }
 
