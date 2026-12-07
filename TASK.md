@@ -24,6 +24,7 @@
 - README 已加入 `docs/screenshots/` 下的 5 张产品截图。
 - 设置页「高级 → 规则与数据」新增「开源许可」入口。
 - 应用图标与 `tv_banner.xml` 为维护者自制素材。
+- 已合并 Dependabot 的 setup-go v7、setup-java v6、checkout v7、action-gh-release v3 与 compress 1.18.7；gradle/actions 暂留 v4。
 
 ## Remaining
 
