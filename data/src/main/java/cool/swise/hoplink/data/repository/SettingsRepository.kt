@@ -267,7 +267,7 @@ class SettingsRepository @Inject constructor(
      * Installs the key the running core should decrypt providers with: a
      * profile's own key wins, so editing the global key cannot break it.
      */
-    private fun installActiveAgeKey(globalKey: String): String? {
+    private suspend fun installActiveAgeKey(globalKey: String): String? {
         val effective = proxyRepository.activeProfile()
             ?.ageSecretKey?.takeIf { it.isNotBlank() }
             ?: globalKey
