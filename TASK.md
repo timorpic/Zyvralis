@@ -14,12 +14,16 @@
 
 ## Verification
 
+- 仓库已公开：https://github.com/timorpic/hopLink；GitHub 识别为 GPL-3.0。
 - `LICENSE`、`NOTICE`、`THIRD-PARTY-NOTICES.md`、`LICENSES/`、`CONTRIBUTING.md`、`SECURITY.md` 与 `.github/` 模板已写入。
 - 全历史已移除 `desi.png` 与 `docs/native-reference.jpg`。
+- 旧 Release 与标签已删除，仅保留 `v2026.12.74`；发布说明已移除安装章节。
+- 已启用 private vulnerability reporting、Dependabot alerts、secret scanning 与 push protection；fork PR 需审批。
 - 未运行构建或测试；本次改动不涉及源码。
 
 ## Remaining
 
 - 在 CI 生成并提交 `core/go.sum`，固定 gomobile 版本。
 - 确认应用图标与 `tv_banner.xml` 为自有素材。
-- 公开前完成 `TODO.md` 中的仓库设置与 PR CI。
+- 新增 PR CI（`testDebugUnitTest`）。
+- 如需签名标签，重新签名 `v2026.12.74`。
