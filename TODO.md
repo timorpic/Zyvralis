@@ -25,3 +25,4 @@
 - [x] 应用图标与 `tv_banner.xml` 确认为自制素材。
 - [x] 处理 6 个 Dependabot PR：合并 5 个，关闭 gradle/actions v6。
 - [x] PR CI 全绿（run `47817869265`）。
+- [x] 应用更新检查：检查 GitHub Release 并跳转下载页。
