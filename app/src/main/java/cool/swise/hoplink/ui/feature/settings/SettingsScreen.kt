@@ -573,7 +573,7 @@ private fun NetworkSection(
     val context = LocalContext.current
     var confirmControllerLan by remember { mutableStateOf(false) }
 
-    SectionCard(title = t("启动")) {
+    SectionCard(title = t("启动设置")) {
         SwitchRow(
             title = t("开机自动连接"),
             subtitle = if (state.vpnPermissionPending) {

@@ -3,19 +3,15 @@ package cool.swise.hoplink.ui.feature.home
 import cool.swise.hoplink.i18n.t
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,11 +26,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,11 +59,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -79,6 +76,7 @@ import cool.swise.hoplink.design.component.GlassSurface
 import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.design.theme.NativeTokens
+import cool.swise.hoplink.design.theme.fluidClickable
 import cool.swise.hoplink.design.theme.fluidPressable
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.service.VpnState
@@ -134,6 +132,8 @@ fun HomeScreen(
                     .padding(top = Dimens.SmallSpacing)
             ) {
                 Toolbar(
+                    state = state,
+                    onToggle = onToggle,
                     onNavigateLogs = onNavigateLogs,
                     onNavigateRules = onNavigateRules,
                     onRefresh = onRefresh
@@ -150,7 +150,7 @@ fun HomeScreen(
             ) {
                 AdaptiveTwoColumn(
                     left = {
-                        Hero(state = state, onToggle = onToggle)
+                        Hero(state = state)
                         ActivityPanel(state = state, onOpen = onNavigateConnections)
                     },
                     right = {
@@ -165,15 +165,22 @@ fun HomeScreen(
 
 @Composable
 private fun Toolbar(
+    state: HomeUiState,
+    onToggle: () -> Unit,
     onNavigateLogs: () -> Unit,
     onNavigateRules: () -> Unit,
     onRefresh: () -> Unit
 ) {
     var tapCount by remember { mutableStateOf(0) }
     var lastTapAt by remember { mutableStateOf(0L) }
-    Box(modifier = Modifier.fillMaxWidth()) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
         GlassSurface(
             modifier = Modifier
+                .weight(1f, fill = false)
                 .semantics {
                     contentDescription = t("hopLink 日志")
                     role = Role.Button
@@ -198,7 +205,7 @@ private fun Toolbar(
             Row(
                 modifier = Modifier
                     .heightIn(min = 44.dp)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
@@ -211,91 +218,136 @@ private fun Toolbar(
                     text = "hopLink",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
-        HeaderActions(
-            modifier = Modifier.align(Alignment.CenterEnd),
-            onNavigateRules = onNavigateRules,
-            onRefresh = onRefresh
-        )
+        Spacer(Modifier.width(6.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ConnectCapsule(
+                connected = state.snapshot.state == VpnState.Connected,
+                busy = state.snapshot.state == VpnState.Starting ||
+                    state.snapshot.state == VpnState.Stopping,
+                onToggle = onToggle
+            )
+            MoreMenu(
+                onNavigateRules = onNavigateRules,
+                onRefresh = onRefresh
+            )
+        }
     }
 }
 
 @Composable
-private fun HeaderActions(
-    modifier: Modifier = Modifier,
+private fun ConnectCapsule(
+    connected: Boolean,
+    busy: Boolean,
+    onToggle: () -> Unit
+) {
+    GlassSurface(shape = RoundedCornerShape(percent = 50)) {
+        ConnectAction(connected = connected, busy = busy, onToggle = onToggle)
+    }
+}
+
+@Composable
+private fun MoreMenu(
     onNavigateRules: () -> Unit,
     onRefresh: () -> Unit
 ) {
-    var expanded by remember { mutableStateOf(false) }
-
-    GlassSurface(modifier = modifier, shape = RoundedCornerShape(percent = 50)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AnimatedVisibility(
-                visible = expanded,
-                enter = fadeIn(tween(Motion.ShortMs)) + expandHorizontally(
-                    animationSpec = tween(Motion.MediumMs),
-                    expandFrom = Alignment.End
-                ),
-                exit = fadeOut(tween(Motion.ShortMs)) + shrinkHorizontally(
-                    animationSpec = tween(Motion.ShortMs),
-                    shrinkTowards = Alignment.End
-                )
+    var menuExpanded by remember { mutableStateOf(false) }
+    Box {
+        GlassSurface(shape = RoundedCornerShape(percent = 50)) {
+            IconButton(
+                onClick = { menuExpanded = true },
+                modifier = Modifier.size(44.dp)
             ) {
-                Row {
-                    HeaderAction(Icons.Filled.Refresh, t("刷新")) {
-                        expanded = false
-                        onRefresh()
-                    }
-                    HeaderAction(Icons.Filled.Rule, t("规则")) {
-                        expanded = false
-                        onNavigateRules()
-                    }
-                }
+                Icon(
+                    imageVector = Icons.Filled.MoreHoriz,
+                    contentDescription = t("更多"),
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
             }
-            IconButton(onClick = { expanded = !expanded }) {
-                AnimatedContent(
-                    targetState = expanded,
-                    transitionSpec = {
-                        fadeIn(tween(Motion.ShortMs)) togetherWith
-                            fadeOut(tween(Motion.ShortMs))
-                    },
-                    label = "headerMenuIcon"
-                ) { open ->
-                    Icon(
-                        imageVector = if (open) Icons.Filled.Close else Icons.Filled.MoreHoriz,
-                        contentDescription = if (open) t("收起") else t("更多"),
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
+        }
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = { menuExpanded = false }
+        ) {
+            DropdownMenuItem(
+                text = { Text(t("刷新")) },
+                leadingIcon = { Icon(Icons.Filled.Refresh, contentDescription = null) },
+                onClick = {
+                    menuExpanded = false
+                    onRefresh()
                 }
-            }
+            )
+            DropdownMenuItem(
+                text = { Text(t("规则")) },
+                leadingIcon = { Icon(Icons.Filled.Rule, contentDescription = null) },
+                onClick = {
+                    menuExpanded = false
+                    onNavigateRules()
+                }
+            )
         }
     }
 }
 
 @Composable
-private fun HeaderAction(
-    icon: ImageVector,
-    label: String,
-    onClick: () -> Unit
+private fun ConnectAction(
+    connected: Boolean,
+    busy: Boolean,
+    onToggle: () -> Unit
 ) {
-    IconButton(onClick = onClick) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+    val tint = if (connected) {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
+    val label = if (connected) t("停止") else t("启动")
+    Row(
+        modifier = Modifier
+            .heightIn(min = 44.dp)
+            .fluidClickable(enabled = !busy) { onToggle() }
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (busy) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                strokeWidth = 2.dp,
+                color = tint
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Filled.PowerSettingsNew,
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(16.dp)
+            )
+        }
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold
+            ),
+            color = tint,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
 
 @Composable
-private fun Hero(state: HomeUiState, onToggle: () -> Unit) {
+private fun Hero(state: HomeUiState) {
     val vpnState = state.snapshot.state
-    val isConnected = vpnState == VpnState.Connected
-    val isBusy = vpnState == VpnState.Starting || vpnState == VpnState.Stopping
-
     val startedAt = state.snapshot.sessionStartedAt
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(startedAt) {
@@ -339,61 +391,25 @@ private fun Hero(state: HomeUiState, onToggle: () -> Unit) {
             softWrap = false
         )
         Spacer(Modifier.height(6.dp))
-        Text(
-            text = statusLabel,
-            style = NativeTokens.Type.statement,
-            color = MaterialTheme.colorScheme.onBackground
-        )
+        AnimatedContent(
+            targetState = statusLabel,
+            transitionSpec = {
+                fadeIn(tween(Motion.ShortMs)) togetherWith
+                    fadeOut(tween(Motion.ShortMs))
+            }
+        ) { label ->
+            Text(
+                text = label,
+                style = NativeTokens.Type.statement,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
         Spacer(Modifier.height(3.dp))
         Text(
             text = note,
             style = NativeTokens.Type.note,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(Modifier.height(22.dp))
-        PrimaryButton(
-            label = if (isConnected) t("断开连接") else t("建立连接"),
-            busy = isBusy,
-            enabled = !isBusy,
-            onClick = onToggle
-        )
-    }
-}
-
-@Composable
-private fun PrimaryButton(
-    label: String,
-    busy: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit
-) {
-    val shape = RoundedCornerShape(percent = 50)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = NativeTokens.Space.button)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.primaryContainer, shape)
-            .fluidPressable(enabled = enabled) { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (busy) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-            Text(
-                text = label,
-                style = NativeTokens.Type.rowTitleStrong,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        }
     }
 }
 

@@ -7,8 +7,9 @@ import cool.swise.hoplink.i18n.t
 import cool.swise.hoplink.ui.common.SearchField
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -46,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import cool.swise.hoplink.data.repository.ConnectionUi
 import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.theme.Dimens
@@ -136,12 +139,15 @@ fun ConnectionsScreen(
                     modifier = Modifier.padding(top = Dimens.SmallSpacing)
                 )
 
-                FlowRow(
+                // One row of content-sized menus; on narrow screens the row
+                // scrolls sideways instead of truncating the selected values.
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
                         .padding(vertical = Dimens.SmallSpacing),
                     horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     FilterMenu(t("应用"), state.apps, state.appFilter, onAppFilter)
                     FilterMenu(t("规则"), state.rules, state.ruleFilter, onRuleFilter)
@@ -216,10 +222,28 @@ private fun FilterMenu(
     onSelect: (String?) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val contentColor = if (selected != null) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
     Box {
-        TextButton(onClick = { expanded = true }) {
-            Text(selected ?: label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+        TextButton(
+            onClick = { expanded = true },
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp)
+        ) {
+            Text(
+                text = selected ?: label,
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                maxLines = 1,
+                color = contentColor
+            )
+            Icon(
+                imageVector = Icons.Filled.ArrowDropDown,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(18.dp)
+            )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
@@ -243,16 +267,29 @@ private fun FilterMenu(
 }
 
 @Composable
-private fun SortMenu(selected: ConnectionSort, onSelect: (ConnectionSort) -> Unit) {
+private fun SortMenu(
+    selected: ConnectionSort,
+    onSelect: (ConnectionSort) -> Unit
+) {
     var expanded by remember { mutableStateOf(false) }
+    val contentColor = MaterialTheme.colorScheme.onSurfaceVariant
     Box {
-        TextButton(onClick = { expanded = true }) {
+        TextButton(
+            onClick = { expanded = true },
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp)
+        ) {
             Text(
-                text = "${t("排序")} · ${t(selected.label)}",
+                text = "${t("排序")}·${t(selected.label)}",
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                color = contentColor
             )
-            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+            Icon(
+                imageVector = Icons.Filled.ArrowDropDown,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(18.dp)
+            )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             ConnectionSort.entries.forEach { option ->
