@@ -92,19 +92,6 @@ adb install -r hoplink-arm64-v8a.apk
 Use `hoplink-armeabi-v7a.apk` on 32-bit devices. Check the ABI with
 `adb shell getprop ro.product.cpu.abi`.
 
-## Known limitations
-
-- Release APKs are split by ABI and bundle one mihomo core plus Geo data. R8 is
-  disabled; native libraries are compressed in the APK.
-- Debug and release signatures differ; uninstall before switching.
-- The external controller listens on `127.0.0.1` by default. Enabling LAN
-  access exposes it over plain HTTP and should only be used on trusted networks.
-- Region labels are inferred from node names and are hidden when ambiguous.
-- Some device test cases (split tunneling, boot start, connections and logs)
-  are still tracked in `docs/testing.md`.
-- Scheduled updates only refresh the profile file; reload or reconnect for the
-  running VPN to pick up changes.
-
 ## Acknowledgements
 
 - [mihomo](https://github.com/metacubex/mihomo): the proxy core, built with
