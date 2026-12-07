@@ -2,23 +2,17 @@
 
 ## Current task
 
-- **Task**: 对齐 CMFA：订阅信息与按配置更新、覆写列表增补、规则启停、控制器与端口、快捷磁贴；最低版本提升到 Android 16。
-- **Status**: `COMPLETED`。`v2026.12.67` 已发布，Actions `47673600782` 全绿。
+- **Task**: 最低支持版本从 Android 16 下调到 Android 13，使 Android 13 设备可安装。
+- **Status**: `IN_PROGRESS`。代码已修改，待 CI 构建与设备验证。
 - **Git branch**: `main`；改动在工作区，未提交。
 - **Goal and acceptance criteria**:
-  - `subscription-userinfo` 显示已用/总量/到期；每个 URL 配置可独立设置或关闭自动更新。
-  - 覆写支持 `prepend-/append-rules|proxies|proxy-groups`，伪键不进入运行时配置。
-  - 规则页可启用/禁用单条规则。
-  - 设置可修改控制器端口、查看/复制/重置密钥、允许局域网访问，并可设置混合端口。
-  - 下拉快捷设置提供 hopLink 开关磁贴。
-  - 提供者图标、隐藏不可用节点、连接列表按时间/下载/上传排序。
-  - Android TV 启动器入口与横幅；新增繁體中文。
-  - 代理、配置、提供者列表卡片按内容收紧高度；首页与设置主页恢复大屏双栏。
-  - 应用分流可选择系统应用；TUN 增加 UDP 超时。
-  - 清理未使用导入、函数、组件、翻译键与 minSdk 提升后失效的版本分支。
-  - `minSdk = 36`；文档同步为 Android 16+。
+  - `minSdk = 33`；Release APK 可在 Android 13（API 33）设备安装并完成 VPN 启停。
+  - 前台服务在 API 33 使用两参数 `startForeground`；快捷磁贴使用旧版 `startActivityAndCollapse(Intent)`。
+  - README、架构文档、测试清单与发布说明同步为 Android 13+。
+
 ## Completed
 
+- 完成 CMFA 对齐（订阅信息、覆写增补、规则启停、控制器/端口、快捷磁贴、系统应用分流、TV 与繁體中文）；`minSdk` 36。
 - 发布 `v2026.12.67`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.67`；附件 `hoplink-arm64-v8a.apk`（49,444,490 字节）、`hoplink-armeabi-v7a.apk`（49,801,852 字节）。Actions `47673600782` 全绿。
 - 首页改为头部固定、内容独立滚动，移除头部遮罩，消除 logo 与右侧按钮下方的横向硬边。
 - 发布 `v2026.12.66`：`https://github.com/timorpic/hopLink/releases/tag/v2026.12.66`；附件 `hoplink-arm64-v8a.apk`（49,444,518 字节）、`hoplink-armeabi-v7a.apk`（49,801,860 字节）。Actions `47671015252` 全绿。

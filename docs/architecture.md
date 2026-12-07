@@ -26,7 +26,7 @@
 | --- | --- | --- | --- |
 | 语言与运行时 | Kotlin | 2.5.0 | 与 Compose 编译器插件同版本 |
 | 构建 | AGP / Gradle | 9.5.3 / 9.9.3 | 稳定组合；AGP 9 内置 Kotlin，构建链更简单 |
-| SDK | compileSdk / targetSdk / minSdk | 37.2 / 37 / 36 | VpnService、前台服务、Compose 均满足 |
+| SDK | compileSdk / targetSdk / minSdk | 37.2 / 37 / 33 | VpnService、前台服务、Compose 均满足 |
 | UI | Jetpack Compose + Material 3 | Compose BOM 2026.12.00 | 声明式 UI，统一设计系统 |
 | 导航 | Navigation Compose | 2.10.2 | 单 Activity + 导航图 |
 | 依赖注入 | Hilt | 2.61 | 官方推荐；规模足够，收益明确 |

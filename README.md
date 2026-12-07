@@ -34,7 +34,7 @@
 | 依赖注入 | Hilt 2.61 |
 | 网络 | OkHttp 5.5.1（HTTP + WebSocket） |
 | 内核 | mihomo Alpha `8800161758a6`（2026-12-04），gomobile AAR |
-| SDK | compileSdk 37.2 / targetSdk 37，minSdk 36 |
+| SDK | compileSdk 37.2 / targetSdk 37，minSdk 33 |
 | 其他 | kotlinx-serialization、DataStore、SnakeYAML |
 
 ## 目录结构
@@ -66,7 +66,7 @@ Gradle 模块依赖本身就是边界约束：跨模块访问必须显式声明�
 
 ## 安装
 
-仅支持 Android 16（API 36）及以上设备。构建产物按 ABI 拆分，正式签名的 `hoplink-arm64-v8a.apk`（绝大多数设备）与 `hoplink-armeabi-v7a.apk`（32 位设备），可从 [Releases](https://github.com/timorpic/hopLink/releases) 页面下载。不确定架构时执行 `adb shell getprop ro.product.cpu.abi`，arm64 设备安装 arm64 包：
+仅支持 Android 13（API 33）及以上设备。构建产物按 ABI 拆分，正式签名的 `hoplink-arm64-v8a.apk`（绝大多数设备）与 `hoplink-armeabi-v7a.apk`（32 位设备），可从 [Releases](https://github.com/timorpic/hopLink/releases) 页面下载。不确定架构时执行 `adb shell getprop ro.product.cpu.abi`，arm64 设备安装 arm64 包：
 
 ```bash
 adb install -r hoplink-arm64-v8a.apk
