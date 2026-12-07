@@ -80,7 +80,7 @@ fun ProfilesScreen(
     onOverride: (Profile) -> Unit,
     onDuplicate: (Profile) -> Unit,
     onSetAutoUpdate: (Profile, Int?) -> Unit,
-    onImportClipboard: (String?) -> Unit,
+    onImportClipboard: (String?, String?) -> Unit,
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -283,7 +283,10 @@ fun ProfilesScreen(
                     )
                     TextButton(
                         onClick = {
-                            onImportClipboard(clipboardText())
+                            onImportClipboard(
+                                clipboardText(),
+                                urlAgeKey.trim().ifBlank { null }
+                            )
                             showUrlDialog = false
                         }
                     ) { Text(t("从剪贴板导入")) }
@@ -328,7 +331,7 @@ fun ProfilesScreen(
                         singleLine = true
                     )
                     Text(
-                        text = t("保存后会重新下载订阅；下载失败时保留新地址与原有内容。"),
+                        text = t("保存后会重新下载订阅；失败时保留原有地址、密钥与内容。"),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

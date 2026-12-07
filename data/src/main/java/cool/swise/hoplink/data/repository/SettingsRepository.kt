@@ -245,7 +245,7 @@ class SettingsRepository @Inject constructor(
             val pair = result.getOrNull()
             if (pair != null) {
                 settings.setAgeSecretKey(pair.secretKey)
-                MihomoCore.setAgeSecretKey(pair.secretKey)
+                installActiveAgeKey(pair.secretKey)
             }
             result
         }
@@ -257,10 +257,22 @@ class SettingsRepository @Inject constructor(
                 val trimmed = secretKey.trim()
                 MihomoCore.setAgeSecretKey(trimmed)?.let { error(it) }
                 settings.setAgeSecretKey(trimmed)
+                installActiveAgeKey(trimmed)
                 if (trimmed.isEmpty()) null
                 else AgeKeyPair(trimmed, MihomoCore.agePublicKey(trimmed).orEmpty())
             }
         }
+
+    /**
+     * Installs the key the running core should decrypt providers with: a
+     * profile's own key wins, so editing the global key cannot break it.
+     */
+    private fun installActiveAgeKey(globalKey: String): String? {
+        val effective = proxyRepository.activeProfile()
+            ?.ageSecretKey?.takeIf { it.isNotBlank() }
+            ?: globalKey
+        return MihomoCore.setAgeSecretKey(effective)
+    }
 
     /** Derives the public half of a stored secret key for display. */
     suspend fun ageKeyPair(secretKey: String): AgeKeyPair? = withContext(Dispatchers.Default) {

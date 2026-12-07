@@ -226,8 +226,8 @@ class ProfileRepository @Inject constructor(
 
     /**
      * Saves a URL profile's new address and age key, then fetches it again.
-     * Any failure restores the previous address, key and content together, so
-     * the profile never ends up with a key that cannot read its own file.
+     * The download and validation finish before anything is persisted, so a
+     * failure or cancellation leaves the previous profile untouched.
      */
     suspend fun updateSubscription(
         profile: Profile,
@@ -241,49 +241,62 @@ class ProfileRepository @Inject constructor(
         }
         val key = ageSecretKey?.trim()?.takeIf { it.isNotEmpty() }
         validateAgeKey(key)
-        val updated = configManager.updateSubscription(
-            profile = profile,
-            location = SubscriptionDownloader.normalize(trimmed),
-            ageSecretKey = key
-        )
-        bump()
-        try {
-            update(updated).getOrThrow()
+        val location = SubscriptionDownloader.normalize(trimmed)
+
+        val fetch = try {
+            SubscriptionDownloader.fetch(location, settings.subscriptionUserAgent.first())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // update() already restored the previous file on failure; put the
-            // address and key back as well so the file keeps the key that can
-            // read it.
-            configManager.updateSubscription(
-                profile = updated,
-                location = profile.source.location,
-                ageSecretKey = profile.ageSecretKey
-            )
             configManager.markProfileError(profile, e.message ?: t("下载失败"))
             bump()
             throw e
         }
-        val content = try {
-            validateWithCore(
-                content = configManager.readProfileContent(updated)
-                    ?: error(t("配置文件不存在")),
-                runtimeKey = "subscription-${profile.id}",
-                override = configManager.overrideMap(updated),
-                ageSecretKey = ageKeyFor(updated)
-            )
-        } catch (e: CancellationException) {
-            throw e
+
+        validateWithCore(
+            content = fetch.content,
+            runtimeKey = "subscription-${profile.id}",
+            override = configManager.overrideMap(profile),
+            ageSecretKey = key ?: globalAgeKey()
+        )
+
+        val updated = configManager.updateSubscription(
+            profile = profile,
+            location = location,
+            ageSecretKey = key
+        )
+        val applied = try {
+            configManager.updateProfile(
+                profile = updated,
+                content = fetch.content,
+                subscription = fetch.info ?: profile.subscription
+            ).getOrThrow()
         } catch (e: Exception) {
             configManager.updateSubscription(
                 profile = updated,
                 location = profile.source.location,
                 ageSecretKey = profile.ageSecretKey
             )
-            configManager.restoreBackup(updated)
-            configManager.markProfileError(profile, e.message ?: t("新配置无法应用"))
             bump()
             throw e
+        }
+        bump()
+
+        if (applied.id == settings.selectedProfileId.first() &&
+            ProxyVpnService.state.value == VpnState.Connected
+        ) {
+            val reload = proxyRepository.reloadProfile()
+            if (reload.isFailure) {
+                configManager.restoreBackup(applied)
+                configManager.updateSubscription(
+                    profile = applied,
+                    location = profile.source.location,
+                    ageSecretKey = profile.ageSecretKey
+                )
+                configManager.markProfileError(profile, t("新配置无法应用，已恢复备份"))
+                bump()
+                error(reload.exceptionOrNull()?.message ?: t("新配置无法应用"))
+            }
         }
     }
 

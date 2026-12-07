@@ -94,14 +94,14 @@ class ProfilesViewModel @Inject constructor(
     }
 
     /** Imports text from the clipboard: an http(s) URL or a YAML document. */
-    fun importClipboard(text: String?) {
+    fun importClipboard(text: String?, ageSecretKey: String? = null) {
         val raw = text?.trim().orEmpty()
         if (raw.isEmpty()) {
             _uiState.update { it.copy(message = t("剪贴板为空")) }
             return
         }
         if (raw.startsWith("http://") || raw.startsWith("https://")) {
-            importUrl("", raw)
+            importUrl("", raw, ageSecretKey)
         } else {
             viewModelScope.launch {
                 _uiState.update { it.copy(importing = true) }

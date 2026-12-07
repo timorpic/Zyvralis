@@ -1637,7 +1637,7 @@ private fun TextValueDialog(
                     onDismiss()
                 }
             ) { Text(t("复制")) }
-            TextButton(onClick = onDismiss) { Text(t("关闭")) }
+            TextButton(onClick = onDismiss) { Text(t("关闭弹窗")) }
         }
     )
 }
