@@ -415,6 +415,8 @@ private fun SettingsDestination(navController: NavHostController, section: Setti
         onImportControllerTls = viewModel::importControllerTlsFile,
         onImportGeo = viewModel::importGeo,
         onRefreshEnvironment = viewModel::refreshEnvironment,
+        onCheckUpdate = viewModel::checkForUpdate,
+        onDismissUpdate = viewModel::dismissUpdate,
         onMessageShown = viewModel::consumeMessage
     )
 }

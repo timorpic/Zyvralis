@@ -35,7 +35,8 @@ The screenshots use the Simplified Chinese UI.
 - Logs and rules: real-time logs with filters, rule browsing and search.
 - Settings: appearance, language (system / Simplified Chinese / Traditional
   Chinese / English), boot start, LAN access, IPv6, split tunneling, DNS, TUN
-  stack, controller port and secret, GeoIP/GeoSite updates, backup and restore.
+  stack, controller port and secret, app update checks, GeoIP/GeoSite updates,
+  backup and restore.
 - Android TV: leanback launcher entry and banner; basic remote navigation.
 - Quick Settings tile and long-press shortcuts.
 

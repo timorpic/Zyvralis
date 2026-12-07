@@ -25,12 +25,14 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -84,6 +86,7 @@ import cool.swise.hoplink.data.repository.MetaField
 import cool.swise.hoplink.data.repository.MetaFieldKind
 import cool.swise.hoplink.data.repository.MetaFields
 import cool.swise.hoplink.data.repository.MetaGroup
+import cool.swise.hoplink.data.repository.UpdateInfo
 import cool.swise.hoplink.data.settings.ThemeMode
 import cool.swise.hoplink.design.component.AdaptiveTwoColumn
 import cool.swise.hoplink.design.component.GlassCard
@@ -189,6 +192,8 @@ fun SettingsScreen(
     onImportControllerTls: (Uri, Boolean) -> Unit,
     onImportGeo: (Uri, GeoDatabase) -> Unit,
     onRefreshEnvironment: () -> Unit,
+    onCheckUpdate: () -> Unit,
+    onDismissUpdate: () -> Unit,
     onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -262,10 +267,17 @@ fun SettingsScreen(
                 onSaveControllerTlsPort = onSaveControllerTlsPort,
                 onImportControllerTls = onImportControllerTls,
                 onImportGeo = onImportGeo,
+                onCheckUpdate = onCheckUpdate,
                 modifier = contentModifier
             )
         }
     }
+
+    UpdateDialog(
+        update = state.update,
+        error = state.updateError,
+        onDismiss = onDismissUpdate
+    )
 }
 
 @Composable
@@ -387,6 +399,7 @@ private fun SettingsDetail(
     onSaveControllerTlsPort: (Int) -> Unit,
     onImportControllerTls: (Uri, Boolean) -> Unit,
     onImportGeo: (Uri, GeoDatabase) -> Unit,
+    onCheckUpdate: () -> Unit,
     modifier: Modifier
 ) {
     val savedMeta = state.metaValues ?: emptyMap()
@@ -463,7 +476,8 @@ private fun SettingsDetail(
                 state = state,
                 onLogLevelChange = onLogLevelChange,
                 onModeChange = onModeChange,
-                onRestartKernel = onRestartKernel
+                onRestartKernel = onRestartKernel,
+                onCheckUpdate = onCheckUpdate
             )
             SettingsSection.Advanced -> AdvancedSection(
                 state = state,
@@ -1754,10 +1768,21 @@ private fun KernelSection(
     state: SettingsUiState,
     onLogLevelChange: (String) -> Unit,
     onModeChange: (String) -> Unit,
-    onRestartKernel: () -> Unit
+    onRestartKernel: () -> Unit,
+    onCheckUpdate: () -> Unit
 ) {
     SectionCard(title = t("版本与状态")) {
         StatusRow(title = t("hopLink 版本"), value = BuildConfig.VERSION_NAME)
+        StatusRow(
+            title = t("检查更新"),
+            value = if (state.updateChecking) t("检查中…") else t("检查"),
+            valueColor = if (state.updateChecking) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.primary
+            },
+            onClick = if (state.updateChecking) null else onCheckUpdate
+        )
         StatusRow(title = t("运行状态"), value = kernelStateLabel(state.kernelState))
         StatusRow(title = t("内核版本"), value = state.kernelVersion.ifEmpty { t("未运行") })
         StatusRow(title = t("当前配置"), value = state.profileName ?: t("未选择"))
@@ -2101,4 +2126,67 @@ private fun kernelStateLabel(state: VpnState): String = when (state) {
     VpnState.Stopping -> t("停止中")
     VpnState.Failed -> t("启动失败")
     VpnState.Stopped -> t("已停止")
+}
+
+@Composable
+private fun UpdateDialog(
+    update: UpdateInfo?,
+    error: String?,
+    onDismiss: () -> Unit
+) {
+    if (update == null && error == null) return
+    val context = LocalContext.current
+    val hasUpdate = update?.hasUpdate == true
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                when {
+                    error != null -> t("检查更新失败")
+                    hasUpdate -> t("发现新版本 %s", update?.latestVersion.orEmpty())
+                    else -> t("已是最新版本")
+                }
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 360.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                when {
+                    error != null -> Text(error)
+                    hasUpdate -> {
+                        Text(t("当前版本 %s", BuildConfig.VERSION_NAME))
+                        Spacer(Modifier.height(Dimens.SmallSpacing))
+                        Text(update?.notes?.ifBlank { t("有新版本可用。") }.orEmpty())
+                    }
+                    else -> Text(t("当前版本 %s", BuildConfig.VERSION_NAME))
+                }
+            }
+        },
+        confirmButton = {
+            if (hasUpdate) {
+                TextButton(
+                    onClick = {
+                        update?.url?.let { url ->
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, AndroidUri.parse(url))
+                                )
+                            }
+                        }
+                        onDismiss()
+                    }
+                ) { Text(t("打开下载页")) }
+            } else {
+                TextButton(onClick = onDismiss) { Text(t("关闭窗口")) }
+            }
+        },
+        dismissButton = if (hasUpdate) {
+            { TextButton(onClick = onDismiss) { Text(t("关闭窗口")) } }
+        } else {
+            null
+        }
+    )
 }

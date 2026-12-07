@@ -6,9 +6,12 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cool.swise.hoplink.BuildConfig
 import cool.swise.hoplink.data.repository.GeoDatabase
 import cool.swise.hoplink.data.repository.MetaFields
 import cool.swise.hoplink.data.repository.SettingsRepository
+import cool.swise.hoplink.data.repository.UpdateInfo
+import cool.swise.hoplink.data.repository.UpdateRepository
 import cool.swise.hoplink.mihomo.AgeKeyPair
 import cool.swise.hoplink.data.settings.SettingsStore
 import cool.swise.hoplink.common.SplitTunnelMode
@@ -69,14 +72,18 @@ data class SettingsUiState(
     val ageKeyPair: AgeKeyPair? = null,
     val overrideRevision: Int = 0,
     val busy: Boolean = false,
-    val message: String? = null
+    val message: String? = null,
+    val updateChecking: Boolean = false,
+    val update: UpdateInfo? = null,
+    val updateError: String? = null
 )
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val repository: SettingsRepository,
-    private val settings: SettingsStore
+    private val settings: SettingsStore,
+    private val updates: UpdateRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
@@ -443,6 +450,30 @@ class SettingsViewModel @Inject constructor(
 
     fun consumeMessage() {
         _uiState.update { it.copy(message = null) }
+    }
+
+    fun checkForUpdate() {
+        if (_uiState.value.updateChecking) return
+        _uiState.update { it.copy(updateChecking = true, update = null, updateError = null) }
+        viewModelScope.launch {
+            updates.check(BuildConfig.VERSION_NAME).fold(
+                onSuccess = { info ->
+                    _uiState.update { it.copy(updateChecking = false, update = info) }
+                },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(
+                            updateChecking = false,
+                            updateError = error.message ?: t("检查更新失败")
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun dismissUpdate() {
+        _uiState.update { it.copy(update = null, updateError = null) }
     }
 
     private fun applyToggle(block: suspend () -> Result<Unit>) {
