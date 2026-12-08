@@ -8,7 +8,7 @@ Security fixes are provided for the latest release.
 
 Report vulnerabilities privately through GitHub Security Advisories:
 
-https://github.com/timorpic/hopLink/security/advisories/new
+https://github.com/timorpic/Zyvralis/security/advisories/new
 
 Do not open a public issue for a security problem.
 

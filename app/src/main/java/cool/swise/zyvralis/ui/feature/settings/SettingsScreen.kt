@@ -1902,7 +1902,7 @@ private fun AdvancedSection(
                 runCatching {
                     context.startActivity(
                         Intent(Intent.ACTION_VIEW, AndroidUri.parse(
-                            "https://github.com/timorpic/hopLink#readme"
+                            "https://github.com/timorpic/Zyvralis#readme"
                         ))
                     )
                 }
@@ -1915,7 +1915,7 @@ private fun AdvancedSection(
                 runCatching {
                     context.startActivity(
                         Intent(Intent.ACTION_VIEW, AndroidUri.parse(
-                            "https://github.com/timorpic/hopLink/blob/main/THIRD-PARTY-NOTICES.md"
+                            "https://github.com/timorpic/Zyvralis/blob/main/THIRD-PARTY-NOTICES.md"
                         ))
                     )
                 }

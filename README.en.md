@@ -89,7 +89,7 @@ GitHub Release. `main` pushes do not build.
 ## Install
 
 Android 13 (API 33) or newer. Download the APK for your ABI from
-[Releases](https://github.com/timorpic/hopLink/releases).
+[Releases](https://github.com/timorpic/Zyvralis/releases).
 
 ## Acknowledgements
 

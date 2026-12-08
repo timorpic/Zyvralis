@@ -87,7 +87,7 @@ CI 使用同一流程（`.github/workflows/android.yml`）：安装 JDK 17、Go 
 
 ## 安装
 
-仅支持 Android 13（API 33）及以上设备。构建产物按 ABI 拆分，正式签名的 `zyvralis-arm64-v8a.apk`（绝大多数设备）与 `zyvralis-armeabi-v7a.apk`（32 位设备），可从 [Releases](https://github.com/timorpic/hopLink/releases) 页面下载。
+仅支持 Android 13（API 33）及以上设备。构建产物按 ABI 拆分，正式签名的 `zyvralis-arm64-v8a.apk`（绝大多数设备）与 `zyvralis-armeabi-v7a.apk`（32 位设备），可从 [Releases](https://github.com/timorpic/Zyvralis/releases) 页面下载。
 
 ## 致谢
 

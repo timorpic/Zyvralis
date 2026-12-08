@@ -59,7 +59,7 @@ class UpdateRepository @Inject constructor() {
 
     private companion object {
         const val LATEST_RELEASE_URL =
-            "https://api.github.com/repos/timorpic/hopLink/releases/latest"
+            "https://api.github.com/repos/timorpic/Zyvralis/releases/latest"
     }
 }
 
