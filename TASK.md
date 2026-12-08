@@ -4,7 +4,7 @@
 
 - **Task**: 全量切换到 Zyvralis。
 - **Status**: `COMPLETED`。
-- **Git branch**: `rename/zyvralis`。
+- **Git branch**: `main`。
 - **Goal and acceptance criteria**:
   - `applicationId`、各模块 `namespace`、Kotlin/Java 包名、应用类、主题、导航、资源、URL scheme、Go 模块、AAR/APK 名与文档全部使用 Zyvralis。
   - 接受现有 hopLink 安装无法覆盖升级；GitHub 仓库 URL 暂保留，仓库改名需单独确认。
@@ -16,6 +16,7 @@
 - 已用 `rg` 复核：剩余旧名仅 GitHub 仓库 URL 与 `TASK.md` 历史发布记录；包声明与目录一致。
 - `git diff --check` EXIT=0。
 - 云端 CI `48120533119` 全绿（3m52s）：`Build core AAR`、`Unit tests`、`Assemble debug APK` 均 `success`。
+- 已快进合入 `main`；`main` 与 `origin/main` 同为 `15a7478`。
 - `critic` 审核无阻断问题；社区链接 `t.me/Zyvralis` 与 `t.me/Zyvralis_news` 已确认可访问。
 - 已知限制：`docs/screenshots/home.webp` 仍显示旧品牌胶囊，需重新截图；GitHub 仓库 URL 仍为 `timorpic/hopLink`；现有 hopLink 安装无法覆盖升级。
 
