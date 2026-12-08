@@ -116,7 +116,6 @@ fun ProxyScreen(
                             strokeWidth = 2.dp,
                             color = MaterialTheme.colorScheme.primary
                         )
-                        Spacer(Modifier.width(6.dp))
                     } else {
                         Icon(
                             imageVector = Icons.Filled.Speed,
@@ -124,6 +123,7 @@ fun ProxyScreen(
                             modifier = Modifier.size(18.dp)
                         )
                     }
+                    Spacer(Modifier.width(6.dp))
                     Text(t("全部测速"))
                 }
                 IconButton(onClick = onProvidersClick) {
