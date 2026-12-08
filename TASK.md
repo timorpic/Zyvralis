@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 发布 v2026.12.77。
-- **Status**: `IN_PROGRESS`（尚未打 tag、未发布）。
+- **Status**: `COMPLETED`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
   - `app/build.gradle.kts` 版本号为 `versionCode = 20261277`、`versionName = "2026.12.77"`。
@@ -19,10 +19,10 @@
   - `NativeFilterChip` 高度经 Robolectric 实测为 28.0dp；对照无 `heightIn` 的 `FilterChip` 为 32.0dp。
 - 本次更新前 `git status --short` 无输出，工作区干净。
 - 发布提交前 `main` 与 `origin/main` 同为 `ae763a7`（`ae763a74a58a0c5f0f7c26d3a1506ca96ba8b7ce`）。
-- Actions `47983759107` 全绿（build 9m18s）。
-- Release：https://github.com/timorpic/hopLink/releases/tag/v2026.12.76
-- 附件：`hoplink-arm64-v8a.apk`（49,537,278 字节）、`hoplink-armeabi-v7a.apk`（49,890,884 字节）。
-- 标签 `v2026.12.76` 为签名注解标签。
+- Actions `48078447573` 全绿（build 9m09s）。
+- Release：https://github.com/timorpic/hopLink/releases/tag/v2026.12.77
+- 附件：`hoplink-arm64-v8a.apk`（49,537,934 字节）、`hoplink-armeabi-v7a.apk`（49,891,520 字节）。
+- 标签 `v2026.12.77` 为签名注解标签。
 - 本轮已完成的验证（未重新执行构建或测试，沿用任务方提供的结果）：全量单元测试 66 个用例全绿（`:app` 18、`:core` 24、`:data` 11、`:common` 7、`:design` 4、`:service` 2），`./gradlew testDebugUnitTest` EXIT=0。
 - `:design:compileDebugKotlin`、`:design:lintDebug`、`:app:compileDebugKotlin` 均 EXIT=0。
 
