@@ -89,7 +89,6 @@ CI 使用同一流程（`.github/workflows/android.yml`）：安装 JDK 17、Go 
 - [mihomo](https://github.com/MetaCubeX/mihomo)：本项目的代理内核，通过 gomobile 编译为 AAR 并在进程内运行，以 GPL-3.0 授权。
 - [meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)：随 APK 内置的 GeoIP/GeoSite 数据，以 GPL-3.0 授权。
 - [AndroidX](https://developer.android.com/jetpack/androidx)、[Jetpack Compose](https://developer.android.com/compose)、[Kotlin](https://kotlinlang.org)、[Hilt](https://dagger.dev/hilt)、[OkHttp](https://square.github.io/okhttp/)、[kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines)、[kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization)、[SnakeYAML](https://bitbucket.org/snakeyaml/snakeyaml)：本项目使用的开源库。
-- 界面视觉与交互参考 Surge 6 与 ColorOS，布局与动效为独立实现，感谢其带来的启发。
 
 ## 贡献
 
