@@ -343,7 +343,7 @@ private fun ConnectAction(
                 modifier = Modifier.size(16.dp)
             )
         }
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(NativeTokens.Space.iconGap))
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium.copy(

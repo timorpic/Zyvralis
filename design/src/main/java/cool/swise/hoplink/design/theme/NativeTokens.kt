@@ -98,6 +98,9 @@ object NativeTokens {
         /** Compact gap inside a group: icon → text, chips in a row, stacked rows. */
         val inlineGap = 8.dp
 
+        /** Gap between a leading glyph and the label it belongs to. */
+        val iconGap = 6.dp
+
         /** Vertical padding inside a compact, dense list row. */
         val rowPad = 10.dp
 

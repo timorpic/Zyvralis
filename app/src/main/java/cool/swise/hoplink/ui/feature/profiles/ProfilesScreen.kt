@@ -162,7 +162,7 @@ fun ProfilesScreen(
                     colors = ButtonDefaults.buttonColors()
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(NativeTokens.Space.iconGap))
                     Text(
                         text = t("从 URL 导入"),
                         style = MaterialTheme.typography.labelMedium,
@@ -184,7 +184,7 @@ fun ProfilesScreen(
                     )
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(NativeTokens.Space.iconGap))
                     Text(
                         text = t("从文件导入"),
                         style = MaterialTheme.typography.labelMedium,

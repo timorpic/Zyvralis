@@ -112,7 +112,7 @@ fun ProxyScreen(
                 ) {
                     if (state.testingAll) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(18.dp),
                             strokeWidth = 2.dp,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -123,7 +123,7 @@ fun ProxyScreen(
                             modifier = Modifier.size(18.dp)
                         )
                     }
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(NativeTokens.Space.iconGap))
                     Text(t("全部测速"))
                 }
                 IconButton(onClick = onProvidersClick) {

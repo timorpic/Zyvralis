@@ -1,5 +1,6 @@
 package cool.swise.hoplink.design.component
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
@@ -18,6 +19,9 @@ import androidx.compose.ui.unit.sp
  * Native capsule chip: 28dp tall, 13sp single-line label, capsule corners.
  * The 28dp floor is load-bearing: Material3's own 32dp `defaultMinSize` only applies when the
  * incoming minimum is 0, so dropping `heightIn` would render every chip 32dp tall.
+ * The 8dp horizontal padding is pinned here instead of inherited from
+ * `FilterChipDefaults.ContentPadding`, so a Material3 default change cannot drift from DESIGN.md;
+ * the vertical padding stays 0, which is what keeps the label off the height floor.
  * Long labels truncate instead of wrapping and deforming the capsule.
  */
 @Composable
@@ -41,6 +45,7 @@ fun NativeFilterChip(
         modifier = modifier.heightIn(min = 28.dp),
         shape = RoundedCornerShape(percent = 50),
         colors = colors,
+        contentPadding = PaddingValues(horizontal = 8.dp),
         label = {
             Text(
                 text = label,
