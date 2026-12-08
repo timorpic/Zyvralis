@@ -1,6 +1,7 @@
 package cool.swise.hoplink.ui.feature.providers
 
 import cool.swise.hoplink.common.formatShortDateTime
+import cool.swise.hoplink.design.theme.NativeTokens
 import cool.swise.hoplink.i18n.t
 
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +35,6 @@ import cool.swise.hoplink.data.repository.ProviderItem
 import cool.swise.hoplink.data.repository.busyKey
 import cool.swise.hoplink.design.component.ScreenScaffold
 import cool.swise.hoplink.design.component.GlassCard
-import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.ui.common.RemoteIcon
 
@@ -90,7 +90,7 @@ fun ProvidersScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Spacer(Modifier.height(Dimens.SectionSpacing))
+                    Spacer(Modifier.height(NativeTokens.Space.panelGap))
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
                 state.proxyProviders.isEmpty() && state.ruleProviders.isEmpty() ->
@@ -104,7 +104,7 @@ fun ProvidersScreen(
                             onUpdate = onUpdate,
                             onHealthCheck = onHealthCheck
                         )
-                        Spacer(Modifier.height(Dimens.ItemSpacing))
+                        Spacer(Modifier.height(NativeTokens.Space.panelGap))
                     }
                     if (state.ruleProviders.isNotEmpty()) {
                         ProviderGroup(
@@ -115,7 +115,7 @@ fun ProvidersScreen(
                             onHealthCheck = onHealthCheck
                         )
                     }
-                    Spacer(Modifier.height(Dimens.SectionSpacing))
+                    Spacer(Modifier.height(NativeTokens.Space.panelGap))
                 }
             }
         }
@@ -128,7 +128,7 @@ private fun Notice(text: String) {
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = Dimens.SectionSpacing)
+        modifier = Modifier.padding(top = NativeTokens.Space.panelGap)
     )
 }
 
@@ -144,11 +144,11 @@ private fun ProviderGroup(
         text = title,
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp, bottom = Dimens.SmallSpacing)
+        modifier = Modifier.padding(start = 4.dp, bottom = NativeTokens.Space.inlineGap)
     )
     // Provider lists are short (a handful per profile), so a plain column keeps
     // this page scrollable together with its headers.
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)) {
         items.forEach { item ->
             ProviderCard(
                 item = item,
@@ -174,13 +174,13 @@ private fun ProviderCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Dimens.ListCardPadding, vertical = Dimens.ListRowSpacing),
+                .padding(horizontal = NativeTokens.Space.panelGap, vertical = NativeTokens.Space.rowPad),
             verticalAlignment = Alignment.CenterVertically
         ) {
             item.icon?.let { url ->
                 RemoteIcon(
                     url = url,
-                    modifier = Modifier.padding(end = Dimens.SmallSpacing)
+                    modifier = Modifier.padding(end = NativeTokens.Space.inlineGap)
                 )
             }
             Column(modifier = Modifier.weight(1f)) {

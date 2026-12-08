@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.data.repository.RuleUi
 import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.component.NativeFilterChip
-import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.NativeTokens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 
 @Composable
@@ -77,12 +77,12 @@ fun RulesScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = Dimens.ScreenPadding)
+                .padding(horizontal = NativeTokens.Space.page)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = Dimens.ItemSpacing),
+                    .padding(top = NativeTokens.Space.panelGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBack) {
@@ -101,7 +101,7 @@ fun RulesScreen(
                     text = "${state.visibleRules.size} / ${state.rules.size}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = Dimens.SmallSpacing)
+                    modifier = Modifier.padding(start = NativeTokens.Space.inlineGap)
                 )
                 Box(modifier = Modifier.weight(1f))
                 IconButton(onClick = onRefresh, enabled = state.connected) {
@@ -130,8 +130,8 @@ fun RulesScreen(
                 FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = Dimens.SmallSpacing),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                        .padding(vertical = NativeTokens.Space.inlineGap),
+                    horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     NativeFilterChip(
@@ -164,10 +164,10 @@ fun RulesScreen(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing),
+                        verticalArrangement = Arrangement.spacedBy(NativeTokens.Space.panelGap),
                         contentPadding = PaddingValues(
-                            top = Dimens.SmallSpacing,
-                            bottom = Dimens.FloatingBarContentPadding
+                            top = NativeTokens.Space.inlineGap,
+                            bottom = NativeTokens.Space.floatingBarInset
                         )
                     ) {
                         items(state.visibleRules, key = { it.index }) { rule ->
@@ -207,7 +207,7 @@ private fun RuleRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(Dimens.RowSpacing)
+            .padding(NativeTokens.Space.relatedGap)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -219,7 +219,7 @@ private fun RuleRow(
                     MaterialTheme.colorScheme.onSecondaryContainer
                 },
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(4.dp))
+                    .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(NativeTokens.Radius.ribbon))
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             )
             Text(
@@ -231,7 +231,7 @@ private fun RuleRow(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(start = Dimens.SmallSpacing)
+                    .padding(start = NativeTokens.Space.inlineGap)
             )
         }
         Row(
@@ -260,7 +260,7 @@ private fun RuleRow(
                     text = t("已禁用"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(start = Dimens.SmallSpacing)
+                    modifier = Modifier.padding(start = NativeTokens.Space.inlineGap)
                 )
             }
             Switch(
@@ -268,7 +268,7 @@ private fun RuleRow(
                 onCheckedChange = { enabled -> onToggleDisabled(!enabled) },
                 enabled = !toggling,
                 modifier = Modifier
-                    .padding(start = Dimens.SmallSpacing)
+                    .padding(start = NativeTokens.Space.inlineGap)
                     .semantics { contentDescription = t("启用规则 %s", rule.payload) }
             )
         }

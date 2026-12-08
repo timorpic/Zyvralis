@@ -1,5 +1,7 @@
 package cool.swise.hoplink.ui.common
 
+import cool.swise.hoplink.design.theme.NativeTokens
+
 import android.content.Context
 import android.util.LruCache
 import androidx.compose.foundation.Image
@@ -39,7 +41,7 @@ fun AppIcon(packageName: String?, appName: String, modifier: Modifier = Modifier
             value = withContext(Dispatchers.IO) { loadIcon(context, packageName) }
         }
     }
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(NativeTokens.Radius.ribbon)
 
     if (bitmap != null) {
         Image(

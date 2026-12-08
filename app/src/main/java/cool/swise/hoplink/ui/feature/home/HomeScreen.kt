@@ -75,7 +75,6 @@ import cool.swise.hoplink.common.formatRate
 import cool.swise.hoplink.data.repository.KernelSnapshot
 import cool.swise.hoplink.design.component.AdaptiveTwoColumn
 import cool.swise.hoplink.design.component.GlassSurface
-import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.Motion
 import cool.swise.hoplink.design.theme.NativeTokens
 import cool.swise.hoplink.design.theme.fluidClickable
@@ -130,8 +129,8 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = Dimens.ScreenPadding)
-                    .padding(top = Dimens.SmallSpacing)
+                    .padding(horizontal = NativeTokens.Space.page)
+                    .padding(top = NativeTokens.Space.inlineGap)
             ) {
                 Toolbar(
                     state = state,
@@ -146,9 +145,9 @@ fun HomeScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Dimens.ScreenPadding)
-                    .padding(top = Dimens.SmallSpacing)
-                    .padding(bottom = Dimens.FloatingBarContentPadding)
+                    .padding(horizontal = NativeTokens.Space.page)
+                    .padding(top = NativeTokens.Space.inlineGap)
+                    .padding(bottom = NativeTokens.Space.floatingBarInset)
             ) {
                 AdaptiveTwoColumn(
                     left = {
@@ -218,8 +217,7 @@ private fun Toolbar(
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = "hopLink",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    style = NativeTokens.Type.toolbarPill,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     softWrap = false,
@@ -280,7 +278,7 @@ private fun MoreMenu(
             expanded = menuExpanded,
             onDismissRequest = { menuExpanded = false },
             offset = DpOffset(x = (-8).dp, y = 4.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(NativeTokens.Radius.panel),
             containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 0.dp,
             shadowElevation = 12.dp,
@@ -346,7 +344,6 @@ private fun ConnectAction(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium.copy(
-                fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold
             ),
             color = tint,

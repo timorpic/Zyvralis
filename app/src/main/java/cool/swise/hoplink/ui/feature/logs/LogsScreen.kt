@@ -58,7 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.hoplink.data.repository.LogEntry
 import cool.swise.hoplink.design.component.NativeFilterChip
-import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.NativeTokens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.design.theme.successColor
 import cool.swise.hoplink.design.theme.warningColor
@@ -118,12 +118,12 @@ fun LogsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = Dimens.ScreenPadding)
+                .padding(horizontal = NativeTokens.Space.page)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = Dimens.ItemSpacing),
+                    .padding(top = NativeTokens.Space.panelGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBack) {
@@ -139,7 +139,7 @@ fun LogsScreen(
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Row(
-                    modifier = Modifier.padding(start = Dimens.SmallSpacing),
+                    modifier = Modifier.padding(start = NativeTokens.Space.inlineGap),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
@@ -263,8 +263,8 @@ fun LogsScreen(
             FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = Dimens.SmallSpacing),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                    .padding(vertical = NativeTokens.Space.inlineGap),
+                horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Levels.forEach { (value, label) ->
@@ -314,8 +314,8 @@ fun LogsScreen(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.spacedBy(0.dp),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                            top = Dimens.SmallSpacing,
-                            bottom = Dimens.FloatingBarContentPadding
+                            top = NativeTokens.Space.inlineGap,
+                            bottom = NativeTokens.Space.floatingBarInset
                         )
                     ) {
                         items(state.visibleEntries, key = { it.id }) { entry ->
@@ -333,7 +333,7 @@ private fun LogRow(entry: LogEntry) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = Dimens.RowSpacing),
+            .padding(vertical = NativeTokens.Space.relatedGap),
         verticalAlignment = Alignment.Top
     ) {
         Text(
@@ -348,7 +348,7 @@ private fun LogRow(entry: LogEntry) {
             color = levelColor(entry.level),
             modifier = Modifier
                 .padding(horizontal = 6.dp)
-                .background(levelColor(entry.level).copy(alpha = 0.12f), RoundedCornerShape(4.dp))
+                .background(levelColor(entry.level).copy(alpha = 0.12f), RoundedCornerShape(NativeTokens.Radius.ribbon))
                 .padding(horizontal = 4.dp, vertical = 1.dp)
         )
         Text(

@@ -2,6 +2,7 @@
 
 package cool.swise.hoplink.ui.feature.connections
 
+import cool.swise.hoplink.design.theme.NativeTokens
 import cool.swise.hoplink.i18n.t
 
 import cool.swise.hoplink.ui.common.SearchField
@@ -48,10 +49,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import cool.swise.hoplink.data.repository.ConnectionUi
 import cool.swise.hoplink.design.component.GlassCard
-import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.ui.common.AppIcon
 import cool.swise.hoplink.common.formatBytes
@@ -101,12 +100,12 @@ fun ConnectionsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = Dimens.ScreenPadding)
+                .padding(horizontal = NativeTokens.Space.page)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = Dimens.ItemSpacing),
+                    .padding(top = NativeTokens.Space.panelGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -118,7 +117,7 @@ fun ConnectionsScreen(
                     text = t("%d 条", state.items.size),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = Dimens.SmallSpacing)
+                    modifier = Modifier.padding(start = NativeTokens.Space.inlineGap)
                 )
                 Spacer(Modifier.weight(1f))
                 TextButton(
@@ -136,7 +135,7 @@ fun ConnectionsScreen(
                     value = state.query,
                     onValueChange = onQueryChange,
                     placeholder = t("搜索域名、IP、应用或规则"),
-                    modifier = Modifier.padding(top = Dimens.SmallSpacing)
+                    modifier = Modifier.padding(top = NativeTokens.Space.inlineGap)
                 )
 
                 // One row of content-sized menus; on narrow screens the row
@@ -145,8 +144,8 @@ fun ConnectionsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState())
-                        .padding(vertical = Dimens.SmallSpacing),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                        .padding(vertical = NativeTokens.Space.inlineGap),
+                    horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     FilterMenu(t("应用"), state.apps, state.appFilter, onAppFilter)
@@ -168,7 +167,7 @@ fun ConnectionsScreen(
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                                bottom = Dimens.FloatingBarContentPadding
+                                bottom = NativeTokens.Space.floatingBarInset
                             )
                         ) {
                             items(state.visibleItems, key = { it.id }) { item ->
@@ -234,7 +233,7 @@ private fun FilterMenu(
         ) {
             Text(
                 text = selected ?: label,
-                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
                 color = contentColor
             )
@@ -280,7 +279,7 @@ private fun SortMenu(
         ) {
             Text(
                 text = "${t("排序")}·${t(selected.label)}",
-                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
                 color = contentColor
             )
@@ -311,7 +310,7 @@ private fun ConnectionRow(item: ConnectionUi, now: Long, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = Dimens.RowSpacing)
+            .padding(vertical = NativeTokens.Space.relatedGap)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AppIcon(packageName = item.packageName, appName = item.appLabel)
@@ -323,7 +322,7 @@ private fun ConnectionRow(item: ConnectionUi, now: Long, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(start = Dimens.SmallSpacing)
+                    .padding(start = NativeTokens.Space.inlineGap)
             )
             Text(
                 text = formatDuration(item.startedAt, now),
@@ -358,7 +357,7 @@ private fun ConnectionRow(item: ConnectionUi, now: Long, onClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = Dimens.SmallSpacing)
+                modifier = Modifier.padding(start = NativeTokens.Space.inlineGap)
             )
         }
         Spacer(Modifier.height(2.dp))
@@ -428,14 +427,14 @@ private fun EmptyCard(text: String) {
     GlassCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = Dimens.SectionSpacing),
+            .padding(top = NativeTokens.Space.panelGap),
         shape = MaterialTheme.shapes.large
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(Dimens.CardPadding)
+            modifier = Modifier.padding(NativeTokens.Space.panelPad)
         )
     }
 }

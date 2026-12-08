@@ -2,6 +2,7 @@
 
 package cool.swise.hoplink.ui.feature.settings
 
+import cool.swise.hoplink.design.theme.NativeTokens
 import cool.swise.hoplink.i18n.t
 
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +37,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.hoplink.common.SplitTunnelMode
 import cool.swise.hoplink.design.component.NativeFilterChip
-import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 
 private val Modes = listOf(
@@ -76,12 +76,12 @@ fun SplitTunnelScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = Dimens.ScreenPadding)
+                .padding(horizontal = NativeTokens.Space.page)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = Dimens.ItemSpacing),
+                    .padding(top = NativeTokens.Space.panelGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBack) {
@@ -100,15 +100,15 @@ fun SplitTunnelScreen(
                     text = t("已选 %d", state.selectedCount),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = Dimens.SmallSpacing)
+                    modifier = Modifier.padding(start = NativeTokens.Space.inlineGap)
                 )
             }
 
             FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = Dimens.SmallSpacing),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                    .padding(vertical = NativeTokens.Space.inlineGap),
+                horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Modes.forEach { (value, label) ->
@@ -154,8 +154,8 @@ fun SplitTunnelScreen(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.spacedBy(0.dp),
                         contentPadding = PaddingValues(
-                            top = Dimens.SmallSpacing,
-                            bottom = Dimens.FloatingBarContentPadding
+                            top = NativeTokens.Space.inlineGap,
+                            bottom = NativeTokens.Space.floatingBarInset
                         )
                     ) {
                         items(state.visibleApps, key = { it.packageName }) { app ->
@@ -176,7 +176,7 @@ private fun AppRow(app: AppItem, onToggle: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = Dimens.RowSpacing),
+            .padding(vertical = NativeTokens.Space.relatedGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(
@@ -186,7 +186,7 @@ private fun AppRow(app: AppItem, onToggle: () -> Unit) {
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(start = Dimens.SmallSpacing)
+                .padding(start = NativeTokens.Space.inlineGap)
         ) {
             Text(
                 text = app.label,

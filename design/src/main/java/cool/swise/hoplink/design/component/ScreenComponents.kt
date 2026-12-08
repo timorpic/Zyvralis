@@ -14,7 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.NativeTokens
 
 @Composable
 fun SectionCard(
@@ -26,7 +26,7 @@ fun SectionCard(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large
     ) {
-        Column(modifier = Modifier.padding(Dimens.CardPadding)) {
+        Column(modifier = Modifier.padding(NativeTokens.Space.panelPad)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
@@ -34,7 +34,7 @@ fun SectionCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(Modifier.height(Dimens.SmallSpacing))
+            Spacer(Modifier.height(NativeTokens.Space.inlineGap))
             content()
         }
     }
@@ -51,9 +51,9 @@ fun ScreenScaffold(
         modifier = modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = Dimens.ScreenPadding)
-            .padding(top = Dimens.SectionSpacing)
-            .padding(bottom = Dimens.FloatingBarContentPadding)
+            .padding(horizontal = NativeTokens.Space.page)
+            .padding(top = NativeTokens.Space.panelGap)
+            .padding(bottom = NativeTokens.Space.floatingBarInset)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -67,7 +67,7 @@ fun ScreenScaffold(
             )
             actions()
         }
-        Spacer(Modifier.height(Dimens.ItemSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.panelGap))
         content()
     }
 }

@@ -94,6 +94,15 @@ object NativeTokens {
         val tabBar = 62.dp
         val toolbar = 44.dp
         val button = 50.dp
+
+        /** Compact gap inside a group: icon → text, chips in a row, stacked rows. */
+        val inlineGap = 8.dp
+
+        /** Vertical padding inside a compact, dense list row. */
+        val rowPad = 10.dp
+
+        /** Bottom inset that keeps scroll content clear of the floating tab bar. */
+        val floatingBarInset = 100.dp
     }
 
     object Type {
@@ -165,6 +174,13 @@ object NativeTokens {
             fontWeight = FontWeight.Normal,
             fontSize = 15.sp,
             lineHeight = 20.sp
+        )
+
+        /** Toolbar and context pill label: DESIGN.md "Toolbar pill" 16pt/600. */
+        val toolbarPill = TextStyle(
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 16.sp,
+            lineHeight = 21.sp
         )
         val caption = TextStyle(
             fontWeight = FontWeight.Normal,

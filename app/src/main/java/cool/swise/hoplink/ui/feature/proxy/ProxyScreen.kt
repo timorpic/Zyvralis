@@ -53,7 +53,7 @@ import cool.swise.hoplink.data.repository.ProxyGroupUi
 import cool.swise.hoplink.data.repository.ProxyNodeUi
 import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.component.NativeFilterChip
-import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.NativeTokens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 
 @Composable
@@ -92,12 +92,12 @@ fun ProxyScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = Dimens.ScreenPadding)
+                .padding(horizontal = NativeTokens.Space.page)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = Dimens.ItemSpacing),
+                    .padding(top = NativeTokens.Space.panelGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -176,14 +176,14 @@ private fun ConnectedContent(
             value = state.query,
             onValueChange = onQueryChange,
             placeholder = t("搜索策略组或节点"),
-            modifier = Modifier.padding(top = Dimens.SmallSpacing)
+            modifier = Modifier.padding(top = NativeTokens.Space.inlineGap)
         )
 
         FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = Dimens.SmallSpacing),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                .padding(vertical = NativeTokens.Space.inlineGap),
+            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             RegionChip(t("全部"), state.region == null) { onRegionChange(null) }
@@ -223,9 +223,9 @@ private fun ConnectedContent(
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                    verticalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        bottom = Dimens.FloatingBarContentPadding
+                        bottom = NativeTokens.Space.floatingBarInset
                     )
                 ) {
                     items(state.visibleGroups, key = { it.name }) { group ->
@@ -273,15 +273,15 @@ private fun GroupCard(
                     .fillMaxWidth()
                     .clickable(onClick = onToggle)
                     .padding(
-                        horizontal = Dimens.CardPadding,
-                        vertical = Dimens.ListRowSpacing
+                        horizontal = NativeTokens.Space.panelPad,
+                        vertical = NativeTokens.Space.rowPad
                     ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 group.icon?.let { url ->
                     RemoteIcon(
                         url = url,
-                        modifier = Modifier.padding(end = Dimens.SmallSpacing)
+                        modifier = Modifier.padding(end = NativeTokens.Space.inlineGap)
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
@@ -293,7 +293,7 @@ private fun GroupCard(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Spacer(Modifier.width(Dimens.SmallSpacing))
+                        Spacer(Modifier.width(NativeTokens.Space.inlineGap))
                         TypeBadge(group.type)
                     }
                     Spacer(Modifier.height(2.dp))
@@ -350,9 +350,9 @@ private fun GroupCard(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(
-                            start = Dimens.CardPadding,
-                            end = Dimens.CardPadding,
-                            bottom = Dimens.ItemSpacing
+                            start = NativeTokens.Space.panelPad,
+                            end = NativeTokens.Space.panelPad,
+                            bottom = NativeTokens.Space.panelGap
                         )
                     )
                 }
@@ -367,7 +367,7 @@ private fun NodeRow(node: ProxyNodeUi, selectable: Boolean, onClick: () -> Unit)
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = selectable, onClick = onClick)
-            .padding(horizontal = Dimens.CardPadding, vertical = Dimens.ListRowSpacing),
+            .padding(horizontal = NativeTokens.Space.panelPad, vertical = NativeTokens.Space.rowPad),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RegionLabel(Regions.infer(node.name))
@@ -380,14 +380,14 @@ private fun NodeRow(node: ProxyNodeUi, selectable: Boolean, onClick: () -> Unit)
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = Dimens.SmallSpacing)
+                .padding(horizontal = NativeTokens.Space.inlineGap)
         )
         if (!node.alive) {
             Text(
                 text = t("不可用"),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(horizontal = Dimens.SmallSpacing)
+                modifier = Modifier.padding(horizontal = NativeTokens.Space.inlineGap)
             )
         }
         DelayBadge(node.delay)
@@ -397,7 +397,7 @@ private fun NodeRow(node: ProxyNodeUi, selectable: Boolean, onClick: () -> Unit)
                 contentDescription = t("当前节点"),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
-                    .padding(start = Dimens.SmallSpacing)
+                    .padding(start = NativeTokens.Space.inlineGap)
                     .size(18.dp)
             )
         }
@@ -412,7 +412,7 @@ private fun RegionLabel(region: String?) {
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(6.dp))
+            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(NativeTokens.Radius.ribbon))
             .padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }
@@ -424,7 +424,7 @@ private fun TypeBadge(type: String) {
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(6.dp))
+            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(NativeTokens.Radius.ribbon))
             .padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }
@@ -441,7 +441,7 @@ private fun DelayBadge(delay: Int?) {
         text = delay?.let { "$it ms" } ?: "—",
         style = MaterialTheme.typography.labelMedium,
         color = color,
-        modifier = Modifier.padding(horizontal = Dimens.SmallSpacing)
+        modifier = Modifier.padding(horizontal = NativeTokens.Space.inlineGap)
     )
 }
 
@@ -450,14 +450,14 @@ private fun EmptyCard(text: String) {
     GlassCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = Dimens.SectionSpacing),
+            .padding(top = NativeTokens.Space.panelGap),
         shape = MaterialTheme.shapes.large
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(Dimens.CardPadding)
+            modifier = Modifier.padding(NativeTokens.Space.panelPad)
         )
     }
 }

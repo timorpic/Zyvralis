@@ -3,6 +3,7 @@
 package cool.swise.hoplink.ui.feature.settings
 
 import cool.swise.hoplink.BuildConfig
+import cool.swise.hoplink.design.theme.NativeTokens
 import cool.swise.hoplink.i18n.t
 
 import android.content.ClipData
@@ -93,7 +94,6 @@ import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.component.ScreenScaffold
 import cool.swise.hoplink.design.component.SectionCard
 import cool.swise.hoplink.design.component.NativeFilterChip
-import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.design.theme.fluidClickable
 import cool.swise.hoplink.service.VpnState
@@ -336,7 +336,7 @@ private fun SettingsHub(
                 }
             }
         )
-        Spacer(Modifier.height(Dimens.SectionSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.panelGap))
     }
 }
 
@@ -491,7 +491,7 @@ private fun SettingsDetail(
                 onImportGeo = onImportGeo
             )
         }
-        Spacer(Modifier.height(Dimens.SectionSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.panelGap))
     }
 }
 
@@ -506,7 +506,7 @@ private fun AppearanceSection(
     SectionCard(title = t("主题")) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             ThemeOptions.forEach { (value, label) ->
@@ -519,12 +519,12 @@ private fun AppearanceSection(
         }
     }
 
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.panelGap))
 
     SectionCard(title = t("语言")) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             LanguageOptions.forEach { (value, label) ->
@@ -537,7 +537,7 @@ private fun AppearanceSection(
         }
     }
 
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.panelGap))
 
     SectionCard(title = t("通知")) {
         SwitchRow(
@@ -562,7 +562,7 @@ private fun AppearanceSection(
         )
     }
 
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.panelGap))
 }
 
 @Composable
@@ -612,7 +612,7 @@ private fun NetworkSection(
         )
     }
 
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.panelGap))
 
     SectionCard(title = t("隧道")) {
         SwitchRow(
@@ -639,16 +639,16 @@ private fun NetworkSection(
             checked = state.allowBypass,
             onChange = onAllowBypassChange
         )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         Text(
             text = t("TUN 栈"),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             TunStackOptions.forEach { (value, label) ->
@@ -659,16 +659,16 @@ private fun NetworkSection(
                 )
             }
         }
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         Text(
             text = t("MTU"),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             MtuOptions.forEach { mtu ->
@@ -679,16 +679,16 @@ private fun NetworkSection(
                 )
             }
         }
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         Text(
             text = t("UDP 超时"),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             UdpTimeoutOptions.forEach { seconds ->
@@ -699,7 +699,7 @@ private fun NetworkSection(
                 )
             }
         }
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         Text(
             text = t("旁路私有网络、DNS 劫持、允许绕过 VPN、TUN 栈、MTU、UDP 超时与 IPv6 在下次连接时生效。"),
             style = MaterialTheme.typography.labelMedium,
@@ -707,7 +707,7 @@ private fun NetworkSection(
         )
     }
 
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.panelGap))
 
     var controllerPortText by remember(state.controllerPort) {
         mutableStateOf(state.controllerPort.toString())
@@ -755,7 +755,7 @@ private fun NetworkSection(
             overflow = TextOverflow.Ellipsis
         )
 
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         OutlinedTextField(
             value = controllerPortText,
             onValueChange = { value -> controllerPortText = value.filter { it.isDigit() }.take(5) },
@@ -765,7 +765,7 @@ private fun NetworkSection(
             shape = MaterialTheme.shapes.medium,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         Button(
             onClick = { controllerPortText.toIntOrNull()?.let(onControllerPortChange) },
             modifier = Modifier.fillMaxWidth(),
@@ -773,7 +773,7 @@ private fun NetworkSection(
                 controllerPortText.toIntOrNull() != state.controllerPort
         ) { Text(t("保存控制器端口")) }
 
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         OutlinedTextField(
             value = mixedPortText,
             onValueChange = { value -> mixedPortText = value.filter { it.isDigit() }.take(5) },
@@ -783,7 +783,7 @@ private fun NetworkSection(
             shape = MaterialTheme.shapes.medium,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         Button(
             onClick = { onMixedPortChange(mixedPortText.toIntOrNull() ?: 0) },
             modifier = Modifier.fillMaxWidth(),
@@ -791,7 +791,7 @@ private fun NetworkSection(
                 (mixedPortText.toIntOrNull() ?: 0) != state.mixedPort
         ) { Text(t("保存混合端口")) }
 
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         SwitchRow(
             title = t("允许局域网访问控制器"),
             subtitle = t("控制器将绑定 0.0.0.0，请依赖密钥限制访问；下次连接生效"),
@@ -821,7 +821,7 @@ private fun NetworkSection(
         )
     }
 
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.panelGap))
 
     SectionCard(title = t("分流与权限")) {
         StatusRow(
@@ -845,7 +845,7 @@ private fun NetworkSection(
         )
     }
 
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.panelGap))
 
     if (confirmControllerLan) {
         AlertDialog(
@@ -884,7 +884,7 @@ private fun SubscriptionSection(
     SectionCard(title = t("自动更新")) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             UpdateIntervalOptions.forEach { hours ->
@@ -899,13 +899,13 @@ private fun SubscriptionSection(
                 )
             }
         }
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         Text(
             text = t("作为未单独设置的订阅的默认周期；失败时保留原配置。"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(Modifier.height(Dimens.ItemSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.panelGap))
         OutlinedTextField(
             value = userAgent,
             onValueChange = { userAgent = it },
@@ -914,7 +914,7 @@ private fun SubscriptionSection(
             singleLine = true,
             shape = MaterialTheme.shapes.medium
         )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         Button(
             onClick = { onUserAgentChange(userAgent.trim()) },
             modifier = Modifier.fillMaxWidth(),
@@ -922,7 +922,7 @@ private fun SubscriptionSection(
         ) {
             Text(t("保存 User-Agent"))
         }
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         Text(
             text = t("下载订阅时随请求发送；留空使用 hopLink 内置标识。"),
             style = MaterialTheme.typography.labelMedium,
@@ -1040,7 +1040,7 @@ private fun MetaSection(
                 onEditLong = { field -> editingFieldId = field.id }
             )
         }
-        Spacer(Modifier.height(Dimens.ItemSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.panelGap))
     }
 
     MetaCollapsibleCard(
@@ -1059,7 +1059,7 @@ private fun MetaSection(
             onSave = onSaveAgeSecretKey
         )
     }
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.panelGap))
 
     MetaCollapsibleCard(
         title = t("控制器 TLS"),
@@ -1080,13 +1080,13 @@ private fun MetaSection(
             onEditLong = { field -> editingFieldId = field.id }
         )
     }
-    Spacer(Modifier.height(Dimens.SmallSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
     Text(
         text = t("保存到当前配置的覆写文件，订阅更新不会覆盖；只写入本次改动的字段。"),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-    Spacer(Modifier.height(Dimens.SmallSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
     Text(
         text = t(
             "在配置页的 YAML 覆写中，可用 prepend-rules、append-rules、prepend-proxies、append-proxies、prepend-proxy-groups、append-proxy-groups 增补列表。"
@@ -1113,7 +1113,7 @@ private fun MetaCollapsibleCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fluidClickable(onClick = onToggle)
-                    .padding(Dimens.CardPadding),
+                    .padding(NativeTokens.Space.panelPad),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -1147,9 +1147,9 @@ private fun MetaCollapsibleCard(
             if (expanded) {
                 Column(
                     modifier = Modifier.padding(
-                        start = Dimens.CardPadding,
-                        end = Dimens.CardPadding,
-                        bottom = Dimens.CardPadding
+                        start = NativeTokens.Space.panelPad,
+                        end = NativeTokens.Space.panelPad,
+                        bottom = NativeTokens.Space.panelPad
                     )
                 ) {
                     content()
@@ -1196,9 +1196,9 @@ private fun MetaGroupBody(
             }
         )
         if (expandedSub == subGroup.title) {
-            Spacer(Modifier.height(Dimens.SmallSpacing))
+            Spacer(Modifier.height(NativeTokens.Space.inlineGap))
             MetaFieldList(fields, draft, onDraftChange, onEditLong)
-            Spacer(Modifier.height(Dimens.SmallSpacing))
+            Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         }
     }
 }
@@ -1214,7 +1214,7 @@ private fun MetaSubGroupHeader(
         modifier = Modifier
             .fillMaxWidth()
             .fluidClickable(onClick = onToggle)
-            .padding(vertical = Dimens.RowSpacing),
+            .padding(vertical = NativeTokens.Space.relatedGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -1254,7 +1254,7 @@ private fun MetaFieldList(
     onEditLong: (MetaField) -> Unit
 ) {
     fields.forEachIndexed { index, field ->
-        if (index > 0) Spacer(Modifier.height(Dimens.SmallSpacing))
+        if (index > 0) Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         MetaFieldRow(
             field = field,
             value = draft[field.id].orEmpty(),
@@ -1348,7 +1348,7 @@ private fun MetaFieldRow(
             Spacer(Modifier.height(4.dp))
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 field.options.forEach { (option, label) ->
@@ -1383,7 +1383,7 @@ private fun MetaFieldRow(
                         )
                     }
                 }
-                Spacer(Modifier.size(Dimens.SmallSpacing))
+                Spacer(Modifier.size(NativeTokens.Space.inlineGap))
                 OutlinedTextField(
                     value = value,
                     onValueChange = { text ->
@@ -1425,7 +1425,7 @@ private fun MetaFieldRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fluidClickable(onClick = onEdit)
-                    .padding(vertical = Dimens.ListRowSpacing),
+                    .padding(vertical = NativeTokens.Space.rowPad),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -1449,7 +1449,7 @@ private fun MetaFieldRow(
                         )
                     }
                 }
-                Spacer(Modifier.size(Dimens.SmallSpacing))
+                Spacer(Modifier.size(NativeTokens.Space.inlineGap))
                 Text(
                     text = t("编辑"),
                     style = MaterialTheme.typography.labelMedium,
@@ -1484,7 +1484,7 @@ private fun MetaFieldTextDialog(
                 modifier = Modifier
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(Dimens.ScreenPadding)
+                    .padding(NativeTokens.Space.page)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1506,7 +1506,7 @@ private fun MetaFieldTextDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Spacer(Modifier.height(Dimens.SmallSpacing))
+                Spacer(Modifier.height(NativeTokens.Space.inlineGap))
                 OutlinedTextField(
                     value = value,
                     onValueChange = onValueChange,
@@ -1537,7 +1537,7 @@ private fun AgeKeyContent(
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-    Spacer(Modifier.height(Dimens.SmallSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
     FilledTonalButton(
         onClick = { onGenerate(false) },
         modifier = Modifier.fillMaxWidth(),
@@ -1550,7 +1550,7 @@ private fun AgeKeyContent(
         colors = ButtonDefaults.filledTonalButtonColors()
     ) { Text(t("生成 MLKEM768-X25519")) }
     state.ageKeyPair?.let { pair ->
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         AgeKeyRow(t("私钥"), pair.secretKey, clipboard) {
             viewedKey = t("私钥") to pair.secretKey
         }
@@ -1558,7 +1558,7 @@ private fun AgeKeyContent(
             viewedKey = t("公钥") to pair.publicKey
         }
     }
-    Spacer(Modifier.height(Dimens.SmallSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
     OutlinedTextField(
         value = secret,
         onValueChange = onSecretChange,
@@ -1567,7 +1567,7 @@ private fun AgeKeyContent(
         minLines = 2,
         shape = MaterialTheme.shapes.medium
     )
-    Spacer(Modifier.height(Dimens.SmallSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
     Button(
         onClick = { onSave(secret) },
         modifier = Modifier.fillMaxWidth(),
@@ -1709,7 +1709,7 @@ private fun ControllerTlsContent(
             }
         )
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)) {
         FilledTonalButton(
             onClick = { certPicker.launch(arrayOf("*/*")) },
             modifier = Modifier.weight(1f),
@@ -1721,7 +1721,7 @@ private fun ControllerTlsContent(
             colors = ButtonDefaults.filledTonalButtonColors()
         ) { Text(t("导入私钥")) }
     }
-    Spacer(Modifier.height(Dimens.SmallSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
     OutlinedTextField(
         value = portText,
         onValueChange = { value -> onPortTextChange(value.filter { it.isDigit() }.take(5)) },
@@ -1731,7 +1731,7 @@ private fun ControllerTlsContent(
         shape = MaterialTheme.shapes.medium,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
     )
-    Spacer(Modifier.height(Dimens.SmallSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
     Button(
         onClick = { onSavePort(portText.toIntOrNull() ?: 0) },
         modifier = Modifier.fillMaxWidth(),
@@ -1746,7 +1746,7 @@ private fun ControllerTlsContent(
     )
 
     HorizontalDivider(
-        modifier = Modifier.padding(vertical = Dimens.SmallSpacing),
+        modifier = Modifier.padding(vertical = NativeTokens.Space.inlineGap),
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     )
     Text(
@@ -1754,7 +1754,7 @@ private fun ControllerTlsContent(
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurface
     )
-    Spacer(Modifier.height(Dimens.SmallSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
     MetaFieldList(
         fields = ControllerCorsIds.mapNotNull { id -> MetaFields.all.firstOrNull { it.id == id } },
         draft = draft,
@@ -1788,12 +1788,12 @@ private fun KernelSection(
         StatusRow(title = t("当前配置"), value = state.profileName ?: t("未选择"))
     }
 
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.panelGap))
 
     SectionCard(title = t("运行模式")) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             ModeOptions.forEach { (value, label) ->
@@ -1806,7 +1806,7 @@ private fun KernelSection(
         }
     }
 
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.panelGap))
 
     SectionCard(title = t("日志与维护")) {
         Text(
@@ -1814,10 +1814,10 @@ private fun KernelSection(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             LogLevels.forEach { (value, label) ->
@@ -1828,13 +1828,13 @@ private fun KernelSection(
                 )
             }
         }
-        Spacer(Modifier.height(Dimens.SmallSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
         Text(
             text = t("内核随应用版本发布，更新应用即更新内核。"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(Modifier.height(Dimens.ItemSpacing))
+        Spacer(Modifier.height(NativeTokens.Space.panelGap))
         ActionRow(
             title = t("重启内核"),
             enabled = state.kernelState == VpnState.Connected && !state.busy,
@@ -1843,7 +1843,7 @@ private fun KernelSection(
         )
     }
 
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.panelGap))
 }
 
 @Composable
@@ -1929,7 +1929,7 @@ private fun AdvancedSection(
         )
     }
 
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.panelGap))
 
     SectionCard(title = t("缓存")) {
         ActionRow(
@@ -1946,10 +1946,10 @@ private fun AdvancedSection(
         )
     }
 
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.panelGap))
 
     SectionCard(title = t("备份")) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)) {
             FilledTonalButton(
                 onClick = { exportLauncher.launch("hoplink-backup.json") },
                 modifier = Modifier.weight(1f),
@@ -1963,7 +1963,7 @@ private fun AdvancedSection(
         }
     }
 
-    Spacer(Modifier.height(Dimens.ItemSpacing))
+    Spacer(Modifier.height(NativeTokens.Space.panelGap))
 }
 
 @Composable
@@ -1972,7 +1972,7 @@ private fun HubRow(title: String, summary: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .fluidClickable(onClick = onClick)
-            .padding(vertical = Dimens.RowSpacing),
+            .padding(vertical = NativeTokens.Space.relatedGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -2017,7 +2017,7 @@ private fun SwitchRow(
         modifier = Modifier
             .fillMaxWidth()
             .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
-            .padding(vertical = Dimens.RowSpacing),
+            .padding(vertical = NativeTokens.Space.relatedGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -2046,7 +2046,7 @@ private fun StatusRow(
     val base = Modifier
         .fillMaxWidth()
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-        .padding(vertical = Dimens.RowSpacing)
+        .padding(vertical = NativeTokens.Space.relatedGap)
     if (value.length > 24) {
         // Long values (DNS URL lists, paths) go under the title instead of
         // squeezing it to zero width and wrapping character by character.
@@ -2093,7 +2093,7 @@ private fun ActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = Dimens.RowSpacing),
+            .padding(vertical = NativeTokens.Space.relatedGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -2158,7 +2158,7 @@ private fun UpdateDialog(
                     error != null -> Text(error)
                     hasUpdate -> {
                         Text(t("当前版本 %s", BuildConfig.VERSION_NAME))
-                        Spacer(Modifier.height(Dimens.SmallSpacing))
+                        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
                         Text(update?.notes?.ifBlank { t("有新版本可用。") }.orEmpty())
                     }
                     else -> Text(t("当前版本 %s", BuildConfig.VERSION_NAME))

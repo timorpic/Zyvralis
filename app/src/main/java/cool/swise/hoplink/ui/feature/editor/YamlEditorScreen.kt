@@ -1,5 +1,6 @@
 package cool.swise.hoplink.ui.feature.editor
 
+import cool.swise.hoplink.design.theme.NativeTokens
 import cool.swise.hoplink.i18n.t
 
 import androidx.compose.foundation.background
@@ -55,16 +56,14 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import cool.swise.hoplink.design.theme.Dimens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.design.theme.successColor
 import cool.swise.hoplink.design.theme.syntaxLiteralColor
 import cool.swise.hoplink.design.theme.syntaxStringColor
 import cool.swise.hoplink.design.theme.warningColor
 
-private val EditorTextStyle = TextStyle(
+private val EditorTextStyle: TextStyle = NativeTokens.Type.caption.copy(
     fontFamily = FontFamily.Monospace,
-    fontSize = 13.sp,
     lineHeight = 20.sp
 )
 
@@ -148,7 +147,7 @@ fun YamlEditorScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = Dimens.SmallSpacing),
+                    .padding(horizontal = NativeTokens.Space.inlineGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBack) {
@@ -181,7 +180,7 @@ fun YamlEditorScreen(
                 if (state.validating || state.saving) {
                     CircularProgressIndicator(
                         modifier = Modifier
-                            .padding(horizontal = Dimens.SmallSpacing)
+                            .padding(horizontal = NativeTokens.Space.inlineGap)
                             .size(18.dp),
                         strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.primary
@@ -220,14 +219,14 @@ fun YamlEditorScreen(
                     text = t("该配置来自订阅，下次订阅更新会覆盖这里的修改。"),
                     style = MaterialTheme.typography.labelMedium,
                     color = warningColor(),
-                    modifier = Modifier.padding(horizontal = Dimens.ScreenPadding)
+                    modifier = Modifier.padding(horizontal = NativeTokens.Space.page)
                 )
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = Dimens.ScreenPadding),
+                    .padding(horizontal = NativeTokens.Space.page),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedTextField(
@@ -246,7 +245,7 @@ fun YamlEditorScreen(
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = Dimens.SmallSpacing)
+                    modifier = Modifier.padding(start = NativeTokens.Space.inlineGap)
                 )
                 IconButton(onClick = onPreviousMatch, enabled = state.matchCount > 0) {
                     Icon(
@@ -265,8 +264,8 @@ fun YamlEditorScreen(
             }
 
             Row(
-                modifier = Modifier.padding(horizontal = Dimens.SmallSpacing),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+                modifier = Modifier.padding(horizontal = NativeTokens.Space.inlineGap),
+                horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)
             ) {
                 TextButton(onClick = {
                     fieldValue = applyIndent(fieldValue)
@@ -285,7 +284,7 @@ fun YamlEditorScreen(
                     color = if (check.ok) successColor() else MaterialTheme.colorScheme.error,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = Dimens.ScreenPadding, vertical = 4.dp)
+                        .padding(horizontal = NativeTokens.Space.page, vertical = 4.dp)
                         .background(
                             if (check.ok) {
                                 successColor().copy(alpha = 0.10f)
@@ -294,7 +293,7 @@ fun YamlEditorScreen(
                             },
                             MaterialTheme.shapes.small
                         )
-                        .padding(Dimens.SmallSpacing)
+                        .padding(NativeTokens.Space.inlineGap)
                 )
             }
 
@@ -307,8 +306,8 @@ fun YamlEditorScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(scrollState)
-                        .padding(horizontal = Dimens.SmallSpacing, vertical = Dimens.SmallSpacing)
-                        .padding(bottom = Dimens.FloatingBarContentPadding)
+                        .padding(horizontal = NativeTokens.Space.inlineGap, vertical = NativeTokens.Space.inlineGap)
+                        .padding(bottom = NativeTokens.Space.floatingBarInset)
                 ) {
                     LineNumbers(fieldValue.text)
                     BasicTextField(
@@ -319,7 +318,7 @@ fun YamlEditorScreen(
                         },
                         modifier = Modifier
                             .weight(1f)
-                            .padding(start = Dimens.SmallSpacing),
+                            .padding(start = NativeTokens.Space.inlineGap),
                         textStyle = EditorTextStyle.copy(
                             color = MaterialTheme.colorScheme.onSurface
                         ),

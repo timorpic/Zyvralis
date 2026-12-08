@@ -60,7 +60,7 @@ import cool.swise.hoplink.data.repository.ProfileItem
 import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.component.NativeFilterChip
 import cool.swise.hoplink.design.theme.fluidPressable
-import cool.swise.hoplink.design.theme.Dimens
+import cool.swise.hoplink.design.theme.NativeTokens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
 import cool.swise.hoplink.mihomo.Profile
 import cool.swise.hoplink.mihomo.ProfileSourceType
@@ -127,12 +127,12 @@ fun ProfilesScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = Dimens.ScreenPadding)
+                .padding(horizontal = NativeTokens.Space.page)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = Dimens.ItemSpacing),
+                    .padding(top = NativeTokens.Space.panelGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -153,8 +153,8 @@ fun ProfilesScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = Dimens.SmallSpacing),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)
+                    .padding(top = NativeTokens.Space.inlineGap),
+                horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)
             ) {
                 Button(
                     onClick = { showUrlDialog = true },
@@ -203,23 +203,23 @@ fun ProfilesScreen(
                 GlassCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = Dimens.SectionSpacing),
+                        .padding(top = NativeTokens.Space.panelGap),
                     shape = MaterialTheme.shapes.large
                 ) {
                     Text(
                         text = t("还没有配置，从 URL 或本地文件导入一份 YAML。"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(Dimens.CardPadding)
+                        modifier = Modifier.padding(NativeTokens.Space.panelPad)
                     )
                 }
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                    verticalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        top = Dimens.SmallSpacing,
-                        bottom = Dimens.FloatingBarContentPadding
+                        top = NativeTokens.Space.inlineGap,
+                        bottom = NativeTokens.Space.floatingBarInset
                     )
                 ) {
                     items(state.items, key = { it.profile.id }) { item ->
@@ -260,7 +260,7 @@ fun ProfilesScreen(
             onDismissRequest = { showUrlDialog = false },
             title = { Text(t("从 URL 导入")) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
+                Column(verticalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)) {
                     OutlinedTextField(
                         value = urlName,
                         onValueChange = { urlName = it },
@@ -315,7 +315,7 @@ fun ProfilesScreen(
             onDismissRequest = { subscriptionTarget = null },
             title = { Text(t("编辑订阅")) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
+                Column(verticalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)) {
                     OutlinedTextField(
                         value = subscriptionUrl,
                         onValueChange = { subscriptionUrl = it },
@@ -426,13 +426,13 @@ fun ProfilesScreen(
             onDismissRequest = { autoUpdateTarget = null },
             title = { Text(t("自动更新")) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing)) {
+                Column(verticalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)) {
                     Text(
                         text = t("选择「%s」的刷新周期；「跟随全局」使用设置页的默认周期。", target.displayName()),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpacing),
+                        horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         AutoUpdateOptions.forEach { (value, label) ->
@@ -498,7 +498,7 @@ private fun ProfileCard(
         tint = if (selected) MaterialTheme.colorScheme.secondaryContainer else null,
         contentColor = contentColor
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(Dimens.ListCardPadding)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(NativeTokens.Space.panelGap)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = profile.displayName(),
@@ -515,14 +515,14 @@ private fun ProfileCard(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
-                            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
+                            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(NativeTokens.Radius.ribbon))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
                 if (busy) {
                     CircularProgressIndicator(
                         modifier = Modifier
-                            .padding(start = Dimens.SmallSpacing)
+                            .padding(start = NativeTokens.Space.inlineGap)
                             .size(18.dp),
                         strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.primary
