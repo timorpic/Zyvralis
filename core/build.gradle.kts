@@ -12,7 +12,7 @@ kotlin {
 }
 
 android {
-    namespace = "cool.swise.hoplink.core"
+    namespace = "cool.swise.zyvralis.core"
     compileSdk = 37
     compileSdkMinor = 2
 
@@ -29,7 +29,7 @@ android {
 dependencies {
     implementation(project(":common"))
     // Built by core/build.sh from the Go sources in this module.
-    implementation(files("libs/hoplink-core.aar"))
+    implementation(files("libs/zyvralis-core.aar"))
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

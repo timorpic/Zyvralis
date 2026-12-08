@@ -32,6 +32,6 @@ gomobile bind \
   -androidapi 26 \
   -tags with_gvisor,cmfa \
   -ldflags="-s -w" \
-  -javapkg=cool.swise.hoplink.bridge \
-  -o "$OUT_DIR/hoplink-core.aar" \
+  -javapkg=cool.swise.zyvralis.bridge \
+  -o "$OUT_DIR/zyvralis-core.aar" \
   .

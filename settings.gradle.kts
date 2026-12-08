@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "hopLink"
+rootProject.name = "Zyvralis"
 include(":app")
 include(":design")
 include(":common")

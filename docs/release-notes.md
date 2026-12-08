@@ -1,4 +1,4 @@
-# hopLink 发布说明
+# Zyvralis 发布说明
 
 正式签名的 Release 构建，可覆盖升级同签名的版本。
 

@@ -30,7 +30,7 @@ design、common 不依赖业务模块
 
 ## 后果
 
-- 内核 AAR 的构建与消费都归 `core`：`core/build.sh` 输出 `core/libs/hoplink-core.aar`，CI 在 Gradle 之前执行 `cd core && ./build.sh libs`。
+- 内核 AAR 的构建与消费都归 `core`：`core/build.sh` 输出 `core/libs/zyvralis-core.aar`，CI 在 Gradle 之前执行 `cd core && ./build.sh libs`。
 - 新增 5 个 `build.gradle.kts`，构建配置略有重复；换来的是可执行的模块边界。
 - `data -> service` 仍存在，因为 `ProxyRepository` 负责启动和停止隧道；`service` 不反向依赖 `data`，避免了环。
 

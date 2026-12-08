@@ -1,4 +1,4 @@
-module hoplink/core
+module zyvralis/core
 
 go 1.26.0
 

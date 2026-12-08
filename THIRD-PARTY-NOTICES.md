@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-hopLink is licensed under GPL-3.0 (see [LICENSE](LICENSE)). This file lists the
+Zyvralis is licensed under GPL-3.0 (see [LICENSE](LICENSE)). This file lists the
 third-party components that are included in or linked with the application.
 
 ## Runtime components

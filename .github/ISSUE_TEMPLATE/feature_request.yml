@@ -22,7 +22,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: hopLink version
+      label: Zyvralis version
       placeholder: v2026.12.74
   - type: checkboxes
     id: confirm

@@ -7,9 +7,9 @@
         android:shortcutLongLabel="@string/shortcut_toggle_long"
         android:shortcutShortLabel="@string/shortcut_toggle_short">
         <intent
-            android:action="cool.swise.hoplink.action.TOGGLE"
-            android:targetClass="cool.swise.hoplink.ui.MainActivity"
-            android:targetPackage="cool.swise.hoplink" />
+            android:action="cool.swise.zyvralis.action.TOGGLE"
+            android:targetClass="cool.swise.zyvralis.ui.MainActivity"
+            android:targetPackage="cool.swise.zyvralis" />
     </shortcut>
     <shortcut
         android:enabled="true"
@@ -18,8 +18,8 @@
         android:shortcutLongLabel="@string/shortcut_stop_long"
         android:shortcutShortLabel="@string/shortcut_stop_short">
         <intent
-            android:action="cool.swise.hoplink.action.STOP"
-            android:targetClass="cool.swise.hoplink.ui.MainActivity"
-            android:targetPackage="cool.swise.hoplink" />
+            android:action="cool.swise.zyvralis.action.STOP"
+            android:targetClass="cool.swise.zyvralis.ui.MainActivity"
+            android:targetPackage="cool.swise.zyvralis" />
     </shortcut>
 </shortcuts>

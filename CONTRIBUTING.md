@@ -1,6 +1,6 @@
-# Contributing to hopLink
+# Contributing to Zyvralis
 
-Thanks for your interest in improving hopLink.
+Thanks for your interest in improving Zyvralis.
 
 ## Development environment
 
@@ -48,7 +48,7 @@ Official APKs use the maintainer's private release key. A locally built release 
 
 ## License
 
-hopLink is released under GPL-3.0. By contributing, you agree that your contribution is licensed under the same terms. Only submit code and assets you have the right to license; do not copy code from projects with incompatible licenses.
+Zyvralis is released under GPL-3.0. By contributing, you agree that your contribution is licensed under the same terms. Only submit code and assets you have the right to license; do not copy code from projects with incompatible licenses.
 
 ## Security
 

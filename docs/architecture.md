@@ -3,9 +3,9 @@
 ## 1. Architecture
 
 - **模块**：工程拆为 6 个 Gradle 模块，依赖方向单向向下：
-  - `:app`：应用外壳与界面。`MainActivity`、`HopLinkApp`、`ui/`（Compose 页面、ViewModel、导航、通用 UI 组件）、`receiver/`（BootReceiver）、`di/`（Hilt 组合根）、应用资源与 `AndroidManifest.xml`。
+  - `:app`：应用外壳与界面。`MainActivity`、`ZyvralisApp`、`ui/`（Compose 页面、ViewModel、导航、通用 UI 组件）、`receiver/`（BootReceiver）、`di/`（Hilt 组合根）、应用资源与 `AndroidManifest.xml`。
   - `:data`：数据与编排层。`data/repository/`（Proxy、Profile、Connection、Log、Rules、Providers、Settings 仓库）、`data/settings/SettingsStore`、`data/worker/`（订阅定时更新）、`RuntimeConfigFactory`。
-  - `:service`：隧道服务。`ProxyVpnService`、`BypassRoutes`；自己的 `AndroidManifest.xml` 声明 VpnService 与前台服务权限，自带通知图标 `ic_stat_hoplink`。
+  - `:service`：隧道服务。`ProxyVpnService`、`BypassRoutes`；自己的 `AndroidManifest.xml` 声明 VpnService 与前台服务权限，自带通知图标 `ic_stat_zyvralis`。
   - `:core`：内核接入。Go 桥接 `core.go`、gomobile 构建脚本 `core/build.sh`、Kotlin 侧 `MihomoCore`、`MihomoApiClient`、`MihomoModels`、`MihomoConfigManager`、`MihomoLogClient`、`SubscriptionDownloader`、`GeoDataInstaller`、`YamlValidation`、`ConfigMerge`、`ProfileDisplay`；`src/main/assets/geo/` 下的 GeoIP/GeoSite 数据也归此模块。
   - `:common`：共享基础。`i18n/`（`t()` 与中英映射）、`common/Formatters.kt`、`common/TunnelOptions.kt`（`TunStack`、`SplitTunnelMode`）。
   - `:design`：设计系统。主题、色板、排版、形状、动效、间距 Token、共享 Compose 组件；`ArchitectureTest` 也在此模块。
@@ -18,7 +18,7 @@
   - 用户可见文案统一走 `:common` 的 `t()`；时间/流量格式化统一在 `common/Formatters.kt`。
   - 颜色等设计 Token 只在 `:design` 定义；`ArchitectureTest` 扫描其他模块源码，出现 `Color(0x` 即失败。
 - **内核边界**：mihomo 以 gomobile 编译的 AAR 在进程内运行。Go 桥接只暴露生命周期与控制接口：`StartTun(callbacks, fd, configPath, options)`、`StopTun`、`StartController`、`ReloadConfig`、`ValidateConfig`、`SetMode`、`SubscribeLogs`、`Version`、`Shutdown`。VpnService 建立 TUN 后把 fd 交给内核；其余数据（代理、连接、延迟、日志）由 External Controller（`127.0.0.1` + 持久化 Secret）提供。
-- **构建边界**：`core/build.sh` 默认输出到 `core/libs/hoplink-core.aar`，`:core` 以 `files("libs/hoplink-core.aar")` 消费；AAR 不入库。
+- **构建边界**：`core/build.sh` 默认输出到 `core/libs/zyvralis-core.aar`，`:core` 以 `files("libs/zyvralis-core.aar")` 消费；AAR 不入库。
 
 ## 2. Tech Stack
 

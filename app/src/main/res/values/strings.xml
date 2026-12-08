@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">hopLink</string>
+    <string name="app_name">Zyvralis</string>
     <string name="shortcut_toggle_short">切换连接</string>
     <string name="shortcut_toggle_long">启动或停止代理</string>
     <string name="shortcut_stop_short">停止代理</string>

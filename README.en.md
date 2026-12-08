@@ -1,6 +1,6 @@
 English | [简体中文](README.md)
 
-# hopLink
+# Zyvralis
 
 An Android proxy client built on the mihomo core. The UI uses Kotlin, Jetpack
 Compose, Material 3 and MVVM; the proxy runs inside the app process through a
@@ -23,8 +23,8 @@ The screenshots use the Simplified Chinese UI.
 
 ## Community
 
-- Discussion group: https://t.me/ihopLink
-- Announcements: https://t.me/ihopLink_mem
+- Discussion group: https://t.me/Zyvralis
+- Announcements: https://t.me/Zyvralis_news
 
 ## Features
 
@@ -107,6 +107,6 @@ described in [SECURITY.md](SECURITY.md).
 
 ## License
 
-hopLink is licensed under GNU GPL v3.0; see [LICENSE](LICENSE). Third-party
+Zyvralis is licensed under GNU GPL v3.0; see [LICENSE](LICENSE). Third-party
 components and their licenses are listed in
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

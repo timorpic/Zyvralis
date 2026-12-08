@@ -2,25 +2,21 @@
 
 ## Current task
 
-- **Task**: 发布 v2026.12.78。
-- **Status**: `COMPLETED`。
+- **Task**: 全量切换到 Zyvralis。
+- **Status**: `IN_PROGRESS`（代码改名完成，待云端构建）。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - `app/build.gradle.kts` 版本号为 `versionCode = 20261278`、`versionName = "2026.12.78"`。
-  - Release 附件包含 `hoplink-arm64-v8a.apk` 与 `hoplink-armeabi-v7a.apk`。
-  - 发布说明覆盖本周期的用户可见变更。
+  - `applicationId`、各模块 `namespace`、Kotlin/Java 包名、应用类、主题、导航、资源、URL scheme、Go 模块、AAR/APK 名与文档全部使用 Zyvralis。
+  - 接受现有 hopLink 安装无法覆盖升级；GitHub 仓库 URL 暂保留，仓库改名需单独确认。
 
 ## Verification
 
-- 本轮未在本机重新执行构建或测试；沿用任务方提供的验证结果：`:design:compileDebugKotlin`、`:design:lintDebug`、`:app:compileDebugKotlin` 与 `./gradlew testDebugUnitTest --no-build-cache` 均 EXIT=0，66 个用例全绿（`:app` 18、`:core` 24、`:data` 11、`:common` 7、`:design` 4、`:service` 2）。
-- 发布提交 `5f7ca10c541416121ca7b21e5bd41ce5548ca6ab`，`v2026.12.78` 为签名注解标签并指向该提交；本地 `main` 与 `origin/main` 同在该提交。TASK 发布结果回写尚未提交，工作区仅此文档差异。
-- Actions `48106935718` 全绿（9m16s），`Unit tests`、`Assemble release APK`、`Rename APKs` 均 `success`；`Publish GitHub release` 步骤在 API 中结论为空，但 Release、Latest 标记与附件均已实际生成。
-- Release：https://github.com/timorpic/hopLink/releases/tag/v2026.12.78
-- 附件：`hoplink-arm64-v8a.apk`（49,538,042 字节）、`hoplink-armeabi-v7a.apk`（49,891,964 字节）。
-- Release 标记为 Latest（`isDraft=false`、`isPrerelease=false`，2026-12-08T16:40:12Z 发布）；正文与 `docs/release-notes.md` 一致（GitHub 仅在末尾追加一个换行）。
-- `git diff --check` EXIT=0。
-- 对比度数值（地区 chip 浅色 2.35→12.05、深色 1.23→10.93；`DelayBadge` 的 `<500` 档浅色原 1.51:1、现 `warningColor()` 为 3.56:1）由任务方测算，本次未复核。
-- 历史记录：v2026.12.77 发布时 Actions `48078447573` 全绿（build 9m09s）；Release https://github.com/timorpic/hopLink/releases/tag/v2026.12.77 ；附件 `hoplink-arm64-v8a.apk`（49,537,934 字节）、`hoplink-armeabi-v7a.apk`（49,891,520 字节）；标签 `v2026.12.77` 为签名注解标签，指向 `e45d560`。
+- 已重命名 `cool/swise/hoplink` 包目录及 `ZyvralisApp`、`ZyvralisTheme`、`ZyvralisNavHost`、`Theme.Zyvralis`、`ic_stat_zyvralis`。
+- 已替换 `applicationId`、各模块 namespace、`zyvralis://install-config`、Go 模块 `zyvralis/core`、`zyvralis-core.aar`、`zyvralis-*.apk`、通知渠道与 WorkManager 前缀。
+- 已用 `rg` 复核：剩余旧名仅 GitHub 仓库 URL 与 `TASK.md` 历史发布记录。
+- `git diff --check` 待执行；本机不编译，待云端构建验证。
+- 已知限制：`docs/screenshots/home.webp` 仍显示旧品牌胶囊，需在设备/模拟器上重新截图后替换。
+
 
 ## Completed
 

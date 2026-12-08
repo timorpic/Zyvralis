@@ -9,7 +9,7 @@ kotlin {
 }
 
 android {
-    namespace = "cool.swise.hoplink.common"
+    namespace = "cool.swise.zyvralis.common"
     compileSdk = 37
     compileSdkMinor = 2
 

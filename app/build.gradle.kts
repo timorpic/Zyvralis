@@ -12,12 +12,12 @@ kotlin {
 }
 
 android {
-    namespace = "cool.swise.hoplink"
+    namespace = "cool.swise.zyvralis"
     compileSdk = 37
     compileSdkMinor = 2
 
     defaultConfig {
-        applicationId = "cool.swise.hoplink"
+        applicationId = "cool.swise.zyvralis"
         minSdk = 33
         targetSdk = 37
         versionCode = 20261278

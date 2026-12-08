@@ -21,4 +21,4 @@ Include the affected version, Android version and device, reproduction steps, an
 - Build and release workflows in `.github/workflows/`.
 
 Issues in the upstream mihomo core should also be reported to
-https://github.com/MetaCubeX/mihomo/security when the problem is not specific to hopLink.
+https://github.com/MetaCubeX/mihomo/security when the problem is not specific to Zyvralis.

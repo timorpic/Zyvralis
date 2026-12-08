@@ -2,7 +2,7 @@
 
 ## 项目背景
 
-- 产品：hopLink，基于 mihomo 内核的 Android 代理客户端。
+- 产品：Zyvralis，基于 mihomo 内核的 Android 代理客户端。
 - 目标：接入真实内核与 Android VpnService，不使用假数据。
 
 ## 已确认决策

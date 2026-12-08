@@ -435,7 +435,7 @@ func buildTunOptions(fd int, options tunOptions) config.Tun {
 
 	return config.Tun{
 		Enable:              true,
-		Device:              "hoplink",
+		Device:              "zyvralis",
 		Stack:               stack,
 		DNSHijack:           dnsHijack,
 		AutoRoute:           false,
