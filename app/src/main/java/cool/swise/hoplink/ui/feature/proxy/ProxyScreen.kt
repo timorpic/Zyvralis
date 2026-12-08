@@ -352,7 +352,7 @@ private fun GroupCard(
                         modifier = Modifier.padding(
                             start = NativeTokens.Space.panelPad,
                             end = NativeTokens.Space.panelPad,
-                            bottom = NativeTokens.Space.panelGap
+                            bottom = NativeTokens.Space.panelPad
                         )
                     )
                 }

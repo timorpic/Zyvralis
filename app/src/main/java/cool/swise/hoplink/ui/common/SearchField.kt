@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
+import cool.swise.hoplink.design.theme.NativeTokens
 
 /** Native search field: a 44dp capsule instead of the 56dp outlined input. */
 @Composable
@@ -40,7 +41,10 @@ fun SearchField(
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
             .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(
+                horizontal = NativeTokens.Space.panelGap,
+                vertical = NativeTokens.Space.rowPad
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -49,7 +53,7 @@ fun SearchField(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp)
         )
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(NativeTokens.Space.inlineGap))
         Box(modifier = Modifier.weight(1f)) {
             if (value.isEmpty()) {
                 Text(

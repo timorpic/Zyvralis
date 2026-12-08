@@ -207,7 +207,7 @@ private fun RuleRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(NativeTokens.Space.relatedGap)
+            .padding(NativeTokens.Space.panelPad)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(

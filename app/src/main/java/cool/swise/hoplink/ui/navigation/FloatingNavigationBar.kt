@@ -78,7 +78,12 @@ internal fun FloatingNavigationBar(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(start = BarInset, end = BarInset, top = 8.dp, bottom = 8.dp)
+            .padding(
+                start = BarInset,
+                end = BarInset,
+                top = NativeTokens.Space.inlineGap,
+                bottom = NativeTokens.Space.inlineGap
+            )
     ) {
         // The glass is drawn on the capsule itself, never on the padding or
         // the gesture inset, so no white band appears below the bar.

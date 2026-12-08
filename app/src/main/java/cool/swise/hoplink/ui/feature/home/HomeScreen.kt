@@ -205,8 +205,11 @@ private fun Toolbar(
         ) {
             Row(
                 modifier = Modifier
-                    .heightIn(min = 44.dp)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .heightIn(min = NativeTokens.Space.toolbar)
+                    .padding(
+                        horizontal = NativeTokens.Space.panelGap,
+                        vertical = NativeTokens.Space.inlineGap
+                    ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
@@ -214,7 +217,7 @@ private fun Toolbar(
                     contentDescription = null,
                     modifier = Modifier.size(26.dp)
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(NativeTokens.Space.inlineGap))
                 Text(
                     text = "hopLink",
                     style = NativeTokens.Type.toolbarPill,
@@ -228,7 +231,7 @@ private fun Toolbar(
         Spacer(Modifier.width(6.dp))
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)
         ) {
             ConnectCapsule(
                 connected = state.snapshot.state == VpnState.Connected,
@@ -265,7 +268,7 @@ private fun MoreMenu(
         GlassSurface(shape = RoundedCornerShape(percent = 50)) {
             IconButton(
                 onClick = { menuExpanded = true },
-                modifier = Modifier.size(44.dp)
+                modifier = Modifier.size(NativeTokens.Space.toolbar)
             ) {
                 Icon(
                     imageVector = Icons.Filled.MoreHoriz,
@@ -321,9 +324,9 @@ private fun ConnectAction(
     val label = if (connected) t("停止") else t("启动")
     Row(
         modifier = Modifier
-            .heightIn(min = 44.dp)
+            .heightIn(min = NativeTokens.Space.toolbar)
             .fluidClickable(enabled = !busy) { onToggle() }
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = NativeTokens.Space.panelGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (busy) {
@@ -444,7 +447,7 @@ private fun ActivityPanel(state: HomeUiState, onOpen: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(NativeTokens.Space.panelInnerGap))
             RateChart(
                 history = state.rateHistory,
                 downColor = MaterialTheme.colorScheme.primary,
@@ -458,7 +461,7 @@ private fun ActivityPanel(state: HomeUiState, onOpen: () -> Unit) {
                     formatRate(state.uploadRate)
                 )
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(NativeTokens.Space.panelInnerGap))
             Row(modifier = Modifier.fillMaxWidth()) {
                 Stamp(
                     label = t("累计下行"),

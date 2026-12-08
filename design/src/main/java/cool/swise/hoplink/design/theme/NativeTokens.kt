@@ -101,6 +101,9 @@ object NativeTokens {
         /** Vertical padding inside a compact, dense list row. */
         val rowPad = 10.dp
 
+        /** Vertical gap between two blocks inside one panel, e.g. header → chart. */
+        val panelInnerGap = 10.dp
+
         /** Bottom inset that keeps scroll content clear of the floating tab bar. */
         val floatingBarInset = 100.dp
     }

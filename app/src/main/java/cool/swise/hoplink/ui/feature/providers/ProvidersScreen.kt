@@ -174,7 +174,7 @@ private fun ProviderCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = NativeTokens.Space.panelGap, vertical = NativeTokens.Space.rowPad),
+                .padding(horizontal = NativeTokens.Space.panelPad, vertical = NativeTokens.Space.rowPad),
             verticalAlignment = Alignment.CenterVertically
         ) {
             item.icon?.let { url ->

@@ -498,7 +498,7 @@ private fun ProfileCard(
         tint = if (selected) MaterialTheme.colorScheme.secondaryContainer else null,
         contentColor = contentColor
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(NativeTokens.Space.panelGap)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(NativeTokens.Space.panelPad)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = profile.displayName(),
