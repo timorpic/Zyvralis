@@ -11,7 +11,7 @@
 - [x] `TASK.md` / `MEMORY.md` / `TODO.md` 清理为公开版本。
 - [x] 仓库设为公开，补齐 description 与 topics。
 - [x] 启用 private vulnerability reporting、Dependabot alerts、secret scanning、push protection。
-- [x] 删除旧 Release 与标签，只保留 `v2026.12.75`。
+- [x] 删除旧 Release 与标签，只保留 `v2026.12.76`。
 - [x] 提交 `core/go.sum`，固定 gomobile 版本。
 - [x] 新增 PR CI（`testDebugUnitTest` 与 Debug APK）。
 - [x] 新增英文 README。
