@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.sp
 
 /**
  * Native capsule chip: 28dp tall, 13sp single-line label, capsule corners.
+ * The 28dp floor is load-bearing: Material3's own 32dp `defaultMinSize` only applies when the
+ * incoming minimum is 0, so dropping `heightIn` would render every chip 32dp tall.
  * Long labels truncate instead of wrapping and deforming the capsule.
  */
 @Composable

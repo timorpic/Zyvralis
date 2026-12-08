@@ -208,7 +208,7 @@ All charts live inside a glass panel, under a header line (title 15–17pt/600 i
 
 ### Segmented Control, Chips, Inputs
 - **Segmented control**: full-width capsule track, 32pt tall, well fill; selected segment a white capsule inset 2pt with shadow `0 1pt 3pt rgba(0,0,0,0.08)`; labels 13pt, 600 selected / 500 others, ink. Sits directly under the large title, above the first panel. For 2–4 peer views of the same screen.
-- **Chips / tags** (not in the reference): capsule 28pt tall, 12pt horizontal padding, well fill, 13pt/500 Ink 2. Selected: white fill with the segment shadow and ink text, or amber text on glow at 22%. Status tags in rows are plain 15pt Ink 2 text, not pills.
+- **Chips / tags** (not in the reference): capsule 28pt tall, 8pt horizontal padding, well fill, 13pt/500 Ink 2, a 1pt hairline ring while unselected. Selected: the same well fill, the ring gone, the label amber; a picked region takes the glow fill and keeps its amber label. Status in a row is 13pt/400 text — ink, Ink 2, or a tint for a state or value — or a pill of 13pt/400 text, radius 8pt, on a well fill in ink, its label greying to the hairline when the row is disabled; the current profile's pill is amber in ink, and a log level tints its text and washes its pill in the same hue at 12%.
 - **Search field**: glass capsule 44pt tall, 16pt magnifier in Ink 2, placeholder 17pt Ink 3.
 - **Form fields**: rows in a list panel — title at left, the value or placeholder right-aligned in Ink 2; the active field's value ink with an amber caret. No boxed inputs.
 
@@ -249,7 +249,7 @@ Normally this scrolls, with the list passing under the tab bar. If everything mu
 - **Air above, substance below**: the top of the screen is atmosphere and one figure; panels gather in the lower two thirds. One idea per panel. Everything left-aligned on the page margin; only stamps and tab items centre.
 
 ### Border Radius Scale
-- 4pt: progress track · 8pt: ribbon, picture in a row · 24pt: tiles, single-row panels, quick-action tiles · 26pt: list panels · 28pt: hero and chart panels, sheets · capsule: buttons, pills, segmented control, chips, tab bar · circle: toolbar buttons, markers.
+- 4pt: progress track · 8pt: ribbon, picture in a row, status tags · 24pt: tiles, single-row panels, quick-action tiles · 26pt: list panels · 28pt: hero and chart panels, sheets · capsule: buttons, pills, segmented control, chips, tab bar · circle: toolbar buttons, markers.
 - Nothing between 8pt and 24pt: no 12pt or 16pt cards. Big soft corners are a hard rule.
 
 ## 6. Depth & Elevation
