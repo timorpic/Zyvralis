@@ -2,38 +2,21 @@
 
 ## Current task
 
-- **Task**: 修复界面可读性缺陷。
-- **Status**: `COMPLETED`。
+- **Task**: 发布 v2026.12.78。
+- **Status**: `IN_PROGRESS`（尚未打 tag、未发布）。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - 地区 chip 选中态（glow 底）改用墨色字，浅色与深色主题下均清晰可读。
-  - 延迟档位不再用 glow 作字色，改为三档语义色。
+  - `app/build.gradle.kts` 版本号为 `versionCode = 20261278`、`versionName = "2026.12.78"`。
+  - Release 附件包含 `hoplink-arm64-v8a.apk` 与 `hoplink-armeabi-v7a.apk`。
+  - 发布说明覆盖本周期的用户可见变更。
 
 ## Verification
 
-- 以下验证记录由任务方提供，本次文档同步未重新执行构建或测试：
-  - `:design:compileDebugKotlin`：EXIT=0。
-  - `:design:lintDebug`：EXIT=0。
-  - `:app:compileDebugKotlin`：EXIT=0。
-  - `./gradlew testDebugUnitTest`：EXIT=0；66 个用例全绿（`:app` 18、`:core` 24、`:data` 11、`:common` 7、`:design` 4、`:service` 2）。
-  - 上述四条均带 `--no-build-cache` 真执行。
-  - `NativeFilterChip` 高度经 Robolectric 实测为 28.0dp；对照无 `heightIn` 的 `FilterChip` 为 32.0dp。
+- 本轮未在本机重新执行构建或测试；沿用任务方提供的验证结果：`:design:compileDebugKotlin`、`:design:lintDebug`、`:app:compileDebugKotlin` 与 `./gradlew testDebugUnitTest --no-build-cache` 均 EXIT=0，66 个用例全绿（`:app` 18、`:core` 24、`:data` 11、`:common` 7、`:design` 4、`:service` 2）。
+- 待发布提交 `7253dbb2fc23845fb60a021603ea3503ed56f5c6`，本地 `main` 与 `origin/main` 同在该提交；发布准备差异仅涉及 `TASK.md`、`app/build.gradle.kts`、`docs/release-notes.md`。
+- `git diff --check` EXIT=0。
 - 对比度数值（地区 chip 浅色 2.35→12.05、深色 1.23→10.93；`DelayBadge` 的 `<500` 档浅色原 1.51:1、现 `warningColor()` 为 3.56:1）由任务方测算，本次未复核。
-- 本次更新前 `git status --short` 无输出，工作区干净。
-- 发布结果复核（只读，`gh` 与 `git` 取证，未重新执行构建或测试）：`HEAD` 与 `origin/main` 同为 `a9a95f1`（`a9a95f16ace8337db1c38fed91580762e6655c7b`），工作区仍干净。
-- 发布提交前 `main` 与 `origin/main` 同为 `ae763a7`（`ae763a74a58a0c5f0f7c26d3a1506ca96ba8b7ce`）。
-- Actions `48078447573` 全绿（build 9m09s）。
-- Release：https://github.com/timorpic/hopLink/releases/tag/v2026.12.77
-- 附件：`hoplink-arm64-v8a.apk`（49,537,934 字节）、`hoplink-armeabi-v7a.apk`（49,891,520 字节）。
-- 标签 `v2026.12.77` 为签名注解标签。
-- 标签对象 `44464e6d4413315b3daf615f30fb8635d9417a56` 指向 commit `e45d5609bde98b7246ac85976515afb4b172638a`（`docs: correct the 2026.12.77 release note`）；`git cat-file -t` 返回 `tag`，内容含 `tagger` 与 `-----BEGIN PGP SIGNATURE-----` 块。标签之后的 `a9a95f1` 仅改 `TASK.md`。
-- Actions `48078447573`（`push`，headBranch `v2026.12.77`，headSha `e45d560`）2026-12-08T14:11:15Z 创建、14:20:24Z 结束；`Unit tests`、`Assemble release APK`、`Rename APKs`、`Publish GitHub release` 四个 step 均 `success`。
-- Release 正文与 `docs/release-notes.md` 当前内容逐字一致（GitHub 仅在末尾追加一个换行）。
-- Release 标记为 Latest（`isDraft=false`、`isPrerelease=false`，2026-12-08T14:20:07Z 发布）；`v2026.12.76` 仍保留，远端标签只有 `v2026.12.76` 与 `v2026.12.77`。
-- `app/build.gradle.kts`：`versionCode = 20261277`、`versionName = "2026.12.77"`，与标签一致。
-- 上一个 release `v2026.12.76`：Actions `47983759107` 全绿（build 9m18s）；Release https://github.com/timorpic/hopLink/releases/tag/v2026.12.76；附件 `hoplink-arm64-v8a.apk`（49,537,278 字节）、`hoplink-armeabi-v7a.apk`（49,890,884 字节）；标签 `v2026.12.76` 为签名注解标签。
-- 本轮已完成的验证（未重新执行构建或测试，沿用任务方提供的结果）：全量单元测试 66 个用例全绿（`:app` 18、`:core` 24、`:data` 11、`:common` 7、`:design` 4、`:service` 2），`./gradlew testDebugUnitTest` EXIT=0。
-- `:design:compileDebugKotlin`、`:design:lintDebug`、`:app:compileDebugKotlin` 均 EXIT=0。
+- 历史记录：v2026.12.77 发布时 Actions `48078447573` 全绿（build 9m09s）；Release https://github.com/timorpic/hopLink/releases/tag/v2026.12.77 ；附件 `hoplink-arm64-v8a.apk`（49,537,934 字节）、`hoplink-armeabi-v7a.apk`（49,891,520 字节）；标签 `v2026.12.77` 为签名注解标签，指向 `e45d560`。
 
 ## Completed
 
