@@ -12,6 +12,11 @@
 |:---:|:---:|:---:|:---:|:---:|
 | <img src="docs/screenshots/home.webp" width="180" alt="首页"> | <img src="docs/screenshots/proxy.webp" width="180" alt="代理"> | <img src="docs/screenshots/profiles.webp" width="180" alt="配置"> | <img src="docs/screenshots/connections.webp" width="180" alt="连接"> | <img src="docs/screenshots/settings.webp" width="180" alt="设置"> |
 
+## 社区
+
+- 讨论群组：https://t.me/ihopLink
+- 通知公告：https://t.me/ihopLink_mem
+
 ## 功能规划
 
 悬浮圆角底栏固定五个 Tab；日志、规则浏览、YAML 编辑器与内核管理为二级页面。

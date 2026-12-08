@@ -21,6 +21,11 @@ placeholder data.
 
 The screenshots use the Simplified Chinese UI.
 
+## Community
+
+- Discussion group: https://t.me/ihopLink
+- Announcements: https://t.me/ihopLink_mem
+
 ## Features
 
 - Five-tab floating navigation: Home, Proxies, Profiles, Connections, Settings.
