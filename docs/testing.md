@@ -1,6 +1,6 @@
 # 真机测试清单
 
-本清单用于 Phase 7 的设备验证。构建产物来自 GitHub Actions：Release 附件或 Actions 的 `zyvralis-debug-apk` artifact。
+本清单用于 Phase 7 的设备验证。构建产物来自 GitHub Actions 的 Release 附件或 CI 构建产物。
 
 ## 准备
 

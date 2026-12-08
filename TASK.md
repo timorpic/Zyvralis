@@ -3,8 +3,8 @@
 ## Current task
 
 - **Task**: 全量切换到 Zyvralis。
-- **Status**: `IN_PROGRESS`（代码改名完成，待云端构建）。
-- **Git branch**: `main`。
+- **Status**: `COMPLETED`。
+- **Git branch**: `rename/zyvralis`。
 - **Goal and acceptance criteria**:
   - `applicationId`、各模块 `namespace`、Kotlin/Java 包名、应用类、主题、导航、资源、URL scheme、Go 模块、AAR/APK 名与文档全部使用 Zyvralis。
   - 接受现有 hopLink 安装无法覆盖升级；GitHub 仓库 URL 暂保留，仓库改名需单独确认。
@@ -13,13 +13,16 @@
 
 - 已重命名 `cool/swise/hoplink` 包目录及 `ZyvralisApp`、`ZyvralisTheme`、`ZyvralisNavHost`、`Theme.Zyvralis`、`ic_stat_zyvralis`。
 - 已替换 `applicationId`、各模块 namespace、`zyvralis://install-config`、Go 模块 `zyvralis/core`、`zyvralis-core.aar`、`zyvralis-*.apk`、通知渠道与 WorkManager 前缀。
-- 已用 `rg` 复核：剩余旧名仅 GitHub 仓库 URL 与 `TASK.md` 历史发布记录。
-- `git diff --check` 待执行；本机不编译，待云端构建验证。
-- 已知限制：`docs/screenshots/home.webp` 仍显示旧品牌胶囊，需在设备/模拟器上重新截图后替换。
+- 已用 `rg` 复核：剩余旧名仅 GitHub 仓库 URL 与 `TASK.md` 历史发布记录；包声明与目录一致。
+- `git diff --check` EXIT=0。
+- 云端 CI `48120533119` 全绿（3m52s）：`Build core AAR`、`Unit tests`、`Assemble debug APK` 均 `success`。
+- `critic` 审核无阻断问题；社区链接 `t.me/Zyvralis` 与 `t.me/Zyvralis_news` 已确认可访问。
+- 已知限制：`docs/screenshots/home.webp` 仍显示旧品牌胶囊，需重新截图；GitHub 仓库 URL 仍为 `timorpic/hopLink`；现有 hopLink 安装无法覆盖升级。
 
 
 ## Completed
 
+- 全量切换到 Zyvralis：applicationId、各模块 namespace、包名、应用类、主题、导航、资源、URL scheme、Go 模块、AAR/APK 名、WorkManager/通知渠道前缀、README 与文档；CI `48120533119` 全绿。
 - 发布 v2026.12.78：代理页已选地区改用墨色字，节点延迟改为绿/黄/红语义色；Actions `48106935718` 全绿，Release 附件齐全，签名注解标签指向 `5f7ca10`。
 - 界面可读性修复：`NativeFilterChip` 新增可选参数 `selectedLabelColor`（默认仍取 `primary`，未传参的调用方行为不变），`RegionChip` 传入 `onPrimaryContainer`，glow 底选中态由琥珀字改为墨色字，对比度浅色 2.35→12.05、深色 1.23→10.93；`DelayBadge` 三档改用语义色 `successColor()`（<200ms）、`warningColor()`（<500ms）、`error`，替换原先 `<500` 档的 `secondary`（即 glow，浅色仅 1.51:1），浅色下 `warningColor()` 仍为 3.56:1，与 LogsScreen 的 warning 同色、按设计权衡保留；`DESIGN.md` 同步 chips 段与延迟三档措辞。
 - 发布 v2026.12.77：卡片内边距统一 18dp，「全部测速」按钮空闲与测速中两态间距稳定；Actions `48078447573` 全绿（9m09s），Release 附件 `hoplink-arm64-v8a.apk`（49,537,934 字节）与 `hoplink-armeabi-v7a.apk`（49,891,520 字节），标签 `v2026.12.77` 为签名注解标签，Release 正文与 `docs/release-notes.md` 一致。
