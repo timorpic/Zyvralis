@@ -15,9 +15,17 @@ placeholder data.
 
 ## Preview
 
+**Light theme**
+
 | Home | Proxies | Profiles | Connections | Settings |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/home.webp" width="180" alt="Home"> | <img src="docs/screenshots/proxy.webp" width="180" alt="Proxies"> | <img src="docs/screenshots/profiles.webp" width="180" alt="Profiles"> | <img src="docs/screenshots/connections.webp" width="180" alt="Connections"> | <img src="docs/screenshots/settings.webp" width="180" alt="Settings"> |
+| <img src="docs/screenshots/light/home.jpg" width="180" alt="Home (light)"> | <img src="docs/screenshots/light/proxy.jpg" width="180" alt="Proxies (light)"> | <img src="docs/screenshots/light/profiles.jpg" width="180" alt="Profiles (light)"> | <img src="docs/screenshots/light/connections.jpg" width="180" alt="Connections (light)"> | <img src="docs/screenshots/light/settings.jpg" width="180" alt="Settings (light)"> |
+
+**Dark theme**
+
+| Home | Proxies | Profiles | Connections | Settings |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/dark/home.jpg" width="180" alt="Home (dark)"> | <img src="docs/screenshots/dark/proxy.jpg" width="180" alt="Proxies (dark)"> | <img src="docs/screenshots/dark/profiles.jpg" width="180" alt="Profiles (dark)"> | <img src="docs/screenshots/dark/connections.jpg" width="180" alt="Connections (dark)"> | <img src="docs/screenshots/dark/settings.jpg" width="180" alt="Settings (dark)"> |
 
 The screenshots use the Simplified Chinese UI.
 

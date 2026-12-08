@@ -19,11 +19,12 @@
 - 附件：`zyvralis-arm64-v8a.apk`（49,538,286 字节）、`zyvralis-armeabi-v7a.apk`（49,893,664 字节）。
 - Release 标记为 Latest（`isDraft=false`、`isPrerelease=false`）；正文与 `docs/release-notes.md` 一致（GitHub 仅追加一个换行）。
 - `app/build.gradle.kts`：`versionCode = 20261279`、`versionName = "2026.12.79"`，与标签一致。
-- 已知限制：`docs/screenshots/home.webp` 仍显示旧品牌胶囊，需重新截图；现有 hopLink 安装无法覆盖升级。
+- 已知限制：现有 hopLink 安装无法覆盖升级。
 
 
 ## Completed
 
+- README 截图更新：使用 Telegram 公告频道提供的 5 个页面 × 明暗两套截图，旧 WebP 截图已删除。
 - 发布 v2026.12.79：产品更名 Zyvralis；Actions `48122871149` 全绿（9m59s），Release 附件 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk` 齐全，签名注解标签指向 `0b861d6`。
 - 全量切换到 Zyvralis：applicationId、各模块 namespace、包名、应用类、主题、导航、资源、URL scheme、Go 模块、AAR/APK 名、WorkManager/通知渠道前缀、README 与文档；CI `48120533119` 全绿。
 - GitHub 仓库改名为 `timorpic/Zyvralis`，remote、更新检查与文档链接同步更新。
