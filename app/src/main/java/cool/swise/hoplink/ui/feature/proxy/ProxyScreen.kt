@@ -55,6 +55,8 @@ import cool.swise.hoplink.design.component.GlassCard
 import cool.swise.hoplink.design.component.NativeFilterChip
 import cool.swise.hoplink.design.theme.NativeTokens
 import cool.swise.hoplink.design.theme.snackbarAboveFloatingBar
+import cool.swise.hoplink.design.theme.successColor
+import cool.swise.hoplink.design.theme.warningColor
 
 @Composable
 fun ProxyScreen(
@@ -250,7 +252,8 @@ private fun RegionChip(label: String, selected: Boolean, onClick: () -> Unit) {
         selected = selected,
         onClick = onClick,
         label = label,
-        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
+        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
     )
 }
 
@@ -429,12 +432,17 @@ private fun TypeBadge(type: String) {
     )
 }
 
+/**
+ * Latency readout in three semantic tiers: success under 200 ms, warning under 500 ms, error
+ * beyond. Each tier is a tinted state value, the one role DESIGN.md allows amber text to play; the
+ * glow colour is light, never a text colour.
+ */
 @Composable
 private fun DelayBadge(delay: Int?) {
     val color = when {
         delay == null -> MaterialTheme.colorScheme.onSurfaceVariant
-        delay < 200 -> MaterialTheme.colorScheme.primary
-        delay < 500 -> MaterialTheme.colorScheme.secondary
+        delay < 200 -> successColor()
+        delay < 500 -> warningColor()
         else -> MaterialTheme.colorScheme.error
     }
     Text(

@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.sp
  * The 8dp horizontal padding is pinned here instead of inherited from
  * `FilterChipDefaults.ContentPadding`, so a Material3 default change cannot drift from DESIGN.md;
  * the vertical padding stays 0, which is what keeps the label off the height floor.
+ * `selectedLabelColor` defaults to the amber tint that goes with the well fill; a caller that fills
+ * the chip with glow must pass `onPrimaryContainer` so the label stays ink.
  * Long labels truncate instead of wrapping and deforming the capsule.
  */
 @Composable
@@ -31,13 +33,14 @@ fun NativeFilterChip(
     label: String,
     modifier: Modifier = Modifier,
     selectedContainerColor: Color? = null,
-    containerColor: Color? = null
+    containerColor: Color? = null,
+    selectedLabelColor: Color? = null
 ) {
     val colors = FilterChipDefaults.filterChipColors(
         containerColor = containerColor ?: MaterialTheme.colorScheme.surfaceVariant,
         labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
         selectedContainerColor = selectedContainerColor ?: MaterialTheme.colorScheme.secondaryContainer,
-        selectedLabelColor = MaterialTheme.colorScheme.primary
+        selectedLabelColor = selectedLabelColor ?: MaterialTheme.colorScheme.primary
     )
     FilterChip(
         selected = selected,

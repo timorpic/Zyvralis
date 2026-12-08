@@ -2,13 +2,12 @@
 
 ## Current task
 
-- **Task**: 发布 v2026.12.77。
+- **Task**: 修复界面可读性缺陷。
 - **Status**: `COMPLETED`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - `app/build.gradle.kts` 版本号为 `versionCode = 20261277`、`versionName = "2026.12.77"`。
-  - Release 附件包含 `hoplink-arm64-v8a.apk` 与 `hoplink-armeabi-v7a.apk`。
-  - 发布说明覆盖本周期的用户可见变更。
+  - 地区 chip 选中态（glow 底）改用墨色字，浅色与深色主题下均清晰可读。
+  - 延迟档位不再用 glow 作字色，改为三档语义色。
 
 ## Verification
 
@@ -16,7 +15,10 @@
   - `:design:compileDebugKotlin`：EXIT=0。
   - `:design:lintDebug`：EXIT=0。
   - `:app:compileDebugKotlin`：EXIT=0。
+  - `./gradlew testDebugUnitTest`：EXIT=0；66 个用例全绿（`:app` 18、`:core` 24、`:data` 11、`:common` 7、`:design` 4、`:service` 2）。
+  - 上述四条均带 `--no-build-cache` 真执行。
   - `NativeFilterChip` 高度经 Robolectric 实测为 28.0dp；对照无 `heightIn` 的 `FilterChip` 为 32.0dp。
+- 对比度数值（地区 chip 浅色 2.35→12.05、深色 1.23→10.93；`DelayBadge` 的 `<500` 档浅色原 1.51:1、现 `warningColor()` 为 3.56:1）由任务方测算，本次未复核。
 - 本次更新前 `git status --short` 无输出，工作区干净。
 - 发布结果复核（只读，`gh` 与 `git` 取证，未重新执行构建或测试）：`HEAD` 与 `origin/main` 同为 `a9a95f1`（`a9a95f16ace8337db1c38fed91580762e6655c7b`），工作区仍干净。
 - 发布提交前 `main` 与 `origin/main` 同为 `ae763a7`（`ae763a74a58a0c5f0f7c26d3a1506ca96ba8b7ce`）。
@@ -35,6 +37,7 @@
 
 ## Completed
 
+- 界面可读性修复：`NativeFilterChip` 新增可选参数 `selectedLabelColor`（默认仍取 `primary`，未传参的调用方行为不变），`RegionChip` 传入 `onPrimaryContainer`，glow 底选中态由琥珀字改为墨色字，对比度浅色 2.35→12.05、深色 1.23→10.93；`DelayBadge` 三档改用语义色 `successColor()`（<200ms）、`warningColor()`（<500ms）、`error`，替换原先 `<500` 档的 `secondary`（即 glow，浅色仅 1.51:1），浅色下 `warningColor()` 仍为 3.56:1，与 LogsScreen 的 warning 同色、按设计权衡保留；`DESIGN.md` 同步 chips 段与延迟三档措辞。
 - 发布 v2026.12.77：卡片内边距统一 18dp，「全部测速」按钮空闲与测速中两态间距稳定；Actions `48078447573` 全绿（9m09s），Release 附件 `hoplink-arm64-v8a.apk`（49,537,934 字节）与 `hoplink-armeabi-v7a.apk`（49,891,520 字节），标签 `v2026.12.77` 为签名注解标签，Release 正文与 `docs/release-notes.md` 一致。
 - 界面 token 收口：把工具栏、搜索框、浮动导航栏以及首页剩余的间距字面量改走 `NativeTokens.Space`，新增 `panelInnerGap`（10dp）统一“标题 → 图表”等面板内块间距；配置卡片、服务卡片、代理组卡片、规则行的内容左右内边距统一为 `panelPad`（18dp）。
 - 「全部测速」按钮两态间距修复：`Spacer` 从 `testingAll` 分支内移到 if/else 之外，空闲与测速中两态均保留速度与文字之间的 6dp 间距，开始测速时文字不再横向跳动。
