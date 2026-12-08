@@ -2,26 +2,19 @@
 
 ## Current task
 
-- **Task**: 全量切换到 Zyvralis（含 GitHub 仓库改名）。
-- **Status**: `COMPLETED`。
+- **Task**: 发布 v2026.12.79。
+- **Status**: `IN_PROGRESS`（尚未打 tag、未发布）。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - `applicationId`、各模块 `namespace`、Kotlin/Java 包名、应用类、主题、导航、资源、URL scheme、Go 模块、AAR/APK 名与文档全部使用 Zyvralis。
-  - GitHub 仓库改名为 `timorpic/Zyvralis`，本地 remote、更新检查地址与文档链接同步更新；旧仓库地址 301 跳转。
-  - 接受现有 hopLink 安装无法覆盖升级。
+  - `app/build.gradle.kts` 版本号为 `versionCode = 20261279`、`versionName = "2026.12.79"`。
+  - Release 附件包含 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk`。
+  - 发布说明说明产品更名与旧安装无法覆盖升级。
 
 ## Verification
 
-- 已重命名 `cool/swise/hoplink` 包目录及 `ZyvralisApp`、`ZyvralisTheme`、`ZyvralisNavHost`、`Theme.Zyvralis`、`ic_stat_zyvralis`。
-- 已替换 `applicationId`、各模块 namespace、`zyvralis://install-config`、Go 模块 `zyvralis/core`、`zyvralis-core.aar`、`zyvralis-*.apk`、通知渠道与 WorkManager 前缀。
-- 已用 `rg` 复核：剩余旧名仅 GitHub 仓库 URL 与 `TASK.md` 历史发布记录；包声明与目录一致。
-- `git diff --check` EXIT=0。
-- 云端 CI `48120533119` 全绿（3m52s）：`Build core AAR`、`Unit tests`、`Assemble debug APK` 均 `success`。
-- 已快进合入 `main`；`main` 与 `origin/main` 同为 `15a7478`。
-- GitHub 仓库已改名为 `timorpic/Zyvralis`，`origin` 的 fetch/push 均为新地址；旧地址返回 301。
-- 已更新 README、SECURITY、NOTICE、Issue 模板、设置页链接与更新检查 API 地址。
-- `critic` 审核无阻断问题；社区链接 `t.me/Zyvralis` 与 `t.me/Zyvralis_news` 已确认可访问。
-- 已知限制：`docs/screenshots/home.webp` 仍显示旧品牌胶囊，需重新截图；现有 hopLink 安装无法覆盖升级。
+- 更名后的代码已通过云端 CI `48120533119`（3m52s）。
+- 发布前 `main` 与 `origin/main` 同为 `c961692`，工作区干净。
+- 待执行：发布构建、Release 附件与标签核验。
 
 
 ## Completed
