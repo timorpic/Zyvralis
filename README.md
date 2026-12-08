@@ -12,13 +12,13 @@
 
 | 首页 | 代理 | 配置 | 连接 | 设置 |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/light/home.jpg" width="180" alt="首页（浅色）"> | <img src="docs/screenshots/light/proxy.jpg" width="180" alt="代理（浅色）"> | <img src="docs/screenshots/light/profiles.jpg" width="180" alt="配置（浅色）"> | <img src="docs/screenshots/light/connections.jpg" width="180" alt="连接（浅色）"> | <img src="docs/screenshots/light/settings.jpg" width="180" alt="设置（浅色）"> |
+| <img src="docs/screenshots/light/home.webp" width="180" alt="首页（浅色）"> | <img src="docs/screenshots/light/proxy.webp" width="180" alt="代理（浅色）"> | <img src="docs/screenshots/light/profiles.webp" width="180" alt="配置（浅色）"> | <img src="docs/screenshots/light/connections.webp" width="180" alt="连接（浅色）"> | <img src="docs/screenshots/light/settings.webp" width="180" alt="设置（浅色）"> |
 
 **深色主题**
 
 | 首页 | 代理 | 配置 | 连接 | 设置 |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/dark/home.jpg" width="180" alt="首页（深色）"> | <img src="docs/screenshots/dark/proxy.jpg" width="180" alt="代理（深色）"> | <img src="docs/screenshots/dark/profiles.jpg" width="180" alt="配置（深色）"> | <img src="docs/screenshots/dark/connections.jpg" width="180" alt="连接（深色）"> | <img src="docs/screenshots/dark/settings.jpg" width="180" alt="设置（深色）"> |
+| <img src="docs/screenshots/dark/home.webp" width="180" alt="首页（深色）"> | <img src="docs/screenshots/dark/proxy.webp" width="180" alt="代理（深色）"> | <img src="docs/screenshots/dark/profiles.webp" width="180" alt="配置（深色）"> | <img src="docs/screenshots/dark/connections.webp" width="180" alt="连接（深色）"> | <img src="docs/screenshots/dark/settings.webp" width="180" alt="设置（深色）"> |
 
 ## 社区
 

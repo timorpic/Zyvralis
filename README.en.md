@@ -19,13 +19,13 @@ placeholder data.
 
 | Home | Proxies | Profiles | Connections | Settings |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/light/home.jpg" width="180" alt="Home (light)"> | <img src="docs/screenshots/light/proxy.jpg" width="180" alt="Proxies (light)"> | <img src="docs/screenshots/light/profiles.jpg" width="180" alt="Profiles (light)"> | <img src="docs/screenshots/light/connections.jpg" width="180" alt="Connections (light)"> | <img src="docs/screenshots/light/settings.jpg" width="180" alt="Settings (light)"> |
+| <img src="docs/screenshots/light/home.webp" width="180" alt="Home (light)"> | <img src="docs/screenshots/light/proxy.webp" width="180" alt="Proxies (light)"> | <img src="docs/screenshots/light/profiles.webp" width="180" alt="Profiles (light)"> | <img src="docs/screenshots/light/connections.webp" width="180" alt="Connections (light)"> | <img src="docs/screenshots/light/settings.webp" width="180" alt="Settings (light)"> |
 
 **Dark theme**
 
 | Home | Proxies | Profiles | Connections | Settings |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/dark/home.jpg" width="180" alt="Home (dark)"> | <img src="docs/screenshots/dark/proxy.jpg" width="180" alt="Proxies (dark)"> | <img src="docs/screenshots/dark/profiles.jpg" width="180" alt="Profiles (dark)"> | <img src="docs/screenshots/dark/connections.jpg" width="180" alt="Connections (dark)"> | <img src="docs/screenshots/dark/settings.jpg" width="180" alt="Settings (dark)"> |
+| <img src="docs/screenshots/dark/home.webp" width="180" alt="Home (dark)"> | <img src="docs/screenshots/dark/proxy.webp" width="180" alt="Proxies (dark)"> | <img src="docs/screenshots/dark/profiles.webp" width="180" alt="Profiles (dark)"> | <img src="docs/screenshots/dark/connections.webp" width="180" alt="Connections (dark)"> | <img src="docs/screenshots/dark/settings.webp" width="180" alt="Settings (dark)"> |
 
 The screenshots use the Simplified Chinese UI.
 
