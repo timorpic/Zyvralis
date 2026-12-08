@@ -2,13 +2,13 @@
 
 ## Current task
 
-- **Task**: 界面 token 收口与设计文档对齐。
-- **Status**: `COMPLETED`。
+- **Task**: 发布 v2026.12.77。
+- **Status**: `IN_PROGRESS`（尚未打 tag、未发布）。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - 间距与工具栏尺寸统一走 `NativeTokens`：新增 `Space.panelInnerGap`，工具栏、搜索框、浮动导航栏改用共享 token，首页 10dp/12dp 面板内间距归并为 10dp；“全部测速”按钮在空闲与测速中两态保留 6dp 图标—文字间距。
-  - 卡片内容左右内边距统一为 `panelPad`（18dp）：配置卡片、服务卡片、代理组卡片、规则行的内容内缩与面板边距一致（服务卡片纵向仍为 `rowPad`）。
-  - `DESIGN.md` 的 chip 与行内状态标签规范按实测实现改写，`NativeFilterChip` KDoc 说明 28dp 下限承重（去掉 `heightIn` 会落到 Material3 的 32dp 默认最小高度）；三项改动均纳入 `1ed1278..HEAD`（`172fb61`、`56d7b04`、`180fa5c`）。
+  - `app/build.gradle.kts` 版本号为 `versionCode = 20261277`、`versionName = "2026.12.77"`。
+  - Release 附件包含 `hoplink-arm64-v8a.apk` 与 `hoplink-armeabi-v7a.apk`。
+  - 发布说明覆盖本周期的用户可见变更。
 
 ## Verification
 
@@ -18,11 +18,13 @@
   - `:app:compileDebugKotlin`：EXIT=0。
   - `NativeFilterChip` 高度经 Robolectric 实测为 28.0dp；对照无 `heightIn` 的 `FilterChip` 为 32.0dp。
 - 本次更新前 `git status --short` 无输出，工作区干净。
-- `main` 与 `origin/main` 同为 `180fa5c`（`180fa5c582ad872bd797f9c04bf6377ed6d68372`）。
+- `main` 与 `origin/main` 同为 `ae763a7`（`ae763a74a58a0c5f0f7c26d3a1506ca96ba8b7ce`）。
 - Actions `47983759107` 全绿（build 9m18s）。
 - Release：https://github.com/timorpic/hopLink/releases/tag/v2026.12.76
 - 附件：`hoplink-arm64-v8a.apk`（49,537,278 字节）、`hoplink-armeabi-v7a.apk`（49,890,884 字节）。
 - 标签 `v2026.12.76` 为签名注解标签。
+- 本轮已完成的验证（未重新执行构建或测试，沿用任务方提供的结果）：全量单元测试 66 个用例全绿（`:app` 18、`:core` 24、`:data` 11、`:common` 7、`:design` 4、`:service` 2），`./gradlew testDebugUnitTest` EXIT=0。
+- `:design:compileDebugKotlin`、`:design:lintDebug`、`:app:compileDebugKotlin` 均 EXIT=0。
 
 ## Completed
 
