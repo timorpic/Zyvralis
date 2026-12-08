@@ -167,7 +167,7 @@ Painted once behind the whole screen, in this order; everything is a smooth grad
 
 ### List Row (inside a list panel)
 - Height 54pt single-line, 66pt with a sub-line. Horizontal padding 18pt.
-- Leading icon: 18pt glyph, medium stroke, centred in a 30pt column, Ink 2. 12pt gap to the text. No coloured icon tiles or circles behind icons.
+- Leading icon: 18pt glyph, Ink 2. List row → text 8pt (`inlineGap`); glyph → label inside one control 6pt (`iconGap`). No coloured icon tiles or circles behind icons.
 - Title 17pt/400 ink; optional sub-line 15pt Ink 2, 2pt below.
 - Trailing value 17pt/400 Ink 2, tabular, right-aligned; optional 13pt/600 chevron in Ink 3, 8pt after the value.
 - Separator: 0.5pt hairline, inset 60pt from the panel's left edge, flush right; none after the last row.
@@ -177,7 +177,7 @@ Painted once behind the whole screen, in this order; everything is a smooth grad
 - Rows that need a leading picture (avatar, merchant, cover): a 30pt circle or 8pt-radius square in the icon column, greyscale or the image itself; no tinted backgrounds.
 
 ### Single-Row Panel (shortcut / next-up)
-- One row on its own 24pt-radius glass panel, 72pt tall, 18pt padding: 22pt amber glyph in the 30pt column, 14pt gap, title 17pt/600, sub 15pt Ink 2, trailing chevron.
+- One row on its own 24pt-radius glass panel, 72pt tall, 18pt padding: 22pt amber glyph, 6pt gap to the label (`iconGap`), title 17pt/600, sub 15pt Ink 2, trailing chevron.
 - **Good for**: the one thing coming up next, a resume/continue entry, a notice. Use at most two per screen.
 
 ### Stat Tiles
@@ -239,6 +239,7 @@ Normally this scrolls, with the list passing under the tab bar. If everything mu
 - Page margin: 20pt on hero / detail screens, 16pt on large-title screens.
 - Panel gap 14pt; related pair 12pt; hero block → first panel 46pt (30pt when space is tight).
 - Inside panels: 18–20pt sides; header → chart 8–14pt; chart → stamps 10pt.
+- Glyph → its label 6pt; two tightly coupled elements inside one control 6pt.
 
 ### Screen Types
 - **Hero** (home, detail): scenic backdrop, no title, hero block, then 1–3 panels. Fits one viewport when it can.

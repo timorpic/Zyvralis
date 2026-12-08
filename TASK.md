@@ -2,16 +2,23 @@
 
 ## Current task
 
-- **Task**: 发布 v2026.12.76。
+- **Task**: 界面 token 收口与设计文档对齐。
 - **Status**: `COMPLETED`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - 版本号 `20261276` / `2026.12.76`。
-  - Release 附件包含 arm64-v8a 与 armeabi-v7a APK。
-  - 发布说明覆盖本周期用户可见变更。
+  - 间距与工具栏尺寸统一走 `NativeTokens`：新增 `Space.panelInnerGap`，工具栏、搜索框、浮动导航栏改用共享 token，首页 10dp/12dp 面板内间距归并为 10dp；“全部测速”按钮在空闲与测速中两态保留 6dp 图标—文字间距。
+  - 卡片内容左右内边距统一为 `panelPad`（18dp）：配置卡片、服务卡片、代理组卡片、规则行的内容内缩与面板边距一致（服务卡片纵向仍为 `rowPad`）。
+  - `DESIGN.md` 的 chip 与行内状态标签规范按实测实现改写，`NativeFilterChip` KDoc 说明 28dp 下限承重（去掉 `heightIn` 会落到 Material3 的 32dp 默认最小高度）；三项改动均纳入 `1ed1278..HEAD`（`172fb61`、`56d7b04`、`180fa5c`）。
 
 ## Verification
 
+- 以下验证记录由任务方提供，本次文档同步未重新执行构建或测试：
+  - `:design:compileDebugKotlin`：EXIT=0。
+  - `:design:lintDebug`：EXIT=0。
+  - `:app:compileDebugKotlin`：EXIT=0。
+  - `NativeFilterChip` 高度经 Robolectric 实测为 28.0dp；对照无 `heightIn` 的 `FilterChip` 为 32.0dp。
+- 本次更新前 `git status --short` 无输出，工作区干净。
+- `main` 与 `origin/main` 同为 `180fa5c`（`180fa5c582ad872bd797f9c04bf6377ed6d68372`）。
 - Actions `47983759107` 全绿（build 9m18s）。
 - Release：https://github.com/timorpic/hopLink/releases/tag/v2026.12.76
 - 附件：`hoplink-arm64-v8a.apk`（49,537,278 字节）、`hoplink-armeabi-v7a.apk`（49,890,884 字节）。
@@ -19,6 +26,9 @@
 
 ## Completed
 
+- 界面 token 收口：把工具栏、搜索框、浮动导航栏以及首页剩余的间距字面量改走 `NativeTokens.Space`，新增 `panelInnerGap`（10dp）统一“标题 → 图表”等面板内块间距；配置卡片、服务卡片、代理组卡片、规则行的内容左右内边距统一为 `panelPad`（18dp）。
+- 「全部测速」按钮两态间距修复：`Spacer` 从 `testingAll` 分支内移到 if/else 之外，空闲与测速中两态均保留速度与文字之间的 6dp 间距，开始测速时文字不再横向跳动。
+- 设计文档对齐实测实现：`DESIGN.md` 改写 chips/tags 的 8pt 内缩、未选中 1pt 细环、选中保留 well 填充仅文字转琥珀、行内状态标签的 13pt/400 文本或 8pt 圆角胶囊（含当前配置琥珀胶囊与日志等级 12% 同色底），并把 status tags 加入 8pt 圆角一栏；`NativeFilterChip` KDoc 说明 28dp 下限承重——Material3 的 32dp 默认最小高度仅在外来最小高度为 0 时生效。
 - 依赖安全：`github.com/insomniacslk/dhcp` 升到 `v0.0.0-20260719225207-c76316d4aa82`，关闭 Dependabot 高危告警 #2（PR #7，CI 全绿）。
 - 间距与字号收口：旧间距对象的 6 个重复成员改指 `NativeTokens.Space`，3 个独有值升为 Space 成员（`inlineGap`/`rowPad`/`floatingBarInset`），`snackbarAboveFloatingBar()` 移到 `FloatingBarInsets.kt`；`ConnectionsScreen` 的 12sp 下拉标签回到 `labelMedium`（13sp），首页品牌胶囊改用新增 `Type.toolbarPill`（DESIGN.md「Toolbar pill」16pt/600），YAML 编辑器等宽样式取自 `Type.caption`，figures 的内容驱动缩放保留。
 - 圆角统一到 `NativeTokens.Radius`：`Shape.kt` 的 small/medium/large/extraLarge 改引 token；7 处 app 字面量按意图映射（4dp/6dp 行内徽标 → `ribbon`；Home 下拉菜单 20dp → `panel`）。
