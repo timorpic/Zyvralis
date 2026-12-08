@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 发布 v2026.12.79。
-- **Status**: `IN_PROGRESS`（尚未打 tag、未发布）。
+- **Status**: `COMPLETED`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
   - `app/build.gradle.kts` 版本号为 `versionCode = 20261279`、`versionName = "2026.12.79"`。
@@ -13,12 +13,18 @@
 ## Verification
 
 - 更名后的代码已通过云端 CI `48120533119`（3m52s）。
-- 发布前 `main` 与 `origin/main` 同为 `c961692`，工作区干净。
-- 待执行：发布构建、Release 附件与标签核验。
+- 发布提交 `0b861d6`，`v2026.12.79` 为签名注解标签并指向该提交；`main` 与 `origin/main` 同步。
+- 发布构建 `48122871149` 全绿（9m59s）：`Build core AAR`、`Unit tests`、`Assemble release APK`、`Rename APKs`、`Publish GitHub release` 均 `success`。
+- Release：https://github.com/timorpic/Zyvralis/releases/tag/v2026.12.79
+- 附件：`zyvralis-arm64-v8a.apk`（49,538,286 字节）、`zyvralis-armeabi-v7a.apk`（49,893,664 字节）。
+- Release 标记为 Latest（`isDraft=false`、`isPrerelease=false`）；正文与 `docs/release-notes.md` 一致（GitHub 仅追加一个换行）。
+- `app/build.gradle.kts`：`versionCode = 20261279`、`versionName = "2026.12.79"`，与标签一致。
+- 已知限制：`docs/screenshots/home.webp` 仍显示旧品牌胶囊，需重新截图；现有 hopLink 安装无法覆盖升级。
 
 
 ## Completed
 
+- 发布 v2026.12.79：产品更名 Zyvralis；Actions `48122871149` 全绿（9m59s），Release 附件 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk` 齐全，签名注解标签指向 `0b861d6`。
 - 全量切换到 Zyvralis：applicationId、各模块 namespace、包名、应用类、主题、导航、资源、URL scheme、Go 模块、AAR/APK 名、WorkManager/通知渠道前缀、README 与文档；CI `48120533119` 全绿。
 - GitHub 仓库改名为 `timorpic/Zyvralis`，remote、更新检查与文档链接同步更新。
 - 发布 v2026.12.78：代理页已选地区改用墨色字，节点延迟改为绿/黄/红语义色；Actions `48106935718` 全绿，Release 附件齐全，签名注解标签指向 `5f7ca10`。
