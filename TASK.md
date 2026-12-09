@@ -2,28 +2,25 @@
 
 ## Current task
 
-- **Task**: 发布 v2026.12.79。
+- **Task**: 完善 GitHub issue 模板。
 - **Status**: `COMPLETED`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - `app/build.gradle.kts` 版本号为 `versionCode = 20261279`、`versionName = "2026.12.79"`。
-  - Release 附件包含 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk`。
-  - 发布说明说明产品更名与旧安装无法覆盖升级。
+  - 新增中文 issue form：`.github/ISSUE_TEMPLATE/bug_report_zh.yml`（显示名「问题反馈」）与 `feature_request_zh.yml`（显示名「功能建议」），字段与英文版一一对应。
+  - 中英文模板的 title 前缀统一为 `[Bug]: ` / `[Feature]: `，labels 复用 `bug` / `enhancement`。
+  - 4 个 issue form 通过 YAML 解析与 Issue Forms schema 检查（id 唯一、label 齐全、options 非空），且 `bug` 与 `enhancement` 标签在仓库中存在。
 
 ## Verification
 
-- 更名后的代码已通过云端 CI `48120533119`（3m52s）。
-- 发布提交 `0b861d6`，`v2026.12.79` 为签名注解标签并指向该提交；`main` 与 `origin/main` 同步。
-- 发布构建 `48122871149` 全绿（9m59s）：`Build core AAR`、`Unit tests`、`Assemble release APK`、`Rename APKs`、`Publish GitHub release` 均 `success`。
-- Release：https://github.com/timorpic/Zyvralis/releases/tag/v2026.12.79
-- 附件：`zyvralis-arm64-v8a.apk`（49,538,286 字节）、`zyvralis-armeabi-v7a.apk`（49,893,664 字节）。
-- Release 标记为 Latest（`isDraft=false`、`isPrerelease=false`）；正文与 `docs/release-notes.md` 一致（GitHub 仅追加一个换行）。
-- `app/build.gradle.kts`：`versionCode = 20261279`、`versionName = "2026.12.79"`，与标签一致。
-- 已知限制：现有 hopLink 安装无法覆盖升级。
-
+- 提交 `a4f243a`（`chore: add Chinese issue templates`）已推送，`origin/main` 由 `cd560f3` 前进到 `a4f243a`。
+- 远端 `.github/ISSUE_TEMPLATE/` 下有 5 个文件：`bug_report.yml`、`feature_request.yml`、`bug_report_zh.yml`、`feature_request_zh.yml`、`config.yml`。
+- 用 PyYAML 解析 4 个 form，逐项检查 id 唯一、非 markdown 块均有 label、dropdown/checkboxes options 非空，全部通过；`bug` 与 `enhancement` 标签经 `gh label list` 确认存在。
+- critic 复核结论：无真实问题。
+- 已知限制：issue 选择页会同时显示中英文 4 个模板。
 
 ## Completed
 
+- GitHub issue 模板完善：新增「问题反馈」与「功能建议」中文 issue form，中英文 title 前缀及 labels 统一，提交 `a4f243a` 已推送；4 个模板通过 YAML 解析与 Issue Forms schema 检查，critic 复核无真实问题。
 - README 截图更新：使用 Telegram 公告频道提供的 5 个页面 × 明暗两套截图，旧 WebP 截图已删除。
 - 发布 v2026.12.79：产品更名 Zyvralis；Actions `48122871149` 全绿（9m59s），Release 附件 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk` 齐全，签名注解标签指向 `0b861d6`。
 - 全量切换到 Zyvralis：applicationId、各模块 namespace、包名、应用类、主题、导航、资源、URL scheme、Go 模块、AAR/APK 名、WorkManager/通知渠道前缀、README 与文档；CI `48120533119` 全绿。
