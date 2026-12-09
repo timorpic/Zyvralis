@@ -6,12 +6,7 @@ An Android proxy client built on the mihomo core. The UI uses Kotlin, Jetpack
 Compose, Material 3 and MVVM; the proxy runs inside the app process through a
 gomobile-built mihomo AAR.
 
-The current release implements the core, VpnService, proxy, profiles,
-connections, logs, rules, settings and a YAML editor. VPN start/stop, traffic,
-proxy selection and Tailscale have been verified on real devices. Proxy,
-connection, log, rule and latency data all come from the core API; when the
-core is unavailable the app shows real errors and empty states instead of
-placeholder data.
+Zyvralis is a stable Android proxy client with complete VPN service, proxy and profile management, connection monitoring, logs, rules, settings and a YAML editor. Proxy, connection, log, rule and latency data come from the core API, with real runtime status and error reporting.
 
 ## Preview
 

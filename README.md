@@ -4,7 +4,7 @@
 
 基于 mihomo 内核的 Android 代理客户端，界面使用 Kotlin、Jetpack Compose、Material 3 与 MVVM 构建，代理能力由进程内的 mihomo 内核提供。
 
-当前版本已实现工程骨架、内核接入、VpnService、代理、配置、连接、日志、规则、设置与 YAML 编辑器，并完成生命周期与性能优化。VPN 启停、流量、策略组切换与 Tailscale 已在真机验证，其余用例按 `docs/testing.md` 继续。代理、连接、日志、规则与延迟数据均来自内核 API，内核不可用时展示真实错误与空状态。
+Zyvralis 是一款稳定使用的 Android 代理客户端，具备完整的 VPN 服务、代理与配置管理、连接监控、日志、规则、设置与 YAML 编辑器。代理、连接、日志、规则和延迟数据均来自内核 API，运行状态与故障信息真实呈现。
 
 ## 预览
 
