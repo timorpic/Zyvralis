@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,13 +20,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -41,10 +39,13 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.zyvralis.data.repository.RuleUi
-import cool.swise.zyvralis.design.component.GlassCard
-import cool.swise.zyvralis.design.component.NativeFilterChip
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.component.BackCircle
+import cool.swise.zyvralis.design.component.ContentCard
+import cool.swise.zyvralis.design.component.ToolbarCircle
+import cool.swise.zyvralis.design.component.CapsuleChip
+import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.design.theme.snackbarAboveFloatingBar
+import cool.swise.zyvralis.ui.common.SearchField
 
 @Composable
 fun RulesScreen(
@@ -77,21 +78,16 @@ fun RulesScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = NativeTokens.Space.page)
+                .padding(horizontal = AirTokens.Space.page)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = NativeTokens.Space.panelGap),
+                    .padding(top = AirTokens.Space.panelGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = t("返回"),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
+                BackCircle(onClick = onBack, contentDescription = t("返回"))
+                Spacer(Modifier.width(AirTokens.Space.panelGap))
                 Text(
                     text = t("规则"),
                     style = MaterialTheme.typography.headlineLarge,
@@ -101,46 +97,38 @@ fun RulesScreen(
                     text = "${state.visibleRules.size} / ${state.rules.size}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = NativeTokens.Space.inlineGap)
+                    modifier = Modifier.padding(start = AirTokens.Space.inlineGap)
                 )
                 Box(modifier = Modifier.weight(1f))
-                IconButton(onClick = onRefresh, enabled = state.connected) {
-                    Icon(
-                        imageVector = Icons.Filled.Refresh,
-                        contentDescription = t("刷新规则"),
-                        tint = if (state.connected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.outline
-                        }
-                    )
-                }
+                ToolbarCircle(
+                    icon = Icons.Filled.Refresh,
+                    contentDescription = t("刷新规则"),
+                    onClick = onRefresh,
+                    enabled = state.connected
+                )
             }
 
-            OutlinedTextField(
+            SearchField(
                 value = state.query,
                 onValueChange = onQueryChange,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(t("搜索规则、目标或策略")) },
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium
+                placeholder = t("搜索规则、目标或策略")
             )
 
             if (state.types.isNotEmpty()) {
                 FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = NativeTokens.Space.inlineGap),
-                    horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+                        .padding(vertical = AirTokens.Space.inlineGap),
+                    horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    NativeFilterChip(
+                    CapsuleChip(
                         selected = state.type == null,
                         onClick = { onTypeChange(null) },
                         label = t("全部")
                     )
                     state.types.forEach { type ->
-                        NativeFilterChip(
+                        CapsuleChip(
                             selected = state.type == type,
                             onClick = { onTypeChange(type) },
                             label = type
@@ -164,10 +152,10 @@ fun RulesScreen(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(NativeTokens.Space.panelGap),
+                        verticalArrangement = Arrangement.spacedBy(AirTokens.Space.panelGap),
                         contentPadding = PaddingValues(
-                            top = NativeTokens.Space.inlineGap,
-                            bottom = NativeTokens.Space.floatingBarInset
+                            top = AirTokens.Space.inlineGap,
+                            bottom = AirTokens.Space.floatingBarInset
                         )
                     ) {
                         items(state.visibleRules, key = { it.index }) { rule ->
@@ -203,35 +191,35 @@ private fun RuleRow(
     toggling: Boolean,
     onToggleDisabled: (Boolean) -> Unit
 ) {
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
+    ContentCard(modifier = Modifier.fillMaxWidth()) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(NativeTokens.Space.panelPad)
+            .padding(AirTokens.Space.panelPad)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = rule.type,
                 style = MaterialTheme.typography.labelMedium,
                 color = if (rule.disabled) {
-                    MaterialTheme.colorScheme.outline
+                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 } else {
                     MaterialTheme.colorScheme.onSecondaryContainer
                 },
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(NativeTokens.Radius.ribbon))
+                    .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(AirTokens.Radius.ribbon))
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             )
             Text(
                 text = rule.payload,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 fontFamily = FontFamily.Monospace,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(start = NativeTokens.Space.inlineGap)
+                    .padding(start = AirTokens.Space.inlineGap)
             )
         }
         Row(
@@ -259,8 +247,8 @@ private fun RuleRow(
                 Text(
                     text = t("已禁用"),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(start = NativeTokens.Space.inlineGap)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = AirTokens.Space.inlineGap)
                 )
             }
             Switch(
@@ -268,7 +256,7 @@ private fun RuleRow(
                 onCheckedChange = { enabled -> onToggleDisabled(!enabled) },
                 enabled = !toggling,
                 modifier = Modifier
-                    .padding(start = NativeTokens.Space.inlineGap)
+                    .padding(start = AirTokens.Space.inlineGap)
                     .semantics { contentDescription = t("启用规则 %s", rule.payload) }
             )
         }

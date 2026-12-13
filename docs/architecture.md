@@ -79,7 +79,7 @@ design, common → 无业务模块依赖
 
 ### 6.1 设计系统
 
-UI 规范以根目录 [DESIGN.md](../DESIGN.md)（Native）为准：暖白画布 + mist/glow 氛围、玻璃面板、系统字体、单一 amber 强调、浮动玻璃导航。设计 Token 定义在 `:design` 的 `NativeTokens`，`ArchitectureTest` 与 `DesignTokenTest` 校验颜色与格式化约束。
+UI 规范以根目录 [DESIGN.md](../DESIGN.md)（Air）为准：冷色空气底、近不透明白色内容卡、玻璃只用于控件、系统字体、墨色为主与 jade 数据信号、浮动玻璃导航。设计 Token 定义在 `:design` 的 `AirTokens`，`ArchitectureTest` 与 `DesignTokenTest` 校验颜色与格式化约束。
 
 ### 6.2 代码规范
 

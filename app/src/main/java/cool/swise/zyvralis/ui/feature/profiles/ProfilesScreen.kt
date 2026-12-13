@@ -30,8 +30,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -57,10 +55,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.zyvralis.data.repository.ProfileItem
-import cool.swise.zyvralis.design.component.GlassCard
-import cool.swise.zyvralis.design.component.NativeFilterChip
+import cool.swise.zyvralis.design.component.CapsuleButton
+import cool.swise.zyvralis.design.component.ContentCard
+import cool.swise.zyvralis.design.component.CapsuleChip
 import cool.swise.zyvralis.design.theme.fluidPressable
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.design.theme.snackbarAboveFloatingBar
 import cool.swise.zyvralis.mihomo.Profile
 import cool.swise.zyvralis.mihomo.ProfileSourceType
@@ -127,12 +126,12 @@ fun ProfilesScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = NativeTokens.Space.page)
+                .padding(horizontal = AirTokens.Space.page)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = NativeTokens.Space.panelGap),
+                    .padding(top = AirTokens.Space.panelGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -153,41 +152,49 @@ fun ProfilesScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = NativeTokens.Space.inlineGap),
-                horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)
+                    .padding(top = AirTokens.Space.inlineGap),
+                horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap)
             ) {
-                Button(
+                CapsuleButton(
                     onClick = { showUrlDialog = true },
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors()
+                    primary = true
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(NativeTokens.Space.iconGap))
+                    Icon(
+                        Icons.Filled.Add,
+                        contentDescription = null,
+                        tint = androidx.compose.material3.LocalContentColor.current,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(AirTokens.Space.iconGap))
                     Text(
                         text = t("从 URL 导入"),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = AirTokens.Type.label,
+                        color = androidx.compose.material3.LocalContentColor.current,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Button(
+                CapsuleButton(
                     onClick = {
                         filePicker.launch(
                             arrayOf("text/*", "application/octet-stream", "application/x-yaml", "application/yaml")
                         )
                     },
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
+                    modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(NativeTokens.Space.iconGap))
+                    Icon(
+                        Icons.Filled.Add,
+                        contentDescription = null,
+                        tint = androidx.compose.material3.LocalContentColor.current,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(AirTokens.Space.iconGap))
                     Text(
                         text = t("从文件导入"),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = AirTokens.Type.label,
+                        color = androidx.compose.material3.LocalContentColor.current,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis
@@ -200,26 +207,26 @@ fun ProfilesScreen(
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             } else if (state.items.isEmpty()) {
-                GlassCard(
+                ContentCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = NativeTokens.Space.panelGap),
+                        .padding(top = AirTokens.Space.panelGap),
                     shape = MaterialTheme.shapes.large
                 ) {
                     Text(
                         text = t("还没有配置，从 URL 或本地文件导入一份 YAML。"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(NativeTokens.Space.panelPad)
+                        modifier = Modifier.padding(AirTokens.Space.panelPad)
                     )
                 }
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+                    verticalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        top = NativeTokens.Space.inlineGap,
-                        bottom = NativeTokens.Space.floatingBarInset
+                        top = AirTokens.Space.inlineGap,
+                        bottom = AirTokens.Space.floatingBarInset
                     )
                 ) {
                     items(state.items, key = { it.profile.id }) { item ->
@@ -260,7 +267,7 @@ fun ProfilesScreen(
             onDismissRequest = { showUrlDialog = false },
             title = { Text(t("从 URL 导入")) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap)) {
                     OutlinedTextField(
                         value = urlName,
                         onValueChange = { urlName = it },
@@ -315,7 +322,7 @@ fun ProfilesScreen(
             onDismissRequest = { subscriptionTarget = null },
             title = { Text(t("编辑订阅")) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap)) {
                     OutlinedTextField(
                         value = subscriptionUrl,
                         onValueChange = { subscriptionUrl = it },
@@ -426,17 +433,17 @@ fun ProfilesScreen(
             onDismissRequest = { autoUpdateTarget = null },
             title = { Text(t("自动更新")) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap)) {
                     Text(
                         text = t("选择「%s」的刷新周期；「跟随全局」使用设置页的默认周期。", target.displayName()),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+                        horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         AutoUpdateOptions.forEach { (value, label) ->
-                            NativeFilterChip(
+                            CapsuleChip(
                                 selected = target.autoUpdateHours == value,
                                 onClick = {
                                     onSetAutoUpdate(target, value)
@@ -482,28 +489,18 @@ private fun ProfileCard(
     val profile = item.profile
     val selected = item.selected
     var actionsExpanded by remember { mutableStateOf(false) }
-    val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    val secondaryColor = if (selected) {
-        contentColor.copy(alpha = 0.72f)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    GlassCard(
+    val contentColor = MaterialTheme.colorScheme.onSurface
+    val secondaryColor = MaterialTheme.colorScheme.onSurfaceVariant
+    ContentCard(
         modifier = Modifier.fillMaxWidth().fluidPressable { onSelect() },
-        shape = MaterialTheme.shapes.large,
-        tint = if (selected) MaterialTheme.colorScheme.secondaryContainer else null,
-        contentColor = contentColor
+        shape = MaterialTheme.shapes.large
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(NativeTokens.Space.panelPad)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(AirTokens.Space.panelPad)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = profile.displayName(),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                     color = contentColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -515,14 +512,14 @@ private fun ProfileCard(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
-                            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(NativeTokens.Radius.ribbon))
+                            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(AirTokens.Radius.ribbon))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
                 if (busy) {
                     CircularProgressIndicator(
                         modifier = Modifier
-                            .padding(start = NativeTokens.Space.inlineGap)
+                            .padding(start = AirTokens.Space.inlineGap)
                             .size(18.dp),
                         strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.primary

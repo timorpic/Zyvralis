@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,7 +41,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -51,12 +51,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.zyvralis.data.repository.ProxyGroupUi
 import cool.swise.zyvralis.data.repository.ProxyNodeUi
-import cool.swise.zyvralis.design.component.GlassCard
-import cool.swise.zyvralis.design.component.NativeFilterChip
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.component.ContentCard
+import cool.swise.zyvralis.design.component.GlassSurface
+import cool.swise.zyvralis.design.component.ToolbarCircle
+import cool.swise.zyvralis.design.component.CapsuleChip
+import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.design.theme.snackbarAboveFloatingBar
+import cool.swise.zyvralis.design.theme.fluidClickable
 import cool.swise.zyvralis.design.theme.successColor
-import cool.swise.zyvralis.design.theme.warningColor
 
 @Composable
 fun ProxyScreen(
@@ -94,12 +96,12 @@ fun ProxyScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = NativeTokens.Space.page)
+                .padding(horizontal = AirTokens.Space.page)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = NativeTokens.Space.panelGap),
+                    .padding(top = AirTokens.Space.panelGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -108,40 +110,57 @@ fun ProxyScreen(
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(
-                    onClick = onTestAll,
-                    enabled = state.connected && !state.testingAll && state.groups.isNotEmpty()
-                ) {
-                    if (state.testingAll) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Filled.Speed,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                val testEnabled = state.connected && !state.testingAll && state.groups.isNotEmpty()
+                val testTint = if (testEnabled) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                GlassSurface(shape = RoundedCornerShape(percent = 50)) {
+                    Row(
+                        modifier = Modifier
+                            .heightIn(min = AirTokens.Space.toolbar)
+                            .fluidClickable(enabled = testEnabled) { onTestAll() }
+                            .padding(horizontal = AirTokens.Space.panelGap),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (state.testingAll) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = testTint
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Filled.Speed,
+                                contentDescription = null,
+                                tint = testTint,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(AirTokens.Space.iconGap))
+                        Text(
+                            text = t("全部测速"),
+                            style = AirTokens.Type.label,
+                            color = testTint,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
-                    Spacer(Modifier.width(NativeTokens.Space.iconGap))
-                    Text(t("全部测速"))
                 }
-                IconButton(onClick = onProvidersClick) {
-                    Icon(
-                        imageVector = Icons.Filled.Layers,
-                        contentDescription = t("提供者"),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-                IconButton(onClick = onRefresh, enabled = state.connected) {
-                    Icon(
-                        imageVector = Icons.Filled.Refresh,
-                        contentDescription = t("刷新"),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
+                Spacer(Modifier.width(AirTokens.Space.iconGap))
+                ToolbarCircle(
+                    icon = Icons.Filled.Layers,
+                    contentDescription = t("提供者"),
+                    onClick = onProvidersClick
+                )
+                Spacer(Modifier.width(AirTokens.Space.iconGap))
+                ToolbarCircle(
+                    icon = Icons.Filled.Refresh,
+                    contentDescription = t("刷新"),
+                    onClick = onRefresh,
+                    enabled = state.connected
+                )
             }
 
             if (!state.connected) {
@@ -178,26 +197,26 @@ private fun ConnectedContent(
             value = state.query,
             onValueChange = onQueryChange,
             placeholder = t("搜索策略组或节点"),
-            modifier = Modifier.padding(top = NativeTokens.Space.inlineGap)
+            modifier = Modifier.padding(top = AirTokens.Space.inlineGap)
         )
 
         FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = NativeTokens.Space.inlineGap),
-            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+                .padding(vertical = AirTokens.Space.inlineGap),
+            horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             RegionChip(t("全部"), state.region == null) { onRegionChange(null) }
             state.knownRegions.forEach { region ->
                 RegionChip(t(region), state.region == region) { onRegionChange(region) }
             }
-            NativeFilterChip(
+            CapsuleChip(
                 selected = state.sortByDelay,
                 onClick = onSortToggle,
                 label = t("按延迟排序")
             )
-            NativeFilterChip(
+            CapsuleChip(
                 selected = state.hideUnavailable,
                 onClick = onHideUnavailableToggle,
                 label = t("隐藏不可用")
@@ -225,9 +244,9 @@ private fun ConnectedContent(
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+                    verticalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        bottom = NativeTokens.Space.floatingBarInset
+                        bottom = AirTokens.Space.floatingBarInset
                     )
                 ) {
                     items(state.visibleGroups, key = { it.name }) { group ->
@@ -248,12 +267,10 @@ private fun ConnectedContent(
 
 @Composable
 private fun RegionChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    NativeFilterChip(
+    CapsuleChip(
         selected = selected,
         onClick = onClick,
-        label = label,
-        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+        label = label
     )
 }
 
@@ -266,7 +283,7 @@ private fun GroupCard(
     onTest: () -> Unit,
     onSelectNode: (String) -> Unit
 ) {
-    GlassCard(
+    ContentCard(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large
     ) {
@@ -276,15 +293,15 @@ private fun GroupCard(
                     .fillMaxWidth()
                     .clickable(onClick = onToggle)
                     .padding(
-                        horizontal = NativeTokens.Space.panelPad,
-                        vertical = NativeTokens.Space.rowPad
+                        horizontal = AirTokens.Space.panelPad,
+                        vertical = AirTokens.Space.rowPad
                     ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 group.icon?.let { url ->
                     RemoteIcon(
                         url = url,
-                        modifier = Modifier.padding(end = NativeTokens.Space.inlineGap)
+                        modifier = Modifier.padding(end = AirTokens.Space.inlineGap)
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
@@ -296,7 +313,7 @@ private fun GroupCard(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Spacer(Modifier.width(NativeTokens.Space.inlineGap))
+                        Spacer(Modifier.width(AirTokens.Space.inlineGap))
                         TypeBadge(group.type)
                     }
                     Spacer(Modifier.height(2.dp))
@@ -353,9 +370,9 @@ private fun GroupCard(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(
-                            start = NativeTokens.Space.panelPad,
-                            end = NativeTokens.Space.panelPad,
-                            bottom = NativeTokens.Space.panelPad
+                            start = AirTokens.Space.panelPad,
+                            end = AirTokens.Space.panelPad,
+                            bottom = AirTokens.Space.panelPad
                         )
                     )
                 }
@@ -370,27 +387,27 @@ private fun NodeRow(node: ProxyNodeUi, selectable: Boolean, onClick: () -> Unit)
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = selectable, onClick = onClick)
-            .padding(horizontal = NativeTokens.Space.panelPad, vertical = NativeTokens.Space.rowPad),
+            .padding(horizontal = AirTokens.Space.panelPad, vertical = AirTokens.Space.rowPad),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RegionLabel(Regions.infer(node.name))
         Text(
             text = node.name,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (node.selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            fontWeight = if (node.selected) FontWeight.Medium else FontWeight.Normal,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = if (node.selected) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = NativeTokens.Space.inlineGap)
+                .padding(horizontal = AirTokens.Space.inlineGap)
         )
         if (!node.alive) {
             Text(
                 text = t("不可用"),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(horizontal = NativeTokens.Space.inlineGap)
+                modifier = Modifier.padding(horizontal = AirTokens.Space.inlineGap)
             )
         }
         DelayBadge(node.delay)
@@ -398,9 +415,9 @@ private fun NodeRow(node: ProxyNodeUi, selectable: Boolean, onClick: () -> Unit)
             Icon(
                 imageVector = Icons.Filled.Check,
                 contentDescription = t("当前节点"),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
-                    .padding(start = NativeTokens.Space.inlineGap)
+                    .padding(start = AirTokens.Space.inlineGap)
                     .size(18.dp)
             )
         }
@@ -415,7 +432,7 @@ private fun RegionLabel(region: String?) {
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(NativeTokens.Radius.ribbon))
+            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(AirTokens.Radius.ribbon))
             .padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }
@@ -427,45 +444,44 @@ private fun TypeBadge(type: String) {
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(NativeTokens.Radius.ribbon))
+            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(AirTokens.Radius.ribbon))
             .padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }
 
 /**
- * Latency readout in three semantic tiers: success under 200 ms, warning under 500 ms, error
- * beyond. Each tier is a tinted state value, the one role DESIGN.md allows amber text to play; the
- * glow colour is light, never a text colour.
+ * Latency readout in three semantic tiers: jade under 200 ms, titanium under
+ * 500 ms, ember beyond. Colour is a data signal here, never decoration.
  */
 @Composable
 private fun DelayBadge(delay: Int?) {
     val color = when {
         delay == null -> MaterialTheme.colorScheme.onSurfaceVariant
         delay < 200 -> successColor()
-        delay < 500 -> warningColor()
+        delay < 500 -> MaterialTheme.colorScheme.onSurfaceVariant
         else -> MaterialTheme.colorScheme.error
     }
     Text(
         text = delay?.let { "$it ms" } ?: "—",
         style = MaterialTheme.typography.labelMedium,
         color = color,
-        modifier = Modifier.padding(horizontal = NativeTokens.Space.inlineGap)
+        modifier = Modifier.padding(horizontal = AirTokens.Space.inlineGap)
     )
 }
 
 @Composable
 private fun EmptyCard(text: String) {
-    GlassCard(
+    ContentCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = NativeTokens.Space.panelGap),
+            .padding(top = AirTokens.Space.panelGap),
         shape = MaterialTheme.shapes.large
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(NativeTokens.Space.panelPad)
+            modifier = Modifier.padding(AirTokens.Space.panelPad)
         )
     }
 }

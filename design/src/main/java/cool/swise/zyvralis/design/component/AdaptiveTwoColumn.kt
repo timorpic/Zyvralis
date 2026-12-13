@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.theme.AirTokens
 
 /** Width from which content switches to two columns (tablets, foldables, landscape). */
 val TwoColumnBreakpoint = 600.dp
@@ -19,7 +19,7 @@ val TwoColumnBreakpoint = 600.dp
 @Composable
 fun AdaptiveTwoColumn(
     modifier: Modifier = Modifier,
-    spacing: Dp = NativeTokens.Space.panelGap,
+    spacing: Dp = AirTokens.Space.panelGap,
     left: @Composable ColumnScope.() -> Unit,
     right: @Composable ColumnScope.() -> Unit
 ) {

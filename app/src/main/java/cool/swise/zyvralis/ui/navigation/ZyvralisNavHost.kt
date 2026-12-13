@@ -37,7 +37,7 @@ import androidx.navigation.navArgument
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
-import cool.swise.zyvralis.design.component.NativeAtmosphere
+import cool.swise.zyvralis.design.component.AirBackground
 import cool.swise.zyvralis.ui.feature.connections.ConnectionsScreen
 import cool.swise.zyvralis.ui.feature.connections.ConnectionsViewModel
 import cool.swise.zyvralis.ui.feature.home.HomeScreen
@@ -107,7 +107,7 @@ fun ZyvralisNavHost(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        NativeAtmosphere(Modifier.matchParentSize())
+        AirBackground(Modifier.matchParentSize())
         Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -333,19 +333,18 @@ fun ZyvralisNavHost(
             }
         }
 
-            // Fade the content out before it reaches the floating bar, so a
-            // white card passing underneath cannot read as a white frame.
+            // A short, soft fade protects the bar's labels while still
+            // letting content pass visibly beneath the glass.
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .widthIn(max = 720.dp)
                     .fillMaxWidth()
-                    .height(120.dp)
+                    .height(72.dp)
                     .background(
                         Brush.verticalGradient(
                             0f to MaterialTheme.colorScheme.background.copy(alpha = 0f),
-                            0.6f to MaterialTheme.colorScheme.background.copy(alpha = 0.88f),
-                            1f to MaterialTheme.colorScheme.background
+                            1f to MaterialTheme.colorScheme.background.copy(alpha = 0.55f)
                         )
                     )
             )

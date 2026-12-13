@@ -2,7 +2,9 @@
 
 package cool.swise.zyvralis.ui.feature.settings
 
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.theme.AirTokens
+import cool.swise.zyvralis.design.theme.fluidPressable
+import cool.swise.zyvralis.ui.common.SearchField
 import cool.swise.zyvralis.i18n.t
 
 import androidx.compose.foundation.layout.Arrangement
@@ -11,9 +13,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -36,7 +40,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.zyvralis.common.SplitTunnelMode
-import cool.swise.zyvralis.design.component.NativeFilterChip
+import cool.swise.zyvralis.design.component.BackCircle
+import cool.swise.zyvralis.design.component.CapsuleChip
+import cool.swise.zyvralis.design.component.ContentCard
 import cool.swise.zyvralis.design.theme.snackbarAboveFloatingBar
 
 private val Modes = listOf(
@@ -76,21 +82,16 @@ fun SplitTunnelScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = NativeTokens.Space.page)
+                .padding(horizontal = AirTokens.Space.page)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = NativeTokens.Space.panelGap),
+                    .padding(top = AirTokens.Space.panelGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = t("返回"),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
+                BackCircle(onClick = onBack, contentDescription = t("返回"))
+                Spacer(Modifier.width(AirTokens.Space.panelGap))
                 Text(
                     text = t("应用分流"),
                     style = MaterialTheme.typography.headlineLarge,
@@ -100,38 +101,35 @@ fun SplitTunnelScreen(
                     text = t("已选 %d", state.selectedCount),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = NativeTokens.Space.inlineGap)
+                    modifier = Modifier.padding(start = AirTokens.Space.inlineGap)
                 )
             }
 
             FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = NativeTokens.Space.inlineGap),
-                horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+                    .padding(vertical = AirTokens.Space.inlineGap),
+                horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Modes.forEach { (value, label) ->
-                    NativeFilterChip(
+                    CapsuleChip(
                         selected = state.mode == value,
                         onClick = { onModeChange(value) },
                         label = t(label)
                     )
                 }
-                NativeFilterChip(
+                CapsuleChip(
                     selected = state.showSystem,
                     onClick = onToggleSystemApps,
                     label = t("系统应用")
                 )
             }
 
-            OutlinedTextField(
+            SearchField(
                 value = state.query,
                 onValueChange = onQueryChange,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(t("搜索应用")) },
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium
+                placeholder = t("搜索应用")
             )
 
             when {
@@ -152,10 +150,10 @@ fun SplitTunnelScreen(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(0.dp),
+                        verticalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
                         contentPadding = PaddingValues(
-                            top = NativeTokens.Space.inlineGap,
-                            bottom = NativeTokens.Space.floatingBarInset
+                            top = AirTokens.Space.inlineGap,
+                            bottom = AirTokens.Space.floatingBarInset
                         )
                     ) {
                         items(state.visibleApps, key = { it.packageName }) { app ->
@@ -173,10 +171,16 @@ fun SplitTunnelScreen(
 
 @Composable
 private fun AppRow(app: AppItem, onToggle: () -> Unit) {
+    ContentCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .fluidPressable(onClick = onToggle),
+        shape = MaterialTheme.shapes.large
+    ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = NativeTokens.Space.relatedGap),
+            .padding(AirTokens.Space.panelPad),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(
@@ -186,7 +190,7 @@ private fun AppRow(app: AppItem, onToggle: () -> Unit) {
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(start = NativeTokens.Space.inlineGap)
+                .padding(start = AirTokens.Space.inlineGap)
         ) {
             Text(
                 text = app.label,
@@ -203,5 +207,6 @@ private fun AppRow(app: AppItem, onToggle: () -> Unit) {
                 overflow = TextOverflow.Ellipsis
             )
         }
+    }
     }
 }

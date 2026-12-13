@@ -6,4 +6,4 @@ import androidx.compose.ui.Modifier
 
 /** Lifts snackbars above the floating navigation bar and the system nav inset. */
 fun Modifier.snackbarAboveFloatingBar(): Modifier =
-    padding(bottom = NativeTokens.Space.floatingBarInset).navigationBarsPadding()
+    padding(bottom = AirTokens.Space.floatingBarInset).navigationBarsPadding()

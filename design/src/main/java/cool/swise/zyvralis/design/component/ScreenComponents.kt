@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -14,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.theme.AirTokens
 
 @Composable
 fun SectionCard(
@@ -22,11 +23,11 @@ fun SectionCard(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    GlassCard(
+    ContentCard(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large
     ) {
-        Column(modifier = Modifier.padding(NativeTokens.Space.panelPad)) {
+        Column(modifier = Modifier.padding(AirTokens.Space.panelPad)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
@@ -34,7 +35,7 @@ fun SectionCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+            Spacer(Modifier.height(AirTokens.Space.inlineGap))
             content()
         }
     }
@@ -44,6 +45,8 @@ fun SectionCard(
 fun ScreenScaffold(
     title: String,
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    backContentDescription: String = "",
     actions: @Composable () -> Unit = {},
     content: @Composable () -> Unit
 ) {
@@ -51,14 +54,18 @@ fun ScreenScaffold(
         modifier = modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = NativeTokens.Space.page)
-            .padding(top = NativeTokens.Space.panelGap)
-            .padding(bottom = NativeTokens.Space.floatingBarInset)
+            .padding(horizontal = AirTokens.Space.page)
+            .padding(top = AirTokens.Space.panelGap)
+            .padding(bottom = AirTokens.Space.floatingBarInset)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            if (onBack != null) {
+                BackCircle(onClick = onBack, contentDescription = backContentDescription)
+                Spacer(Modifier.width(AirTokens.Space.panelGap))
+            }
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineLarge,
@@ -67,7 +74,7 @@ fun ScreenScaffold(
             )
             actions()
         }
-        Spacer(Modifier.height(NativeTokens.Space.panelGap))
+        Spacer(Modifier.height(AirTokens.Space.panelGap))
         content()
     }
 }

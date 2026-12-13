@@ -11,17 +11,18 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.MoreVert
@@ -34,7 +35,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -55,14 +55,19 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import cool.swise.zyvralis.data.repository.LogEntry
-import cool.swise.zyvralis.design.component.NativeFilterChip
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.component.BackCircle
+import cool.swise.zyvralis.design.component.CapsuleChip
+import cool.swise.zyvralis.design.component.ContentWell
+import cool.swise.zyvralis.design.component.ToolbarCircle
+import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.design.theme.snackbarAboveFloatingBar
 import cool.swise.zyvralis.design.theme.successColor
 import cool.swise.zyvralis.design.theme.warningColor
 import cool.swise.zyvralis.common.formatClock
+import cool.swise.zyvralis.ui.common.SearchField
 import kotlinx.coroutines.launch
 
 private val Levels = listOf(
@@ -118,28 +123,23 @@ fun LogsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = NativeTokens.Space.page)
+                .padding(horizontal = AirTokens.Space.page)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = NativeTokens.Space.panelGap),
+                    .padding(top = AirTokens.Space.panelGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = t("返回"),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
+                BackCircle(onClick = onBack, contentDescription = t("返回"))
+                Spacer(Modifier.width(AirTokens.Space.panelGap))
                 Text(
                     text = t("日志"),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Row(
-                    modifier = Modifier.padding(start = NativeTokens.Space.inlineGap),
+                    modifier = Modifier.padding(start = AirTokens.Space.inlineGap),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
@@ -163,35 +163,25 @@ fun LogsScreen(
                     )
                 }
                 Box(modifier = Modifier.weight(1f))
-                IconButton(
+                ToolbarCircle(
+                    icon = if (state.streamEnabled) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                    contentDescription = if (state.streamEnabled) t("关闭日志") else t("开启日志"),
                     onClick = onToggleStreaming,
                     enabled = state.connected || state.streamEnabled
-                ) {
-                    Icon(
-                        imageVector = if (state.streamEnabled) {
-                            Icons.Filled.Pause
-                        } else {
-                            Icons.Filled.PlayArrow
-                        },
-                        contentDescription = if (state.streamEnabled) t("关闭日志") else t("开启日志"),
-                        tint = if (state.streamEnabled) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                    )
-                }
-                IconButton(onClick = onToggleAutoScroll) {
-                    Icon(
-                        imageVector = Icons.Filled.VerticalAlignBottom,
-                        contentDescription = t("自动滚动"),
-                        tint = if (state.autoScroll) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                )
+                Spacer(Modifier.width(AirTokens.Space.iconGap))
+                ToolbarCircle(
+                    icon = Icons.Filled.VerticalAlignBottom,
+                    contentDescription = t("自动滚动"),
+                    onClick = onToggleAutoScroll
+                )
+                Spacer(Modifier.width(AirTokens.Space.iconGap))
                 Box {
-                    IconButton(onClick = { actionsExpanded = true }) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = t("更多操作"))
-                    }
+                    ToolbarCircle(
+                        icon = Icons.Filled.MoreVert,
+                        contentDescription = t("更多操作"),
+                        onClick = { actionsExpanded = true }
+                    )
                     DropdownMenu(
                         expanded = actionsExpanded,
                         onDismissRequest = { actionsExpanded = false }
@@ -263,12 +253,12 @@ fun LogsScreen(
             FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = NativeTokens.Space.inlineGap),
-                horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+                    .padding(vertical = AirTokens.Space.inlineGap),
+                horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Levels.forEach { (value, label) ->
-                    NativeFilterChip(
+                    CapsuleChip(
                         selected = state.level == value,
                         onClick = { onLevelChange(value) },
                         label = t(label)
@@ -276,13 +266,10 @@ fun LogsScreen(
                 }
             }
 
-            OutlinedTextField(
+            SearchField(
                 value = state.query,
                 onValueChange = onQueryChange,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(t("搜索日志")) },
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium
+                placeholder = t("搜索日志")
             )
 
             when {
@@ -309,17 +296,21 @@ fun LogsScreen(
                     }
                 }
                 else -> {
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(0.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                            top = NativeTokens.Space.inlineGap,
-                            bottom = NativeTokens.Space.floatingBarInset
-                        )
-                    ) {
-                        items(state.visibleEntries, key = { it.id }) { entry ->
-                            LogRow(entry)
+                    ContentWell(modifier = Modifier.fillMaxSize()) {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(0.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                                start = AirTokens.Space.panelPad,
+                                end = AirTokens.Space.panelPad,
+                                top = AirTokens.Space.inlineGap,
+                                bottom = AirTokens.Space.floatingBarInset
+                            )
+                        ) {
+                            items(state.visibleEntries, key = { it.id }) { entry ->
+                                LogRow(entry)
+                            }
                         }
                     }
                 }
@@ -333,7 +324,7 @@ private fun LogRow(entry: LogEntry) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = NativeTokens.Space.relatedGap),
+            .padding(vertical = AirTokens.Space.relatedGap),
         verticalAlignment = Alignment.Top
     ) {
         Text(
@@ -348,12 +339,12 @@ private fun LogRow(entry: LogEntry) {
             color = levelColor(entry.level),
             modifier = Modifier
                 .padding(horizontal = 6.dp)
-                .background(levelColor(entry.level).copy(alpha = 0.12f), RoundedCornerShape(NativeTokens.Radius.ribbon))
+                .background(levelColor(entry.level).copy(alpha = 0.12f), RoundedCornerShape(AirTokens.Radius.ribbon))
                 .padding(horizontal = 4.dp, vertical = 1.dp)
         )
         Text(
             text = entry.payload,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
             fontFamily = FontFamily.Monospace,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 6,
@@ -373,6 +364,6 @@ private fun levelLabel(level: String): String = when (level.lowercase()) {
 private fun levelColor(level: String): Color = when (level.lowercase()) {
     "warning" -> warningColor()
     "error" -> MaterialTheme.colorScheme.error
-    "info" -> MaterialTheme.colorScheme.primary
+    "info" -> MaterialTheme.colorScheme.onSurface
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }

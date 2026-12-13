@@ -2,12 +2,11 @@
 
 package cool.swise.zyvralis.ui.feature.connections
 
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.i18n.t
 
 import cool.swise.zyvralis.ui.common.SearchField
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
@@ -29,7 +28,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -50,7 +48,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.zyvralis.data.repository.ConnectionUi
-import cool.swise.zyvralis.design.component.GlassCard
+import cool.swise.zyvralis.design.component.CapsuleButton
+import cool.swise.zyvralis.design.component.CapsuleChip
+import cool.swise.zyvralis.design.component.ContentCard
+import cool.swise.zyvralis.design.theme.fluidPressable
 import cool.swise.zyvralis.design.theme.snackbarAboveFloatingBar
 import cool.swise.zyvralis.ui.common.AppIcon
 import cool.swise.zyvralis.common.formatBytes
@@ -100,12 +101,12 @@ fun ConnectionsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = NativeTokens.Space.page)
+                .padding(horizontal = AirTokens.Space.page)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = NativeTokens.Space.panelGap),
+                    .padding(top = AirTokens.Space.panelGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -117,14 +118,18 @@ fun ConnectionsScreen(
                     text = t("%d 条", state.items.size),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = NativeTokens.Space.inlineGap)
+                    modifier = Modifier.padding(start = AirTokens.Space.inlineGap)
                 )
                 Spacer(Modifier.weight(1f))
-                TextButton(
+                CapsuleButton(
                     onClick = { confirmCloseAll = true },
                     enabled = state.connected && state.items.isNotEmpty()
                 ) {
-                    Text(t("全部断开"), color = MaterialTheme.colorScheme.error)
+                    Text(
+                        text = t("全部断开"),
+                        style = AirTokens.Type.label,
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             }
 
@@ -135,7 +140,7 @@ fun ConnectionsScreen(
                     value = state.query,
                     onValueChange = onQueryChange,
                     placeholder = t("搜索域名、IP、应用或规则"),
-                    modifier = Modifier.padding(top = NativeTokens.Space.inlineGap)
+                    modifier = Modifier.padding(top = AirTokens.Space.inlineGap)
                 )
 
                 // One row of content-sized menus; on narrow screens the row
@@ -144,8 +149,8 @@ fun ConnectionsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState())
-                        .padding(vertical = NativeTokens.Space.inlineGap),
-                    horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+                        .padding(vertical = AirTokens.Space.inlineGap),
+                    horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     FilterMenu(t("应用"), state.apps, state.appFilter, onAppFilter)
@@ -166,13 +171,14 @@ fun ConnectionsScreen(
                     else -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                                bottom = NativeTokens.Space.floatingBarInset
+                                top = AirTokens.Space.inlineGap,
+                                bottom = AirTokens.Space.floatingBarInset
                             )
                         ) {
                             items(state.visibleItems, key = { it.id }) { item ->
                                 ConnectionRow(item = item, now = state.now) { onShowDetail(item) }
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             }
                         }
                     }
@@ -221,29 +227,12 @@ private fun FilterMenu(
     onSelect: (String?) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val contentColor = if (selected != null) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
     Box {
-        TextButton(
+        CapsuleChip(
+            selected = selected != null,
             onClick = { expanded = true },
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp)
-        ) {
-            Text(
-                text = selected ?: label,
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                color = contentColor
-            )
-            Icon(
-                imageVector = Icons.Filled.ArrowDropDown,
-                contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(18.dp)
-            )
-        }
+            label = selected ?: label
+        )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
                 text = { Text(t("全部")) },
@@ -271,25 +260,12 @@ private fun SortMenu(
     onSelect: (ConnectionSort) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val contentColor = MaterialTheme.colorScheme.onSurfaceVariant
     Box {
-        TextButton(
+        CapsuleChip(
+            selected = false,
             onClick = { expanded = true },
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp)
-        ) {
-            Text(
-                text = "${t("排序")}·${t(selected.label)}",
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                color = contentColor
-            )
-            Icon(
-                imageVector = Icons.Filled.ArrowDropDown,
-                contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(18.dp)
-            )
-        }
+            label = "${t("排序")}·${t(selected.label)}"
+        )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             ConnectionSort.entries.forEach { option ->
                 DropdownMenuItem(
@@ -306,11 +282,16 @@ private fun SortMenu(
 
 @Composable
 private fun ConnectionRow(item: ConnectionUi, now: Long, onClick: () -> Unit) {
+    ContentCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .fluidPressable(onClick = onClick),
+        shape = MaterialTheme.shapes.large
+    ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = NativeTokens.Space.relatedGap)
+            .padding(AirTokens.Space.panelPad)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AppIcon(packageName = item.packageName, appName = item.appLabel)
@@ -322,7 +303,7 @@ private fun ConnectionRow(item: ConnectionUi, now: Long, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(start = NativeTokens.Space.inlineGap)
+                    .padding(start = AirTokens.Space.inlineGap)
             )
             Text(
                 text = formatDuration(item.startedAt, now),
@@ -357,7 +338,7 @@ private fun ConnectionRow(item: ConnectionUi, now: Long, onClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = NativeTokens.Space.inlineGap)
+                modifier = Modifier.padding(start = AirTokens.Space.inlineGap)
             )
         }
         Spacer(Modifier.height(2.dp))
@@ -366,6 +347,7 @@ private fun ConnectionRow(item: ConnectionUi, now: Long, onClick: () -> Unit) {
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
     }
 }
 
@@ -424,17 +406,17 @@ private fun DetailRow(label: String, value: String) {
 
 @Composable
 private fun EmptyCard(text: String) {
-    GlassCard(
+    ContentCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = NativeTokens.Space.panelGap),
+            .padding(top = AirTokens.Space.panelGap),
         shape = MaterialTheme.shapes.large
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(NativeTokens.Space.panelPad)
+            modifier = Modifier.padding(AirTokens.Space.panelPad)
         )
     }
 }

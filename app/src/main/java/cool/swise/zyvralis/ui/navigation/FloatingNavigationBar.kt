@@ -42,19 +42,19 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import cool.swise.zyvralis.design.component.nativeShadow
+import cool.swise.zyvralis.design.component.softShadow
 import cool.swise.zyvralis.design.theme.Motion
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.design.theme.fluidPressable
 
 private val BarShape = RoundedCornerShape(percent = 50)
-private val BarHeight = NativeTokens.Space.tabBar
+private val BarHeight = AirTokens.Space.tabBar
 private val BarInset = 20.dp
 private val PillInset = 4.dp
 
 /**
- * Native tab bar: a floating glass capsule with a well-coloured pill behind
- * the selected tab, a 24dp glyph over a 10pt label, and amber for selection.
+ * Air tab bar: a floating glass capsule with a tile pill behind the selected
+ * tab, a 24dp glyph over a 10pt label, and ink for selection.
  */
 @Composable
 internal fun FloatingNavigationBar(
@@ -70,9 +70,9 @@ internal fun FloatingNavigationBar(
     }
     val effective = activeDestination ?: lastActive
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val palette = if (dark) NativeTokens.Dark else NativeTokens.Light
-    val rimTop = if (dark) palette.rim else Color.White.copy(alpha = 0.95f)
-    val rimBottom = if (dark) Color.White.copy(alpha = 0.04f) else Color.White.copy(alpha = 0.25f)
+    val palette = if (dark) AirTokens.Dark else AirTokens.Light
+    val rimTop = palette.rimTop
+    val rimBottom = palette.rimBottom
 
     Box(
         modifier = modifier
@@ -81,8 +81,8 @@ internal fun FloatingNavigationBar(
             .padding(
                 start = BarInset,
                 end = BarInset,
-                top = NativeTokens.Space.inlineGap,
-                bottom = NativeTokens.Space.inlineGap
+                top = AirTokens.Space.inlineGap,
+                bottom = AirTokens.Space.inlineGap
             )
     ) {
         // The glass is drawn on the capsule itself, never on the padding or
@@ -91,14 +91,14 @@ internal fun FloatingNavigationBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(BarHeight)
-                .nativeShadow(
+                .softShadow(
                     shape = BarShape,
                     blur = 12.dp,
                     offsetY = 3.dp,
                     color = palette.shadow
                 )
                 .clip(BarShape)
-                .background(if (dark) palette.glass else palette.glass.copy(alpha = 0.62f))
+                .background(palette.glass)
                 .border(
                     width = 0.5.dp,
                     brush = Brush.verticalGradient(listOf(rimTop, rimBottom)),
@@ -124,7 +124,7 @@ internal fun FloatingNavigationBar(
                     .width(pillWidth)
                     .height(BarHeight - PillInset * 2)
                     .clip(BarShape)
-                    .background(palette.well)
+                    .background(palette.tile)
             )
 
             Row(
@@ -134,7 +134,7 @@ internal fun FloatingNavigationBar(
                 RootDestination.entries.forEach { destination ->
                     val isActive = destination == effective
                     val tint by animateColorAsState(
-                        targetValue = if (isActive) palette.tint else palette.ink,
+                        targetValue = if (isActive) palette.ink else palette.ink2,
                         animationSpec = Motion.fluid(),
                         label = "navTint"
                     )

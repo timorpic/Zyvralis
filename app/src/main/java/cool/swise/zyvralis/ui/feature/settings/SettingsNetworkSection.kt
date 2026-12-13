@@ -14,7 +14,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,9 +33,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cool.swise.zyvralis.common.TunStack
-import cool.swise.zyvralis.design.component.NativeFilterChip
+import cool.swise.zyvralis.design.component.CapsuleButton
+import cool.swise.zyvralis.design.component.CapsuleChip
 import cool.swise.zyvralis.design.component.SectionCard
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.i18n.t
 
 private val TunStackOptions = listOf(
@@ -95,7 +95,7 @@ internal fun NetworkSection(
         )
     }
 
-    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+    Spacer(Modifier.height(AirTokens.Space.panelGap))
 
     SectionCard(title = t("隧道")) {
         SwitchRow(
@@ -122,67 +122,67 @@ internal fun NetworkSection(
             checked = state.allowBypass,
             onChange = onAllowBypassChange
         )
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         Text(
             text = t("TUN 栈"),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+            horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             TunStackOptions.forEach { (value, label) ->
-                NativeFilterChip(
+                CapsuleChip(
                     selected = state.tunStack == value,
                     onClick = { onTunStackChange(value) },
                     label = t(label)
                 )
             }
         }
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         Text(
             text = t("MTU"),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+            horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             MtuOptions.forEach { mtu ->
-                NativeFilterChip(
+                CapsuleChip(
                     selected = state.tunMtu == mtu,
                     onClick = { onTunMtuChange(mtu) },
                     label = mtu.toString()
                 )
             }
         }
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         Text(
             text = t("UDP 超时"),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+            horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             UdpTimeoutOptions.forEach { seconds ->
-                NativeFilterChip(
+                CapsuleChip(
                     selected = state.tunUdpTimeout == seconds,
                     onClick = { onTunUdpTimeoutChange(seconds) },
                     label = if (seconds == 0) t("默认") else t("%d 秒", seconds)
                 )
             }
         }
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         Text(
             text = t("旁路私有网络、DNS 劫持、允许绕过 VPN、TUN 栈、MTU、UDP 超时与 IPv6 在下次连接时生效。"),
             style = MaterialTheme.typography.labelMedium,
@@ -190,7 +190,7 @@ internal fun NetworkSection(
         )
     }
 
-    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+    Spacer(Modifier.height(AirTokens.Space.panelGap))
 
     var controllerPortText by remember(state.controllerPort) {
         mutableStateOf(state.controllerPort.toString())
@@ -212,7 +212,7 @@ internal fun NetworkSection(
                 text = "127.0.0.1:${state.controllerPort}",
                 style = MaterialTheme.typography.labelMedium,
                 fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
             IconButton(
@@ -225,7 +225,7 @@ internal fun NetworkSection(
                 Icon(
                     imageVector = Icons.Filled.ContentCopy,
                     contentDescription = t("复制控制器密钥"),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -238,7 +238,7 @@ internal fun NetworkSection(
             overflow = TextOverflow.Ellipsis
         )
 
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         OutlinedTextField(
             value = controllerPortText,
             onValueChange = { value -> controllerPortText = value.filter { it.isDigit() }.take(5) },
@@ -248,15 +248,16 @@ internal fun NetworkSection(
             shape = MaterialTheme.shapes.medium,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
-        Button(
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
+        CapsuleButton(
             onClick = { controllerPortText.toIntOrNull()?.let(onControllerPortChange) },
             modifier = Modifier.fillMaxWidth(),
             enabled = controllerPortText.toIntOrNull()?.let { it in 1024..65535 } == true &&
-                controllerPortText.toIntOrNull() != state.controllerPort
+                controllerPortText.toIntOrNull() != state.controllerPort,
+            primary = true
         ) { Text(t("保存控制器端口")) }
 
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         OutlinedTextField(
             value = mixedPortText,
             onValueChange = { value -> mixedPortText = value.filter { it.isDigit() }.take(5) },
@@ -266,15 +267,16 @@ internal fun NetworkSection(
             shape = MaterialTheme.shapes.medium,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
-        Button(
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
+        CapsuleButton(
             onClick = { onMixedPortChange(mixedPortText.toIntOrNull() ?: 0) },
             modifier = Modifier.fillMaxWidth(),
             enabled = (mixedPortText.toIntOrNull()?.let { it in 1024..65535 } ?: true) &&
-                (mixedPortText.toIntOrNull() ?: 0) != state.mixedPort
+                (mixedPortText.toIntOrNull() ?: 0) != state.mixedPort,
+            primary = true
         ) { Text(t("保存混合端口")) }
 
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         SwitchRow(
             title = t("允许局域网访问控制器"),
             subtitle = t("控制器将绑定 0.0.0.0，请依赖密钥限制访问；下次连接生效"),
@@ -295,7 +297,7 @@ internal fun NetworkSection(
             )
         }
         TextButton(onClick = onRegenerateControllerSecret) {
-            Text(t("重置控制器密钥"))
+            Text(t("重置控制器密钥"), color = MaterialTheme.colorScheme.error)
         }
         Text(
             text = t("端口、密钥与绑定地址的修改在下次连接时生效。"),
@@ -304,7 +306,7 @@ internal fun NetworkSection(
         )
     }
 
-    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+    Spacer(Modifier.height(AirTokens.Space.panelGap))
 
     SectionCard(title = t("分流与权限")) {
         StatusRow(
@@ -328,7 +330,7 @@ internal fun NetworkSection(
         )
     }
 
-    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+    Spacer(Modifier.height(AirTokens.Space.panelGap))
 
     if (confirmControllerLan) {
         AlertDialog(

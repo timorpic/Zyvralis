@@ -8,7 +8,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 
@@ -16,12 +15,12 @@ import androidx.compose.ui.unit.Dp
  * Soft shadow drawn strictly outside [shape].
  *
  * Android draws elevation shadows as a blurred copy of the whole outline,
- * including its interior. A translucent glass fill lets that interior shadow
- * show through, so the panel reads as a white rectangle inside a grey frame.
+ * including its interior. A translucent fill lets that interior shadow show
+ * through, so the surface reads as a white rectangle inside a grey frame.
  * Clipping the blurred silhouette to the outside of the shape keeps the fill
  * genuinely translucent without the artifact.
  */
-fun Modifier.nativeShadow(
+fun Modifier.softShadow(
     shape: Shape,
     blur: Dp,
     offsetY: Dp,

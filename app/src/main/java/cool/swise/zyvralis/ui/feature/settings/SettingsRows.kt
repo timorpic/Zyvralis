@@ -23,7 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.design.theme.fluidClickable
 import cool.swise.zyvralis.i18n.t
 
@@ -33,7 +33,7 @@ internal fun HubRow(title: String, summary: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .fluidClickable(onClick = onClick)
-            .padding(vertical = NativeTokens.Space.relatedGap),
+            .padding(vertical = AirTokens.Space.relatedGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -58,7 +58,10 @@ internal fun HubRow(title: String, summary: String, onClick: () -> Unit) {
 
 @Composable
 internal fun DividerRow() {
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+    HorizontalDivider(
+        thickness = 0.5.dp,
+        color = MaterialTheme.colorScheme.outlineVariant
+    )
 }
 
 @Composable
@@ -72,7 +75,7 @@ internal fun SwitchRow(
         modifier = Modifier
             .fillMaxWidth()
             .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
-            .padding(vertical = NativeTokens.Space.relatedGap),
+            .padding(vertical = AirTokens.Space.relatedGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -101,7 +104,7 @@ internal fun StatusRow(
     val base = Modifier
         .fillMaxWidth()
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-        .padding(vertical = NativeTokens.Space.relatedGap)
+        .padding(vertical = AirTokens.Space.relatedGap)
     if (value.length > 24) {
         // Long values (DNS URL lists, paths) go under the title instead of
         // squeezing it to zero width and wrapping character by character.
@@ -148,7 +151,7 @@ internal fun ActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = NativeTokens.Space.relatedGap),
+            .padding(vertical = AirTokens.Space.relatedGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(

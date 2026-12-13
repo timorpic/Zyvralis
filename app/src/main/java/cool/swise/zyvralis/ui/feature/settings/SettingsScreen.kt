@@ -1,7 +1,7 @@
 package cool.swise.zyvralis.ui.feature.settings
 
 import cool.swise.zyvralis.BuildConfig
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.i18n.t
 
 import android.content.Intent
@@ -15,10 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -262,7 +260,7 @@ private fun SettingsHub(
                 }
             }
         )
-        Spacer(Modifier.height(NativeTokens.Space.panelGap))
+        Spacer(Modifier.height(AirTokens.Space.panelGap))
     }
 }
 
@@ -347,6 +345,8 @@ private fun SettingsDetail(
     ScreenScaffold(
         title = t(section.title),
         modifier = modifier,
+        onBack = onBack,
+        backContentDescription = t("返回"),
         actions = {
             if (metaDirty) {
                 TextButton(
@@ -355,13 +355,6 @@ private fun SettingsDetail(
                 ) {
                     Text(t("保存"))
                 }
-            }
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = t("返回"),
-                    tint = MaterialTheme.colorScheme.primary
-                )
             }
         }
     ) {
@@ -423,7 +416,7 @@ private fun SettingsDetail(
                 onImportGeo = onImportGeo
             )
         }
-        Spacer(Modifier.height(NativeTokens.Space.panelGap))
+        Spacer(Modifier.height(AirTokens.Space.panelGap))
     }
 }
 
@@ -477,7 +470,7 @@ private fun UpdateDialog(
                     error != null -> Text(error)
                     hasUpdate -> {
                         Text(t("当前版本 %s", BuildConfig.VERSION_NAME))
-                        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+                        Spacer(Modifier.height(AirTokens.Space.inlineGap))
                         Text(update?.notes?.ifBlank { t("有新版本可用。") }.orEmpty())
                     }
                     else -> Text(t("当前版本 %s", BuildConfig.VERSION_NAME))

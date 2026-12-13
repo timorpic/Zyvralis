@@ -2,20 +2,34 @@
 
 ## Current task
 
-- **Task**: 拆分 SettingsScreen.kt。
-- **Status**: `COMPLETED`。
+- **Task**: Air 视觉重设，全 App 切换到新的设计语言并重写 `DESIGN.md`。
+- **Status**: `IN_PROGRESS`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - 将原 2192 行的 `SettingsScreen.kt` 拆为 6 个文件：`SettingsScreen.kt`（511 行，保留 `SettingsScreen`/`SettingsHub`/`HubEntries`/`SettingsDetail`/`themeLabel`/`languageLabel`/`splitTunnelLabel`/`kernelStateLabel`/`UpdateDialog`）、`SettingsMetaSection.kt`（635 行）、`SettingsSections.kt`（385 行）、`SettingsNetworkSection.kt`（355 行）、`SettingsController.kt`（289 行）、`SettingsRows.kt`（170 行）。
-  - 纯代码移动，无逻辑改动；23 处 `private` 改为 `internal`；`@file:OptIn` 仅在使用 `FlowRow` 的三个文件中保留。
-  - README.md 与 README.en.md 的介绍段落改为成熟软件表述，去掉「工程骨架」「真机验证」等开发中措辞。
-  - 提交后 CI 全绿，`Build core AAR`、`Unit tests`、`Assemble debug APK` 均通过。
+  - 按 `docs/superpowers/specs/2026-12-13-air-redesign-design.md` 与 `docs/superpowers/plans/2026-12-13-air-redesign.md` 实施。
+  - 覆盖首页、代理、配置、连接、设置（Hub + 6 分区）、日志、规则、YAML 编辑器、应用分流、提供者；亮色与深色两套。
+  - 内容卡改为近不透明白色 + 顶部高光边；玻璃只用于顶栏圆钮、搜索框、底栏等控件；墨色为主，jade 只作正向数据信号。
+  - 设计 token、材质组件与语义色集中在 `:design`；`DesignTokenTest` 更新为新值。
+  - `DESIGN.md` 重写为 Air 规范。
+  - 云端构建与单元测试通过。
 
 ## Verification
 
-- 提交 `47dd998`（`refactor: split SettingsScreen into per-section files`）已推送。
-- CI 运行 `48238356069`（`workflow_dispatch`）全绿，test job 耗时 3m58s。
-- `Build core AAR`、`Unit tests`、`Assemble debug APK` 均通过。
+- 静态检查：`git diff --check` 无空白错误；无重复 import；括号平衡。
+- 云端构建：待执行。cnb.cool 已登录，但仓库远端为 GitHub，cnb 无法推断 CNB 仓库；GitHub Actions 需要提交并推送后触发。
+- 单元测试：待执行。
+
+## Progress
+
+- `:design`：`AirTokens`、亮/暗色映射、类型与形状、`AirBackground`、`ContentSurface`、`GlassSurface`、`InkGlassSurface`、`ContentCard`、`ContentWell`、`CapsuleChip`、`CapsuleButton`、`ToolbarCircle`、`BackCircle`、`softShadow`；`DesignTokenTest` 更新。
+- 导航：悬浮底栏改玻璃胶囊 + tile 选中 pill + ink/titanium；底部渐隐改为 72dp / 0.55。
+- 页面：首页、代理、提供者、配置、连接、设置 Hub + 6 分区、应用分流、日志、规则、YAML 编辑器全部切换。
+- 文档：`DESIGN.md` 重写为 Air；README 与 `docs/architecture.md` 同步；规格与计划已落盘。
+
+## Plan and spec
+
+- Spec: `docs/superpowers/specs/2026-12-13-air-redesign-design.md`
+- Plan: `docs/superpowers/plans/2026-12-13-air-redesign.md`
 
 ## Completed
 

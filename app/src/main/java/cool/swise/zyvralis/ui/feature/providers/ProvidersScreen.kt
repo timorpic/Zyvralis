@@ -1,7 +1,7 @@
 package cool.swise.zyvralis.ui.feature.providers
 
 import cool.swise.zyvralis.common.formatShortDateTime
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.i18n.t
 
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.CircularProgressIndicator
@@ -34,7 +33,8 @@ import androidx.compose.ui.unit.dp
 import cool.swise.zyvralis.data.repository.ProviderItem
 import cool.swise.zyvralis.data.repository.busyKey
 import cool.swise.zyvralis.design.component.ScreenScaffold
-import cool.swise.zyvralis.design.component.GlassCard
+import cool.swise.zyvralis.design.component.ToolbarCircle
+import cool.swise.zyvralis.design.component.ContentCard
 import cool.swise.zyvralis.design.theme.snackbarAboveFloatingBar
 import cool.swise.zyvralis.ui.common.RemoteIcon
 
@@ -67,21 +67,15 @@ fun ProvidersScreen(
         ScreenScaffold(
             title = t("提供者"),
             modifier = Modifier.padding(padding),
+            onBack = onBack,
+            backContentDescription = t("返回"),
             actions = {
-                IconButton(onClick = onRefresh, enabled = state.connected) {
-                    Icon(
-                        imageVector = Icons.Filled.Refresh,
-                        contentDescription = t("刷新"),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = t("返回"),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
+                ToolbarCircle(
+                    icon = Icons.Filled.Refresh,
+                    contentDescription = t("刷新"),
+                    onClick = onRefresh,
+                    enabled = state.connected
+                )
             }
         ) {
             when {
@@ -90,7 +84,7 @@ fun ProvidersScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+                    Spacer(Modifier.height(AirTokens.Space.panelGap))
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
                 state.proxyProviders.isEmpty() && state.ruleProviders.isEmpty() ->
@@ -104,7 +98,7 @@ fun ProvidersScreen(
                             onUpdate = onUpdate,
                             onHealthCheck = onHealthCheck
                         )
-                        Spacer(Modifier.height(NativeTokens.Space.panelGap))
+                        Spacer(Modifier.height(AirTokens.Space.panelGap))
                     }
                     if (state.ruleProviders.isNotEmpty()) {
                         ProviderGroup(
@@ -115,7 +109,7 @@ fun ProvidersScreen(
                             onHealthCheck = onHealthCheck
                         )
                     }
-                    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+                    Spacer(Modifier.height(AirTokens.Space.panelGap))
                 }
             }
         }
@@ -128,7 +122,7 @@ private fun Notice(text: String) {
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = NativeTokens.Space.panelGap)
+        modifier = Modifier.padding(top = AirTokens.Space.panelGap)
     )
 }
 
@@ -144,11 +138,11 @@ private fun ProviderGroup(
         text = title,
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp, bottom = NativeTokens.Space.inlineGap)
+        modifier = Modifier.padding(start = 4.dp, bottom = AirTokens.Space.inlineGap)
     )
     // Provider lists are short (a handful per profile), so a plain column keeps
     // this page scrollable together with its headers.
-    Column(verticalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap)) {
         items.forEach { item ->
             ProviderCard(
                 item = item,
@@ -167,20 +161,20 @@ private fun ProviderCard(
     onUpdate: () -> Unit,
     onHealthCheck: () -> Unit
 ) {
-    GlassCard(
+    ContentCard(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = NativeTokens.Space.panelPad, vertical = NativeTokens.Space.rowPad),
+                .padding(horizontal = AirTokens.Space.panelPad, vertical = AirTokens.Space.rowPad),
             verticalAlignment = Alignment.CenterVertically
         ) {
             item.icon?.let { url ->
                 RemoteIcon(
                     url = url,
-                    modifier = Modifier.padding(end = NativeTokens.Space.inlineGap)
+                    modifier = Modifier.padding(end = AirTokens.Space.inlineGap)
                 )
             }
             Column(modifier = Modifier.weight(1f)) {

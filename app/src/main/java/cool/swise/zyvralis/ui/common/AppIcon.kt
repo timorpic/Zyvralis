@@ -1,6 +1,6 @@
 package cool.swise.zyvralis.ui.common
 
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.theme.AirTokens
 
 import android.content.Context
 import android.util.LruCache
@@ -41,7 +41,7 @@ fun AppIcon(packageName: String?, appName: String, modifier: Modifier = Modifier
             value = withContext(Dispatchers.IO) { loadIcon(context, packageName) }
         }
     }
-    val shape = RoundedCornerShape(NativeTokens.Radius.ribbon)
+    val shape = RoundedCornerShape(AirTokens.Radius.ribbon)
 
     if (bitmap != null) {
         Image(

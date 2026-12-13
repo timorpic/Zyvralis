@@ -19,9 +19,6 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,7 +39,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import cool.swise.zyvralis.data.repository.MetaField
 import cool.swise.zyvralis.data.repository.MetaFields
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.component.CapsuleButton
+import cool.swise.zyvralis.design.theme.AirTokens
+import cool.swise.zyvralis.design.theme.successColor
 import cool.swise.zyvralis.i18n.t
 
 @Composable
@@ -62,20 +61,16 @@ internal fun AgeKeyContent(
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
-    FilledTonalButton(
-        onClick = { onGenerate(false) },
-        modifier = Modifier.fillMaxWidth(),
-        colors = ButtonDefaults.filledTonalButtonColors()
-    ) { Text(t("生成 X25519")) }
+    Spacer(Modifier.height(AirTokens.Space.inlineGap))
+    CapsuleButton(onClick = { onGenerate(false) }, modifier = Modifier.fillMaxWidth()) {
+        Text(t("生成 X25519"))
+    }
     Spacer(Modifier.height(4.dp))
-    FilledTonalButton(
-        onClick = { onGenerate(true) },
-        modifier = Modifier.fillMaxWidth(),
-        colors = ButtonDefaults.filledTonalButtonColors()
-    ) { Text(t("生成 MLKEM768-X25519")) }
+    CapsuleButton(onClick = { onGenerate(true) }, modifier = Modifier.fillMaxWidth()) {
+        Text(t("生成 MLKEM768-X25519"))
+    }
     state.ageKeyPair?.let { pair ->
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         AgeKeyRow(t("私钥"), pair.secretKey, clipboard) {
             viewedKey = t("私钥") to pair.secretKey
         }
@@ -83,7 +78,7 @@ internal fun AgeKeyContent(
             viewedKey = t("公钥") to pair.publicKey
         }
     }
-    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+    Spacer(Modifier.height(AirTokens.Space.inlineGap))
     OutlinedTextField(
         value = secret,
         onValueChange = onSecretChange,
@@ -92,11 +87,12 @@ internal fun AgeKeyContent(
         minLines = 2,
         shape = MaterialTheme.shapes.medium
     )
-    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
-    Button(
+    Spacer(Modifier.height(AirTokens.Space.inlineGap))
+    CapsuleButton(
         onClick = { onSave(secret) },
         modifier = Modifier.fillMaxWidth(),
-        enabled = secret.trim() != state.ageSecretKey
+        enabled = secret.trim() != state.ageSecretKey,
+        primary = true
     ) { Text(t("保存密钥")) }
 
     viewedKey?.let { (title, value) ->
@@ -209,7 +205,7 @@ internal fun ControllerTlsContent(
         title = t("证书"),
         value = if (state.controllerTlsCertificate) t("已导入") else t("未导入"),
         valueColor = if (state.controllerTlsCertificate) {
-            MaterialTheme.colorScheme.primary
+            successColor()
         } else {
             MaterialTheme.colorScheme.error
         }
@@ -218,7 +214,7 @@ internal fun ControllerTlsContent(
         title = t("私钥"),
         value = if (state.controllerTlsPrivateKey) t("已导入") else t("未导入"),
         valueColor = if (state.controllerTlsPrivateKey) {
-            MaterialTheme.colorScheme.primary
+            successColor()
         } else {
             MaterialTheme.colorScheme.error
         }
@@ -228,25 +224,23 @@ internal fun ControllerTlsContent(
             title = t("证书与私钥"),
             value = if (state.controllerTlsValid) t("匹配") else t("不匹配"),
             valueColor = if (state.controllerTlsValid) {
-                MaterialTheme.colorScheme.primary
+                successColor()
             } else {
                 MaterialTheme.colorScheme.error
             }
         )
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)) {
-        FilledTonalButton(
+    Row(horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap)) {
+        CapsuleButton(
             onClick = { certPicker.launch(arrayOf("*/*")) },
-            modifier = Modifier.weight(1f),
-            colors = ButtonDefaults.filledTonalButtonColors()
+            modifier = Modifier.weight(1f)
         ) { Text(t("导入证书")) }
-        FilledTonalButton(
+        CapsuleButton(
             onClick = { keyPicker.launch(arrayOf("*/*")) },
-            modifier = Modifier.weight(1f),
-            colors = ButtonDefaults.filledTonalButtonColors()
+            modifier = Modifier.weight(1f)
         ) { Text(t("导入私钥")) }
     }
-    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+    Spacer(Modifier.height(AirTokens.Space.inlineGap))
     OutlinedTextField(
         value = portText,
         onValueChange = { value -> onPortTextChange(value.filter { it.isDigit() }.take(5)) },
@@ -256,12 +250,13 @@ internal fun ControllerTlsContent(
         shape = MaterialTheme.shapes.medium,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
     )
-    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
-    Button(
+    Spacer(Modifier.height(AirTokens.Space.inlineGap))
+    CapsuleButton(
         onClick = { onSavePort(portText.toIntOrNull() ?: 0) },
         modifier = Modifier.fillMaxWidth(),
         enabled = (portText.isBlank() || portText.toIntOrNull()?.let { it in 1024..65535 } == true) &&
-            (portText.toIntOrNull() ?: 0) != state.controllerTlsPort
+            (portText.toIntOrNull() ?: 0) != state.controllerTlsPort,
+        primary = true
     ) { Text(t("保存 TLS 端口")) }
     Spacer(Modifier.height(2.dp))
     Text(
@@ -271,7 +266,7 @@ internal fun ControllerTlsContent(
     )
 
     HorizontalDivider(
-        modifier = Modifier.padding(vertical = NativeTokens.Space.inlineGap),
+        modifier = Modifier.padding(vertical = AirTokens.Space.inlineGap),
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     )
     Text(
@@ -279,7 +274,7 @@ internal fun ControllerTlsContent(
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurface
     )
-    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+    Spacer(Modifier.height(AirTokens.Space.inlineGap))
     MetaFieldList(
         fields = ControllerCorsIds.mapNotNull { id -> MetaFields.all.firstOrNull { it.id == id } },
         draft = draft,

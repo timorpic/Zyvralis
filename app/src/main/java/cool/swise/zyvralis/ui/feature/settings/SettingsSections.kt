@@ -14,9 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -30,9 +27,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import cool.swise.zyvralis.BuildConfig
 import cool.swise.zyvralis.data.repository.GeoDatabase
-import cool.swise.zyvralis.design.component.NativeFilterChip
+import cool.swise.zyvralis.design.component.CapsuleButton
+import cool.swise.zyvralis.design.component.CapsuleChip
 import cool.swise.zyvralis.design.component.SectionCard
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.i18n.t
 import cool.swise.zyvralis.service.VpnState
 
@@ -62,11 +60,11 @@ internal fun AppearanceSection(
     SectionCard(title = t("主题")) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+            horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             ThemeOptions.forEach { (value, label) ->
-                NativeFilterChip(
+                CapsuleChip(
                     selected = state.themeMode == value,
                     onClick = { onThemeChange(value) },
                     label = t(label)
@@ -75,16 +73,16 @@ internal fun AppearanceSection(
         }
     }
 
-    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+    Spacer(Modifier.height(AirTokens.Space.panelGap))
 
     SectionCard(title = t("语言")) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+            horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             LanguageOptions.forEach { (value, label) ->
-                NativeFilterChip(
+                CapsuleChip(
                     selected = state.language == value,
                     onClick = { onLanguageChange(value) },
                     label = t(label)
@@ -93,7 +91,7 @@ internal fun AppearanceSection(
         }
     }
 
-    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+    Spacer(Modifier.height(AirTokens.Space.panelGap))
 
     SectionCard(title = t("通知")) {
         SwitchRow(
@@ -118,7 +116,7 @@ internal fun AppearanceSection(
         )
     }
 
-    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+    Spacer(Modifier.height(AirTokens.Space.panelGap))
 }
 
 @Composable
@@ -134,11 +132,11 @@ internal fun SubscriptionSection(
     SectionCard(title = t("自动更新")) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+            horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             UpdateIntervalOptions.forEach { hours ->
-                NativeFilterChip(
+                CapsuleChip(
                     selected = state.updateIntervalHours == hours,
                     onClick = {
                         if (state.updateIntervalHours != hours) {
@@ -149,13 +147,13 @@ internal fun SubscriptionSection(
                 )
             }
         }
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         Text(
             text = t("作为未单独设置的订阅的默认周期；失败时保留原配置。"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(Modifier.height(NativeTokens.Space.panelGap))
+        Spacer(Modifier.height(AirTokens.Space.panelGap))
         OutlinedTextField(
             value = userAgent,
             onValueChange = { userAgent = it },
@@ -164,15 +162,16 @@ internal fun SubscriptionSection(
             singleLine = true,
             shape = MaterialTheme.shapes.medium
         )
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
-        Button(
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
+        CapsuleButton(
             onClick = { onUserAgentChange(userAgent.trim()) },
             modifier = Modifier.fillMaxWidth(),
-            enabled = userAgent.trim() != state.subscriptionUserAgent && !state.busy
+            enabled = userAgent.trim() != state.subscriptionUserAgent && !state.busy,
+            primary = true
         ) {
             Text(t("保存 User-Agent"))
         }
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         Text(
             text = t("下载订阅时随请求发送；留空使用 Zyvralis 内置标识。"),
             style = MaterialTheme.typography.labelMedium,
@@ -206,16 +205,16 @@ internal fun KernelSection(
         StatusRow(title = t("当前配置"), value = state.profileName ?: t("未选择"))
     }
 
-    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+    Spacer(Modifier.height(AirTokens.Space.panelGap))
 
     SectionCard(title = t("运行模式")) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+            horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             ModeOptions.forEach { (value, label) ->
-                NativeFilterChip(
+                CapsuleChip(
                     selected = state.mode == value,
                     onClick = { if (state.mode != value) onModeChange(value) },
                     label = t(label)
@@ -224,7 +223,7 @@ internal fun KernelSection(
         }
     }
 
-    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+    Spacer(Modifier.height(AirTokens.Space.panelGap))
 
     SectionCard(title = t("日志与维护")) {
         Text(
@@ -232,27 +231,27 @@ internal fun KernelSection(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+            horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             LogLevels.forEach { (value, label) ->
-                NativeFilterChip(
+                CapsuleChip(
                     selected = state.logLevel == value,
                     onClick = { onLogLevelChange(value) },
                     label = t(label)
                 )
             }
         }
-        Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        Spacer(Modifier.height(AirTokens.Space.inlineGap))
         Text(
             text = t("内核随应用版本发布，更新应用即更新内核。"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(Modifier.height(NativeTokens.Space.panelGap))
+        Spacer(Modifier.height(AirTokens.Space.panelGap))
         ActionRow(
             title = t("重启内核"),
             enabled = state.kernelState == VpnState.Connected && !state.busy,
@@ -261,7 +260,7 @@ internal fun KernelSection(
         )
     }
 
-    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+    Spacer(Modifier.height(AirTokens.Space.panelGap))
 }
 
 @Composable
@@ -347,7 +346,7 @@ internal fun AdvancedSection(
         )
     }
 
-    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+    Spacer(Modifier.height(AirTokens.Space.panelGap))
 
     SectionCard(title = t("缓存")) {
         ActionRow(
@@ -364,22 +363,20 @@ internal fun AdvancedSection(
         )
     }
 
-    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+    Spacer(Modifier.height(AirTokens.Space.panelGap))
 
     SectionCard(title = t("备份")) {
-        Row(horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)) {
-            FilledTonalButton(
+        Row(horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap)) {
+            CapsuleButton(
                 onClick = { exportLauncher.launch("zyvralis-backup.json") },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.filledTonalButtonColors()
+                modifier = Modifier.weight(1f)
             ) { Text(t("导出备份")) }
-            FilledTonalButton(
+            CapsuleButton(
                 onClick = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.filledTonalButtonColors()
+                modifier = Modifier.weight(1f)
             ) { Text(t("恢复备份")) }
         }
     }
 
-    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+    Spacer(Modifier.height(AirTokens.Space.panelGap))
 }

@@ -45,9 +45,9 @@ import cool.swise.zyvralis.data.repository.MetaField
 import cool.swise.zyvralis.data.repository.MetaFieldKind
 import cool.swise.zyvralis.data.repository.MetaFields
 import cool.swise.zyvralis.data.repository.MetaGroup
-import cool.swise.zyvralis.design.component.GlassCard
-import cool.swise.zyvralis.design.component.NativeFilterChip
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.component.ContentCard
+import cool.swise.zyvralis.design.component.CapsuleChip
+import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.design.theme.fluidClickable
 import cool.swise.zyvralis.i18n.t
 
@@ -154,7 +154,7 @@ internal fun MetaSection(
                 onEditLong = { field -> editingFieldId = field.id }
             )
         }
-        Spacer(Modifier.height(NativeTokens.Space.panelGap))
+        Spacer(Modifier.height(AirTokens.Space.panelGap))
     }
 
     MetaCollapsibleCard(
@@ -173,7 +173,7 @@ internal fun MetaSection(
             onSave = onSaveAgeSecretKey
         )
     }
-    Spacer(Modifier.height(NativeTokens.Space.panelGap))
+    Spacer(Modifier.height(AirTokens.Space.panelGap))
 
     MetaCollapsibleCard(
         title = t("控制器 TLS"),
@@ -194,13 +194,13 @@ internal fun MetaSection(
             onEditLong = { field -> editingFieldId = field.id }
         )
     }
-    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+    Spacer(Modifier.height(AirTokens.Space.inlineGap))
     Text(
         text = t("保存到当前配置的覆写文件，订阅更新不会覆盖；只写入本次改动的字段。"),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-    Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+    Spacer(Modifier.height(AirTokens.Space.inlineGap))
     Text(
         text = t(
             "在配置页的 YAML 覆写中，可用 prepend-rules、append-rules、prepend-proxies、append-proxies、prepend-proxy-groups、append-proxy-groups 增补列表。"
@@ -218,7 +218,7 @@ private fun MetaCollapsibleCard(
     onToggle: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    GlassCard(
+    ContentCard(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large
     ) {
@@ -227,7 +227,7 @@ private fun MetaCollapsibleCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fluidClickable(onClick = onToggle)
-                    .padding(NativeTokens.Space.panelPad),
+                    .padding(AirTokens.Space.panelPad),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -261,9 +261,9 @@ private fun MetaCollapsibleCard(
             if (expanded) {
                 Column(
                     modifier = Modifier.padding(
-                        start = NativeTokens.Space.panelPad,
-                        end = NativeTokens.Space.panelPad,
-                        bottom = NativeTokens.Space.panelPad
+                        start = AirTokens.Space.panelPad,
+                        end = AirTokens.Space.panelPad,
+                        bottom = AirTokens.Space.panelPad
                     )
                 ) {
                     content()
@@ -310,9 +310,9 @@ private fun MetaGroupBody(
             }
         )
         if (expandedSub == subGroup.title) {
-            Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+            Spacer(Modifier.height(AirTokens.Space.inlineGap))
             MetaFieldList(fields, draft, onDraftChange, onEditLong)
-            Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+            Spacer(Modifier.height(AirTokens.Space.inlineGap))
         }
     }
 }
@@ -328,7 +328,7 @@ private fun MetaSubGroupHeader(
         modifier = Modifier
             .fillMaxWidth()
             .fluidClickable(onClick = onToggle)
-            .padding(vertical = NativeTokens.Space.relatedGap),
+            .padding(vertical = AirTokens.Space.relatedGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -368,7 +368,7 @@ internal fun MetaFieldList(
     onEditLong: (MetaField) -> Unit
 ) {
     fields.forEachIndexed { index, field ->
-        if (index > 0) Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+        if (index > 0) Spacer(Modifier.height(AirTokens.Space.inlineGap))
         MetaFieldRow(
             field = field,
             value = draft[field.id].orEmpty(),
@@ -462,11 +462,11 @@ private fun MetaFieldRow(
             Spacer(Modifier.height(4.dp))
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap),
+                horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 field.options.forEach { (option, label) ->
-                    NativeFilterChip(
+                    CapsuleChip(
                         selected = value == option,
                         onClick = { onChange(option) },
                         label = t(label)
@@ -497,7 +497,7 @@ private fun MetaFieldRow(
                         )
                     }
                 }
-                Spacer(Modifier.size(NativeTokens.Space.inlineGap))
+                Spacer(Modifier.size(AirTokens.Space.inlineGap))
                 OutlinedTextField(
                     value = value,
                     onValueChange = { text ->
@@ -539,7 +539,7 @@ private fun MetaFieldRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fluidClickable(onClick = onEdit)
-                    .padding(vertical = NativeTokens.Space.rowPad),
+                    .padding(vertical = AirTokens.Space.rowPad),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -563,7 +563,7 @@ private fun MetaFieldRow(
                         )
                     }
                 }
-                Spacer(Modifier.size(NativeTokens.Space.inlineGap))
+                Spacer(Modifier.size(AirTokens.Space.inlineGap))
                 Text(
                     text = t("编辑"),
                     style = MaterialTheme.typography.labelMedium,
@@ -598,7 +598,7 @@ private fun MetaFieldTextDialog(
                 modifier = Modifier
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(NativeTokens.Space.page)
+                    .padding(AirTokens.Space.page)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -620,7 +620,7 @@ private fun MetaFieldTextDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Spacer(Modifier.height(NativeTokens.Space.inlineGap))
+                Spacer(Modifier.height(AirTokens.Space.inlineGap))
                 OutlinedTextField(
                     value = value,
                     onValueChange = onValueChange,

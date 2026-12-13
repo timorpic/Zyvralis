@@ -1,6 +1,6 @@
 package cool.swise.zyvralis.ui.feature.editor
 
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.i18n.t
 
 import androidx.compose.foundation.background
@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -27,7 +28,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.OffsetMapping
@@ -56,13 +57,17 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cool.swise.zyvralis.design.component.BackCircle
+import cool.swise.zyvralis.design.component.ContentWell
+import cool.swise.zyvralis.design.component.ToolbarCircle
 import cool.swise.zyvralis.design.theme.snackbarAboveFloatingBar
 import cool.swise.zyvralis.design.theme.successColor
 import cool.swise.zyvralis.design.theme.syntaxLiteralColor
 import cool.swise.zyvralis.design.theme.syntaxStringColor
 import cool.swise.zyvralis.design.theme.warningColor
+import cool.swise.zyvralis.ui.common.SearchField
 
-private val EditorTextStyle: TextStyle = NativeTokens.Type.caption.copy(
+private val EditorTextStyle: TextStyle = AirTokens.Type.caption.copy(
     fontFamily = FontFamily.Monospace,
     lineHeight = 20.sp
 )
@@ -117,11 +122,11 @@ fun YamlEditorScreen(
         }
     }
 
-    val keyColor = MaterialTheme.colorScheme.primary
-    val commentColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val keyColor = MaterialTheme.colorScheme.onSurface
+    val commentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.60f)
     val stringColor = syntaxStringColor()
     val literalColor = syntaxLiteralColor()
-    val matchBackground = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
+    val matchBackground = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
     val highlighter = remember(state.query, keyColor, commentColor, stringColor, literalColor, matchBackground) {
         YamlHighlighter(
             query = state.query,
@@ -147,17 +152,11 @@ fun YamlEditorScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = NativeTokens.Space.inlineGap),
+                    .padding(horizontal = AirTokens.Space.inlineGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = t("返回"),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
+                BackCircle(onClick = onBack, contentDescription = t("返回"))
+                Column(modifier = Modifier.weight(1f).padding(start = AirTokens.Space.panelGap)) {
                     Text(
                         text = if (state.isOverride) {
                             t("覆写 · %s", state.profileName)
@@ -165,7 +164,9 @@ fun YamlEditorScreen(
                             state.profileName.ifEmpty { t("YAML 编辑器") }
                         },
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = if (state.dirty) t("有未保存的修改") else t("已与文件同步"),
@@ -180,37 +181,32 @@ fun YamlEditorScreen(
                 if (state.validating || state.saving) {
                     CircularProgressIndicator(
                         modifier = Modifier
-                            .padding(horizontal = NativeTokens.Space.inlineGap)
+                            .padding(horizontal = AirTokens.Space.inlineGap)
                             .size(18.dp),
                         strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.primary
                     )
                 } else {
-                    IconButton(onClick = onValidate, enabled = !state.loading) {
-                        Icon(
-                            imageVector = Icons.Filled.CheckCircle,
-                            contentDescription = t("校验配置"),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    IconButton(onClick = onRestoreBackup, enabled = !state.loading) {
-                        Icon(
-                            imageVector = if (state.isOverride) Icons.Filled.Refresh else Icons.Filled.Restore,
-                            contentDescription = if (state.isOverride) t("重新载入") else t("恢复备份"),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    IconButton(onClick = onSave, enabled = !state.loading && state.dirty) {
-                        Icon(
-                            imageVector = Icons.Filled.Save,
-                            contentDescription = t("保存"),
-                            tint = if (state.dirty) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.outline
-                            }
-                        )
-                    }
+                    ToolbarCircle(
+                        icon = Icons.Filled.CheckCircle,
+                        contentDescription = t("校验配置"),
+                        onClick = onValidate,
+                        enabled = !state.loading
+                    )
+                    Spacer(Modifier.width(AirTokens.Space.iconGap))
+                    ToolbarCircle(
+                        icon = if (state.isOverride) Icons.Filled.Refresh else Icons.Filled.Restore,
+                        contentDescription = if (state.isOverride) t("重新载入") else t("恢复备份"),
+                        onClick = onRestoreBackup,
+                        enabled = !state.loading
+                    )
+                    Spacer(Modifier.width(AirTokens.Space.iconGap))
+                    ToolbarCircle(
+                        icon = Icons.Filled.Save,
+                        contentDescription = t("保存"),
+                        onClick = onSave,
+                        enabled = !state.loading && state.dirty
+                    )
                 }
             }
 
@@ -219,23 +215,21 @@ fun YamlEditorScreen(
                     text = t("该配置来自订阅，下次订阅更新会覆盖这里的修改。"),
                     style = MaterialTheme.typography.labelMedium,
                     color = warningColor(),
-                    modifier = Modifier.padding(horizontal = NativeTokens.Space.page)
+                    modifier = Modifier.padding(horizontal = AirTokens.Space.page)
                 )
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = NativeTokens.Space.page),
+                    .padding(horizontal = AirTokens.Space.page),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                OutlinedTextField(
+                SearchField(
                     value = state.query,
                     onValueChange = onQueryChange,
-                    modifier = Modifier.weight(1f),
-                    placeholder = { Text(t("查找")) },
-                    singleLine = true,
-                    shape = MaterialTheme.shapes.medium
+                    placeholder = t("查找"),
+                    modifier = Modifier.weight(1f)
                 )
                 Text(
                     text = if (state.matchCount == 0) {
@@ -245,7 +239,7 @@ fun YamlEditorScreen(
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = NativeTokens.Space.inlineGap)
+                    modifier = Modifier.padding(start = AirTokens.Space.inlineGap)
                 )
                 IconButton(onClick = onPreviousMatch, enabled = state.matchCount > 0) {
                     Icon(
@@ -264,8 +258,8 @@ fun YamlEditorScreen(
             }
 
             Row(
-                modifier = Modifier.padding(horizontal = NativeTokens.Space.inlineGap),
-                horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)
+                modifier = Modifier.padding(horizontal = AirTokens.Space.inlineGap),
+                horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap)
             ) {
                 TextButton(onClick = {
                     fieldValue = applyIndent(fieldValue)
@@ -284,7 +278,7 @@ fun YamlEditorScreen(
                     color = if (check.ok) successColor() else MaterialTheme.colorScheme.error,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = NativeTokens.Space.page, vertical = 4.dp)
+                        .padding(horizontal = AirTokens.Space.page, vertical = 4.dp)
                         .background(
                             if (check.ok) {
                                 successColor().copy(alpha = 0.10f)
@@ -293,7 +287,7 @@ fun YamlEditorScreen(
                             },
                             MaterialTheme.shapes.small
                         )
-                        .padding(NativeTokens.Space.inlineGap)
+                        .padding(AirTokens.Space.inlineGap)
                 )
             }
 
@@ -302,12 +296,17 @@ fun YamlEditorScreen(
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             } else {
+                ContentWell(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = AirTokens.Space.page)
+                ) {
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(scrollState)
-                        .padding(horizontal = NativeTokens.Space.inlineGap, vertical = NativeTokens.Space.inlineGap)
-                        .padding(bottom = NativeTokens.Space.floatingBarInset)
+                        .padding(horizontal = AirTokens.Space.panelPad, vertical = AirTokens.Space.inlineGap)
+                        .padding(bottom = AirTokens.Space.floatingBarInset)
                 ) {
                     LineNumbers(fieldValue.text)
                     BasicTextField(
@@ -318,7 +317,7 @@ fun YamlEditorScreen(
                         },
                         modifier = Modifier
                             .weight(1f)
-                            .padding(start = NativeTokens.Space.inlineGap),
+                            .padding(start = AirTokens.Space.inlineGap),
                         textStyle = EditorTextStyle.copy(
                             color = MaterialTheme.colorScheme.onSurface
                         ),
@@ -326,6 +325,7 @@ fun YamlEditorScreen(
                         visualTransformation = highlighter,
                         onTextLayout = { layoutResult = it }
                     )
+                }
                 }
             }
         }

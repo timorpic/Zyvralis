@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -54,6 +55,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -74,12 +76,16 @@ import cool.swise.zyvralis.common.formatElapsed
 import cool.swise.zyvralis.common.formatRate
 import cool.swise.zyvralis.data.repository.KernelSnapshot
 import cool.swise.zyvralis.design.component.AdaptiveTwoColumn
-import cool.swise.zyvralis.design.component.GlassSurface
+import cool.swise.zyvralis.design.component.ContentSurface
+import cool.swise.zyvralis.design.component.ContentWell
+import cool.swise.zyvralis.design.component.InkGlassSurface
+import cool.swise.zyvralis.design.component.ToolbarCircle
 import cool.swise.zyvralis.design.theme.Motion
-import cool.swise.zyvralis.design.theme.NativeTokens
+import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.design.theme.fluidClickable
 import cool.swise.zyvralis.design.theme.fluidPressable
 import cool.swise.zyvralis.design.theme.snackbarAboveFloatingBar
+import cool.swise.zyvralis.design.theme.successColor
 import cool.swise.zyvralis.service.VpnState
 import kotlinx.coroutines.delay
 
@@ -129,8 +135,8 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = NativeTokens.Space.page)
-                    .padding(top = NativeTokens.Space.inlineGap)
+                    .padding(horizontal = AirTokens.Space.page)
+                    .padding(top = AirTokens.Space.inlineGap)
             ) {
                 Toolbar(
                     state = state,
@@ -145,9 +151,9 @@ fun HomeScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = NativeTokens.Space.page)
-                    .padding(top = NativeTokens.Space.inlineGap)
-                    .padding(bottom = NativeTokens.Space.floatingBarInset)
+                    .padding(horizontal = AirTokens.Space.page)
+                    .padding(top = AirTokens.Space.inlineGap)
+                    .padding(bottom = AirTokens.Space.floatingBarInset)
             ) {
                 AdaptiveTwoColumn(
                     left = {
@@ -205,22 +211,23 @@ private fun Toolbar(
         ) {
             Row(
                 modifier = Modifier
-                    .heightIn(min = NativeTokens.Space.toolbar)
+                    .heightIn(min = AirTokens.Space.toolbar)
                     .padding(
-                        horizontal = NativeTokens.Space.panelGap,
-                        vertical = NativeTokens.Space.inlineGap
+                        horizontal = AirTokens.Space.panelGap,
+                        vertical = AirTokens.Space.inlineGap
                     ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
                     painter = painterResource(R.drawable.logo),
                     contentDescription = null,
-                    modifier = Modifier.size(26.dp)
+                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
+                    modifier = Modifier.size(24.dp)
                 )
-                Spacer(Modifier.width(NativeTokens.Space.inlineGap))
+                Spacer(Modifier.width(AirTokens.Space.inlineGap))
                 Text(
                     text = "Zyvralis",
-                    style = NativeTokens.Type.toolbarPill,
+                    style = AirTokens.Type.toolbarPill,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     softWrap = false,
@@ -231,7 +238,7 @@ private fun Toolbar(
         Spacer(Modifier.width(6.dp))
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(NativeTokens.Space.inlineGap)
+            horizontalArrangement = Arrangement.spacedBy(AirTokens.Space.inlineGap)
         ) {
             ConnectCapsule(
                 connected = state.snapshot.state == VpnState.Connected,
@@ -253,8 +260,14 @@ private fun ConnectCapsule(
     busy: Boolean,
     onToggle: () -> Unit
 ) {
-    GlassSurface(shape = RoundedCornerShape(percent = 50)) {
-        ConnectAction(connected = connected, busy = busy, onToggle = onToggle)
+    if (!connected && !busy) {
+        InkGlassSurface(shape = RoundedCornerShape(percent = 50)) {
+            ConnectAction(connected = false, busy = false, onToggle = onToggle)
+        }
+    } else {
+        GlassSurface(shape = RoundedCornerShape(percent = 50)) {
+            ConnectAction(connected = connected, busy = busy, onToggle = onToggle)
+        }
     }
 }
 
@@ -265,23 +278,16 @@ private fun MoreMenu(
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     Box {
-        GlassSurface(shape = RoundedCornerShape(percent = 50)) {
-            IconButton(
-                onClick = { menuExpanded = true },
-                modifier = Modifier.size(NativeTokens.Space.toolbar)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.MoreHoriz,
-                    contentDescription = t("更多"),
-                    tint = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
+        ToolbarCircle(
+            icon = Icons.Filled.MoreHoriz,
+            contentDescription = t("更多"),
+            onClick = { menuExpanded = true }
+        )
         DropdownMenu(
             expanded = menuExpanded,
             onDismissRequest = { menuExpanded = false },
             offset = DpOffset(x = (-8).dp, y = 4.dp),
-            shape = RoundedCornerShape(NativeTokens.Radius.panel),
+            shape = RoundedCornerShape(AirTokens.Radius.panel),
             containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 0.dp,
             shadowElevation = 12.dp,
@@ -316,17 +322,13 @@ private fun ConnectAction(
     busy: Boolean,
     onToggle: () -> Unit
 ) {
-    val tint = if (connected) {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    } else {
-        MaterialTheme.colorScheme.primary
-    }
+    val tint = androidx.compose.material3.LocalContentColor.current
     val label = if (connected) t("停止") else t("启动")
     Row(
         modifier = Modifier
-            .heightIn(min = NativeTokens.Space.toolbar)
+            .heightIn(min = AirTokens.Space.toolbar)
             .fluidClickable(enabled = !busy) { onToggle() }
-            .padding(horizontal = NativeTokens.Space.panelGap),
+            .padding(horizontal = AirTokens.Space.panelGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (busy) {
@@ -343,16 +345,22 @@ private fun ConnectAction(
                 modifier = Modifier.size(16.dp)
             )
         }
-        Spacer(Modifier.width(NativeTokens.Space.iconGap))
+        Spacer(Modifier.width(AirTokens.Space.iconGap))
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontWeight = FontWeight.SemiBold
-            ),
+            style = AirTokens.Type.label,
             color = tint,
             maxLines = 1,
             softWrap = false
         )
+        if (connected && !busy) {
+            Spacer(Modifier.width(AirTokens.Space.iconGap))
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .background(successColor(), RoundedCornerShape(percent = 50))
+            )
+        }
     }
 }
 
@@ -369,8 +377,8 @@ private fun Hero(state: HomeUiState) {
     }
     val timer = if (startedAt != null) formatElapsed(now - startedAt) else "00:00"
     val density = LocalDensity.current
-    val figureSize = with(density) { if (timer.length > 5) 36.dp.toSp() else 48.dp.toSp() }
-    val figureLine = with(density) { if (timer.length > 5) 38.dp.toSp() else 50.dp.toSp() }
+    val figureSize = with(density) { if (timer.length > 5) 40.dp.toSp() else 56.dp.toSp() }
+    val figureLine = with(density) { if (timer.length > 5) 44.dp.toSp() else 60.dp.toSp() }
     val statusLabel = when (vpnState) {
         VpnState.Stopped -> t("未连接")
         VpnState.Starting -> t("正在启动")
@@ -386,13 +394,13 @@ private fun Hero(state: HomeUiState) {
     Column {
         Text(
             text = t("当前会话"),
-            style = NativeTokens.Type.eyebrow,
+            style = AirTokens.Type.eyebrow,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(2.dp))
         Text(
             text = timer,
-            style = NativeTokens.Type.heroFigure.copy(
+            style = AirTokens.Type.heroFigure.copy(
                 fontSize = figureSize,
                 lineHeight = figureLine,
                 letterSpacing = (-1.2).sp
@@ -411,14 +419,14 @@ private fun Hero(state: HomeUiState) {
         ) { label ->
             Text(
                 text = label,
-                style = NativeTokens.Type.statement,
+                style = AirTokens.Type.statement,
                 color = MaterialTheme.colorScheme.onBackground
             )
         }
         Spacer(Modifier.height(3.dp))
         Text(
             text = note,
-            style = NativeTokens.Type.note,
+            style = AirTokens.Type.note,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -426,14 +434,13 @@ private fun Hero(state: HomeUiState) {
 
 @Composable
 private fun ActivityPanel(state: HomeUiState, onOpen: () -> Unit) {
-    GlassSurface(
+    ContentSurface(
         modifier = Modifier
             .fillMaxWidth()
             .fluidPressable { onOpen() },
-        shape = MaterialTheme.shapes.extraLarge,
-        clear = true
+        shape = MaterialTheme.shapes.extraLarge
     ) {
-        Column(modifier = Modifier.padding(NativeTokens.Space.panelPad)) {
+        Column(modifier = Modifier.padding(AirTokens.Space.panelPad)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = t("活动"),
@@ -443,25 +450,29 @@ private fun ActivityPanel(state: HomeUiState, onOpen: () -> Unit) {
                 )
                 Text(
                     text = "↓ ${formatRate(state.downloadRate)}   ↑ ${formatRate(state.uploadRate)}",
-                    style = NativeTokens.Type.note,
+                    style = AirTokens.Type.note,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Spacer(Modifier.height(NativeTokens.Space.panelInnerGap))
-            RateChart(
-                history = state.rateHistory,
-                downColor = MaterialTheme.colorScheme.primary,
-                upColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                description = t(
-                    "实时速率：下行 %s，上行 %s",
-                    formatRate(state.downloadRate),
-                    formatRate(state.uploadRate)
+            Spacer(Modifier.height(AirTokens.Space.panelInnerGap))
+            ContentWell(modifier = Modifier.fillMaxWidth()) {
+                RateChart(
+                    history = state.rateHistory,
+                    downColor = MaterialTheme.colorScheme.onSurface,
+                    upColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    gridColor = MaterialTheme.colorScheme.outlineVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(72.dp)
+                        .padding(horizontal = AirTokens.Space.rowPad, vertical = AirTokens.Space.inlineGap),
+                    description = t(
+                        "实时速率：下行 %s，上行 %s",
+                        formatRate(state.downloadRate),
+                        formatRate(state.uploadRate)
+                    )
                 )
-            )
-            Spacer(Modifier.height(NativeTokens.Space.panelInnerGap))
+            }
+            Spacer(Modifier.height(AirTokens.Space.panelInnerGap))
             Row(modifier = Modifier.fillMaxWidth()) {
                 Stamp(
                     label = t("累计下行"),
@@ -488,13 +499,13 @@ private fun Stamp(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
         Text(
             text = label,
-            style = NativeTokens.Type.stampLabel,
+            style = AirTokens.Type.stampLabel,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(2.dp))
         Text(
             text = value,
-            style = NativeTokens.Type.stampValue,
+            style = AirTokens.Type.stampValue,
             color = MaterialTheme.colorScheme.onSurface
         )
     }
@@ -529,12 +540,12 @@ private fun KernelPanel(snapshot: KernelSnapshot) {
 
 @Composable
 private fun ListPanel(rows: List<Pair<String, String>>) {
-    GlassSurface(modifier = Modifier.fillMaxWidth()) {
+    ContentSurface(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth()) {
             rows.forEachIndexed { index, (title, value) ->
                 if (index > 0) {
                     HorizontalDivider(
-                        modifier = Modifier.padding(start = NativeTokens.Space.panelPad),
+                        modifier = Modifier.padding(start = AirTokens.Space.panelPad),
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
                         thickness = 0.5.dp
                     )
@@ -542,19 +553,19 @@ private fun ListPanel(rows: List<Pair<String, String>>) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(NativeTokens.Space.row)
-                        .padding(horizontal = NativeTokens.Space.panelPad),
+                        .height(AirTokens.Space.row)
+                        .padding(horizontal = AirTokens.Space.panelPad),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = title,
-                        style = NativeTokens.Type.rowTitle,
+                        style = AirTokens.Type.rowTitle,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
                     Text(
                         text = value,
-                        style = NativeTokens.Type.rowValue,
+                        style = AirTokens.Type.rowValue,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -575,6 +586,7 @@ private fun RateChart(
     history: List<Pair<Long, Long>>,
     downColor: Color,
     upColor: Color,
+    gridColor: Color,
     modifier: Modifier = Modifier,
     description: String? = null
 ) {
@@ -587,6 +599,14 @@ private fun RateChart(
             }
         )
     ) {
+        listOf(0.25f, 0.5f, 0.75f).forEach { fraction ->
+            drawLine(
+                color = gridColor,
+                start = Offset(0f, size.height * fraction),
+                end = Offset(size.width, size.height * fraction),
+                strokeWidth = 1f
+            )
+        }
         if (history.isEmpty()) return@Canvas
         val max = history.maxOfOrNull { maxOf(it.first, it.second) }?.coerceAtLeast(1L) ?: 1L
         val slot = size.width / 60f

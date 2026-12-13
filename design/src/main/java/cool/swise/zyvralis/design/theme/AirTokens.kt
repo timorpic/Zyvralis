@@ -7,88 +7,101 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Native design tokens, the single source for colour, type, radius and spacing.
+ * Air design tokens, the single source for colour, type, radius and spacing.
  *
- * Values follow DESIGN.md (Native): warm canvas with a cool mist and one warm
- * glow, frosted glass panels with large corners, the system font, one amber
- * tint and medium-weight figures with grey units.
+ * Values follow DESIGN.md (Air): a cool air mesh, near-opaque white content
+ * cards with a lit rim, glass reserved for controls, ink and titanium type,
+ * and one jade signal for positive data.
  */
-object NativeTokens {
+object AirTokens {
 
     data class Palette(
-        val canvas: Color,
-        val well: Color,
-        val hairline: Color,
+        val air: Color,
+        val airIce: Color,
+        val airSilver: Color,
+        val airMint: Color,
+        val surface: Color,
+        val surfaceSolid: Color,
+        val tile: Color,
         val ink: Color,
         val ink2: Color,
         val ink3: Color,
-        val tint: Color,
-        val glow: Color,
-        val mist: Color,
+        val hairline: Color,
+        val rimTop: Color,
+        val rimBottom: Color,
+        val jade: Color,
+        val jadeWash: Color,
+        val ember: Color,
         val glass: Color,
-        val glassClear: Color,
         val glassSolid: Color,
-        val glassClearSolid: Color,
-        val rim: Color,
-        val shadow: Color,
-        val error: Color,
-        val success: Color
+        val onInk: Color,
+        val shadow: Color
     )
 
     val Light = Palette(
-        canvas = Color(0xFFF6F6F4),
-        well = Color(0xFFECECE9),
-        hairline = Color(0xFFDCDCD8),
-        ink = Color(0xFF111113),
-        ink2 = Color(0xFF6E6E73),
-        ink3 = Color(0xFFB4B4B9),
-        tint = Color(0xFFB4791F),
-        glow = Color(0xFFF2C97A),
-        mist = Color(0xFFDCE5EB),
-        glass = Color.White.copy(alpha = 0.72f),
-        glassClear = Color.White.copy(alpha = 0.50f),
-        glassSolid = Color(0xFFFBFBFA),
-        glassClearSolid = Color(0xFFF8F8F7),
-        rim = Color.White,
-        shadow = Color(0xFF111113).copy(alpha = 0.10f),
-        error = Color(0xFFC2452D),
-        success = Color(0xFF3F7D58)
+        air = Color(0xFFF3F4F6),
+        airIce = Color(0xFFE4ECF4),
+        airSilver = Color(0xFFF1EEEA),
+        airMint = Color(0xFFE3F0EA),
+        surface = Color.White.copy(alpha = 0.90f),
+        surfaceSolid = Color(0xFFFBFBFC),
+        tile = Color(0xFFF4F4F6),
+        ink = Color(0xFF111114),
+        ink2 = Color(0xFF63636A),
+        ink3 = Color(0xFF9C9CA3),
+        hairline = Color(0xFF111114).copy(alpha = 0.07f),
+        rimTop = Color.White.copy(alpha = 0.90f),
+        rimBottom = Color.White.copy(alpha = 0.20f),
+        jade = Color(0xFF1A9E6F),
+        jadeWash = Color(0xFF1A9E6F).copy(alpha = 0.11f),
+        ember = Color(0xFFD9480F),
+        glass = Color.White.copy(alpha = 0.62f),
+        glassSolid = Color(0xFFFAFAFB),
+        onInk = Color.White,
+        shadow = Color(0xFF111114).copy(alpha = 0.05f)
     )
 
     val Dark = Palette(
-        canvas = Color(0xFF0B0B0D),
-        well = Color(0xFF2A2A2E),
-        hairline = Color(0xFF303034),
+        air = Color(0xFF0B0B0E),
+        airIce = Color(0xFF10161C),
+        airSilver = Color(0xFF141210),
+        airMint = Color(0xFF0D1612),
+        surface = Color(0xFF1C1C20).copy(alpha = 0.94f),
+        surfaceSolid = Color(0xFF1A1A1E),
+        tile = Color(0xFF26262B),
         ink = Color(0xFFF5F5F7),
-        ink2 = Color(0xFF98989F),
-        ink3 = Color(0xFF4A4A50),
-        tint = Color(0xFFE9B45C),
-        glow = Color(0xFFF3CB84),
-        mist = Color(0xFF141A20),
+        ink2 = Color(0xFF9C9CA3),
+        ink3 = Color(0xFF6E6E76),
+        hairline = Color.White.copy(alpha = 0.08f),
+        rimTop = Color.White.copy(alpha = 0.16f),
+        rimBottom = Color.White.copy(alpha = 0.03f),
+        jade = Color(0xFF45C08F),
+        jadeWash = Color(0xFF45C08F).copy(alpha = 0.14f),
+        ember = Color(0xFFFF7A45),
         glass = Color(0xFF2C2C30).copy(alpha = 0.60f),
-        glassClear = Color(0xFF2C2C30).copy(alpha = 0.40f),
         glassSolid = Color(0xFF26262A),
-        glassClearSolid = Color(0xFF202024),
-        rim = Color.White.copy(alpha = 0.18f),
-        shadow = Color.Transparent,
-        error = Color(0xFFE0694F),
-        success = Color(0xFF7FB08F)
+        onInk = Color(0xFF0B0B0E),
+        shadow = Color.Transparent
     )
 
-    /** Corners: ribbon 8, tile 24, panel 26, hero 28; capsules use percent 50. */
+    /** Corners: ribbon 8, inner tile 12, tile 16, panel 26, hero 28. */
     object Radius {
         val ribbon = 8.dp
-        val tile = 24.dp
+        val inner = 12.dp
+        val tile = 16.dp
         val panel = 26.dp
         val hero = 28.dp
+        val iconWell = 10.dp
     }
 
     object Space {
         val heroPage = 20.dp
         val page = 16.dp
-        val panelGap = 14.dp
+        val panelGap = 12.dp
+        val sectionGap = 28.dp
         val relatedGap = 12.dp
-        val panelPad = 18.dp
+        val panelPad = 16.dp
+        val heroPad = 20.dp
         val row = 54.dp
         val rowTwoLine = 66.dp
         val tabBar = 62.dp
@@ -113,37 +126,37 @@ object NativeTokens {
 
     object Type {
         val heroFigure = TextStyle(
-            fontWeight = FontWeight.Medium,
-            fontSize = 96.sp,
-            lineHeight = 101.sp,
-            letterSpacing = (-2.4).sp
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 56.sp,
+            lineHeight = 60.sp,
+            letterSpacing = (-1.5).sp
         )
         val heroUnit = TextStyle(
             fontWeight = FontWeight.Medium,
-            fontSize = 38.sp,
-            lineHeight = 40.sp
+            fontSize = 24.sp,
+            lineHeight = 28.sp
         )
         val panelFigure = TextStyle(
-            fontWeight = FontWeight.Medium,
-            fontSize = 64.sp,
-            lineHeight = 67.sp,
-            letterSpacing = (-1.6).sp
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 44.sp,
+            lineHeight = 48.sp,
+            letterSpacing = (-1.1).sp
         )
         val tileFigure = TextStyle(
-            fontWeight = FontWeight.Medium,
-            fontSize = 36.sp,
-            lineHeight = 38.sp,
-            letterSpacing = (-0.9).sp
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 28.sp,
+            lineHeight = 32.sp,
+            letterSpacing = (-0.5).sp
         )
         val largeTitle = TextStyle(
             fontWeight = FontWeight.Bold,
-            fontSize = 34.sp,
-            lineHeight = 41.sp
+            fontSize = 32.sp,
+            lineHeight = 38.sp
         )
         val keyWord = TextStyle(
             fontWeight = FontWeight.SemiBold,
-            fontSize = 26.sp,
-            lineHeight = 31.sp,
+            fontSize = 24.sp,
+            lineHeight = 29.sp,
             letterSpacing = (-0.4).sp
         )
         val statement = TextStyle(
@@ -151,25 +164,25 @@ object NativeTokens {
             fontSize = 20.sp,
             lineHeight = 25.sp
         )
-        val eyebrow = TextStyle(
+        val cardTitle = TextStyle(
             fontWeight = FontWeight.SemiBold,
             fontSize = 17.sp,
             lineHeight = 22.sp
         )
         val rowTitle = TextStyle(
             fontWeight = FontWeight.Normal,
-            fontSize = 17.sp,
+            fontSize = 16.sp,
             lineHeight = 22.sp
         )
         val rowTitleStrong = TextStyle(
             fontWeight = FontWeight.SemiBold,
-            fontSize = 17.sp,
+            fontSize = 16.sp,
             lineHeight = 22.sp
         )
         val rowValue = TextStyle(
             fontWeight = FontWeight.Normal,
-            fontSize = 17.sp,
-            lineHeight = 22.sp
+            fontSize = 15.sp,
+            lineHeight = 20.sp
         )
         val label = TextStyle(
             fontWeight = FontWeight.SemiBold,
@@ -181,8 +194,13 @@ object NativeTokens {
             fontSize = 15.sp,
             lineHeight = 20.sp
         )
+        val eyebrow = TextStyle(
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 15.sp,
+            lineHeight = 20.sp
+        )
 
-        /** Toolbar and context pill label: DESIGN.md "Toolbar pill" 16pt/600. */
+        /** Toolbar and context pill label. */
         val toolbarPill = TextStyle(
             fontWeight = FontWeight.SemiBold,
             fontSize = 16.sp,
