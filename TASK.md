@@ -2,35 +2,22 @@
 
 ## Current task
 
-- **Task**: Air 视觉重设，全 App 切换到新的设计语言并重写 `DESIGN.md`。
-- **Status**: `COMPLETED`。
-- **Git branch**: `main`（`feat/air-redesign` 已 fast-forward 合并）。
+- **Task**: 发布 v2026.12.80（Air 界面首个正式版）。
+- **Status**: `IN_PROGRESS`。
+- **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - 按 `docs/superpowers/specs/2026-12-13-air-redesign-design.md` 与 `docs/superpowers/plans/2026-12-13-air-redesign.md` 实施。
-  - 覆盖首页、代理、配置、连接、设置（Hub + 6 分区）、日志、规则、YAML 编辑器、应用分流、提供者；亮色与深色两套。
-  - 内容卡改为近不透明白色 + 顶部高光边；玻璃只用于顶栏圆钮、搜索框、底栏等控件；墨色为主，jade 只作正向数据信号。
-  - 设计 token、材质组件与语义色集中在 `:design`；`DesignTokenTest` 更新为新值。
-  - `DESIGN.md` 重写为 Air 规范。
-  - 云端构建与单元测试通过。
-  - critic 复核通过；确认的问题已修复。
+  - `versionCode = 20261280`、`versionName = "2026.12.80"`。
+  - `docs/release-notes.md` 更新为本次用户可见变化。
+  - 创建签名注解标签 `v2026.12.80` 并推送，触发 `android.yml`。
+  - `Build core AAR`、`Unit tests`、`Assemble release APK` 通过，Release 附件齐全。
 
 ## Verification
 
-- CI 运行 `49070563197`（`workflow_dispatch`，分支 `feat/air-redesign`）全绿：`Build core AAR`、`Unit tests`、`Assemble debug APK` 均通过。
-- 前两轮失败已修复：`SoftShadow.kt` 缺少 `drawIntoCanvas` 导入；`HomeScreen.kt` 缺少 `GlassSurface` 导入。
-- 静态检查：`git diff --check` 无空白错误；无重复 import；括号平衡。
-- critic 复核：完成。修复 3 项真实问题：日志自动滚动状态不可见（`ToolbarCircle` 增加 `iconTint`）；禁用态无视觉反馈（`CapsuleButton`/`ToolbarCircle` 降至 38% 透明度）；连接页「全部断开」胶囊被拉伸（按 `IntrinsicSize.Max` 收口）；同时为胶囊按钮补 `Role.Button` 语义。
-- 筛选/排序 chip 的 checkbox 语义按低优先级记入 `DESIGN.md` Known Issues。
-- 修复后 CI 运行 `49072279750`（commit `d5093db`）全绿：`Build core AAR`、`Unit tests`、`Assemble debug APK` 均通过。
-- 分支 `feat/air-redesign` 共 5 个提交：`a6b9bdb` 主体、`3e44daa`/`ce0b723` 编译修复、`99bc6fd` critic 修复、`d5093db` 验证记录；`5676dc0` 为完成记录。
-- 已 fast-forward 合并到 `main` 并推送；`main` HEAD `5676dc0`，最终 CI `49072567875` 全绿。
+- 待执行。
 
 ## Progress
 
-- `:design`：`AirTokens`、亮/暗色映射、类型与形状、`AirBackground`、`ContentSurface`、`GlassSurface`、`InkGlassSurface`、`ContentCard`、`ContentWell`、`CapsuleChip`、`CapsuleButton`、`ToolbarCircle`、`BackCircle`、`softShadow`；`DesignTokenTest` 更新。
-- 导航：悬浮底栏改玻璃胶囊 + tile 选中 pill + ink/titanium；底部渐隐改为 72dp / 0.55。
-- 页面：首页、代理、提供者、配置、连接、设置 Hub + 6 分区、应用分流、日志、规则、YAML 编辑器全部切换。
-- 文档：`DESIGN.md` 重写为 Air；README 与 `docs/architecture.md` 同步；规格与计划已落盘。
+- 版本号与发布说明已更新，等待提交、打标签与云端发布构建。
 
 ## Plan and spec
 
