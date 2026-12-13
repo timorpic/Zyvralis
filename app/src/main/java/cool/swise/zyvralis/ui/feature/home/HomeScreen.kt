@@ -78,6 +78,7 @@ import cool.swise.zyvralis.data.repository.KernelSnapshot
 import cool.swise.zyvralis.design.component.AdaptiveTwoColumn
 import cool.swise.zyvralis.design.component.ContentSurface
 import cool.swise.zyvralis.design.component.ContentWell
+import cool.swise.zyvralis.design.component.GlassSurface
 import cool.swise.zyvralis.design.component.InkGlassSurface
 import cool.swise.zyvralis.design.component.ToolbarCircle
 import cool.swise.zyvralis.design.theme.Motion
