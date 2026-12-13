@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -123,6 +124,7 @@ fun ConnectionsScreen(
                 Spacer(Modifier.weight(1f))
                 CapsuleButton(
                     onClick = { confirmCloseAll = true },
+                    modifier = Modifier.width(IntrinsicSize.Max),
                     enabled = state.connected && state.items.isNotEmpty()
                 ) {
                     Text(

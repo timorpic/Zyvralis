@@ -9,7 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import cool.swise.zyvralis.design.theme.AirTokens
 import cool.swise.zyvralis.design.theme.fluidClickable
 
@@ -26,13 +30,16 @@ fun CapsuleButton(
     content: @Composable RowScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(percent = 50)
-    val surfaceModifier = modifier.heightIn(min = AirTokens.Space.button)
+    val surfaceModifier = modifier
+        .heightIn(min = AirTokens.Space.button)
+        .alpha(if (enabled) 1f else 0.38f)
     val buttonContent: @Composable () -> Unit = {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = AirTokens.Space.button)
                 .fluidClickable(enabled = enabled, onClick = onClick)
+                .semantics { role = Role.Button }
                 .padding(horizontal = AirTokens.Space.panelGap),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,

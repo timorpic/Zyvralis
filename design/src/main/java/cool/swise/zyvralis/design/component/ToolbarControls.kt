@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -27,8 +28,10 @@ fun ToolbarCircle(
     contentDescription: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    iconTint: Color = MaterialTheme.colorScheme.onSurface
 ) {
+    val tint = if (enabled) iconTint else iconTint.copy(alpha = 0.38f)
     Box(
         modifier = modifier
             .size(AirTokens.Space.toolbar)
@@ -44,7 +47,7 @@ fun ToolbarCircle(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
+                    tint = tint,
                     modifier = Modifier.size(20.dp)
                 )
             }

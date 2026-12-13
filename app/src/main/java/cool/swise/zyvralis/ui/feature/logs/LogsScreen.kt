@@ -173,7 +173,12 @@ fun LogsScreen(
                 ToolbarCircle(
                     icon = Icons.Filled.VerticalAlignBottom,
                     contentDescription = t("自动滚动"),
-                    onClick = onToggleAutoScroll
+                    onClick = onToggleAutoScroll,
+                    iconTint = if (state.autoScroll) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
                 )
                 Spacer(Modifier.width(AirTokens.Space.iconGap))
                 Box {

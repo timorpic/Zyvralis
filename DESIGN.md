@@ -293,6 +293,7 @@ Material dialog surface uses `surface-solid`, radius 28, ink text, text buttons.
 - `AirBackground` is painted once in `ZyvralisNavHost` behind every screen.
 - `ContentSurface` / `ContentCard` are content; `GlassSurface` / `InkGlassSurface` are controls. Do not cross the boundary.
 - Material 3's `primary` is ink, `secondary` is jade, `error` is ember; this is what makes switches, checkboxes and progress indicators follow the system.
+- Material `outline` (input borders) is ink at 18 %; `hairline` stays ink at 7 % for separators and chip rings.
 - Compose has no backdrop refraction or live blur for glass. The material is approximated with the documented fill, rim and shadow; content still passes visibly under the tab bar.
 
 ## 9. Known Issues / Limitations
@@ -301,3 +302,5 @@ Material dialog surface uses `surface-solid`, radius 28, ink text, text buttons.
 - **No true glass refraction.** The glass is a translucent fill with a lit rim; it does not sample or bend the content behind it. On a busy list the 0.62 fill carries legibility.
 - **System font metrics.** Roboto / Noto Sans CJK replace SF Pro / PingFang; sizes are tuned for Android and may differ by a point from the reference.
 - **Warning shares ember.** The palette has one alert hue; log warnings and high latency use ember, with weight and wash carrying the difference from errors.
+- **Connection filter chips announce as checkboxes.** The filter and sort triggers reuse `CapsuleChip` (Material `FilterChip`) inside a dropdown, so their semantics read as checkbox-like rather than button-like. Visuals and behaviour are correct; exact screen-reader semantics would need a dedicated menu chip.
+- **Small jade text is below 4.5:1 on white.** `#1A9E6F` at 13sp is about 3.5:1; jade is a data signal (dots, badges, short values), never body copy. Dark appearance passes comfortably.

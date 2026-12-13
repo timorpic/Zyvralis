@@ -46,6 +46,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -121,6 +124,7 @@ fun ProxyScreen(
                         modifier = Modifier
                             .heightIn(min = AirTokens.Space.toolbar)
                             .fluidClickable(enabled = testEnabled) { onTestAll() }
+                            .semantics { role = Role.Button }
                             .padding(horizontal = AirTokens.Space.panelGap),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
