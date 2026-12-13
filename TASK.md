@@ -4,7 +4,7 @@
 
 - **Task**: Air 视觉重设，全 App 切换到新的设计语言并重写 `DESIGN.md`。
 - **Status**: `COMPLETED`。
-- **Git branch**: `feat/air-redesign`（已推送，未合并）。
+- **Git branch**: `main`（`feat/air-redesign` 已 fast-forward 合并）。
 - **Goal and acceptance criteria**:
   - 按 `docs/superpowers/specs/2026-12-13-air-redesign-design.md` 与 `docs/superpowers/plans/2026-12-13-air-redesign.md` 实施。
   - 覆盖首页、代理、配置、连接、设置（Hub + 6 分区）、日志、规则、YAML 编辑器、应用分流、提供者；亮色与深色两套。
@@ -22,7 +22,8 @@
 - critic 复核：完成。修复 3 项真实问题：日志自动滚动状态不可见（`ToolbarCircle` 增加 `iconTint`）；禁用态无视觉反馈（`CapsuleButton`/`ToolbarCircle` 降至 38% 透明度）；连接页「全部断开」胶囊被拉伸（按 `IntrinsicSize.Max` 收口）；同时为胶囊按钮补 `Role.Button` 语义。
 - 筛选/排序 chip 的 checkbox 语义按低优先级记入 `DESIGN.md` Known Issues。
 - 修复后 CI 运行 `49072279750`（commit `d5093db`）全绿：`Build core AAR`、`Unit tests`、`Assemble debug APK` 均通过。
-- 分支 `feat/air-redesign` 共 5 个提交：`a6b9bdb` 主体、`3e44daa`/`ce0b723` 编译修复、`99bc6fd` critic 修复、`d5093db` 验证记录。
+- 分支 `feat/air-redesign` 共 5 个提交：`a6b9bdb` 主体、`3e44daa`/`ce0b723` 编译修复、`99bc6fd` critic 修复、`d5093db` 验证记录；`5676dc0` 为完成记录。
+- 已 fast-forward 合并到 `main` 并推送；`main` HEAD `5676dc0`，最终 CI `49072567875` 全绿。
 
 ## Progress
 
@@ -38,7 +39,7 @@
 
 ## Completed
 
-- Air 视觉重设：全 App 从 Native（暖白 + 琥珀 + 玻璃内容卡）切换到 Air（冷色空气底 + 近不透明白色内容卡 + 玻璃仅控件 + 墨色/jade 数据色）；重写 `DESIGN.md`，同步 README 与 `docs/architecture.md`；分支 `feat/air-redesign` 已推送，CI `49072279750` 全绿，critic 确认的问题已修复。
+- Air 视觉重设：全 App 从 Native（暖白 + 琥珀 + 玻璃内容卡）切换到 Air（冷色空气底 + 近不透明白色内容卡 + 玻璃仅控件 + 墨色/jade 数据色）；重写 `DESIGN.md`，同步 README 与 `docs/architecture.md`；分支 `feat/air-redesign` 已 fast-forward 合并到 `main`，CI `49072567875` 全绿，critic 确认的问题已修复。
 - SettingsScreen 拆分：原 2192 行拆为 6 个按区块划分的文件，保留入口、Hub、详情、标签与 `UpdateDialog`；纯代码移动，23 处 `private` 改为 `internal`，`@file:OptIn` 仅留在 3 个使用 `FlowRow` 的文件；提交 `47dd998` 已推送，CI `48238356069` 全绿（test job 3m58s）。
 - README 文案更新：README.md 与 README.en.md 的介绍段落改为成熟软件表述，去掉「工程骨架」「真机验证」等开发中措辞。
 - GitHub issue 模板完善：新增「问题反馈」与「功能建议」中文 issue form，中英文 title 前缀及 labels 统一，提交 `a4f243a` 已推送；4 个模板通过 YAML 解析与 Issue Forms schema 检查，critic 复核无真实问题。
