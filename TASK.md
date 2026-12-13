@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 发布 v2026.12.80（Air 界面首个正式版）。
-- **Status**: `IN_PROGRESS`。
+- **Status**: `COMPLETED`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
   - `versionCode = 20261280`、`versionName = "2026.12.80"`。
@@ -13,11 +13,14 @@
 
 ## Verification
 
-- 待执行。
+- 发布提交 `5a7c24c`（`chore: release 2026.12.80`）已推送。
+- 签名注解标签 `v2026.12.80` 已创建并推送，GPG 校验通过。
+- Actions 运行 `49073352609` 全绿：`Build core AAR`、`Unit tests`、`Assemble release APK`、`Publish GitHub release` 均通过。
+- Release 附件：`zyvralis-arm64-v8a.apk`（49,546,786 字节）、`zyvralis-armeabi-v7a.apk`（49,902,180 字节）；正文与 `docs/release-notes.md` 一致。
 
 ## Progress
 
-- 版本号与发布说明已更新，等待提交、打标签与云端发布构建。
+- `v2026.12.80` 已发布，标签指向 `5a7c24c`。
 
 ## Plan and spec
 
@@ -26,6 +29,7 @@
 
 ## Completed
 
+- 发布 v2026.12.80：Air 界面首个正式版；Actions `49073352609` 全绿，Release 附件 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk` 齐全，签名注解标签指向 `5a7c24c`。
 - Air 视觉重设：全 App 从 Native（暖白 + 琥珀 + 玻璃内容卡）切换到 Air（冷色空气底 + 近不透明白色内容卡 + 玻璃仅控件 + 墨色/jade 数据色）；重写 `DESIGN.md`，同步 README 与 `docs/architecture.md`；分支 `feat/air-redesign` 已 fast-forward 合并到 `main`，CI `49072567875` 全绿，critic 确认的问题已修复。
 - SettingsScreen 拆分：原 2192 行拆为 6 个按区块划分的文件，保留入口、Hub、详情、标签与 `UpdateDialog`；纯代码移动，23 处 `private` 改为 `internal`，`@file:OptIn` 仅留在 3 个使用 `FlowRow` 的文件；提交 `47dd998` 已推送，CI `48238356069` 全绿（test job 3m58s）。
 - README 文案更新：README.md 与 README.en.md 的介绍段落改为成熟软件表述，去掉「工程骨架」「真机验证」等开发中措辞。
