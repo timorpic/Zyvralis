@@ -12,12 +12,16 @@
   - 设计 token、材质组件与语义色集中在 `:design`；`DesignTokenTest` 更新为新值。
   - `DESIGN.md` 重写为 Air 规范。
   - 云端构建与单元测试通过。
+  - critic 复核通过；确认的问题已修复。
 
 ## Verification
 
+- CI 运行 `49070563197`（`workflow_dispatch`，分支 `feat/air-redesign`）全绿：`Build core AAR`、`Unit tests`、`Assemble debug APK` 均通过。
+- 前两轮失败已修复：`SoftShadow.kt` 缺少 `drawIntoCanvas` 导入；`HomeScreen.kt` 缺少 `GlassSurface` 导入。
 - 静态检查：`git diff --check` 无空白错误；无重复 import；括号平衡。
-- 云端构建：待执行。cnb.cool 已登录，但仓库远端为 GitHub，cnb 无法推断 CNB 仓库；GitHub Actions 需要提交并推送后触发。
-- 单元测试：待执行。
+- critic 复核：完成。修复 3 项真实问题：日志自动滚动状态不可见（`ToolbarCircle` 增加 `iconTint`）；禁用态无视觉反馈（`CapsuleButton`/`ToolbarCircle` 降至 38% 透明度）；连接页「全部断开」胶囊被拉伸（按 `IntrinsicSize.Max` 收口）；同时为胶囊按钮补 `Role.Button` 语义。
+- 筛选/排序 chip 的 checkbox 语义按低优先级记入 `DESIGN.md` Known Issues。
+- 修复后 CI 运行：待执行。
 
 ## Progress
 
