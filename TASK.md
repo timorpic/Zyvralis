@@ -2,17 +2,18 @@
 
 ## Current task
 
-- **Task**: 修正连接页 DNS 判定与系统流量归类。
+- **Task**: 发布 v2026.12.81。
 - **Status**: `IN_PROGRESS`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - DNS 判定覆盖 53/853/5353 端口、虚拟 DNS 地址与 dns/fake/doh/dot/doq 规则，不再用 fake-IP 段误判。
-  - UID 为系统 UID（含 0 与 1000）且无应用包名时显示「系统流量」。
-  - 补充单元测试并通过 CI。
+  - `versionCode = 20261281`、`versionName = "2026.12.81"`。
+  - `docs/release-notes.md` 更新为本次用户可见变化。
+  - 创建签名注解标签 `v2026.12.81` 并推送，触发 `android.yml`。
+  - `Build core AAR`、`Unit tests`、`Assemble release APK`、`Publish GitHub release` 通过，Release 附件齐全。
 
 ## Verification
 
-- 待 CI 验证。
+- 待发布 CI 验证。
 
 ## Previous verification (v2026.12.80)
 
@@ -23,7 +24,7 @@
 
 ## Progress
 
-- 已修改 DNS 判定与系统流量归类并新增测试，待提交并跑 CI。
+- DNS 判定与系统流量归类修复已提交（`44e7dc1`），准备发布 v2026.12.81。
 
 ## Plan and spec
 
