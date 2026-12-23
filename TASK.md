@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 修复连接归属回退路径。
-- **Status**: `IN_PROGRESS`。
+- **Status**: `COMPLETED`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
   - 回退路径不再把空目标 IP 解析成 127.0.0.1；fake-IP 连接可用核心记录的原始目标 IP 重试归属查询。
@@ -12,7 +12,7 @@
 
 ## Verification
 
-- 待 CI 验证。
+- 提交 `07735e3` 已推送；CI 运行 `51359882362` 全绿（`Build core AAR`、`Unit tests`、`Assemble debug APK` 通过，5m19s）。
 
 ## Previous verification (v2026.12.80)
 
@@ -23,7 +23,7 @@
 
 ## Progress
 
-- 已修改回退路径并新增 `ConnectionOrigins` 与测试，待提交并跑 CI。
+- 回退路径修复已提交（`07735e3`）并通过 CI。
 
 ## Plan and spec
 
