@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 发布 v2026.12.81。
-- **Status**: `IN_PROGRESS`。
+- **Status**: `COMPLETED`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
   - `versionCode = 20261281`、`versionName = "2026.12.81"`。
@@ -13,7 +13,10 @@
 
 ## Verification
 
-- 待发布 CI 验证。
+- 发布提交 `04e2e08`（`chore: release 2026.12.81`）已推送。
+- 签名注解标签 `v2026.12.81` 已创建并推送，GPG 校验通过。
+- Actions 运行 `51375872359` 全绿（7m8s）：`Build core AAR`、`Unit tests`、`Assemble release APK`、`Publish GitHub release` 均通过。
+- Release 附件：`zyvralis-arm64-v8a.apk`（49,547,478 字节）、`zyvralis-armeabi-v7a.apk`（49,902,860 字节）；正文与 `docs/release-notes.md` 一致。
 
 ## Previous verification (v2026.12.80)
 
@@ -24,7 +27,7 @@
 
 ## Progress
 
-- DNS 判定与系统流量归类修复已提交（`44e7dc1`），准备发布 v2026.12.81。
+- v2026.12.81 已发布，标签指向 `04e2e08`。
 
 ## Plan and spec
 
@@ -33,6 +36,7 @@
 
 ## Completed
 
+- 发布 v2026.12.81：修复订阅地址不可见字符与 HTML 响应误报、补全应用分流应用列表、改进连接页应用识别；Actions `51375872359` 全绿，Release 附件 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk` 齐全，签名注解标签指向 `04e2e08`。
 - 发布 v2026.12.80：Air 界面首个正式版；Actions `49073352609` 全绿，Release 附件 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk` 齐全，签名注解标签指向 `5a7c24c`。
 - Air 视觉重设：全 App 从 Native（暖白 + 琥珀 + 玻璃内容卡）切换到 Air（冷色空气底 + 近不透明白色内容卡 + 玻璃仅控件 + 墨色/jade 数据色）；重写 `DESIGN.md`，同步 README 与 `docs/architecture.md`；分支 `feat/air-redesign` 已 fast-forward 合并到 `main`，CI `49072567875` 全绿，critic 确认的问题已修复。
 - SettingsScreen 拆分：原 2192 行拆为 6 个按区块划分的文件，保留入口、Hub、详情、标签与 `UpdateDialog`；纯代码移动，23 处 `private` 改为 `internal`，`@file:OptIn` 仅留在 3 个使用 `FlowRow` 的文件；提交 `47dd998` 已推送，CI `48238356069` 全绿（test job 3m58s）。
