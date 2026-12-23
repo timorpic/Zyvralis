@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 分应用代理完整应用列表（含系统应用）。
-- **Status**: `IN_PROGRESS`。
+- **Status**: `COMPLETED`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
   - Manifest 声明 `QUERY_ALL_PACKAGES`，Android 11+ 的 `getInstalledApplications` 可见全部应用。
@@ -11,7 +11,7 @@
 
 ## Verification
 
-- 待 CI 验证。
+- 提交 `434efc7` 已推送；CI 运行 `51313965033` 全绿（`Build core AAR`、`Unit tests`、`Assemble debug APK` 通过，5m29s）。
 
 ## Previous verification (v2026.12.80)
 
@@ -22,7 +22,7 @@
 
 ## Progress
 
-- 已添加 `QUERY_ALL_PACKAGES` 权限，待提交并跑 CI。
+- 已添加 `QUERY_ALL_PACKAGES` 权限，提交 `434efc7` 并通过 CI。
 
 ## Plan and spec
 
