@@ -16,6 +16,7 @@ import android.text.format.Formatter
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import cool.swise.zyvralis.common.SplitTunnelMode
+import cool.swise.zyvralis.mihomo.ConnectionOrigins
 import cool.swise.zyvralis.mihomo.ControllerEndpoint
 import cool.swise.zyvralis.mihomo.MihomoCore
 import kotlin.concurrent.thread
@@ -353,6 +354,7 @@ class ProxyVpnService : VpnService() {
 
     /** Maps the core's raw socket endpoints to the owning package name. */
     private fun resolveAppPackage(src: String, dst: String, network: String): String {
+        ConnectionOrigins.remember(network, src, dst)
         val key = "$network|$src|$dst"
         appPackageCache[key]?.let { return it }
         val result = runCatching {
@@ -369,8 +371,10 @@ class ProxyVpnService : VpnService() {
             if (uid <= 0) return@runCatching ""
             packageManager.getPackagesForUid(uid)?.firstOrNull().orEmpty()
         }.getOrDefault("")
-        if (appPackageCache.size > 512) appPackageCache.clear()
-        appPackageCache[key] = result
+        if (result.isNotEmpty()) {
+            if (appPackageCache.size > 512) appPackageCache.clear()
+            appPackageCache[key] = result
+        }
         return result
     }
 

@@ -8,6 +8,7 @@ import android.system.OsConstants
 import cool.swise.zyvralis.data.settings.SettingsStore
 import cool.swise.zyvralis.mihomo.ConnectionEntry
 import cool.swise.zyvralis.mihomo.ConnectionMetadata
+import cool.swise.zyvralis.mihomo.ConnectionOrigins
 import cool.swise.zyvralis.mihomo.MihomoApiClient
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.net.InetAddress
@@ -138,8 +139,14 @@ class ConnectionRepository @Inject constructor(
             return AppIdentity(null, t("未知应用"))
         }
         val key = "${metadata.network}|${metadata.sourceIp}:$sourcePort|" +
-            "${metadata.destinationIp}:${metadata.destinationPort}"
-        return ownerCache.getOrPut(key) { lookupOwner(metadata, sourcePort, proxyPort) }
+            "${metadata.destinationIp}|${metadata.host}:${metadata.destinationPort}"
+        ownerCache[key]?.let { return it }
+        val resolved = lookupOwner(metadata, sourcePort, proxyPort)
+        if (resolved.packageName != null) {
+            if (ownerCache.size > 512) ownerCache.clear()
+            ownerCache[key] = resolved
+        }
+        return resolved
     }
 
     private fun lookupOwner(
@@ -148,7 +155,7 @@ class ConnectionRepository @Inject constructor(
         proxyPort: Int
     ): AppIdentity {
         val unknown = AppIdentity(null, t("未知应用"))
-        if (connectivity == null) return unknown
+        if (connectivity == null || metadata.sourceIp.isBlank()) return unknown
         val protocol = if (metadata.network.startsWith("udp")) {
             OsConstants.IPPROTO_UDP
         } else {
@@ -157,20 +164,34 @@ class ConnectionRepository @Inject constructor(
         val local = runCatching {
             InetSocketAddress(InetAddress.getByName(metadata.sourceIp), sourcePort)
         }.getOrNull() ?: return unknown
-        val remote = runCatching {
-            InetSocketAddress(
-                InetAddress.getByName(metadata.destinationIp),
-                metadata.destinationPort.toIntOrNull() ?: 0
+        val destinationPort = metadata.destinationPort.toIntOrNull() ?: 0
+        val destinationHost = metadata.destinationIp.ifBlank {
+            ConnectionOrigins.rawDestination(
+                metadata.network,
+                metadata.sourceIp,
+                sourcePort,
+                destinationPort
             )
-        }.getOrNull() ?: return unknown
+        }.orEmpty()
+        val remote = if (destinationHost.isNotBlank() && destinationPort > 0) {
+            runCatching {
+                InetSocketAddress(InetAddress.getByName(destinationHost), destinationPort)
+            }.getOrNull()
+        } else {
+            null
+        }
         val uid = runCatching {
-            val direct = connectivity.getConnectionOwnerUid(protocol, local, remote)
+            val direct = if (remote != null) {
+                connectivity.getConnectionOwnerUid(protocol, local, remote)
+            } else {
+                -1
+            }
             if (direct > 0) {
                 direct
             } else {
                 // With the system proxy on, the socket's peer is the loopback
                 // proxy rather than the destination recorded by the core.
-                if (proxyPort <= 0) return@runCatching -1
+                if (proxyPort <= 0 || !local.address.isLoopbackAddress) return@runCatching -1
                 connectivity.getConnectionOwnerUid(
                     protocol,
                     local,
