@@ -92,7 +92,7 @@ class ConnectionRepository @Inject constructor(
         // DNS queries are sent by the system resolver or rewritten to the
         // virtual DNS, so no app owns the socket. Label them by purpose
         // instead of showing "unknown app".
-        val appLabel = if (app.packageName == null && isDnsQuery(metadata, rule)) {
+        val appLabel = if (app.packageName == null && isDnsQueryConnection(metadata)) {
             t("DNS 查询")
         } else {
             app.label
@@ -114,17 +114,6 @@ class ConnectionRepository @Inject constructor(
             rulePayload = rulePayload,
             startedAt = started
         )
-    }
-
-    private fun isDnsQuery(metadata: ConnectionMetadata, rule: String): Boolean {
-        if (metadata.destinationPort.toIntOrNull() == 53) return true
-        val ruleName = rule.lowercase()
-        if ("dns" in ruleName || "fake" in ruleName) return true
-        val ip = metadata.destinationIp
-        return ip == "172.19.0.1" ||
-            ip == "fdfe:dcba:9876::1" ||
-            ip.startsWith("198.18.") ||
-            ip.startsWith("198.19.")
     }
 
     private data class AppIdentity(val packageName: String?, val label: String)
@@ -186,7 +175,7 @@ class ConnectionRepository @Inject constructor(
             } else {
                 -1
             }
-            if (direct > 0) {
+            if (direct >= 0) {
                 direct
             } else {
                 // With the system proxy on, the socket's peer is the loopback
@@ -199,13 +188,21 @@ class ConnectionRepository @Inject constructor(
                 )
             }
         }.getOrDefault(-1)
-        if (uid <= 0) return unknown
-        return runCatching {
-            val packageName = context.packageManager.getPackagesForUid(uid)
-                ?.firstOrNull() ?: return@runCatching unknown
-            val info = context.packageManager.getApplicationInfo(packageName, 0)
-            AppIdentity(packageName, context.packageManager.getApplicationLabel(info).toString())
-        }.getOrDefault(unknown)
+        if (uid < 0) return unknown
+        val pm = context.packageManager
+        val packageName = if (uid > 0) {
+            runCatching { pm.getPackagesForUid(uid)?.firstOrNull() }.getOrNull()
+        } else {
+            null
+        }
+        if (packageName != null) {
+            val identity = runCatching {
+                val info = pm.getApplicationInfo(packageName, 0)
+                AppIdentity(packageName, pm.getApplicationLabel(info).toString())
+            }.getOrNull()
+            if (identity != null) return identity
+        }
+        return if (isSystemUid(uid)) AppIdentity(null, t("系统流量")) else unknown
     }
 
     /**
@@ -242,3 +239,23 @@ class ConnectionRepository @Inject constructor(
         return AppIdentity(null, processPath)
     }
 }
+
+/** DNS and encrypted-DNS ports, plus the app's virtual DNS addresses. */
+internal fun isDnsQueryConnection(metadata: ConnectionMetadata): Boolean {
+    val port = metadata.destinationPort.toIntOrNull()
+    if (port != null && port in DNS_PORTS) return true
+    return metadata.destinationIp in VIRTUAL_DNS_IPS
+}
+
+/** System UIDs (including root) have app IDs below the first application UID. */
+internal fun isSystemUid(uid: Int): Boolean = uid >= 0 && uid % 100000 < 10000
+
+private val DNS_PORTS = setOf(53, 853, 5353)
+
+/** The DNS addresses this app hands to the VpnService builder. */
+private val VIRTUAL_DNS_IPS = setOf(
+    "172.19.0.1",
+    "172.19.0.2",
+    "fdfe:dcba:9876::1",
+    "fdfe:dcba:9876::2"
+)

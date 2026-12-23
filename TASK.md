@@ -2,17 +2,17 @@
 
 ## Current task
 
-- **Task**: 修复连接归属回退路径。
-- **Status**: `COMPLETED`。
+- **Task**: 修正连接页 DNS 判定与系统流量归类。
+- **Status**: `IN_PROGRESS`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - 回退路径不再把空目标 IP 解析成 127.0.0.1；fake-IP 连接可用核心记录的原始目标 IP 重试归属查询。
-  - 不永久缓存失败结果；系统代理回退仅在本地地址为回环地址时尝试。
+  - DNS 判定覆盖 53/853/5353 端口、虚拟 DNS 地址与 dns/fake/doh/dot/doq 规则，不再用 fake-IP 段误判。
+  - UID 为系统 UID（含 0 与 1000）且无应用包名时显示「系统流量」。
   - 补充单元测试并通过 CI。
 
 ## Verification
 
-- 提交 `07735e3` 已推送；CI 运行 `51359882362` 全绿（`Build core AAR`、`Unit tests`、`Assemble debug APK` 通过，5m19s）。
+- 待 CI 验证。
 
 ## Previous verification (v2026.12.80)
 
@@ -23,7 +23,7 @@
 
 ## Progress
 
-- 回退路径修复已提交（`07735e3`）并通过 CI。
+- 已修改 DNS 判定与系统流量归类并新增测试，待提交并跑 CI。
 
 ## Plan and spec
 
