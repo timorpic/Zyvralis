@@ -2,18 +2,18 @@
 
 ## Current task
 
-- **Task**: 继续修复剩余未知应用问题。
+- **Task**: 发布 v2026.12.82。
 - **Status**: `IN_PROGRESS`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - 核心在 Raw 地址缺失时从元数据 IP/端口回退构造端点，并传递 host 给应用侧。
-  - `ConnectionOrigins` 按 host 区分、LRU 淘汰；应用名查不到时回退显示包名。
-  - 系统代理回退使用 VpnService 实际发布的回环端口。
-  - 补充单元测试并通过 CI。
+  - `versionCode = 20261282`、`versionName = "2026.12.82"`。
+  - `docs/release-notes.md` 更新为本次用户可见变化。
+  - 创建签名注解标签 `v2026.12.82` 并推送，触发 `android.yml`。
+  - `Build core AAR`、`Unit tests`、`Assemble release APK`、`Publish GitHub release` 通过，Release 附件齐全。
 
 ## Verification
 
-- 待 CI 验证。
+- 待发布 CI 验证。
 
 ## Previous verification (v2026.12.81)
 
@@ -31,7 +31,7 @@
 
 ## Progress
 
-- 已完成剩余未知应用修复改动，待审查与 CI。
+- 修复已提交（`5515091`），准备发布 v2026.12.82。
 
 ## Plan and spec
 

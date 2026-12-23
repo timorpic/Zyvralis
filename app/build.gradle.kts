@@ -20,8 +20,8 @@ android {
         applicationId = "cool.swise.zyvralis"
         minSdk = 33
         targetSdk = 37
-        versionCode = 20261281
-        versionName = "2026.12.81"
+        versionCode = 20261282
+        versionName = "2026.12.82"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
