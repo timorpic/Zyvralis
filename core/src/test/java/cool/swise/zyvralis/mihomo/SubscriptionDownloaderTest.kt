@@ -1,6 +1,8 @@
 package cool.swise.zyvralis.mihomo
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SubscriptionDownloaderTest {
@@ -13,6 +15,18 @@ class SubscriptionDownloaderTest {
         )
     }
 
+    @Test
+    fun stripsInvisibleFormatCharacters() {
+        assertEquals(
+            "https://example.com/sub?token=abc",
+            SubscriptionDownloader.normalize("\u200bhttps://example.com/sub?token=abc\u200b")
+        )
+        assertEquals(
+            "https://example.com/sub?token=abc",
+            SubscriptionDownloader.normalize("\ufeffhttps://example.com/sub?token=abc")
+        )
+    }
+
     @Test(expected = IllegalStateException::class)
     fun rejectsUrlWithoutScheme() {
         SubscriptionDownloader.normalize("example.com/sub")
@@ -21,6 +35,14 @@ class SubscriptionDownloaderTest {
     @Test(expected = IllegalStateException::class)
     fun rejectsBlankUrl() {
         SubscriptionDownloader.normalize("   ")
+    }
+
+    @Test
+    fun detectsHtmlResponses() {
+        assertTrue(SubscriptionDownloader.isHtmlResponse("text/html; charset=utf-8"))
+        assertTrue(SubscriptionDownloader.isHtmlResponse("TEXT/HTML"))
+        assertFalse(SubscriptionDownloader.isHtmlResponse("text/yaml; charset=utf-8"))
+        assertFalse(SubscriptionDownloader.isHtmlResponse(null))
     }
 
     @Test

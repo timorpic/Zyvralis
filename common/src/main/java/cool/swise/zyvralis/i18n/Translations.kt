@@ -81,6 +81,7 @@ private val english = mapOf(
     "配置根节点必须是映射" to "The config root must be a mapping",
     "订阅地址无效" to "Invalid subscription URL",
     "订阅内容为空" to "Subscription content is empty",
+    "订阅返回了网页而非配置，请检查订阅地址" to "Subscription returned a web page instead of a config; check the subscription URL",
     "订阅文件超过 5 MB" to "Subscription file exceeds 5 MB",
     "配置为空" to "Config is empty",
     "YAML 语法错误" to "YAML syntax error",

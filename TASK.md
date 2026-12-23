@@ -2,16 +2,21 @@
 
 ## Current task
 
-- **Task**: 发布 v2026.12.80（Air 界面首个正式版）。
-- **Status**: `COMPLETED`。
+- **Task**: 订阅地址含不可见格式字符导致更新报第 15 行第 23 列 YAML 语法错误。
+- **Status**: `IN_PROGRESS`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - `versionCode = 20261280`、`versionName = "2026.12.80"`。
-  - `docs/release-notes.md` 更新为本次用户可见变化。
-  - 创建签名注解标签 `v2026.12.80` 并推送，触发 `android.yml`。
-  - `Build core AAR`、`Unit tests`、`Assemble release APK` 通过，Release 附件齐全。
+  - `SubscriptionDownloader.normalize` 去除 URL 中的 Unicode 格式字符（如零宽空格、BOM）。
+  - `SubscriptionDownloader` 识别 `text/html` 响应并提示检查订阅地址，不再把 HTML 当作 YAML 报行列错误。
+  - 补充翻译与单元测试。
 
 ## Verification
+
+- 复现：OkHttp 5.5.1 请求带尾随 `U+200B` 的订阅地址会被编码为 `iam-mobile.yaml%E2%80%8B`，服务器返回 HTTP 200 与 2,686 字节 Synology 默认 HTML 页；SnakeYAML 2.7 解析该页面正好报第 15 行第 23 列 `mapping values are not allowed here`。
+- 正确地址返回 21,467 字节 YAML，SnakeYAML 2.7 解析成功；与 age 加密无关。
+- 项目单测未在本机执行（按规则构建放云端）；待提交后由 CI 运行。
+
+## Previous verification (v2026.12.80)
 
 - 发布提交 `5a7c24c`（`chore: release 2026.12.80`）已推送。
 - 签名注解标签 `v2026.12.80` 已创建并推送，GPG 校验通过。
@@ -20,7 +25,7 @@
 
 ## Progress
 
-- `v2026.12.80` 已发布，标签指向 `5a7c24c`。
+- 已修改 `SubscriptionDownloader`、`Translations.kt` 与 `SubscriptionDownloaderTest.kt`，待 CI 验证。
 
 ## Plan and spec
 

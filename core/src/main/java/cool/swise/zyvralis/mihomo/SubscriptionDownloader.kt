@@ -24,7 +24,8 @@ object SubscriptionDownloader {
         .build()
 
     fun normalize(rawUrl: String): String {
-        val url = rawUrl.trim().toHttpUrlOrNull() ?: error(t("订阅地址无效"))
+        val cleaned = rawUrl.filterNot { it.category == CharCategory.FORMAT }.trim()
+        val url = cleaned.toHttpUrlOrNull() ?: error(t("订阅地址无效"))
         if (url.host.isBlank()) error(t("订阅地址无效"))
         return url.toString()
     }
@@ -42,6 +43,9 @@ object SubscriptionDownloader {
 
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) error(t("订阅返回 %d", response.code))
+            if (isHtmlResponse(response.header("Content-Type"))) {
+                error(t("订阅返回了网页而非配置，请检查订阅地址"))
+            }
             val info = parseUserInfo(response.header("subscription-userinfo"))
             val body = response.body ?: error(t("订阅内容为空"))
             val stream = body.byteStream()
@@ -60,6 +64,10 @@ object SubscriptionDownloader {
             SubscriptionFetch(text, info)
         }
     }
+
+    /** Header check for servers that answer unknown paths with an HTML page and HTTP 200. */
+    internal fun isHtmlResponse(contentType: String?): Boolean =
+        contentType?.substringBefore(';')?.trim().equals("text/html", ignoreCase = true)
 
     /**
      * Parses `upload=1; download=2; total=3; expire=1700000000`.
