@@ -226,6 +226,7 @@ class ProxyVpnService : VpnService() {
                 _controllerEndpoint.value = ControllerEndpoint(controllerPort, controllerSecret)
 
                 _sessionStartedAt.value = System.currentTimeMillis()
+                ProxyVpnService.httpProxyPort = httpProxyPort
                 _state.value = VpnState.Connected
                 updateNotification()
                 startTrafficUpdates()
@@ -267,6 +268,7 @@ class ProxyVpnService : VpnService() {
     private fun stopProxy() {
         startGeneration++
         _controllerEndpoint.value = null
+        httpProxyPort = 0
         if (state.value == VpnState.Stopped) {
             stopSelf()
             return
@@ -294,6 +296,7 @@ class ProxyVpnService : VpnService() {
         _controllerEndpoint.value = null
         _sessionStartedAt.value = null
         _state.value = VpnState.Failed
+        httpProxyPort = 0
         _lastError.value = message
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -312,6 +315,7 @@ class ProxyVpnService : VpnService() {
         closeTun()
         _sessionStartedAt.value = null
         _state.value = VpnState.Stopped
+        httpProxyPort = 0
         super.onDestroy()
     }
 
@@ -353,8 +357,8 @@ class ProxyVpnService : VpnService() {
     }
 
     /** Maps the core's raw socket endpoints to the owning package name. */
-    private fun resolveAppPackage(src: String, dst: String, network: String): String {
-        ConnectionOrigins.remember(network, src, dst)
+    private fun resolveAppPackage(src: String, dst: String, network: String, host: String): String {
+        ConnectionOrigins.remember(network, src, dst, host)
         val key = "$network|$src|$dst"
         appPackageCache[key]?.let { return it }
         val result = runCatching {
@@ -537,6 +541,10 @@ class ProxyVpnService : VpnService() {
         /** Endpoint of the controller that is actually running, null when stopped. */
         private val _controllerEndpoint = MutableStateFlow<ControllerEndpoint?>(null)
         val controllerEndpoint: StateFlow<ControllerEndpoint?> = _controllerEndpoint.asStateFlow()
+
+        /** Loopback HTTP proxy port the running tunnel published; 0 when off. */
+        @Volatile
+        var httpProxyPort: Int = 0
 
         /** Supplies the parameters used by the next [ACTION_START] command. */
         fun startIntent(

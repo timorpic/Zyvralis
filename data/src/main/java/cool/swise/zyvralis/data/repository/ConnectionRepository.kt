@@ -5,11 +5,11 @@ import cool.swise.zyvralis.i18n.t
 import android.content.Context
 import android.net.ConnectivityManager
 import android.system.OsConstants
-import cool.swise.zyvralis.data.settings.SettingsStore
 import cool.swise.zyvralis.mihomo.ConnectionEntry
 import cool.swise.zyvralis.mihomo.ConnectionMetadata
 import cool.swise.zyvralis.mihomo.ConnectionOrigins
 import cool.swise.zyvralis.mihomo.MihomoApiClient
+import cool.swise.zyvralis.service.ProxyVpnService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -18,7 +18,6 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 data class ConnectionUi(
@@ -53,7 +52,6 @@ data class ConnectionUi(
 @Singleton
 class ConnectionRepository @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val settings: SettingsStore,
     private val api: MihomoApiClient
 ) {
 
@@ -66,10 +64,7 @@ class ConnectionRepository @Inject constructor(
 
 
     suspend fun load(): Result<List<ConnectionUi>> = runCatching {
-        val prefs = settings.snapshot.first()
-        val port = prefs.mixedPort.takeIf { it in 1024..65535 }
-            ?: settings.systemProxyPort.first()
-        val proxyPort = if (prefs.systemProxy) port else 0
+        val proxyPort = ProxyVpnService.httpProxyPort
         withContext(Dispatchers.IO) {
             api.connections().connections.map { it.toUi(proxyPort) }
         }
@@ -159,7 +154,8 @@ class ConnectionRepository @Inject constructor(
                 metadata.network,
                 metadata.sourceIp,
                 sourcePort,
-                destinationPort
+                destinationPort,
+                metadata.host
             )
         }.orEmpty()
         val remote = if (destinationHost.isNotBlank() && destinationPort > 0) {
@@ -196,11 +192,11 @@ class ConnectionRepository @Inject constructor(
             null
         }
         if (packageName != null) {
-            val identity = runCatching {
+            val label = runCatching {
                 val info = pm.getApplicationInfo(packageName, 0)
-                AppIdentity(packageName, pm.getApplicationLabel(info).toString())
+                pm.getApplicationLabel(info).toString()
             }.getOrNull()
-            if (identity != null) return identity
+            return AppIdentity(packageName, label ?: packageName)
         }
         return if (isSystemUid(uid)) AppIdentity(null, t("系统流量")) else unknown
     }
@@ -242,6 +238,14 @@ class ConnectionRepository @Inject constructor(
 
 /** DNS and encrypted-DNS ports, plus the app's virtual DNS addresses. */
 internal fun isDnsQueryConnection(metadata: ConnectionMetadata): Boolean {
+    // mihomo's own DNS upstream (DoH/DoT/DoQ/plain) is tracked as an Inner
+    // connection with no process; the inner listener also marks mihomo as the
+    // process, so exclude that case.
+    if (metadata.type.equals("Inner", ignoreCase = true) &&
+        metadata.process.isBlank() && metadata.processPath.isBlank()
+    ) {
+        return true
+    }
     val port = metadata.destinationPort.toIntOrNull()
     if (port != null && port in DNS_PORTS) return true
     return metadata.destinationIp in VIRTUAL_DNS_IPS

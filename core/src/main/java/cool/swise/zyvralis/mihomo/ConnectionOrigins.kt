@@ -1,7 +1,5 @@
 package cool.swise.zyvralis.mihomo
 
-import java.util.concurrent.ConcurrentHashMap
-
 /**
  * Remembers the raw destination the core saw for a connection.
  *
@@ -13,28 +11,40 @@ object ConnectionOrigins {
 
     private const val MAX_ENTRIES = 1024
 
-    private val rawDestinations = ConcurrentHashMap<String, String>()
+    private val rawDestinations = object : LinkedHashMap<String, String>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?): Boolean =
+            size > MAX_ENTRIES
+    }
 
-    fun remember(network: String, source: String, destination: String) {
+    fun remember(network: String, source: String, destination: String, host: String) {
         val (sourceHost, sourcePort) = splitEndpoint(source) ?: return
         val (destHost, destPort) = splitEndpoint(destination) ?: return
         if (destPort == 0 || isLoopback(destHost)) return
-        if (rawDestinations.size >= MAX_ENTRIES) rawDestinations.clear()
-        rawDestinations[key(network, sourceHost, sourcePort, destPort)] = destHost
+        synchronized(rawDestinations) {
+            rawDestinations[key(network, sourceHost, sourcePort, destPort, host)] = destHost
+        }
     }
 
     fun rawDestination(
         network: String,
         sourceIp: String,
         sourcePort: Int,
-        destinationPort: Int
+        destinationPort: Int,
+        host: String
     ): String? {
         if (sourceIp.isBlank() || sourcePort == 0 || destinationPort == 0) return null
-        return rawDestinations[key(network, sourceIp, sourcePort, destinationPort)]
+        return synchronized(rawDestinations) {
+            rawDestinations[key(network, sourceIp, sourcePort, destinationPort, host)]
+        }
     }
 
-    private fun key(network: String, sourceIp: String, sourcePort: Int, destinationPort: Int): String =
-        "${network.lowercase()}|$sourceIp:$sourcePort|$destinationPort"
+    private fun key(
+        network: String,
+        sourceIp: String,
+        sourcePort: Int,
+        destinationPort: Int,
+        host: String
+    ): String = "${network.lowercase()}|$sourceIp:$sourcePort|$destinationPort|${host.lowercase()}"
 
     private fun splitEndpoint(value: String): Pair<String, Int>? {
         val index = value.lastIndexOf(':')

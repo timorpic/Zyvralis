@@ -7,9 +7,16 @@ import org.junit.Test
 
 class ConnectionClassificationTest {
 
-    private fun metadata(ip: String, port: String) = ConnectionMetadata(
+    private fun metadata(
+        ip: String,
+        port: String,
+        type: String = "Tun",
+        process: String = ""
+    ) = ConnectionMetadata(
         destinationIp = ip,
-        destinationPort = port
+        destinationPort = port,
+        type = type,
+        process = process
     )
 
     @Test
@@ -26,6 +33,14 @@ class ConnectionClassificationTest {
         assertTrue(isDnsQueryConnection(metadata("172.19.0.2", "443")))
         assertTrue(isDnsQueryConnection(metadata("fdfe:dcba:9876::1", "443")))
         assertTrue(isDnsQueryConnection(metadata("fdfe:dcba:9876::2", "443")))
+    }
+
+    @Test
+    fun detectsCoreDnsUpstreamConnections() {
+        assertTrue(isDnsQueryConnection(metadata("223.5.5.5", "443", type = "Inner")))
+        assertTrue(isDnsQueryConnection(metadata("1.1.1.1", "443", type = "Inner")))
+        assertFalse(isDnsQueryConnection(metadata("1.1.1.1", "443", type = "Inner", process = "mihomo")))
+        assertFalse(isDnsQueryConnection(metadata("1.1.1.1", "443", type = "Tun")))
     }
 
     @Test

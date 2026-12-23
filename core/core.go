@@ -56,7 +56,7 @@ type tunOptions struct {
 // AppResolver maps a raw socket endpoint pair to the owning package. The cmfa
 // build has no package list of its own, so the app supplies the lookup.
 type AppResolver interface {
-	ResolveApp(src, dst, network string) string
+	ResolveApp(src, dst, network, host string) string
 }
 
 var (
@@ -76,14 +76,31 @@ func resolvePackage(metadata *constant.Metadata) (string, error) {
 		return "", process.ErrPlatformNotSupport
 	}
 	src, dst := metadata.RawSrcAddr, metadata.RawDstAddr
+	if src == nil {
+		src = metadataAddr(metadata.SrcIP, metadata.SrcPort, metadata.NetWork)
+	}
+	if dst == nil {
+		dst = metadataAddr(metadata.DstIP, metadata.DstPort, metadata.NetWork)
+	}
 	if src == nil || dst == nil {
 		return "", process.ErrInvalidNetwork
 	}
-	pkg := appResolver.ResolveApp(src.String(), dst.String(), src.Network())
+	pkg := appResolver.ResolveApp(src.String(), dst.String(), src.Network(), metadata.Host)
 	if pkg == "" {
 		return "", process.ErrNotFound
 	}
 	return pkg, nil
+}
+
+func metadataAddr(ip netip.Addr, port uint16, network constant.NetWork) net.Addr {
+	if !ip.IsValid() || port == 0 {
+		return nil
+	}
+	addrPort := netip.AddrPortFrom(ip.Unmap(), port)
+	if network == constant.UDP {
+		return net.UDPAddrFromAddrPort(addrPort)
+	}
+	return net.TCPAddrFromAddrPort(addrPort)
 }
 
 // StartTun loads the configuration at configPath and attaches the core to the

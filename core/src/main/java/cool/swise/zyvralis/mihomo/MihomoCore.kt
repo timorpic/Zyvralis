@@ -25,11 +25,11 @@ object MihomoCore {
     private var started = false
 
     /** Resolves the owning package for a raw socket endpoint pair. */
-    fun setAppResolver(resolver: (src: String, dst: String, network: String) -> String) {
+    fun setAppResolver(resolver: (src: String, dst: String, network: String, host: String) -> String) {
         runCatching {
             Core.setAppResolver(object : AppResolver {
-                override fun resolveApp(src: String, dst: String, network: String): String =
-                    resolver(src, dst, network)
+                override fun resolveApp(src: String, dst: String, network: String, host: String): String =
+                    resolver(src, dst, network, host)
             })
         }.onFailure { Log.w(TAG, "set app resolver failed", it) }
     }

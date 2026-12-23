@@ -108,6 +108,7 @@ data class ConnectionEntry(
 @Serializable
 data class ConnectionMetadata(
     val network: String = "",
+    val type: String = "",
     @SerialName("host") val host: String = "",
     @SerialName("destinationIP") val destinationIp: String = "",
     @SerialName("destinationPort") val destinationPort: String = "",

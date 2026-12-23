@@ -2,16 +2,20 @@
 
 ## Current task
 
-- **Task**: 发布 v2026.12.81。
-- **Status**: `COMPLETED`。
+- **Task**: 继续修复剩余未知应用问题。
+- **Status**: `IN_PROGRESS`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - `versionCode = 20261281`、`versionName = "2026.12.81"`。
-  - `docs/release-notes.md` 更新为本次用户可见变化。
-  - 创建签名注解标签 `v2026.12.81` 并推送，触发 `android.yml`。
-  - `Build core AAR`、`Unit tests`、`Assemble release APK`、`Publish GitHub release` 通过，Release 附件齐全。
+  - 核心在 Raw 地址缺失时从元数据 IP/端口回退构造端点，并传递 host 给应用侧。
+  - `ConnectionOrigins` 按 host 区分、LRU 淘汰；应用名查不到时回退显示包名。
+  - 系统代理回退使用 VpnService 实际发布的回环端口。
+  - 补充单元测试并通过 CI。
 
 ## Verification
+
+- 待 CI 验证。
+
+## Previous verification (v2026.12.81)
 
 - 发布提交 `04e2e08`（`chore: release 2026.12.81`）已推送。
 - 签名注解标签 `v2026.12.81` 已创建并推送，GPG 校验通过。
@@ -27,7 +31,7 @@
 
 ## Progress
 
-- v2026.12.81 已发布，标签指向 `04e2e08`。
+- 已完成剩余未知应用修复改动，待审查与 CI。
 
 ## Plan and spec
 
