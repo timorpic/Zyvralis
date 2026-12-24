@@ -2,16 +2,20 @@
 
 ## Current task
 
-- **Task**: 发布 v2026.12.84。
-- **Status**: `COMPLETED`。
+- **Task**: 发布 v2026.12.85。
+- **Status**: `IN_PROGRESS`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - `versionCode = 20261284`、`versionName = "2026.12.84"`。
+  - `versionCode = 20261285`、`versionName = "2026.12.85"`。
   - `docs/release-notes.md` 更新为本次用户可见变化。
-  - 创建签名注解标签 `v2026.12.84` 并推送，触发 `android.yml`。
+  - 创建签名注解标签 `v2026.12.85` 并推送，触发 `android.yml`。
   - `Build core AAR`、`Unit tests`、`Assemble release APK`、`Publish GitHub release` 通过，Release 附件齐全。
 
 ## Verification
+
+- 待发布 CI 验证。
+
+## Previous verification (v2026.12.84)
 
 - 发布提交 `88cac93`（`chore: release 2026.12.84`）已推送。
 - 签名注解标签 `v2026.12.84` 已创建并推送，GPG 校验通过。
@@ -48,7 +52,7 @@
 
 ## Progress
 
-- v2026.12.84 已发布，标签指向 `88cac93`。
+- 内核已升级到 mihomo v1.19.36（提交 `e3ab0b5`），准备发布 v2026.12.85。
 
 ## Plan and spec
 
