@@ -13,6 +13,10 @@ export GOPROXY="${GOPROXY:-https://proxy.golang.org,direct}"
 go mod download
 go mod verify
 
+# mihomo leaves constant.Version at its "1.10.0" placeholder unless the linker
+# injects it; official builds pass the module version via -X.
+MIHOMO_VERSION=$(go list -m -f '{{.Version}}' github.com/metacubex/mihomo)
+
 GOMOBILE_VERSION=${GOMOBILE_VERSION:-v0.0.0-20261202152028-1141fba19917}
 if ! command -v gomobile >/dev/null 2>&1; then
   go install "golang.org/x/mobile/cmd/gomobile@${GOMOBILE_VERSION}"
@@ -31,7 +35,7 @@ gomobile bind \
   -target=android/arm64,android/arm \
   -androidapi 26 \
   -tags with_gvisor,cmfa \
-  -ldflags="-s -w" \
+  -ldflags="-s -w -X github.com/metacubex/mihomo/constant.Version=${MIHOMO_VERSION}" \
   -javapkg=cool.swise.zyvralis.bridge \
   -o "$OUT_DIR/zyvralis-core.aar" \
   .
