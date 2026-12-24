@@ -2,16 +2,20 @@
 
 ## Current task
 
-- **Task**: 发布 v2026.12.85。
-- **Status**: `COMPLETED`。
+- **Task**: 发布 v2026.12.86。
+- **Status**: `IN_PROGRESS`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
-  - `versionCode = 20261285`、`versionName = "2026.12.85"`。
+  - `versionCode = 20261286`、`versionName = "2026.12.86"`。
   - `docs/release-notes.md` 更新为本次用户可见变化。
-  - 创建签名注解标签 `v2026.12.85` 并推送，触发 `android.yml`。
+  - 创建签名注解标签 `v2026.12.86` 并推送，触发 `android.yml`。
   - `Build core AAR`、`Unit tests`、`Assemble release APK`、`Publish GitHub release` 通过，Release 附件齐全。
 
 ## Verification
+
+- 待发布 CI 验证。
+
+## Previous verification (v2026.12.85)
 
 - 发布提交 `1635275`（`chore: release 2026.12.85`）已推送。
 - 签名注解标签 `v2026.12.85` 已创建并推送，GPG 校验通过。
@@ -55,7 +59,7 @@
 
 ## Progress
 
-- v2026.12.85 已发布，标签指向 `1635275`。
+- 代理页节点协议类型显示已完成（提交 `eb19f84`），准备发布 v2026.12.86。
 
 ## Plan and spec
 
