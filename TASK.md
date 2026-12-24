@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 发布 v2026.12.85。
-- **Status**: `IN_PROGRESS`。
+- **Status**: `COMPLETED`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
   - `versionCode = 20261285`、`versionName = "2026.12.85"`。
@@ -13,7 +13,10 @@
 
 ## Verification
 
-- 待发布 CI 验证。
+- 发布提交 `1635275`（`chore: release 2026.12.85`）已推送。
+- 签名注解标签 `v2026.12.85` 已创建并推送，GPG 校验通过。
+- Actions 运行 `51599462896` 全绿（9m37s）：`Build core AAR`、`Unit tests`、`Assemble release APK`、`Publish GitHub release` 均通过。
+- Release 附件：`zyvralis-arm64-v8a.apk`（51,578,658 字节）、`zyvralis-armeabi-v7a.apk`（51,988,788 字节）；正文与 `docs/release-notes.md` 一致。
 
 ## Previous verification (v2026.12.84)
 
@@ -52,7 +55,7 @@
 
 ## Progress
 
-- 内核已升级到 mihomo v1.19.36（提交 `e3ab0b5`），准备发布 v2026.12.85。
+- v2026.12.85 已发布，标签指向 `1635275`。
 
 ## Plan and spec
 
@@ -61,6 +64,7 @@
 
 ## Completed
 
+- 发布 v2026.12.85：升级 mihomo 内核至 v1.19.36；Actions `51599462896` 全绿，Release 附件 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk` 齐全，签名注解标签指向 `1635275`。
 - 发布 v2026.12.84：修复内核版本显示 1.10.0；Actions `51548049530` 全绿，Release 附件 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk` 齐全，签名注解标签指向 `88cac93`。
 - 发布 v2026.12.83：升级 mihomo 内核至 v1.19.35；Actions `51479583704` 全绿，Release 附件 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk` 齐全，签名注解标签指向 `3bb36d5`。
 - 发布 v2026.12.82：继续修复连接页应用识别与 DoH/DoT/DoQ 内部 DNS 上游归类；Actions `51381124290` 全绿，Release 附件 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk` 齐全，签名注解标签指向 `6935d69`。
