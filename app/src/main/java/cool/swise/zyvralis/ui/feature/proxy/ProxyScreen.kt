@@ -395,17 +395,24 @@ private fun NodeRow(node: ProxyNodeUi, selectable: Boolean, onClick: () -> Unit)
         verticalAlignment = Alignment.CenterVertically
     ) {
         RegionLabel(Regions.infer(node.name))
-        Text(
-            text = node.name,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = if (node.selected) FontWeight.SemiBold else FontWeight.Normal,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        Column(
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = AirTokens.Space.inlineGap)
-        )
+        ) {
+            Text(
+                text = node.name,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = if (node.selected) FontWeight.SemiBold else FontWeight.Normal,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (node.type.isNotBlank()) {
+                Spacer(Modifier.height(2.dp))
+                TypeBadge(node.type)
+            }
+        }
         if (!node.alive) {
             Text(
                 text = t("不可用"),
@@ -447,6 +454,8 @@ private fun TypeBadge(type: String) {
         text = type,
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSecondaryContainer,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(AirTokens.Radius.ribbon))
             .padding(horizontal = 6.dp, vertical = 2.dp)
