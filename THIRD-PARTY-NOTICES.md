@@ -7,7 +7,7 @@ third-party components that are included in or linked with the application.
 
 | Component | License | Source | Notes |
 |:---|:---|:---|:---|
-| mihomo | GPL-3.0 | https://github.com/MetaCubeX/mihomo | Proxy core, pinned at commit `8800161758a6` (v1.19.35 Alpha). The AAR is built from source by `core/build.sh` and is not committed to the repository. |
+| mihomo | GPL-3.0 | https://github.com/MetaCubeX/mihomo | Proxy core, pinned at commit `af0c8cd6` (v1.19.35). The AAR is built from source by `core/build.sh` and is not committed to the repository. |
 | meta-rules-dat | GPL-3.0 | https://github.com/MetaCubeX/meta-rules-dat | Bundled `geoip.dat`, `geoip.metadb` and `geosite.dat`. The data is copied into the core home directory on first start. |
 | Go runtime and golang.org/x/mobile | BSD-3-Clause | https://go.dev, https://go.googlesource.com/mobile | Runtime embedded in the mihomo AAR built by gomobile. |
 | AndroidX, Jetpack Compose, Material 3 | Apache-2.0 | https://developer.android.com/jetpack | UI, lifecycle, navigation and DataStore. |

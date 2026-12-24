@@ -58,7 +58,7 @@ The screenshots use the Simplified Chinese UI.
 | Navigation | Navigation Compose 2.10.2 |
 | DI | Hilt 2.61 |
 | Network | OkHttp 5.5.1 (HTTP + WebSocket) |
-| Core | mihomo Alpha `8800161758a6` (2026-12-04), gomobile AAR |
+| Core | mihomo v1.19.35 `af0c8cd6` (2026-12-11), gomobile AAR |
 | SDK | compileSdk 37.2 / targetSdk 37, minSdk 33 |
 
 The project has six Gradle modules: `:app`, `:data`, `:service`, `:core`,

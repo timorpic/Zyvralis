@@ -48,7 +48,7 @@ Zyvralis 是一款稳定使用的 Android 代理客户端，具备完整的 VPN 
 | 导航 | Navigation Compose 2.10.2 |
 | 依赖注入 | Hilt 2.61 |
 | 网络 | OkHttp 5.5.1（HTTP + WebSocket） |
-| 内核 | mihomo Alpha `8800161758a6`（2026-12-04），gomobile AAR |
+| 内核 | mihomo v1.19.35 `af0c8cd6`（2026-12-11），gomobile AAR |
 | SDK | compileSdk 37.2 / targetSdk 37，minSdk 33 |
 | 其他 | kotlinx-serialization、DataStore、SnakeYAML |
 
