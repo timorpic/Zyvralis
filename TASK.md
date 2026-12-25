@@ -3,7 +3,7 @@
 ## Current task
 
 - **Task**: 发布 v2026.12.87。
-- **Status**: `IN_PROGRESS`。
+- **Status**: `COMPLETED`。
 - **Git branch**: `main`。
 - **Goal and acceptance criteria**:
   - `versionCode = 20261287`、`versionName = "2026.12.87"`。
@@ -13,13 +13,16 @@
 
 ## Verification
 
-- 待发布 CI 验证。
+- 发布提交 `c9016a2`（`chore: release 2026.12.87`）已推送。
+- 签名注解标签 `v2026.12.87` 已创建并推送，GPG 校验通过。
+- Actions 运行 `51779335598` 全绿（8m19s）：`Build core AAR`、`Unit tests`、`Assemble release APK`、`Publish GitHub release` 均通过。
+- Release 附件：`zyvralis-arm64-v8a.apk`（51,585,726 字节）、`zyvralis-armeabi-v7a.apk`（51,995,696 字节）；正文与 `docs/release-notes.md` 一致。
 
 ## Battery optimization verification
 
 - 已完成 P0/P1 代码改动：动态通知按屏幕状态暂停、首页 Hero 计时绑定生命周期、`MihomoStreamClient` 提供 `/traffic` 与 `/connections` WebSocket、首页完整快照降为 15 秒、连接页改用连接推送流，新增 `TrafficResponseTest`。
 - critic 两轮审查通过（修复了首页轮询启动竞态与 WebSocket 失败传播）。
-- 本机未执行构建，待 CI 验证。
+- 本机未执行构建；`51779335598` 的 `Unit tests` 与 `Assemble release APK` 已通过。
 
 ## Open issue: VPN 过夜后整机无法上网
 
@@ -89,7 +92,7 @@
 
 ## Progress
 
-- 耗电优化与 silent 日志级别已提交（`58f6fb1`、`8229e15`），准备发布 v2026.12.87。
+- v2026.12.87 已发布，标签指向 `c9016a2`。
 
 ## Plan and spec
 
@@ -98,6 +101,9 @@
 
 ## Completed
 
+- 发布 v2026.12.87：新增静默日志级别、后台与轮询耗电优化；Actions `51779335598` 全绿，Release 附件 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk` 齐全，签名注解标签指向 `c9016a2`。
+- 耗电优化：动态通知按屏幕状态暂停、首页 Hero 计时绑定生命周期、首页与连接页改用内核 WebSocket 推送（`/traffic`、`/connections`）、首页完整快照降至 15 秒。
+- 日志级别新增 `silent`（静默），设置页与日志页均可选择。
 - 发布 v2026.12.86：代理页节点列表显示协议类型；Actions `51603622286` 全绿，Release 附件 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk` 齐全，签名注解标签指向 `95cfaad`。
 - 发布 v2026.12.85：升级 mihomo 内核至 v1.19.36；Actions `51599462896` 全绿，Release 附件 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk` 齐全，签名注解标签指向 `1635275`。
 - 发布 v2026.12.84：修复内核版本显示 1.10.0；Actions `51548049530` 全绿，Release 附件 `zyvralis-arm64-v8a.apk` 与 `zyvralis-armeabi-v7a.apk` 齐全，签名注解标签指向 `88cac93`。
