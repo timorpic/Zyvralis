@@ -11,7 +11,9 @@ import cool.swise.zyvralis.mihomo.MihomoApiClient
 import cool.swise.zyvralis.mihomo.GeoDataInstaller
 import cool.swise.zyvralis.mihomo.MihomoConfigManager
 import cool.swise.zyvralis.mihomo.MihomoCore
+import cool.swise.zyvralis.mihomo.MihomoStreamClient
 import cool.swise.zyvralis.mihomo.Profile
+import cool.swise.zyvralis.mihomo.TrafficResponse
 import cool.swise.zyvralis.service.ProxyVpnService
 import cool.swise.zyvralis.service.VpnState
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -52,6 +54,7 @@ class ProxyRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settings: SettingsStore,
     private val api: MihomoApiClient,
+    private val streamClient: MihomoStreamClient,
     private val configManager: MihomoConfigManager,
     private val geoData: GeoDataInstaller,
     private val runtimeConfig: RuntimeConfigFactory
@@ -235,12 +238,8 @@ class ProxyRepository @Inject constructor(
         }
     }
 
-    /** Cumulative totals only, so the home screen can sample rates every second. */
-    suspend fun trafficTotals(): Pair<Long, Long>? = runCatching {
-        if (ProxyVpnService.state.value != VpnState.Connected) return@runCatching null
-        val connections = api.connections()
-        connections.uploadTotal to connections.downloadTotal
-    }.getOrNull()
+    /** Per-second traffic speed and totals pushed by the core while connected. */
+    fun trafficStream(): Flow<TrafficResponse> = streamClient.traffic()
 
     /** Active network label, IPv4 address and default gateway. */
     private fun networkDetails(): Triple<String, String, String> {

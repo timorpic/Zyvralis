@@ -2,9 +2,27 @@
 
 ## Current task
 
-- **Task**: 排查 VPN 长时间运行后整机无法上网。
-- **Status**: `IN_PROGRESS`（等待用户观察复现）。
+- **Task**: 后台与轮询耗电优化（P0 动态通知/首页计时，P1 首页与连接页 WebSocket）。
+- **Status**: `IN_PROGRESS`。
 - **Git branch**: `main`。
+- **Plan**: `docs/superpowers/plans/2026-12-25-battery-optimization.md`
+- **Spec**: `docs/superpowers/specs/2026-12-25-battery-optimization-design.md`
+- **Goal and acceptance criteria**:
+  - 熄屏暂停动态通知刷新，亮屏恢复。
+  - 首页 Hero 计时绑定生命周期。
+  - 首页速率改用 `/traffic` WebSocket，完整快照 15 秒一次。
+  - 连接页改用 `/connections` WebSocket。
+  - 单元测试与 critic 审查通过。
+
+## Verification
+
+- 已完成 P0/P1 代码改动：动态通知按屏幕状态暂停、首页 Hero 计时绑定生命周期、`MihomoStreamClient` 提供 `/traffic` 与 `/connections` WebSocket、首页完整快照降为 15 秒、连接页改用连接推送流，新增 `TrafficResponseTest`。
+- critic 两轮审查通过（修复了首页轮询启动竞态与 WebSocket 失败传播）。
+- 本机未执行构建，待 CI 验证。
+
+## Open issue: VPN 过夜后整机无法上网
+
+- **Status**: 等待用户观察复现。
 - **Reported symptom**:
   - 2026-12-25 早上反馈：2026-12-24 更新到 v2026.12.85（mihomo v1.19.36）/ v2026.12.86 后保持 VPN 连接过夜，手机无法上网。
   - 关闭 VPN 后立即恢复。
@@ -18,10 +36,6 @@
   - mihomo 上游 #3633（Hysteria2 QUIC 死锁）只在选中 hy2 时成立；reality 同样复现后可能性下降。
 - **Notes**:
   - 日志页日志只保存在内存且仅页面打开时采集，过夜无法回溯；需要时可改为持久化文件日志。
-
-## Verification
-
-- 待用户复现后收集信息。
 
 ## Previous verification (v2026.12.86)
 
@@ -74,7 +88,7 @@
 
 ## Progress
 
-- 排查 VPN 过夜后整机无法上网问题，等待用户观察复现。
+- 进行后台与轮询耗电优化，按计划实施 P0/P1。
 
 ## Plan and spec
 

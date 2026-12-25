@@ -10,6 +10,7 @@ import cool.swise.zyvralis.service.ProxyVpnService
 import cool.swise.zyvralis.service.VpnState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -97,8 +98,29 @@ class ConnectionsViewModel @Inject constructor(
         if (pollJob?.isActive == true) return
         pollJob = viewModelScope.launch {
             while (true) {
-                if (_uiState.value.connected) refreshNow()
-                delay(POLL_INTERVAL_MS)
+                if (_uiState.value.connected) {
+                    try {
+                        repository.connectionsStream(STREAM_INTERVAL_MS).collect { items ->
+                            _uiState.update { state ->
+                                state.copy(
+                                    items = items,
+                                    loading = false,
+                                    now = System.currentTimeMillis()
+                                )
+                            }
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        _uiState.update {
+                            it.copy(
+                                loading = false,
+                                message = e.message ?: t("读取连接失败")
+                            )
+                        }
+                    }
+                }
+                delay(RECONNECT_DELAY_MS)
             }
         }
     }
@@ -188,6 +210,7 @@ class ConnectionsViewModel @Inject constructor(
     }
 
     private companion object {
-        const val POLL_INTERVAL_MS = 1000L
+        const val STREAM_INTERVAL_MS = 1000L
+        const val RECONNECT_DELAY_MS = 2000L
     }
 }

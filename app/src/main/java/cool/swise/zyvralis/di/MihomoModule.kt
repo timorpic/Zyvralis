@@ -5,6 +5,7 @@ import cool.swise.zyvralis.data.settings.SettingsStore
 import cool.swise.zyvralis.mihomo.ControllerEndpoint
 import cool.swise.zyvralis.mihomo.MihomoApiClient
 import cool.swise.zyvralis.mihomo.MihomoConfigManager
+import cool.swise.zyvralis.mihomo.MihomoStreamClient
 import cool.swise.zyvralis.service.ProxyVpnService
 import dagger.Module
 import dagger.Provides
@@ -20,13 +21,20 @@ object MihomoModule {
     @Provides
     @Singleton
     fun provideMihomoApiClient(settings: SettingsStore): MihomoApiClient =
-        MihomoApiClient {
-            ProxyVpnService.controllerEndpoint.value
-                ?: ControllerEndpoint(
-                    port = settings.ensureControllerPort(),
-                    secret = settings.ensureControllerSecret()
-                )
-        }
+        MihomoApiClient(endpointProvider(settings))
+
+    @Provides
+    @Singleton
+    fun provideMihomoStreamClient(settings: SettingsStore): MihomoStreamClient =
+        MihomoStreamClient(endpointProvider(settings))
+
+    private fun endpointProvider(settings: SettingsStore): suspend () -> ControllerEndpoint = {
+        ProxyVpnService.controllerEndpoint.value
+            ?: ControllerEndpoint(
+                port = settings.ensureControllerPort(),
+                secret = settings.ensureControllerSecret()
+            )
+    }
 
     @Provides
     @Singleton

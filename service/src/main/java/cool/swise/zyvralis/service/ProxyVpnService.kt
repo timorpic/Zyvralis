@@ -6,15 +6,20 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.net.ProxyInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.os.PowerManager
 import android.text.format.Formatter
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import cool.swise.zyvralis.common.SplitTunnelMode
 import cool.swise.zyvralis.mihomo.ConnectionOrigins
 import cool.swise.zyvralis.mihomo.ControllerEndpoint
@@ -52,6 +57,18 @@ class ProxyVpnService : VpnService() {
     @Volatile
     private var trafficThread: Thread? = null
 
+    private val trafficLock = Object()
+
+    private var screenReceiverRegistered = false
+
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_SCREEN_ON || intent?.action == Intent.ACTION_SCREEN_OFF) {
+                synchronized(trafficLock) { trafficLock.notifyAll() }
+            }
+        }
+    }
+
     private val appPackageCache = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     /** Invalidates an in-flight start when the user stops during Starting. */
@@ -62,6 +79,7 @@ class ProxyVpnService : VpnService() {
         super.onCreate()
         instance = this
         createNotificationChannel()
+        registerScreenReceiver()
         startForegroundWithNotification()
     }
 
@@ -310,6 +328,7 @@ class ProxyVpnService : VpnService() {
     override fun onDestroy() {
         if (instance === this) instance = null
         _controllerEndpoint.value = null
+        unregisterScreenReceiver()
         stopTrafficUpdates()
         MihomoCore.stop()
         closeTun()
@@ -404,6 +423,25 @@ class ProxyVpnService : VpnService() {
             .orEmpty()
     }
 
+    private fun registerScreenReceiver() {
+        if (screenReceiverRegistered) return
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        }
+        ContextCompat.registerReceiver(this, screenReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        screenReceiverRegistered = true
+    }
+
+    private fun unregisterScreenReceiver() {
+        if (!screenReceiverRegistered) return
+        runCatching { unregisterReceiver(screenReceiver) }
+        screenReceiverRegistered = false
+    }
+
+    private fun isScreenInteractive(): Boolean =
+        getSystemService(PowerManager::class.java)?.isInteractive ?: true
+
     private fun startTrafficUpdates() {
         if (!dynamicNotification) return
         trafficText = null
@@ -411,28 +449,47 @@ class ProxyVpnService : VpnService() {
         val generation = startGeneration
         trafficThread = thread(name = "zyvralis-traffic") {
             while (state.value == VpnState.Connected && generation == startGeneration) {
-                try {
-                    Thread.sleep(TRAFFIC_INTERVAL_MS)
-                } catch (e: InterruptedException) {
-                    return@thread
+                if (!isScreenInteractive()) {
+                    synchronized(trafficLock) {
+                        if (state.value == VpnState.Connected && generation == startGeneration && !isScreenInteractive()) {
+                            try {
+                                trafficLock.wait()
+                            } catch (e: InterruptedException) {
+                                return@thread
+                            }
+                        }
+                    }
+                    continue
                 }
-                val totals = readTrafficTotals() ?: continue
+                val totals = readTrafficTotals()
                 // A stop during the read must not re-post the removed notification.
                 if (state.value != VpnState.Connected || generation != startGeneration) {
                     return@thread
                 }
-                trafficText = t(
-                    "已连接 · 上行 %s · 下行 %s",
-                    Formatter.formatShortFileSize(this@ProxyVpnService, totals.first),
-                    Formatter.formatShortFileSize(this@ProxyVpnService, totals.second)
-                )
-                updateNotification()
+                if (totals != null && isScreenInteractive()) {
+                    trafficText = t(
+                        "已连接 · 上行 %s · 下行 %s",
+                        Formatter.formatShortFileSize(this@ProxyVpnService, totals.first),
+                        Formatter.formatShortFileSize(this@ProxyVpnService, totals.second)
+                    )
+                    updateNotification()
+                }
+                synchronized(trafficLock) {
+                    if (state.value == VpnState.Connected && generation == startGeneration && isScreenInteractive()) {
+                        try {
+                            trafficLock.wait(TRAFFIC_INTERVAL_MS)
+                        } catch (e: InterruptedException) {
+                            return@thread
+                        }
+                    }
+                }
             }
         }
     }
 
     private fun stopTrafficUpdates() {
         trafficThread?.interrupt()
+        synchronized(trafficLock) { trafficLock.notifyAll() }
         trafficThread = null
         trafficText = null
     }

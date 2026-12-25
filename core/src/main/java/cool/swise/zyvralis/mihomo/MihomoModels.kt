@@ -7,6 +7,14 @@ import kotlinx.serialization.Serializable
 data class VersionResponse(val version: String = "", val meta: Boolean = false)
 
 @Serializable
+data class TrafficResponse(
+    val up: Long = 0,
+    val down: Long = 0,
+    @SerialName("upTotal") val upTotal: Long = 0,
+    @SerialName("downTotal") val downTotal: Long = 0
+)
+
+@Serializable
 data class GeneralConfig(
     val mode: String = "rule",
     @SerialName("log-level") val logLevel: String = "info",

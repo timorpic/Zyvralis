@@ -69,7 +69,8 @@ design, common → 无业务模块依赖
 - **内核 API（External Controller，位于 127.0.0.1 随机端口）**：
   - 状态：`GET /version`、`GET /configs`、`PATCH /configs`（mode）、`PUT /configs?force=true`（换配置）
   - 代理：`GET /proxies`、`PUT /proxies/{name}`、`GET /proxies/{name}/delay`、`GET /group/{name}/delay`
-  - 连接：`GET /connections`、`DELETE /connections`、`DELETE /connections/{id}`
+  - 连接：`GET /connections`、`WS /connections?interval=1000`、`DELETE /connections`、`DELETE /connections/{id}`
+  - 流量：`WS /traffic`（每秒推送速率与累计总量）
   - 日志：`WS /logs?level=debug`
   - 规则与维护：`GET /rules`、`POST /configs/geo`、`POST /cache/fakeip/flush`、`POST /cache/dns/flush`
   - 所有请求带 `Authorization: Bearer <secret>`；Secret 首次运行时生成并保存在应用私有 DataStore，不硬编码。地址与密钥由 `MihomoApiClient` 每次请求时通过注入的 `ControllerEndpoint` provider 解析。

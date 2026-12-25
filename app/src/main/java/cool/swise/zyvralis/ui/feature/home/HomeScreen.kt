@@ -48,6 +48,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,6 +90,7 @@ import cool.swise.zyvralis.design.theme.snackbarAboveFloatingBar
 import cool.swise.zyvralis.design.theme.successColor
 import cool.swise.zyvralis.service.VpnState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun HomeScreen(
@@ -370,11 +372,20 @@ private fun Hero(state: HomeUiState) {
     val vpnState = state.snapshot.state
     val startedAt = state.snapshot.sessionStartedAt
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(startedAt) {
-        while (startedAt != null) {
-            delay(1000)
-            now = System.currentTimeMillis()
+    val scope = rememberCoroutineScope()
+    LifecycleResumeEffect(startedAt) {
+        now = System.currentTimeMillis()
+        val job = if (startedAt != null) {
+            scope.launch {
+                while (true) {
+                    delay(1000)
+                    now = System.currentTimeMillis()
+                }
+            }
+        } else {
+            null
         }
+        onPauseOrDispose { job?.cancel() }
     }
     val timer = if (startedAt != null) formatElapsed(now - startedAt) else "00:00"
     val density = LocalDensity.current

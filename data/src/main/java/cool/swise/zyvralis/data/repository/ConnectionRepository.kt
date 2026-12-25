@@ -9,6 +9,7 @@ import cool.swise.zyvralis.mihomo.ConnectionEntry
 import cool.swise.zyvralis.mihomo.ConnectionMetadata
 import cool.swise.zyvralis.mihomo.ConnectionOrigins
 import cool.swise.zyvralis.mihomo.MihomoApiClient
+import cool.swise.zyvralis.mihomo.MihomoStreamClient
 import cool.swise.zyvralis.service.ProxyVpnService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.net.InetAddress
@@ -18,6 +19,9 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 data class ConnectionUi(
@@ -52,7 +56,8 @@ data class ConnectionUi(
 @Singleton
 class ConnectionRepository @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val api: MihomoApiClient
+    private val api: MihomoApiClient,
+    private val streamClient: MihomoStreamClient
 ) {
 
     private val appCache = ConcurrentHashMap<String, AppIdentity>()
@@ -69,6 +74,15 @@ class ConnectionRepository @Inject constructor(
             api.connections().connections.map { it.toUi(proxyPort) }
         }
     }
+
+    /** Connection snapshots pushed by the core every [intervalMs] milliseconds. */
+    fun connectionsStream(intervalMs: Long = 1000L): Flow<List<ConnectionUi>> =
+        streamClient.connections(intervalMs)
+            .map { response ->
+                val proxyPort = ProxyVpnService.httpProxyPort
+                response.connections.map { it.toUi(proxyPort) }
+            }
+            .flowOn(Dispatchers.IO)
 
     suspend fun close(id: String): Result<Unit> = runCatching {
         api.closeConnection(id)
