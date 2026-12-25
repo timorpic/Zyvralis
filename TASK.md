@@ -2,19 +2,20 @@
 
 ## Current task
 
-- **Task**: 后台与轮询耗电优化（P0 动态通知/首页计时，P1 首页与连接页 WebSocket）。
+- **Task**: 发布 v2026.12.87。
 - **Status**: `IN_PROGRESS`。
 - **Git branch**: `main`。
-- **Plan**: `docs/superpowers/plans/2026-12-25-battery-optimization.md`
-- **Spec**: `docs/superpowers/specs/2026-12-25-battery-optimization-design.md`
 - **Goal and acceptance criteria**:
-  - 熄屏暂停动态通知刷新，亮屏恢复。
-  - 首页 Hero 计时绑定生命周期。
-  - 首页速率改用 `/traffic` WebSocket，完整快照 15 秒一次。
-  - 连接页改用 `/connections` WebSocket。
-  - 单元测试与 critic 审查通过。
+  - `versionCode = 20261287`、`versionName = "2026.12.87"`。
+  - `docs/release-notes.md` 更新为本次用户可见变化。
+  - 创建签名注解标签 `v2026.12.87` 并推送，触发 `android.yml`。
+  - `Build core AAR`、`Unit tests`、`Assemble release APK`、`Publish GitHub release` 通过，Release 附件齐全。
 
 ## Verification
+
+- 待发布 CI 验证。
+
+## Battery optimization verification
 
 - 已完成 P0/P1 代码改动：动态通知按屏幕状态暂停、首页 Hero 计时绑定生命周期、`MihomoStreamClient` 提供 `/traffic` 与 `/connections` WebSocket、首页完整快照降为 15 秒、连接页改用连接推送流，新增 `TrafficResponseTest`。
 - critic 两轮审查通过（修复了首页轮询启动竞态与 WebSocket 失败传播）。
@@ -88,7 +89,7 @@
 
 ## Progress
 
-- 进行后台与轮询耗电优化，按计划实施 P0/P1。
+- 耗电优化与 silent 日志级别已提交（`58f6fb1`、`8229e15`），准备发布 v2026.12.87。
 
 ## Plan and spec
 
