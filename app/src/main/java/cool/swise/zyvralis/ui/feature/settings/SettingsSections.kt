@@ -46,7 +46,8 @@ private val LogLevels = listOf(
     "debug" to "调试",
     "info" to "信息",
     "warning" to "警告",
-    "error" to "错误"
+    "error" to "错误",
+    "silent" to "静默"
 )
 
 @Composable

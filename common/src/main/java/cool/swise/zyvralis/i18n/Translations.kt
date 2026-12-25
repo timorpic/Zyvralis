@@ -362,6 +362,7 @@ private val english = mapOf(
     "信息" to "Info",
     "警告" to "Warning",
     "错误" to "Error",
+    "静默" to "Silent",
     "外观" to "Appearance",
     "通知" to "Notifications",
     "已授权" to "Granted",
