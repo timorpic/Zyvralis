@@ -2,16 +2,28 @@
 
 ## Current task
 
-- **Task**: 发布 v2026.12.86。
-- **Status**: `COMPLETED`。
+- **Task**: 排查 VPN 长时间运行后整机无法上网。
+- **Status**: `IN_PROGRESS`（等待用户观察复现）。
 - **Git branch**: `main`。
-- **Goal and acceptance criteria**:
-  - `versionCode = 20261286`、`versionName = "2026.12.86"`。
-  - `docs/release-notes.md` 更新为本次用户可见变化。
-  - 创建签名注解标签 `v2026.12.86` 并推送，触发 `android.yml`。
-  - `Build core AAR`、`Unit tests`、`Assemble release APK`、`Publish GitHub release` 通过，Release 附件齐全。
+- **Reported symptom**:
+  - 2026-12-25 早上反馈：2026-12-24 更新到 v2026.12.85（mihomo v1.19.36）/ v2026.12.86 后保持 VPN 连接过夜，手机无法上网。
+  - 关闭 VPN 后立即恢复。
+  - Hysteria2 与 VLESS Reality 节点都出现过该现象。
+- **Next check on reproduction**:
+  - 先不关 VPN：确认首页状态与网络类型、节点测速是否全超时、切换节点能否恢复、清空 DNS 缓存能否恢复、断开重连能否恢复。
+  - 确认夜间是否发生 Wi-Fi / 移动网络切换；确认 TUN 栈设置（gvisor/mixed/system）与配置是否依赖系统 DNS。
+- **Suspects**:
+  - 应用只在启动时调用一次 `MihomoCore.setSystemDns`，未监听网络变化；网络切换后系统 DNS 陈旧可能导致所有节点不可用。
+  - 内核或 TUN 转发整体卡死（VPN 仍显示已连接、流量黑洞），且没有健康检查。
+  - mihomo 上游 #3633（Hysteria2 QUIC 死锁）只在选中 hy2 时成立；reality 同样复现后可能性下降。
+- **Notes**:
+  - 日志页日志只保存在内存且仅页面打开时采集，过夜无法回溯；需要时可改为持久化文件日志。
 
 ## Verification
+
+- 待用户复现后收集信息。
+
+## Previous verification (v2026.12.86)
 
 - 发布提交 `95cfaad`（`chore: release 2026.12.86`）已推送。
 - 签名注解标签 `v2026.12.86` 已创建并推送，GPG 校验通过。
@@ -62,7 +74,7 @@
 
 ## Progress
 
-- v2026.12.86 已发布，标签指向 `95cfaad`。
+- 排查 VPN 过夜后整机无法上网问题，等待用户观察复现。
 
 ## Plan and spec
 
